@@ -365,4 +365,14 @@ export function narrowedKinds(schema) {
   return kinds.length && CORE_KINDS.some(kind => !kinds.includes(kind)) ? kinds : null;
 }
 
-export const PHASE02_DIAGRAM_GUIDANCE = promptBlock('explanation-diagram-kinds.md', 'closing');
+// Same-JSON task 2: the diagram kinds the answer schema of a planned card allows, which part 4 of its system text follows (explanation-kinds.js): the kinds of the narrowed union (the plan's
+// `only`, the list that cut it) and the leaf kinds that union's comparison and transformation allow inside their panels and visual states. null when no plan narrowed the schema (every entry goes).
+// ponytail: the diagram a block-stack nests (flow, tensor, layers) is not counted; the spec names panels and states only.
+const leafKinds = node => (!node || typeof node !== 'object' ? [] : Object.entries(node).flatMap(([key, value]) => (key === 'diagram' && (value?.anyOf ?? value?.oneOf) ? (value.anyOf ?? value.oneOf).map(diagramKindOf) : leafKinds(value))));
+export function allowedKinds(schema) {
+  const top = narrowedKinds(schema);
+  if (!top) return null;
+  const visuals = schema.properties.visuals.items, union = (visuals.oneOf ?? visuals.anyOf).find(v => v?.properties?.spec).properties.spec.properties.diagram;
+  const containers = (union.oneOf ?? union.anyOf).filter(branch => ['comparison', 'transformation'].includes(diagramKindOf(branch)));
+  return new Set([...top, ...containers.flatMap(leafKinds)].filter(Boolean));
+}
