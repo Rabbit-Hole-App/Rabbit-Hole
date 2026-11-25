@@ -14,7 +14,7 @@ import { EXPLANATION_DEPTH_LINES } from '../src/chat-depth.js';
 const here = path => new URL(`../src/${path}`, import.meta.url);
 const FOLDER = 'prompts/explanation/';
 const HEADINGS = {
-  '# Card layout': 'explanation-card-layout.md', '# Numbers and maths': 'explanation-numbers-and-maths.md', '# Diagram kinds and their fields': 'explanation-diagram-kinds.md',
+  '# Card layout': 'explanation-card-layout.md', '# Numbers and maths': 'explanation-numbers-and-maths.md', '# Diagram kinds and their fields': 'explanation-diagram-kinds/explanation-kinds-shared.md',
   '# Depth': 'explanation-depth.md', '# Visuals for this card': 'explanation-visuals.md', '# Examples': 'explanation-examples.md', '# Output format': 'explanation-output-format.md',
 };
 
@@ -22,8 +22,10 @@ test('the bundled module is exactly what the .md files generate (run npm run pro
   assert.equal(readFileSync(here('explanation-prompts.generated.js'), 'utf8').replace(/\r\n/g, '\n'), renderExplanationPrompts());
 });
 
-test('the eight section files exist, and a file text has LF line ends and no final newline', () => {
-  assert.deepEqual(Object.keys(EXPLANATION_PROMPT_FILES), ['explanation-card-layout.md', 'explanation-depth.md', 'explanation-diagram-kinds.md', 'explanation-examples.md', 'explanation-numbers-and-maths.md', 'explanation-opening.md', 'explanation-output-format.md', 'explanation-visuals.md']);
+test('the seven section files and the folder of part 4 exist, and a file text has LF line ends and no final newline', () => {
+  // task 2: part 4 is the folder explanation-diagram-kinds/ (its files are pinned in explanation-kinds.test.js)
+  assert.deepEqual(Object.keys(EXPLANATION_PROMPT_FILES).filter(name => !name.includes('/')), ['explanation-card-layout.md', 'explanation-depth.md', 'explanation-examples.md', 'explanation-numbers-and-maths.md', 'explanation-opening.md', 'explanation-output-format.md', 'explanation-visuals.md']);
+  assert.ok(Object.keys(EXPLANATION_PROMPT_FILES).filter(name => name.startsWith('explanation-diagram-kinds/')).length === 24);
   for (const [name, { text }] of Object.entries(EXPLANATION_PROMPT_FILES)) {
     assert.ok(!text.includes('\r') && !text.endsWith('\n') && text.length > 0, name);
     const onDisk = readFileSync(here(FOLDER + name), 'utf8').replace(/\r\n/g, '\n');

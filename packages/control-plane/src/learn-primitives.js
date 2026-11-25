@@ -16,6 +16,7 @@ import { validateMathAnimation } from './learn-math-schema.js';
 import { validateToolInput as validateSchema } from './learn-validation.js';
 import { MATH_FORMAT } from './agents/math-format.js';
 import { promptBlock, promptSection } from './explanation-prompt.js';
+import { explanationKindsText } from './explanation-kinds.js';
 import MATH_SCHEMA from '../../math-renderer/math-schema.json' with { type: 'json' };
 import { EXPLANATION_BUDGET, EXPLANATION_CAPS, PARAGRAPH_MAX, validDepth } from './chat-depth.js';
 import { parseTutorDiagram, authorJsonSchema, tutorDiagramVisibleText } from '../../web/src/tutor-diagrams/spec.js'; // the card's own diagram library: one parser for the author, the validator and the renderer
@@ -397,7 +398,7 @@ export function artifactBlock(id, spec, { madeBy = null, context = null } = {}) 
 export const EXPLANATION_GUIDANCE = [
   promptSection('explanation-card-layout.md'),
   promptSection('explanation-numbers-and-maths.md', { 'math-format': MATH_FORMAT }),
-  promptBlock('explanation-diagram-kinds.md', 'kinds'),
+  explanationKindsText(), // every kind's entry (the text of a card with no plan); a planned card's request cuts it to the kinds its schema allows (learn-artifact.js narrowKindsText)
 ].join('\n\n');
 // The rules that choose the visuals when the planner made no plan (timeout, error, flag off): type, kind, count. A planned card states its visuals as fact instead.
 // Batch-1 review fix (owner 2026-11-09): the closing sentence of the Visuals for this card section in BOTH forms (a planned card's statement and the unplanned rules block).
