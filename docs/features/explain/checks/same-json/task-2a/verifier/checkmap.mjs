@@ -1,0 +1,12 @@
+import { execFileSync } from 'node:child_process';
+const { classify } = await import('file:///C:/s/sj-verify3/tip/scripts/ci/affected.mjs');
+const git = (...a) => execFileSync('git', ['-C', 'C:/s/sj-text-3a', ...a], { encoding: 'utf8', maxBuffer: 1 << 28 });
+const run = rev => { const map = JSON.parse(git('show', `${rev}:scripts/ci/check-map.json`)); const files = git('ls-tree', '-r', '--name-only', rev).trim().split('\n'); return files.filter(f => classify(f, map) === 'unmapped'); };
+const base = run('547ac84d8'), tip = run('HEAD');
+console.log('unmapped at M2 tip:', base.length, '| at branch HEAD:', tip.length, '| new at HEAD:', tip.filter(f => !base.includes(f)), '| gone at HEAD:', base.filter(f => !tip.includes(f)));
+const git2 = rev => JSON.parse(git('show', `${rev}:scripts/ci/check-map.json`));
+const a = git2('547ac84d8'), b = git2('HEAD');
+const dropped = Object.keys(a.mapped).filter(k => !(k in b.mapped)), added = Object.keys(b.mapped).filter(k => !(k in a.mapped));
+const changed = Object.keys(b.mapped).filter(k => k in a.mapped && JSON.stringify(a.mapped[k]) !== JSON.stringify(b.mapped[k])).map(k => ({ k, lost: a.mapped[k].filter(x => !b.mapped[k].includes(x)), gained: b.mapped[k].filter(x => !a.mapped[k].includes(x)) }));
+console.log('check-map rows dropped', dropped, 'added', added); for (const c of changed) console.log(' changed', c.k.slice(0, 70), 'lost', c.lost, 'gained', c.gained);
+console.log('checks section equal:', JSON.stringify(a.checks) === JSON.stringify(b.checks));

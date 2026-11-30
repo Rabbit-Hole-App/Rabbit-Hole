@@ -1,0 +1,829 @@
+{
+ "requests": 1236,
+ "chains": 309,
+ "chainShort": [],
+ "noPart4": 0,
+ "fwMismatch": [
+  {
+   "profile": "google-low",
+   "shape": "picture-only",
+   "depth": "brief",
+   "got": [
+    "argument",
+    "bar-chart",
+    "block-stack",
+    "box-plot",
+    "comparison",
+    "coordinate-plot",
+    "cycle",
+    "figure",
+    "flow",
+    "heatmap",
+    "histogram",
+    "layers",
+    "matrix",
+    "number-line",
+    "relationship",
+    "sample-set",
+    "sequence",
+    "t-account",
+    "timeline",
+    "token-links",
+    "transformation",
+    "tree",
+    "waterfall"
+   ],
+   "expected": [
+    "comparison",
+    "cycle",
+    "flow",
+    "layers",
+    "relationship",
+    "sequence",
+    "timeline",
+    "transformation",
+    "tree"
+   ]
+  },
+  {
+   "profile": "google-low",
+   "shape": "picture-only",
+   "depth": "brief",
+   "got": [
+    "argument",
+    "bar-chart",
+    "block-stack",
+    "box-plot",
+    "comparison",
+    "coordinate-plot",
+    "cycle",
+    "figure",
+    "flow",
+    "heatmap",
+    "histogram",
+    "layers",
+    "matrix",
+    "number-line",
+    "relationship",
+    "sample-set",
+    "sequence",
+    "t-account",
+    "timeline",
+    "token-links",
+    "transformation",
+    "tree",
+    "waterfall"
+   ],
+   "expected": [
+    "comparison",
+    "cycle",
+    "flow",
+    "layers",
+    "relationship",
+    "sequence",
+    "timeline",
+    "transformation",
+    "tree"
+   ]
+  },
+  {
+   "profile": "google-low",
+   "shape": "picture-only",
+   "depth": "brief",
+   "got": [
+    "argument",
+    "bar-chart",
+    "block-stack",
+    "box-plot",
+    "comparison",
+    "coordinate-plot",
+    "cycle",
+    "figure",
+    "flow",
+    "heatmap",
+    "histogram",
+    "layers",
+    "matrix",
+    "number-line",
+    "relationship",
+    "sample-set",
+    "sequence",
+    "t-account",
+    "timeline",
+    "token-links",
+    "transformation",
+    "tree",
+    "waterfall"
+   ],
+   "expected": [
+    "comparison",
+    "cycle",
+    "flow",
+    "layers",
+    "relationship",
+    "sequence",
+    "timeline",
+    "transformation",
+    "tree"
+   ]
+  },
+  {
+   "profile": "google-low",
+   "shape": "picture-only",
+   "depth": "brief",
+   "got": [
+    "argument",
+    "bar-chart",
+    "block-stack",
+    "box-plot",
+    "comparison",
+    "coordinate-plot",
+    "cycle",
+    "figure",
+    "flow",
+    "heatmap",
+    "histogram",
+    "layers",
+    "matrix",
+    "number-line",
+    "relationship",
+    "sample-set",
+    "sequence",
+    "t-account",
+    "timeline",
+    "token-links",
+    "transformation",
+    "tree",
+    "waterfall"
+   ],
+   "expected": [
+    "comparison",
+    "cycle",
+    "flow",
+    "layers",
+    "relationship",
+    "sequence",
+    "timeline",
+    "transformation",
+    "tree"
+   ]
+  },
+  {
+   "profile": "google-low",
+   "shape": "picture-only",
+   "depth": "balanced",
+   "got": [
+    "argument",
+    "bar-chart",
+    "block-stack",
+    "box-plot",
+    "comparison",
+    "coordinate-plot",
+    "cycle",
+    "figure",
+    "flow",
+    "heatmap",
+    "histogram",
+    "layers",
+    "matrix",
+    "number-line",
+    "relationship",
+    "sample-set",
+    "sequence",
+    "t-account",
+    "timeline",
+    "token-links",
+    "transformation",
+    "tree",
+    "waterfall"
+   ],
+   "expected": [
+    "comparison",
+    "cycle",
+    "flow",
+    "layers",
+    "relationship",
+    "sequence",
+    "timeline",
+    "transformation",
+    "tree"
+   ]
+  },
+  {
+   "profile": "google-low",
+   "shape": "picture-only",
+   "depth": "balanced",
+   "got": [
+    "argument",
+    "bar-chart",
+    "block-stack",
+    "box-plot",
+    "comparison",
+    "coordinate-plot",
+    "cycle",
+    "figure",
+    "flow",
+    "heatmap",
+    "histogram",
+    "layers",
+    "matrix",
+    "number-line",
+    "relationship",
+    "sample-set",
+    "sequence",
+    "t-account",
+    "timeline",
+    "token-links",
+    "transformation",
+    "tree",
+    "waterfall"
+   ],
+   "expected": [
+    "comparison",
+    "cycle",
+    "flow",
+    "layers",
+    "relationship",
+    "sequence",
+    "timeline",
+    "transformation",
+    "tree"
+   ]
+  }
+ ],
+ "fwMismatchDeep": [
+  {
+   "shape": "picture-only",
+   "depth": "brief",
+   "got": [
+    "argument",
+    "bar-chart",
+    "block-stack",
+    "box-plot",
+    "comparison",
+    "coordinate-plot",
+    "cycle",
+    "figure",
+    "flow",
+    "heatmap",
+    "histogram",
+    "layers",
+    "matrix",
+    "number-line",
+    "relationship",
+    "sample-set",
+    "sequence",
+    "t-account",
+    "timeline",
+    "token-links",
+    "transformation",
+    "tree",
+    "waterfall"
+   ],
+   "expectedDeep": [
+    "comparison",
+    "cycle",
+    "flow",
+    "layers",
+    "relationship",
+    "sequence",
+    "timeline",
+    "transformation",
+    "tree"
+   ]
+  },
+  {
+   "shape": "picture-only",
+   "depth": "brief",
+   "got": [
+    "argument",
+    "bar-chart",
+    "block-stack",
+    "box-plot",
+    "comparison",
+    "coordinate-plot",
+    "cycle",
+    "figure",
+    "flow",
+    "heatmap",
+    "histogram",
+    "layers",
+    "matrix",
+    "number-line",
+    "relationship",
+    "sample-set",
+    "sequence",
+    "t-account",
+    "timeline",
+    "token-links",
+    "transformation",
+    "tree",
+    "waterfall"
+   ],
+   "expectedDeep": [
+    "comparison",
+    "cycle",
+    "flow",
+    "layers",
+    "relationship",
+    "sequence",
+    "timeline",
+    "transformation",
+    "tree"
+   ]
+  },
+  {
+   "shape": "picture-only",
+   "depth": "brief",
+   "got": [
+    "argument",
+    "bar-chart",
+    "block-stack",
+    "box-plot",
+    "comparison",
+    "coordinate-plot",
+    "cycle",
+    "figure",
+    "flow",
+    "heatmap",
+    "histogram",
+    "layers",
+    "matrix",
+    "number-line",
+    "relationship",
+    "sample-set",
+    "sequence",
+    "t-account",
+    "timeline",
+    "token-links",
+    "transformation",
+    "tree",
+    "waterfall"
+   ],
+   "expectedDeep": [
+    "comparison",
+    "cycle",
+    "flow",
+    "layers",
+    "relationship",
+    "sequence",
+    "timeline",
+    "transformation",
+    "tree"
+   ]
+  },
+  {
+   "shape": "picture-only",
+   "depth": "brief",
+   "got": [
+    "argument",
+    "bar-chart",
+    "block-stack",
+    "box-plot",
+    "comparison",
+    "coordinate-plot",
+    "cycle",
+    "figure",
+    "flow",
+    "heatmap",
+    "histogram",
+    "layers",
+    "matrix",
+    "number-line",
+    "relationship",
+    "sample-set",
+    "sequence",
+    "t-account",
+    "timeline",
+    "token-links",
+    "transformation",
+    "tree",
+    "waterfall"
+   ],
+   "expectedDeep": [
+    "comparison",
+    "cycle",
+    "flow",
+    "layers",
+    "relationship",
+    "sequence",
+    "timeline",
+    "transformation",
+    "tree"
+   ]
+  },
+  {
+   "shape": "picture-only",
+   "depth": "balanced",
+   "got": [
+    "argument",
+    "bar-chart",
+    "block-stack",
+    "box-plot",
+    "comparison",
+    "coordinate-plot",
+    "cycle",
+    "figure",
+    "flow",
+    "heatmap",
+    "histogram",
+    "layers",
+    "matrix",
+    "number-line",
+    "relationship",
+    "sample-set",
+    "sequence",
+    "t-account",
+    "timeline",
+    "token-links",
+    "transformation",
+    "tree",
+    "waterfall"
+   ],
+   "expectedDeep": [
+    "comparison",
+    "cycle",
+    "flow",
+    "layers",
+    "relationship",
+    "sequence",
+    "timeline",
+    "transformation",
+    "tree"
+   ]
+  },
+  {
+   "shape": "picture-only",
+   "depth": "balanced",
+   "got": [
+    "argument",
+    "bar-chart",
+    "block-stack",
+    "box-plot",
+    "comparison",
+    "coordinate-plot",
+    "cycle",
+    "figure",
+    "flow",
+    "heatmap",
+    "histogram",
+    "layers",
+    "matrix",
+    "number-line",
+    "relationship",
+    "sample-set",
+    "sequence",
+    "t-account",
+    "timeline",
+    "token-links",
+    "transformation",
+    "tree",
+    "waterfall"
+   ],
+   "expectedDeep": [
+    "comparison",
+    "cycle",
+    "flow",
+    "layers",
+    "relationship",
+    "sequence",
+    "timeline",
+    "transformation",
+    "tree"
+   ]
+  }
+ ],
+ "gmNotSuperset": [],
+ "gmStrictSuperset": 72,
+ "gmEqual": 546,
+ "walkerFailed": [],
+ "partialEntries": [],
+ "repairFallbackDiffer": [],
+ "notAllEntriesWhenFull": [],
+ "onlyPart4Differs": 1236,
+ "otherDiffers": [],
+ "sizes": {
+  "one:flow": 1363,
+  "one:comparison": 820,
+  "one:timeline": 607,
+  "one:sequence": 692,
+  "one:matrix": 622,
+  "one:layers": 458,
+  "one:cycle": 578,
+  "one:figure": 912,
+  "one:tree": 863,
+  "one:relationship": 847,
+  "one:transformation": 936,
+  "one:argument": 536,
+  "one:number-line": 640,
+  "one:coordinate-plot": 1363,
+  "one:bar-chart": 756,
+  "one:t-account": 559,
+  "one:waterfall": 536,
+  "one:heatmap": 485,
+  "one:sample-set": 507,
+  "one:histogram": 474,
+  "one:box-plot": 488,
+  "one:block-stack": 487,
+  "one:token-links": 523,
+  "one:tensor": 404,
+  "pair:flow+tree": 1884,
+  "pair:bar-chart+coordinate-plot": 1363,
+  "pair:comparison+flow": 1772,
+  "pair:transformation+matrix": 1147,
+  "pair:tensor+block-stack": 487,
+  "pair:token-links+heatmap": 523,
+  "pair:timeline+cycle": 774,
+  "pair:heatmap+box-plot": 540,
+  "pair:figure+relationship": 1348,
+  "pair:sample-set+histogram": 507,
+  "pair:layers+sequence": 739,
+  "pair:argument+number-line": 536,
+  "pair:waterfall+t-account": 684,
+  "pair:tree+flow": 1884,
+  "pair:cycle+relationship": 1014,
+  "pair:comparison+transformation": 1092,
+  "picture-only": 7018,
+  "picture-only-physical-figure": 7018,
+  "picture+diagram:flow": 1363,
+  "picture+diagram:bar-chart": 756,
+  "picture+diagram:physical-tree": 863,
+  "two-diagrams:tree": 1884,
+  "two-pictures": 7018,
+  "no-plan": 7018,
+  "planner-failed": 7018
+ },
+ "plannerStubCalls": [
+  1,
+  1,
+  1,
+  1,
+  1,
+  1
+ ],
+ "byShape": {
+  "one:flow": {
+   "gmEqual": 18,
+   "fwEqual": 18,
+   "fwEqualDeep": 18
+  },
+  "one:comparison": {
+   "gmEqual": 12,
+   "fwEqual": 12,
+   "fwEqualDeep": 12
+  },
+  "one:timeline": {
+   "gmEqual": 12,
+   "fwEqual": 12,
+   "fwEqualDeep": 12
+  },
+  "one:sequence": {
+   "gmEqual": 12,
+   "fwEqual": 12,
+   "fwEqualDeep": 12
+  },
+  "one:matrix": {
+   "gmEqual": 12,
+   "fwEqual": 12,
+   "fwEqualDeep": 12
+  },
+  "one:layers": {
+   "gmEqual": 12,
+   "fwEqual": 12,
+   "fwEqualDeep": 12
+  },
+  "one:cycle": {
+   "gmEqual": 12,
+   "fwEqual": 12,
+   "fwEqualDeep": 12
+  },
+  "one:figure": {
+   "gmEqual": 12,
+   "fwEqual": 12,
+   "fwEqualDeep": 12
+  },
+  "one:tree": {
+   "gmEqual": 12,
+   "fwEqual": 12,
+   "fwEqualDeep": 12
+  },
+  "one:relationship": {
+   "gmEqual": 12,
+   "fwEqual": 12,
+   "fwEqualDeep": 12
+  },
+  "one:transformation": {
+   "gmEqual": 12,
+   "fwEqual": 12,
+   "fwEqualDeep": 12
+  },
+  "one:argument": {
+   "gmEqual": 12,
+   "fwEqual": 12,
+   "fwEqualDeep": 12
+  },
+  "one:number-line": {
+   "gmEqual": 12,
+   "fwEqual": 12,
+   "fwEqualDeep": 12
+  },
+  "one:coordinate-plot": {
+   "gmEqual": 12,
+   "fwEqual": 12,
+   "fwEqualDeep": 12
+  },
+  "one:bar-chart": {
+   "gmEqual": 18,
+   "fwEqual": 18,
+   "fwEqualDeep": 18
+  },
+  "one:t-account": {
+   "gmEqual": 12,
+   "fwEqual": 12,
+   "fwEqualDeep": 12
+  },
+  "one:waterfall": {
+   "gmEqual": 12,
+   "fwEqual": 12,
+   "fwEqualDeep": 12
+  },
+  "one:heatmap": {
+   "gmEqual": 12,
+   "fwEqual": 12,
+   "fwEqualDeep": 12
+  },
+  "one:sample-set": {
+   "gmEqual": 12,
+   "fwEqual": 12,
+   "fwEqualDeep": 12
+  },
+  "one:histogram": {
+   "gmEqual": 12,
+   "fwEqual": 12,
+   "fwEqualDeep": 12
+  },
+  "one:box-plot": {
+   "gmEqual": 12,
+   "fwEqual": 12,
+   "fwEqualDeep": 12
+  },
+  "one:block-stack": {
+   "gmEqual": 12,
+   "fwEqual": 12,
+   "fwEqualDeep": 12
+  },
+  "one:token-links": {
+   "gmEqual": 12,
+   "fwEqual": 12,
+   "fwEqualDeep": 12
+  },
+  "one:tensor": {
+   "gmEqual": 12,
+   "fwEqual": 12,
+   "fwEqualDeep": 12
+  },
+  "pair:flow+tree": {
+   "gmEqual": 18,
+   "fwEqual": 18,
+   "fwEqualDeep": 18
+  },
+  "pair:bar-chart+coordinate-plot": {
+   "gmEqual": 12,
+   "fwEqual": 12,
+   "fwEqualDeep": 12
+  },
+  "pair:comparison+flow": {
+   "gmEqual": 12,
+   "fwEqual": 12,
+   "fwEqualDeep": 12
+  },
+  "pair:transformation+matrix": {
+   "gmEqual": 12,
+   "fwEqual": 12,
+   "fwEqualDeep": 12
+  },
+  "pair:tensor+block-stack": {
+   "gmEqual": 12,
+   "fwEqual": 12,
+   "fwEqualDeep": 12
+  },
+  "pair:token-links+heatmap": {
+   "gmEqual": 12,
+   "fwEqual": 12,
+   "fwEqualDeep": 12
+  },
+  "pair:timeline+cycle": {
+   "gmEqual": 12,
+   "fwEqual": 12,
+   "fwEqualDeep": 12
+  },
+  "pair:heatmap+box-plot": {
+   "gmEqual": 12,
+   "fwEqual": 12,
+   "fwEqualDeep": 12
+  },
+  "pair:figure+relationship": {
+   "gmEqual": 12,
+   "fwEqual": 12,
+   "fwEqualDeep": 12
+  },
+  "pair:sample-set+histogram": {
+   "gmEqual": 12,
+   "fwEqual": 12,
+   "fwEqualDeep": 12
+  },
+  "pair:layers+sequence": {
+   "gmEqual": 12,
+   "fwEqual": 12,
+   "fwEqualDeep": 12
+  },
+  "pair:argument+number-line": {
+   "gmEqual": 12,
+   "fwEqual": 12,
+   "fwEqualDeep": 12
+  },
+  "pair:waterfall+t-account": {
+   "gmEqual": 12,
+   "fwEqual": 12,
+   "fwEqualDeep": 12
+  },
+  "pair:tree+flow": {
+   "gmEqual": 12,
+   "fwEqual": 12,
+   "fwEqualDeep": 12
+  },
+  "pair:cycle+relationship": {
+   "gmEqual": 12,
+   "fwEqual": 12,
+   "fwEqualDeep": 12
+  },
+  "pair:comparison+transformation": {
+   "gmEqual": 12,
+   "fwEqual": 12,
+   "fwEqualDeep": 12
+  },
+  "picture-only": {
+   "gmSuperset": 18,
+   "fwDiffers": 18,
+   "fwDiffersDeep": 18
+  },
+  "picture-only-physical-figure": {
+   "gmSuperset": 12,
+   "fwDiffers": 12,
+   "fwDiffersDeep": 12
+  },
+  "picture+diagram:flow": {
+   "gmEqual": 12,
+   "fwEqual": 12,
+   "fwEqualDeep": 12
+  },
+  "picture+diagram:bar-chart": {
+   "gmEqual": 12,
+   "fwEqual": 12,
+   "fwEqualDeep": 12
+  },
+  "picture+diagram:physical-tree": {
+   "gmEqual": 12,
+   "fwEqual": 12,
+   "fwEqualDeep": 12
+  },
+  "two-diagrams:tree": {
+   "gmEqual": 12,
+   "fwEqual": 12,
+   "fwEqualDeep": 12
+  },
+  "two-pictures": {
+   "gmSuperset": 12,
+   "fwDiffers": 12,
+   "fwDiffersDeep": 12
+  },
+  "no-plan": {
+   "gmSuperset": 18,
+   "fwDiffers": 18,
+   "fwDiffersDeep": 18
+  },
+  "planner-failed": {
+   "gmSuperset": 12,
+   "fwDiffers": 12,
+   "fwDiffersDeep": 12
+  }
+ },
+ "toolRoute": {
+  "checked": 147,
+  "everyEntry": 147,
+  "schemaKinds": [
+   34
+  ],
+  "notFull": []
+ },
+ "prefixCount": 2,
+ "chainShortCount": 0,
+ "fwMismatchCount": 72,
+ "fwMismatchDeepCount": 72,
+ "gmNotSupersetCount": 0,
+ "walkerFailedCount": 0,
+ "partialEntriesCount": 0,
+ "repairFallbackDifferCount": 0,
+ "notAllEntriesWhenFullCount": 0,
+ "otherDiffersCount": 0
+}

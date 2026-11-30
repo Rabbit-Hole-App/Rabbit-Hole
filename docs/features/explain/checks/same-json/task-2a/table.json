@@ -1,0 +1,502 @@
+{
+ "topk": [
+  {
+   "label": "top-k, no plan",
+   "kindsPlanned": null,
+   "part4Before": 7018,
+   "part4After": 7018,
+   "systemBefore": 18219,
+   "systemAfter": 18219
+  },
+  {
+   "label": "top-k, plan bar-chart (the planner's kind)",
+   "kindsPlanned": [
+    "bar-chart"
+   ],
+   "part4Before": 7018,
+   "part4After": 756,
+   "systemBefore": 16278,
+   "systemAfter": 10016
+  }
+ ],
+ "alone": [
+  {
+   "label": "flow",
+   "kindsPlanned": [
+    "flow"
+   ],
+   "part4Before": 7018,
+   "part4After": 1363,
+   "systemBefore": 15844,
+   "systemAfter": 10189
+  },
+  {
+   "label": "comparison",
+   "kindsPlanned": [
+    "comparison"
+   ],
+   "part4Before": 7018,
+   "part4After": 820,
+   "systemBefore": 15737,
+   "systemAfter": 9539
+  },
+  {
+   "label": "timeline",
+   "kindsPlanned": [
+    "timeline"
+   ],
+   "part4Before": 7018,
+   "part4After": 607,
+   "systemBefore": 15704,
+   "systemAfter": 9293
+  },
+  {
+   "label": "sequence",
+   "kindsPlanned": [
+    "sequence"
+   ],
+   "part4Before": 7018,
+   "part4After": 692,
+   "systemBefore": 15843,
+   "systemAfter": 9517
+  },
+  {
+   "label": "matrix",
+   "kindsPlanned": [
+    "matrix"
+   ],
+   "part4Before": 7018,
+   "part4After": 622,
+   "systemBefore": 15729,
+   "systemAfter": 9333
+  },
+  {
+   "label": "layers",
+   "kindsPlanned": [
+    "layers"
+   ],
+   "part4Before": 7018,
+   "part4After": 458,
+   "systemBefore": 15682,
+   "systemAfter": 9122
+  },
+  {
+   "label": "cycle",
+   "kindsPlanned": [
+    "cycle"
+   ],
+   "part4Before": 7018,
+   "part4After": 578,
+   "systemBefore": 15658,
+   "systemAfter": 9218
+  },
+  {
+   "label": "figure",
+   "kindsPlanned": [
+    "figure"
+   ],
+   "part4Before": 7018,
+   "part4After": 912,
+   "systemBefore": 15711,
+   "systemAfter": 9605
+  },
+  {
+   "label": "tree",
+   "kindsPlanned": [
+    "tree"
+   ],
+   "part4Before": 7018,
+   "part4After": 863,
+   "systemBefore": 15740,
+   "systemAfter": 9585
+  },
+  {
+   "label": "relationship",
+   "kindsPlanned": [
+    "relationship"
+   ],
+   "part4Before": 7018,
+   "part4After": 847,
+   "systemBefore": 15795,
+   "systemAfter": 9624
+  },
+  {
+   "label": "transformation",
+   "kindsPlanned": [
+    "transformation"
+   ],
+   "part4Before": 7018,
+   "part4After": 936,
+   "systemBefore": 15885,
+   "systemAfter": 9803
+  },
+  {
+   "label": "argument",
+   "kindsPlanned": [
+    "argument"
+   ],
+   "part4Before": 7018,
+   "part4After": 536,
+   "systemBefore": 15796,
+   "systemAfter": 9314
+  },
+  {
+   "label": "number-line",
+   "kindsPlanned": [
+    "number-line"
+   ],
+   "part4Before": 7018,
+   "part4After": 640,
+   "systemBefore": 15768,
+   "systemAfter": 9390
+  },
+  {
+   "label": "coordinate-plot",
+   "kindsPlanned": [
+    "coordinate-plot"
+   ],
+   "part4Before": 7018,
+   "part4After": 1562,
+   "systemBefore": 15920,
+   "systemAfter": 10464
+  },
+  {
+   "label": "bar-chart",
+   "kindsPlanned": [
+    "bar-chart"
+   ],
+   "part4Before": 7018,
+   "part4After": 756,
+   "systemBefore": 15693,
+   "systemAfter": 9431
+  },
+  {
+   "label": "t-account",
+   "kindsPlanned": [
+    "t-account"
+   ],
+   "part4Before": 7018,
+   "part4After": 559,
+   "systemBefore": 15725,
+   "systemAfter": 9266
+  },
+  {
+   "label": "waterfall",
+   "kindsPlanned": [
+    "waterfall"
+   ],
+   "part4Before": 7018,
+   "part4After": 536,
+   "systemBefore": 15714,
+   "systemAfter": 9232
+  },
+  {
+   "label": "heatmap",
+   "kindsPlanned": [
+    "heatmap"
+   ],
+   "part4Before": 7018,
+   "part4After": 485,
+   "systemBefore": 15746,
+   "systemAfter": 9213
+  },
+  {
+   "label": "sample-set",
+   "kindsPlanned": [
+    "sample-set"
+   ],
+   "part4Before": 7018,
+   "part4After": 507,
+   "systemBefore": 15787,
+   "systemAfter": 9276
+  },
+  {
+   "label": "histogram",
+   "kindsPlanned": [
+    "histogram"
+   ],
+   "part4Before": 7018,
+   "part4After": 474,
+   "systemBefore": 15723,
+   "systemAfter": 9179
+  },
+  {
+   "label": "box-plot",
+   "kindsPlanned": [
+    "box-plot"
+   ],
+   "part4Before": 7018,
+   "part4After": 488,
+   "systemBefore": 15748,
+   "systemAfter": 9218
+  },
+  {
+   "label": "block-stack",
+   "kindsPlanned": [
+    "block-stack"
+   ],
+   "part4Before": 7018,
+   "part4After": 487,
+   "systemBefore": 15783,
+   "systemAfter": 9252
+  },
+  {
+   "label": "token-links",
+   "kindsPlanned": [
+    "token-links"
+   ],
+   "part4Before": 7018,
+   "part4After": 523,
+   "systemBefore": 15731,
+   "systemAfter": 9236
+  },
+  {
+   "label": "tensor",
+   "kindsPlanned": [
+    "tensor"
+   ],
+   "part4Before": 7018,
+   "part4After": 404,
+   "systemBefore": 15703,
+   "systemAfter": 9089
+  }
+ ],
+ "pairs": [
+  {
+   "label": "flow or tree",
+   "kindsPlanned": [
+    "flow",
+    "tree"
+   ],
+   "part4Before": 7018,
+   "part4After": 1884,
+   "systemBefore": 15908,
+   "systemAfter": 10774
+  },
+  {
+   "label": "bar-chart or coordinate-plot",
+   "kindsPlanned": [
+    "bar-chart",
+    "coordinate-plot"
+   ],
+   "part4Before": 7018,
+   "part4After": 2042,
+   "systemBefore": 15768,
+   "systemAfter": 10792
+  },
+  {
+   "label": "cycle or relationship",
+   "kindsPlanned": [
+    "cycle",
+    "relationship"
+   ],
+   "part4Before": 7018,
+   "part4After": 1014,
+   "systemBefore": 15730,
+   "systemAfter": 9726
+  },
+  {
+   "label": "timeline or matrix",
+   "kindsPlanned": [
+    "timeline",
+    "matrix"
+   ],
+   "part4Before": 7018,
+   "part4After": 683,
+   "systemBefore": 15770,
+   "systemAfter": 9435
+  },
+  {
+   "label": "comparison or transformation",
+   "kindsPlanned": [
+    "comparison",
+    "transformation"
+   ],
+   "part4Before": 7018,
+   "part4After": 1092,
+   "systemBefore": 15811,
+   "systemAfter": 9885
+  },
+  {
+   "label": "histogram or box-plot",
+   "kindsPlanned": [
+    "histogram",
+    "box-plot"
+   ],
+   "part4Before": 7018,
+   "part4After": 529,
+   "systemBefore": 15791,
+   "systemAfter": 9302
+  },
+  {
+   "label": "sequence or flow",
+   "kindsPlanned": [
+    "sequence",
+    "flow"
+   ],
+   "part4Before": 7018,
+   "part4After": 1644,
+   "systemBefore": 15907,
+   "systemAfter": 10533
+  },
+  {
+   "label": "figure or layers",
+   "kindsPlanned": [
+    "figure",
+    "layers"
+   ],
+   "part4Before": 7018,
+   "part4After": 959,
+   "systemBefore": 15777,
+   "systemAfter": 9718
+  },
+  {
+   "label": "argument or comparison",
+   "kindsPlanned": [
+    "argument",
+    "comparison"
+   ],
+   "part4Before": 7018,
+   "part4After": 945,
+   "systemBefore": 15866,
+   "systemAfter": 9793
+  },
+  {
+   "label": "tree or flow",
+   "kindsPlanned": [
+    "tree",
+    "flow"
+   ],
+   "part4Before": 7018,
+   "part4After": 1884,
+   "systemBefore": 15804,
+   "systemAfter": 10670
+  }
+ ],
+ "files": [
+  {
+   "name": "explanation-kind-argument.md",
+   "bytes": 158
+  },
+  {
+   "name": "explanation-kind-bar-chart.md",
+   "bytes": 416
+  },
+  {
+   "name": "explanation-kind-block-stack.md",
+   "bytes": 120
+  },
+  {
+   "name": "explanation-kind-box-plot.md",
+   "bytes": 88
+  },
+  {
+   "name": "explanation-kind-comparison.md",
+   "bytes": 189
+  },
+  {
+   "name": "explanation-kind-coordinate-plot.md",
+   "bytes": 1390
+  },
+  {
+   "name": "explanation-kind-cycle.md",
+   "bytes": 200
+  },
+  {
+   "name": "explanation-kind-figure.md",
+   "bytes": 534
+  },
+  {
+   "name": "explanation-kind-flow.md",
+   "bytes": 1073
+  },
+  {
+   "name": "explanation-kind-heatmap.md",
+   "bytes": 85
+  },
+  {
+   "name": "explanation-kind-histogram.md",
+   "bytes": 74
+  },
+  {
+   "name": "explanation-kind-layers.md",
+   "bytes": 80
+  },
+  {
+   "name": "explanation-kind-matrix.md",
+   "bytes": 109
+  },
+  {
+   "name": "explanation-kind-number-line.md",
+   "bytes": 262
+  },
+  {
+   "name": "explanation-kind-relationship.md",
+   "bytes": 507
+  },
+  {
+   "name": "explanation-kind-sample-set.md",
+   "bytes": 107
+  },
+  {
+   "name": "explanation-kind-sequence.md",
+   "bytes": 314
+  },
+  {
+   "name": "explanation-kind-t-account.md",
+   "bytes": 181
+  },
+  {
+   "name": "explanation-kind-timeline.md",
+   "bytes": 94
+  },
+  {
+   "name": "explanation-kind-token-links.md",
+   "bytes": 159
+  },
+  {
+   "name": "explanation-kind-transformation.md",
+   "bytes": 305
+  },
+  {
+   "name": "explanation-kind-tree.md",
+   "bytes": 620
+  },
+  {
+   "name": "explanation-kind-waterfall.md",
+   "bytes": 158
+  },
+  {
+   "name": "explanation-kinds-shared.md",
+   "bytes": 1348
+  }
+ ],
+ "fileTextChars": {
+  "explanation-kind-argument.md": 157,
+  "explanation-kind-bar-chart.md": 415,
+  "explanation-kind-block-stack.md": 119,
+  "explanation-kind-box-plot.md": 87,
+  "explanation-kind-comparison.md": 188,
+  "explanation-kind-coordinate-plot.md": 1389,
+  "explanation-kind-cycle.md": 199,
+  "explanation-kind-figure.md": 533,
+  "explanation-kind-flow.md": 1064,
+  "explanation-kind-heatmap.md": 84,
+  "explanation-kind-histogram.md": 73,
+  "explanation-kind-layers.md": 79,
+  "explanation-kind-matrix.md": 108,
+  "explanation-kind-number-line.md": 261,
+  "explanation-kind-relationship.md": 506,
+  "explanation-kind-sample-set.md": 106,
+  "explanation-kind-sequence.md": 313,
+  "explanation-kind-t-account.md": 180,
+  "explanation-kind-timeline.md": 93,
+  "explanation-kind-token-links.md": 155,
+  "explanation-kind-transformation.md": 304,
+  "explanation-kind-tree.md": 619,
+  "explanation-kind-waterfall.md": 157,
+  "explanation-kinds-shared.md": 1314
+ },
+ "sharedSentChars": 404,
+ "noPlanChars": 7018
+}
