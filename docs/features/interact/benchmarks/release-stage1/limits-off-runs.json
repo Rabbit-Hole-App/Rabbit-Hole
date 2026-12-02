@@ -1,0 +1,166 @@
+{
+  "what": "\"how does a decision tree works?\" at Deep on 8879 with INTERACT_BLUEPRINT_LIMITS=off (server) and VITE_INTERACT_BLUEPRINT_LIMITS=off (browser build); run 1 on f4552a31f, runs 2 and 3 on dbb1e5dd9",
+  "rows": [
+    {
+      "run": 1,
+      "canvas": "http://127.0.0.1:8879/apps/canvas-44cd471b",
+      "jobId": "ej_a47d5a9b4abf4ff29241c3d59afe2ab6",
+      "stage": "failed",
+      "stopReason": "template_error",
+      "learnerMessage": "The scene design could not be completed. Try again or edit the request.",
+      "limits": "off",
+      "seed": 1328662316,
+      "dice": [
+        "split_x",
+        "split_y"
+      ],
+      "of": [
+        "split_x",
+        "split_y",
+        "tree_depth"
+      ],
+      "planCalls": 1,
+      "designAnswers": {
+        "first": {
+          "ok": true,
+          "failed": 0,
+          "problems": [],
+          "check9WouldSay": []
+        },
+        "corrected": null
+      },
+      "designSeconds": 134.997,
+      "designUsd": 0.24510500000000002,
+      "build": {
+        "seconds": 77.695,
+        "usd": 0.142136,
+        "repair": "none",
+        "problems": [],
+        "firstBytes": 16873,
+        "finalBytes": 16873
+      },
+      "totalSeconds": 213.1,
+      "frame": {
+        "width": 640,
+        "height": 476.8
+      },
+      "formulaFit": 2,
+      "textGrow": 38.4,
+      "layout": "equal-split",
+      "arrangement": "columns",
+      "values": {
+        "design": 4,
+        "buildSchema": 4,
+        "drawn": 4
+      },
+      "lines": {
+        "design": 2,
+        "buildSchema": 2,
+        "drawn": 2
+      },
+      "jobFindings": [
+        {
+          "round": 0,
+          "stage": "authoring",
+          "problems": [
+            "main: source: the source is over 16384 bytes"
+          ]
+        }
+      ],
+      "note": "Build accepted the 16,873-byte Program (limits off); the seal refused it at 16,384 because it looked for the job flow, which the build job does not carry. Fixed in dbb1e5dd9 (blueprintProgramBytes by the plan template); 8879 rebuilt before runs 2 and 3."
+    },
+    {
+      "run": 2,
+      "canvas": "http://127.0.0.1:8879/apps/canvas-0e8c13ab",
+      "jobId": "ej_249e3985707945439cca628209c798ec",
+      "stage": "failed",
+      "stopReason": "design_invalid",
+      "learnerMessage": "The scene design could not be completed. Try again or edit the request.",
+      "limits": "off",
+      "seed": 174497009,
+      "dice": [
+        "split_x",
+        "overlap"
+      ],
+      "of": [
+        "split_x",
+        "max_depth",
+        "overlap"
+      ],
+      "planCalls": 1,
+      "designAnswers": {
+        "first": {
+          "ok": false,
+          "failed": 1,
+          "problems": [
+            "check 1 : The answer was not usable: The model reply was cut off at its output limit."
+          ],
+          "check9WouldSay": []
+        },
+        "corrected": null
+      },
+      "designSeconds": 239.305,
+      "designUsd": 0.398124,
+      "build": null,
+      "totalSeconds": 239.9,
+      "frame": null,
+      "formulaFit": null,
+      "textGrow": null,
+      "layout": null,
+      "arrangement": null,
+      "values": null,
+      "lines": null
+    },
+    {
+      "run": 3,
+      "canvas": "http://127.0.0.1:8879/apps/canvas-49332fe2",
+      "jobId": "ej_d91206f81aef4e619134e71b374e103e",
+      "stage": "failed",
+      "stopReason": "design_invalid",
+      "learnerMessage": "The scene design could not be completed. Try again or edit the request.",
+      "limits": "off",
+      "seed": 1702569648,
+      "dice": [
+        "threshold",
+        "max_depth",
+        "separation"
+      ],
+      "of": [
+        "threshold",
+        "max_depth",
+        "separation"
+      ],
+      "planCalls": 1,
+      "designAnswers": {
+        "first": {
+          "ok": false,
+          "failed": 1,
+          "problems": [
+            "check 1 : The answer was not usable: The model reply was cut off at its output limit."
+          ],
+          "check9WouldSay": []
+        },
+        "corrected": {
+          "ok": false,
+          "failed": 1,
+          "problems": [
+            "check 1 math.code: `math.code` is 4031 characters; at most 3000.",
+            "check 1 math.outputs: `math.outputs` has 29 entries; at most 24."
+          ],
+          "check9WouldSay": []
+        }
+      },
+      "designSeconds": 260.925,
+      "designUsd": 0.49519,
+      "build": null,
+      "totalSeconds": 261.6,
+      "frame": null,
+      "formulaFit": null,
+      "textGrow": null,
+      "layout": null,
+      "arrangement": null,
+      "values": null,
+      "lines": null
+    }
+  ]
+}
