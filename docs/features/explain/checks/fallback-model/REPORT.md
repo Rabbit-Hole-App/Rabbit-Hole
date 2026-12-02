@@ -56,6 +56,17 @@ The launcher's dry run is offline (`fallback-14d-dryrun.sh` and `.out`). `npx` i
 
 While Fireworks answers NOT_FOUND, "moved and delivered" can only be 0 by construction: the fallback runs only after Gemini failed, and nothing follows Fireworks.
 
+## 5. The production count: the owner's run
+
+The owner ran `C:sspecelease-queueallback-14d.cmd` on 2 Dec at 02:44 PM PT. Its result, as the owner gave it, unedited:
+
+```
+window 2026-11-18 22:44:53 to 2026-12-02 22:44:53 UTC; explain_asks 0, moved_to_second_provider 0, moved_and_delivered 0, fireworks_step_answered 0; sections 3 and 4 no rows; RESULT OK
+```
+
+- Owner, 2 Dec: nobody has used /explain in production so far. No card was lost to the unreachable fallback.
+- The count's filter leaves out Ctrl+K explains, which the ledger records as feature `inline_generate` (`learn-usage.js` ROUTES, `:54`).
+
 ## Not checked
 
 - No candidate was called or measured; only the key's model list was read. Whether any of the 38 other Fireworks ids accepts `reasoning_effort` or the Gemini-shaped schema is not known.
