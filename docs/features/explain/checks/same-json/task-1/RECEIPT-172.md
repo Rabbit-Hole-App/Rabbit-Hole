@@ -68,3 +68,22 @@ Files: `release-172-logs/fast-e2e-46961812711-failing-checks.txt`, `fast-e2e-469
 - The production smoke is the release run's own ("smoke passed"), not repeated here. Only the two status codes were seen.
 - The Fireworks fallback model still answers NOT_FOUND (checks/fallback-model/REPORT.md); the candidates are measured in checks/fallback-model/CANDIDATES.md.
 - The recovery branch recovery/same-json-text-172 (7a921a4e4, main's previous tree) was not used and is kept.
+
+## Addendum (2026-12-02): the same CI on main (the reviewer's Task C)
+
+**The 27 fast-e2e failures are on main too, without release 172's branch. They are not M2's.**
+
+How it was run. The order asked for a workflow dispatch on main. Two things ruled that out:
+- A dispatch on `main` selects 0 checks: `scripts/ci/affected.mjs` diffs the ref against its merge-base with main, which is main itself.
+- The workflow's one input, `readiness=1`, runs every check three times, about three times the cost.
+
+So the branch `ci/e2e-on-main-95e62082a` (**7695fd83f**) was pushed instead: main 95e62082a plus one new inert file, `.github/e2e-probe-95e62082a.md`. `.github/**` is a broad path in check-map.json, so every Linux check is selected once. The branch must never be merged.
+
+| run | workflow | conclusion | compared with the branch push of 95e62082a |
+|---|---|---|---|
+| **46989699027** | fast-e2e (02:55 to 03:16 PM PT) | **failure**: plan success; parts 2, 4, 6 failure; parts 1, 3, 5 cancelled; verdict failure | **the same 27 failing checks** (the `diff` of the two lists is empty) and the same 25 passing checks |
+| 46989699001 | verify | **failure** (Evidence step: unit exit 1) | **the same five failing tests**, those of `rabbit-hole-prod-config.test.js` (`diff` empty) |
+
+**Not compared.** In both runs parts 1, 3 and 5 were cancelled about 20 minutes after they started, the job's limit (`timeout-minutes: 20`), so their checks are compared in neither. Runner time is about 6 parts x 20 minutes, as for 46961812711. No fix was attempted, as ordered.
+
+File: `release-172-logs/fast-e2e-46989699027-failing-checks.txt` (pushed alone in 7843db61b, whose message names this addendum: the script that wrote the addendum failed on a quoting error, and this text followed in the next commit).
