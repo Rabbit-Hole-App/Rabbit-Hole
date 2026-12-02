@@ -5,6 +5,7 @@ import { STEPPER_PLANS } from './interact-stepper-plans.js';
 import { BLUEPRINT_CARDS } from './interact-blueprint-cards.js';
 import { FIGURES_CAPABILITY } from './explain-program/stamps.js';
 import { pickLayout } from './interact-layout.js';
+import { placeFromBuild } from './interact-blueprint-build.js';
 
 const lit = value => ({ op: 'literal', value });
 const entityRef = id => ({ scope: 'main', kind: 'entity', id });
@@ -21,6 +22,7 @@ const answersFor = layoutId => {
 const figurePartsOf = buildSchema => { const picture = [buildSchema.pictures.panel, buildSchema.pictures.main].find(entry => entry?.type === 'kind'); return picture?.parts ? { ...picture.parts } : undefined; };
 
 export function planFromBlueprint(blueprint, buildSchema, depth) {
+  const sceneFrame = placeFromBuild(blueprint, buildSchema).frame; // 640 x 400, or larger when the card grew to fit its formula (owner, 2026-12-02)
   const things = blueprint.things, panel = blueprint.pictures.panel, entities = [...things.map(thing => ({ id: thing.id, label: thing.label, purpose: `${thing.label}: the parts, the graph line and the values drawn in its colour.` })), ...(panel ? [{ id: GRAPH, label: panel.title, purpose: `${panel.title}: ${panel.series.map(series => series.label).join(', ')} against ${panel.x.label}.` }] : []), { id: VALUES, label: 'Values', purpose: `${blueprint.values.map(value => value.label).join(', ')}.` }];
   const affects = entities.map(entity => entityRef(entity.id)), quantityOf = id => blueprint.quantities.find(quantity => quantity.id === id);
   const plan = structuredClone(STEPPER_PLANS['stepper-merge-sort-brief']);
@@ -47,7 +49,7 @@ export function planFromBlueprint(blueprint, buildSchema, depth) {
   });
   Object.assign(plan.scene, {
     layout: { ...answersFor(buildSchema.layout), ...(figurePartsOf(buildSchema) ? { figureParts: figurePartsOf(buildSchema) } : {}) },
-    description: `Family stepper-states. ${blueprint.pictures.main.parts.length} parts drawn from the math function${panel ? `, a graph of ${panel.series.length} ${panel.series.length === 1 ? 'line' : 'lines'} drawn by the plot renderer` : ''}, ${blueprint.values.length} values, ${blueprint.relationship.formula ? 'a formula and ' : ''}the explanation.\nA 640 x 400 px scene with a ${time.duration} ${time.unit} timeline and ${blueprint.inputs.length} ${blueprint.inputs.length === 1 ? 'control' : 'controls'}.`,
+    description: `Family stepper-states. ${blueprint.pictures.main.parts.length} parts drawn from the math function${panel ? `, a graph of ${panel.series.length} ${panel.series.length === 1 ? 'line' : 'lines'} drawn by the plot renderer` : ''}, ${blueprint.values.length} values, ${blueprint.relationship.formula ? 'a formula and ' : ''}the explanation.\nA ${sceneFrame.width} x ${sceneFrame.height} px scene with a ${time.duration} ${time.unit} timeline and ${blueprint.inputs.length} ${blueprint.inputs.length === 1 ? 'control' : 'controls'}.`,
     template: 'stepper-blueprint', words: {}, slots: {}, readoutIds: [], data: { blueprint, buildSchema }, entities,
     quantities: blueprint.inputs.map(input => ({ id: input.id, label: quantityOf(input.id)?.label ?? input.label, unit: input.type === 'number' ? input.unit : '', meaning: quantityOf(input.id)?.meaning ?? input.label, reference: referenceOf(input), formula: input.id })),
     observations: [{ id: 'observation', text: blueprint.relationship.statement, quantityIds: [], readoutIds: [] }],

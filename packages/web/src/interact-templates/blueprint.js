@@ -37,7 +37,9 @@ const NO_FORMULA = 'x'; // a card without a formula still reserves the formula's
 export function place(data) {
   const B = data.blueprint, M = data.measured, panel = B.pictures.panel, id = pickLayout(B.layout, { hasPanel: panel !== null }), roles = rolesOf(B);
   const values = B.values.map((_, k) => ({ text: M.valueTexts[k] })), variants = M.variants.map(explanation => ({ values, explanation }));
-  const arrangement = arrangeText(id, { variants, formula: B.relationship.formula ?? NO_FORMULA, pictureMins: { stage: STAGE_MIN_HEIGHT, ...(panel ? { panel: M.plot.geometry.min.height } : {}) } }, DRAWN_TEXT_SIZES);
+  // owner, 2026-12-02: a formula never fails a card because of how wide it draws; the Program writer fits the card to it (interact-blueprint-build.js placeFromBuild). Check 9 places the rest with the
+  // stand-in, so the formula's width is never its problem; arrangeText itself (pendulum.js and attention.js call it too) is unchanged.
+  const arrangement = arrangeText(id, { variants, formula: NO_FORMULA, pictureMins: { stage: STAGE_MIN_HEIGHT, ...(panel ? { panel: M.plot.geometry.min.height } : {}) } }, DRAWN_TEXT_SIZES);
   const stage = arrangement.pictures.stage, box = arrangement.pictures.panel;
   if (stage[3] < STAGE_MIN_HEIGHT) throw new LayoutError('figure_too_big', `the parts picture needs at least ${STAGE_MIN_HEIGHT} px; its box is ${stage[3]} px tall`, ['pictures', 'main']);
   if (panel && (M.plot.geometry.min.width > box[2] || M.plot.geometry.min.height > box[3])) throw new LayoutError('figure_too_big', `the graph needs at least ${M.plot.geometry.min.width} x ${M.plot.geometry.min.height} px; its box is ${box[2]} x ${box[3]} px`, ['pictures', 'panel']);

@@ -62,7 +62,8 @@ test('check 4: a dot that makes exactly one full loop during the run passes; a c
   const looped = await checkBlueprint(loop);
   assert.equal(codes(looped).includes('moves'), false, JSON.stringify(looped.problems));
   const still = await checkBlueprint(codeEdit(copy('pendulum'), 'Math.cos(2 * Math.PI * t / period)', '1'));
-  assert.deepEqual(still.problems.map(problem => problem.code), ['moves']);
+  // checks 4 to 9 report together (owner, 2026-12-02): nothing moves (check 4), and the two angle lines of the graph are flat too (check 7)
+  assert.deepEqual([still.failed, still.problems.map(problem => [problem.check, problem.code])], [4, [[4, 'moves'], [7, 'graph'], [7, 'graph']]]);
   assert.match(still.problems[0].message, /No part moves during the run/);
 });
 

@@ -273,14 +273,15 @@ export async function checkBlueprint(value, { seeded = null, light = false, lega
   const sampled = await sample(blueprint);
   if (sampled.problems.length) return done(3, sampled.problems);
   if (light) { const lightClaims = await checkClaims(blueprint, sampled); return lightClaims.length ? done(8, lightClaims) : { ok: true, failed: 0, problems: [], notes, measured: null, blueprint }; }
-  const parts = checkParts(blueprint, sampled);
-  if (parts.length) return done(parts[0].code === 'moves' ? 4 : parts[0].code === 'inputs_matter' ? 5 : 6, parts);
-  const graph = await sampleGraph(blueprint, sampled), graphProblems = checkGraph(blueprint, graph);
-  if (graphProblems.length) return done(7, graphProblems);
-  const claims = await checkClaims(blueprint, sampled);
-  if (claims.length) return done(8, claims);
-  const layout = checkLayout(blueprint, sampled, graph);
-  if (layout.problems.length) return done(9, layout.problems, layout.measured);
+  // owner, 2026-12-02: once checks 1 to 3 pass, checks 4 to 9 all run and every problem comes back with its own check number, so the one Design correction hears them all (job ej_dd10ac4216bf47c289a7326c3d8a0f88:
+  // the correction fixed check 8, then check 9 failed with no correction left). `failed` is the lowest failing check. A check that needs what another failed to produce is skipped: the layout (9) needs a graph check 7 passed.
+  const CHECK_OF = { moves: 4, inputs_matter: 5, parts_drawable: 6 };
+  const parts = checkParts(blueprint, sampled).map(problem => ({ ...problem, check: CHECK_OF[problem.code] ?? 6 }));
+  const graph = await sampleGraph(blueprint, sampled), graphProblems = checkGraph(blueprint, graph).map(problem => ({ ...problem, check: 7 }));
+  const claims = (await checkClaims(blueprint, sampled)).map(problem => ({ ...problem, check: 8 }));
+  const layout = graphProblems.length && graph.plot ? null : checkLayout(blueprint, sampled, graph);
+  const all = [...parts, ...graphProblems, ...claims, ...(layout?.problems ?? []).map(problem => ({ ...problem, check: 9 }))];
+  if (all.length) { const failed = Math.min(...all.map(problem => problem.check)); return { ok: false, failed, problems: all.slice(0, MAX_PROBLEMS), notes, measured: layout?.measured ?? null }; }
   const turns = {};
   if (graph.plot) graph.plot.series.forEach((series, k) => { turns[series.value] = Math.max(...graph.curves.map(entry => turnsOf(entry.ys[k]))); });
   return { ok: true, failed: 0, problems: [], notes, measured: { ...layout.measured, facts: { turns } }, blueprint };

@@ -138,10 +138,64 @@ import CONFIG from './interact-card.config.json' with { type: 'json' };
 import { VALUE_DOT, valueBoxes } from './interact-layout.js';
 import { textWidthPx } from './interact-description-fit.js';
 import { renderTutorDiagram } from './tutor-diagrams/TutorDiagram.js';
+import { textBoxes } from './explain-program/frame-overlap.js';
 
 const r2 = value => Math.round(value * 100) / 100;
 const FRAME = [0, 0, CONFIG.scene.width, CONFIG.scene.height];
 const labelWidth = text => Math.ceil(Math.max(String(text).length * CONFIG.text.bodySize * 0.6, textWidthPx(String(text), CONFIG.text.bodySize))) + 2;
+
+// ---- the card fits the formula (owner, 2026-12-02: a formula never fails a card because of how wide it draws) ------------------------------------------------------------------------------
+// The width a formula draws, by the frame rule's own measure (frame-overlap.js textBoxes, the estimate checkBuilt's frame rules use), not textWidth: textWidth reads the TeX source as plain text
+// (the scaled dot-product attention formula is 209 px by textWidth and about 412 px by the frame rule).
+export const formulaWidth = tex => { const [entry] = textBoxes({ objects: [{ kind: 'text', id: 'formula', x: 0, y: 0, runs: [{ kind: 'math', tex }], align: 'start' }], bodySize: CONFIG.text.bodySize }); return entry.box.xMax - entry.box.xMin; };
+const MAX_FRAME_WIDTH = 1120; // the largest scene card the contract's review captures (explain-program/contract.js viewportPixels, 1120 x 860)
+// Two lines for a formula wider than the card's full row: split at a top-level separator (outside braces, parentheses, brackets and \left ... \right): ",\quad", then "\quad", then ";", then ",", otherwise before the last "=".
+// Among several of the first kind found, the one whose wider line is the narrower. -> [first, second] (trimmed, the separator kept at the end of the first line except \quad) or null when there is none.
+export function splitFormula(tex, width = formulaWidth) {
+  const found = { commaQuad: [], quad: [], semicolon: [], comma: [], equals: [] };
+  let depth = 0;
+  for (let i = 0; i < tex.length; i++) {
+    const ch = tex[i];
+    if (ch === '\\') {
+      const word = /^[a-zA-Z]+/.exec(tex.slice(i + 1))?.[0];
+      if (!word) { i++; continue; } // a control symbol (\{ \} \, \; and the like) is not a separator and not a brace
+      if (depth === 0 && (word === 'quad' || word === 'qquad')) found.quad.push([i, i + 1 + word.length]);
+      if (word === 'left' || word === 'right') { depth += word === 'left' ? 1 : -1; if ('()[]|./<>'.includes(tex[i + 1 + word.length] ?? '')) i++; } // its delimiter is not counted again
+      i += word.length;
+      continue;
+    }
+    // plain parentheses and brackets nest too: a comma inside (Q,K,V) is not a place to break a line
+    if ('{(['.includes(ch)) depth++;
+    else if ('})]'.includes(ch)) depth--;
+    else if (depth !== 0) continue;
+    else if (ch === ';') found.semicolon.push([i + 1, i + 1]);
+    else if (ch === ',') { const quad = /^\s*\\q?quad(?![a-zA-Z])/.exec(tex.slice(i + 1)); if (quad) found.commaQuad.push([i + 1, i + 1 + quad[0].length]); else found.comma.push([i + 1, i + 1]); }
+    else if (ch === '=') found.equals.push([i, i]);
+  }
+  found.equals = found.equals.slice(-1);
+  for (const kind of ['commaQuad', 'quad', 'semicolon', 'comma', 'equals']) {
+    const splits = found[kind].map(([end, start]) => [tex.slice(0, end).trim(), tex.slice(start).trim()]).filter(([a, b]) => a && b);
+    if (splits.length) return splits.reduce((best, pair) => (Math.max(...pair.map(width)) < Math.max(...best.map(width)) ? pair : best));
+  }
+  return null;
+}
+// Where the formula goes and how big the frame is, working down until a step fits: 1. its own box (nothing changes); 2. its own full-width row at the bottom, centred, the frame one grid row taller;
+// 3. two lines (splitFormula), two rows taller; 4. a line still wider than the full row (or one that cannot be split) widens the frame to that line plus the margins. There is no error path.
+// -> { step, frame: { width, height }, formula (the placement of the first line), formula2?, lines? (the two lines, when split) }
+export function fitFormula(formula, layoutId, arrangement, inBox) {
+  const scene = CONFIG.scene, grid = scene.grid, frame = { width: scene.width, height: scene.height };
+  if (formula === null || formula === undefined) return { step: 1, frame, formula: inBox };
+  const columns = CONFIG.boxes.columns, room = arrangement === 'rows' ? CONFIG.layouts[layoutId].formula[2] : columns.textBox[1] - 2 * CONFIG.boxes.textClear;
+  const one = formulaWidth(formula);
+  if (one <= room) return { step: 1, frame, formula: inBox };
+  const margin = scene.padding + grid.inset, fullRoom = scene.width - 2 * margin, rowHeight = grid.rowHeight;
+  const rowAt = (k, width) => ({ at: [r2(width / 2), r2(scene.padding + (grid.rows + k) * rowHeight + rowHeight / 2)], align: 'middle' });
+  if (one <= fullRoom) return { step: 2, frame: { width: frame.width, height: r2(frame.height + rowHeight) }, formula: rowAt(0, frame.width) };
+  const lines = splitFormula(formula) ?? [formula], widest = Math.max(...lines.map(formulaWidth));
+  // shortcut: a line wider than 1096 px is drawn in a 1120 px frame and runs past its edge; a 200 character formula of plain glyphs is the only way there
+  const width = widest <= fullRoom ? frame.width : Math.min(MAX_FRAME_WIDTH, Math.ceil(widest + 2 * margin)), height = r2(frame.height + lines.length * rowHeight);
+  return { step: widest <= fullRoom ? 3 : 4, frame: { width, height }, formula: rowAt(0, width), ...(lines.length > 1 ? { formula2: rowAt(1, width), lines } : {}) };
+}
 
 // Where a label's text box is on one side of the extent `ext` = [x0, y0, x1, y1] of the part it is near (px, y down), at `gap` px; `side` is one of eight. The box is the text's ink and its estimate together (8 px clear of a line is the frame rule, the gap is that and 4 px).
 // -> { x, y } (x the middle of the text, y the centre of its line: the text is drawn at y + 4.9) or null when the box is outside `bounds` or touches an obstacle ({ s: [x1, y1, x2, y2] } a segment kept 8 px away, a mark under 16 px not touched; { b: [xMin, yMin, xMax, yMax] } a box not touched).
@@ -196,6 +250,9 @@ export function placeFromBuild(blueprint, build) {
       explanation: { kind: 'lines', x: left, ys: Array.from({ length: Math.min(lineCount, capacity(rowsTall).lines) }, (_, i) => r2(below + columns.lineHeight * (i + 0.5))) },
     });
   }
+  // the card fits the formula: in its box nothing changes; otherwise its own row(s) at the bottom and a bigger frame (fitFormula)
+  const fit = fitFormula(build.texts.formula, layoutId, arrangement, out.formula);
+  Object.assign(out, { frame: fit.frame, formulaFit: fit.step, formula: fit.formula, ...(fit.lines ? { formula2: fit.formula2, formulaLines: fit.lines } : {}) });
   return out;
 }
 
@@ -240,10 +297,12 @@ export function programFromBuild({ blueprint, buildSchema: build, yRange: sample
   const ex = build.texts.explanation;
   const P = {
     duration: build.time.duration ?? blueprint.time.duration, defaults: Object.fromEntries(blueprint.inputs.map(entry => [entry.id, entry.default])), mapping, parts, labels, plot,
-    formula: build.texts.formula, always: ex.always, cases: ex.cases, otherwise: ex.otherwise, quantityIds: blueprint.math.outputs.filter(output => output.kind === 'number' || output.kind === 'flag').map(output => output.id),
+    formula: placed.formulaLines?.[0] ?? build.texts.formula, always: ex.always, cases: ex.cases, otherwise: ex.otherwise, quantityIds: blueprint.math.outputs.filter(output => output.kind === 'number' || output.kind === 'flag').map(output => output.id),
+    ...(placed.formulaLines ? { formula2: placed.formulaLines[1] } : {}),
   };
-  const L = { stageBounds: [placed.stage[0], placed.stage[1], placed.stage[0] + placed.stage[2], placed.stage[1] + placed.stage[3]], figure, plotGeometry, values, formula: build.texts.formula === null ? null : placed.formula, explanation: placed.explanation, bullet: CONFIG.boxes.columns.bullet };
-  return { source: programSource(blueprint.math.code, { P, L }), placed: { ...placed, plotGeometry, dropped: [...dropped] } };
+  const L = { stageBounds: [placed.stage[0], placed.stage[1], placed.stage[0] + placed.stage[2], placed.stage[1] + placed.stage[3]], figure, plotGeometry, values, formula: build.texts.formula === null ? null : placed.formula, explanation: placed.explanation, bullet: CONFIG.boxes.columns.bullet,
+    ...(placed.formula2 ? { formula2: placed.formula2 } : {}) };
+  return { source: programSource(blueprint.math.code, { P, L, frame: placed.frame }), placed: { ...placed, plotGeometry, dropped: [...dropped] } };
 }
 
 function programSource(code, data) {
@@ -307,13 +366,14 @@ export function evaluate({ inputs, time }) {
     const unit = !entry.unit ? '' : entry.unit === '°' || entry.unit === '%' ? entry.unit : ' ' + entry.unit;
     objects.push(sdk.box('value.' + k, entry.box[0], entry.box[1], entry.box[2], entry.box[3], { role: 'neutral', text: entry.label + ': ' + out[entry.value].toFixed(entry.decimals) + unit }), sdk.circle('chip.' + k, entry.dot[0], entry.dot[1], entry.dot[2], { role: entry.role }));
   });
-  if (L.formula) objects.push(sdk.math('formula', L.formula.at[0], L.formula.at[1] + 5.25, P.formula, { align: L.formula.align, role: 'neutral' }));
+  if (L.formula) objects.push(sdk.math('formula', L.formula.at[0], L.formula.at[1] + 5.25, P.formula, { align: L.formula.align, role: 'neutral' }));${data.L.formula2 ? `
+  objects.push(sdk.math('formula.2', L.formula2.at[0], L.formula2.at[1] + 5.25, P.formula2, { align: L.formula2.align, role: 'neutral' }));` : ''}
   const hit = P.cases.find(entry => out[entry.when] === true), lines = [...P.always, ...(hit ? [hit.text] : P.otherwise !== undefined ? [P.otherwise] : [])];
   if (L.explanation.kind === 'box') { if (lines.length) objects.push(sdk.box('note', L.explanation.box[0], L.explanation.box[1], L.explanation.box[2], L.explanation.box[3], { role: 'neutral', text: lines[0] })); }
   else L.explanation.ys.forEach((cy, k) => { if (lines[k] !== undefined) objects.push(sdk.text('line.' + k, L.explanation.x, cy + 4.9, L.bullet + lines[k], { align: 'start', role: 'neutral' })); });
   const quantities = {};
   for (const id of P.quantityIds) quantities[id] = typeof out[id] === 'boolean' ? (out[id] ? 1 : 0) : out[id];
-  return { frame: sdk.frame(objects, { width: ${CONFIG.scene.width}, height: ${CONFIG.scene.height} }), quantities };
+  return { frame: sdk.frame(objects, { width: ${data.frame.width}, height: ${data.frame.height} }), quantities };
 }`;
   // brief 46: the Program must fit the contract's 16 KiB and a Worker bundle prints the helper functions with deeper indentation and keeps comments; everything after the model's function is stripped of comment lines and indentation (the model's own code is not touched)
   const at = text.lastIndexOf('\nconst P = ');
