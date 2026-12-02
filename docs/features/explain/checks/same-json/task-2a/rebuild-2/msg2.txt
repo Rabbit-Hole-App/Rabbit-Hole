@@ -1,0 +1,3 @@
+explain: tests for the part 4 folder: every sentence stored once and verbatim, the entries a planned request is sent, the marks (task 2, tests)
+
+Redone on main 95e62082a (release 172): check-map keeps main's explanation-calculation.js row next to the explanation-references.js row that gains explanation-kinds.test.js.

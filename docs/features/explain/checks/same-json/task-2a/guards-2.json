@@ -1,0 +1,47 @@
+{
+ "references": 492,
+ "prompts": 742,
+ "panelsPrompts": 42,
+ "requests": 2968,
+ "identical": 0,
+ "onlyPart4Differs": 2968,
+ "otherPartDiffers": [],
+ "refusedBoth": 0,
+ "refusedOneSide": [],
+ "partsThatDiffer": {
+  "diagram kinds": 2968
+ },
+ "plainPart4": {
+  "sameMultiset": 742,
+  "notSame": [],
+  "sameText": 742,
+  "sameLength": 742
+ },
+ "plannedPart4": {
+  "entriesEqualSchemaKinds": 742,
+  "mismatch": [],
+  "textEqualsKindsText": 742,
+  "noNewWords": 742,
+  "newWords": [],
+  "baseChars": 5207356,
+  "branchChars": 895002
+ },
+ "systemChars": {
+  "base": 52052822,
+  "branch": 43428114
+ },
+ "plain": {
+  "baseChars": 5207356,
+  "branchChars": 5207356
+ },
+ "plannedPart4CharsSummary": {
+  "n": 742,
+  "min": 404,
+  "p50": 863,
+  "p90": 1562,
+  "max": 3628,
+  "mean": 1206
+ },
+ "otherPartDifferCount": 0,
+ "refusedOneSideCount": 0
+}

@@ -1,0 +1,3 @@
+explain: part 4 is a folder, a shared file and one entry per diagram kind; a planned card is sent the entries of the kinds its schema allows (task 2, files, module, wiring)
+
+Redone on main 95e62082a (release 172): the generated module is rebuilt with npm run prompts:build:explanation; it differs from 45e01a433 only in the explanation-examples.md entry, which is main's (M2 redone, block declared).
