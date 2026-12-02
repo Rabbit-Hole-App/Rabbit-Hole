@@ -14,7 +14,7 @@ import { EXPLANATION_DEPTH_LINES } from '../src/chat-depth.js';
 const here = path => new URL(`../src/${path}`, import.meta.url);
 const FOLDER = 'prompts/explanation/';
 const HEADINGS = {
-  '# Card layout': 'explanation-card-layout.md', '# Numbers and maths': 'explanation-numbers-and-maths.md', '# Diagram kinds and their fields': 'explanation-diagram-kinds/explanation-kinds-shared.md',
+  '# Card layout': 'explanation-card-layout.md', '# Numbers and maths': 'explanation-numbers-and-maths.md', '# Diagram kinds and their fields': ['explanation-diagram-kinds.md', 'explanation-diagram-kinds/explanation-kinds-shared.md'],
   '# Depth': 'explanation-depth.md', '# Visuals for this card': 'explanation-visuals.md', '# Examples': 'explanation-examples.md', '# Output format': 'explanation-output-format.md',
 };
 
@@ -22,9 +22,9 @@ test('the bundled module is exactly what the .md files generate (run npm run pro
   assert.equal(readFileSync(here('explanation-prompts.generated.js'), 'utf8').replace(/\r\n/g, '\n'), renderExplanationPrompts());
 });
 
-test('the seven section files and the folder of part 4 exist, and a file text has LF line ends and no final newline', () => {
-  // task 2: part 4 is the folder explanation-diagram-kinds/ (its files are pinned in explanation-kinds.test.js)
-  assert.deepEqual(Object.keys(EXPLANATION_PROMPT_FILES).filter(name => !name.includes('/')), ['explanation-card-layout.md', 'explanation-depth.md', 'explanation-examples.md', 'explanation-numbers-and-maths.md', 'explanation-opening.md', 'explanation-output-format.md', 'explanation-visuals.md']);
+test('the eight section files and the folder of part 4 exist, and a file text has LF line ends and no final newline', () => {
+  // task 2: a planned card's part 4 comes from the folder explanation-diagram-kinds/ (its files are pinned in explanation-kinds.test.js); a card with no plan's from explanation-diagram-kinds.md
+  assert.deepEqual(Object.keys(EXPLANATION_PROMPT_FILES).filter(name => !name.includes('/')), ['explanation-card-layout.md', 'explanation-depth.md', 'explanation-diagram-kinds.md', 'explanation-examples.md', 'explanation-numbers-and-maths.md', 'explanation-opening.md', 'explanation-output-format.md', 'explanation-visuals.md']);
   assert.ok(Object.keys(EXPLANATION_PROMPT_FILES).filter(name => name.startsWith('explanation-diagram-kinds/')).length === 24);
   for (const [name, { text }] of Object.entries(EXPLANATION_PROMPT_FILES)) {
     assert.ok(!text.includes('\r') && !text.endsWith('\n') && text.length > 0, name);
@@ -35,6 +35,7 @@ test('the seven section files and the folder of part 4 exist, and a file text ha
 
 // Rule: a section heading is written in exactly one file under src. The .md file holds it; no .js file may (a string, a comment or a template). The generated module is
 // not a second place: it is the build copy of the .md files and the first test proves it equal to them, so it is left out of the search and never edited.
+// Part 4's heading is in its two files, the one a card with no plan is sent and the folder's shared file (owner 2026-12-02; explanation-kinds.test.js keeps their sentences the same).
 test('every section heading is written in exactly one file under src, the one that holds that section', () => {
   const files = (dir = '') => readdirSync(here(dir), { withFileTypes: true }).flatMap(entry => entry.isDirectory() ? files(`${dir}${entry.name}/`) : [`${dir}${entry.name}`]);
   const searched = files().filter(path => /\.(js|mjs)$/.test(path) && !path.endsWith('.generated.js') || path.startsWith(FOLDER) && path.endsWith('.md'));
@@ -42,7 +43,7 @@ test('every section heading is written in exactly one file under src, the one th
   for (const [heading, owner] of Object.entries(HEADINGS)) {
     // (?<!#): the section's level-one heading, not a deeper one of another prompt (the interactive blueprint's own depth prompt has a '## Depth' heading, agents/interactive-blueprint/depth.js)
     const holders = searched.filter(path => new RegExp(`(?<!#)${heading}`).test(readFileSync(here(path), 'utf8')));
-    assert.deepEqual(holders, [FOLDER + owner], heading);
+    assert.deepEqual(holders.sort(), [owner].flat().map(name => FOLDER + name).sort(), heading);
   }
 });
 

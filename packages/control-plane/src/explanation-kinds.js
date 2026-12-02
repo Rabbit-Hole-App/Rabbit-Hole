@@ -1,6 +1,7 @@
 // Part 4 of the explanation author's system text, the diagram kinds and their fields (same-JSON task 2): one shared file and one entry per diagram kind, in
 // src/prompts/explanation/explanation-diagram-kinds/. A planned card is sent the shared lines and the entries of the kinds its answer schema allows (explanation-references.js
-// allowedKinds, read off the schema that was cut); a card with no plan is sent every entry. Every word is in a file and stored once, verbatim; code only picks and joins.
+// allowedKinds, read off the schema that was cut). A card with no plan is sent explanation-diagram-kinds.md unchanged (owner 2026-12-02: M3a is released for planned cards only; the
+// regrouped text of every entry, explanationKindsText(), is parked). The folder and that file hold the same sentences (explanation-kinds.test.js). Code only picks and joins.
 //   shared file blocks: heading, spec, kinds-lead, ids, labels, more-lead, several (sentences about two or more kinds, one per line, each marked), schema
 //   entry file blocks:  clause (the kind's clause of a list, no closing punctuation), sentences (whole sentences, one per line); either may be missing
 //   marks: `{% when kind ... %}text{% endwhen %}` keeps the text when at least one of the kinds is allowed (explanation-prompt.js keepWhen). In an entry it marks a span that points at another
@@ -34,7 +35,7 @@ for (const name of Object.keys(EXPLANATION_PROMPT_FILES).filter(name => name.sta
 const lines = text => text.split('\n').filter(Boolean);
 const piece = (file, block, allowed) => (hasPromptBlock(file, block) ? lines(keepWhen(promptBlock(file, block), allowed)) : []);
 
-// allowed: a Set of diagram kinds, or null for every kind (no plan).
+// allowed: a Set of diagram kinds, or null for every entry (no request is sent that text: a card with no plan gets UNPLANNED_KINDS_TEXT).
 export function explanationKindsText(allowed = null) {
   const shared = block => promptBlock(SHARED_FILE, block);
   const sends = kind => !allowed || allowed.has(kind);
@@ -52,10 +53,13 @@ export function explanationKindsText(allowed = null) {
   return `${shared('heading')}\n${parts.join(' ')}`;
 }
 
-// The tool description with its part 4 (written for every kind, as EXPLANATION_GUIDANCE holds it) cut to the kinds the card's schema allows; a null set leaves it as it is.
+// Part 4 as a card with no plan is sent it: explanation-diagram-kinds.md's kinds block (the end of EXPLANATION_GUIDANCE), one space, its closing block (learn-artifact.js explanationTail).
+export const UNPLANNED_KINDS_TEXT = `${promptBlock('explanation-diagram-kinds.md', 'kinds')} ${promptBlock('explanation-diagram-kinds.md', 'closing')}`;
+
+// The tool description with its part 4 (UNPLANNED_KINDS_TEXT) replaced by the entries of the kinds the card's schema allows; a null set leaves it as it is.
 export function narrowKindsText(description, allowed) {
   if (!allowed) return description;
-  const whole = explanationKindsText();
+  const whole = UNPLANNED_KINDS_TEXT;
   if (description.split(whole).length !== 2) throw new Error('the tool description does not hold the diagram kinds text exactly once');
   return description.replace(whole, () => explanationKindsText(allowed));
 }

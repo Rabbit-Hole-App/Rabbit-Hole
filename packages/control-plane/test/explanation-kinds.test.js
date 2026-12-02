@@ -1,6 +1,7 @@
 // Same-JSON task 2 (M3a): part 4 of the explanation author's system text, "# Diagram kinds and their fields", is one shared file and one entry per diagram kind
-// (src/prompts/explanation/explanation-diagram-kinds/). A planned card is sent the shared lines and the entries of the kinds its answer schema allows; a card with no plan is sent every entry.
-// Every sentence of the text this replaced is stored once, verbatim (test/fixtures/explanation-part4-before-task2.txt is that text, kept as the oracle). No model call: requests are built and read.
+// (src/prompts/explanation/explanation-diagram-kinds/). A planned card is sent the shared lines and the entries of the kinds its answer schema allows; a card with no plan is sent
+// src/prompts/explanation/explanation-diagram-kinds.md unchanged (owner 2026-12-02: M3a is released for planned cards only). Every sentence of that live file is stored once, verbatim, in the
+// folder, so the two cannot drift apart. No model call: requests are built and read.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readdirSync, readFileSync } from 'node:fs';
@@ -12,9 +13,10 @@ import { allowedKinds } from '../src/explanation-references.js';
 import { planWithReferenceKind, prepareArtifactAuthorRequest } from '../src/learn-artifact.js';
 import { assembledSystem, stepRequest } from '../src/explanation-fast-chain.js';
 import { planFromAnswers } from '../src/explanation-planner.js';
-import { EXPLANATION_GUIDANCE } from '../src/learn-primitives.js';
 
-const TODAY = readFileSync(new URL('./fixtures/explanation-part4-before-task2.txt', import.meta.url), 'utf8').replace(/\r\n/g, '\n');
+// Part 4 as a card with no plan is sent it, read off the live file: its kinds block, one space, its closing block (learn-artifact.js explanationTail).
+const LIVE = parsePromptText('explanation-diagram-kinds.md', readFileSync(new URL('../src/prompts/explanation/explanation-diagram-kinds.md', import.meta.url), 'utf8').replace(/\r\n/g, '\n')).blocks;
+const TODAY = `${LIVE.kinds} ${LIVE.closing}`;
 const HEAD = '# Diagram kinds and their fields';
 
 // THE SPLITTER. A text is cut into units, and only these: the heading line; a lead ("Kinds:" or "Additional teaching layouts:"); a clause of a list; a sentence.
@@ -84,12 +86,13 @@ test('every sentence of today\'s text is stored once, verbatim: the pieces of th
   assert.equal(serialize(back), TODAY);
 });
 
-test('a card with no plan is sent every entry: today\'s units as a multiset, in the documented order, and as long as today\'s text', () => {
+// Every entry joined is the order each planned card's text follows; no request is sent it (a card with no plan gets TODAY: owner 2026-12-02, the no-plan regrouping is parked).
+test('every entry joined: today\'s units as a multiset, in the documented order, and as long as today\'s text', () => {
   const text = explanationKindsText(), units = splitUnits(text);
   assert.equal(serialize(units), text, 'the text follows the joiners the splitter documents');
   assert.deepEqual(sortedKeys(units), sortedKeys(splitUnits(TODAY)));
   assert.equal(text.length, TODAY.length, 'only the order of the sentences changed');
-  assert.equal(explanationKindsText(new Set(SCHEMA_KINDS)), text, 'a card that allows every kind reads as a card with no plan');
+  assert.equal(explanationKindsText(new Set(SCHEMA_KINDS)), text, 'a set of every kind reads as every entry');
   // The documented order: the heading, the spec sentence, the Kinds list in today\'s list order, the id and label sentences, the Additional teaching layouts list, the sentences of each kind in KIND_ORDER, the
   // sentences about several kinds, the closing schema sentence.
   const starts = units.map(unit => unit.text.slice(0, 26));
@@ -202,9 +205,12 @@ const quietly = run => { const log = console.log; console.log = () => {}; try { 
 const build = (env, input) => quietly(() => prepareArtifactAuthorRequest(env, planWithReferenceKind({ command: 'explanation', selection: null, context: null, ...input })).body);
 const TOPK = 'Does top-k filtering affect the reported probability of the chosen token?';
 
-test('the request: a planned card\'s part 4 is the text of the kinds its schema allows; the fallback request and the repair carry the same text; parts 1 to 3 do not change', () => {
+const withRepair = body => ({ ...body, messages: [...body.messages, { role: 'assistant', content: [{ type: 'tool_use', id: 't1', name: 'make_explanation', input: {} }] }, { role: 'user', content: [{ type: 'tool_result', tool_use_id: 't1', content: 'a problem' }] }] });
+
+test('the request: a planned card\'s part 4 is the text of the kinds its schema allows, a card with no plan\'s is the live file; the fallback request and the repair carry the same text; parts 1 to 3 do not change', () => {
   const plain = build(FAST, { args: TOPK, depth: 'balanced' }), plainText = part4(plain.tools[0].description);
-  assert.equal(plainText, explanationKindsText(), 'no plan: every entry');
+  assert.equal(plainText, TODAY, 'no plan: explanation-diagram-kinds.md as it is');
+  for (const request of [plain, withRepair(plain)]) for (const provider of ['google', 'fireworks']) assert.equal(part4(stepRequest({ provider, model: 'm' }, 'low', request).messages[0].content), TODAY, `no plan ${provider} ${request === plain ? 'author' : 'repair'}`);
   const plans = {
     bar: planFromAnswers(answers('bar-chart'), 'balanced'),
     two: planFromAnswers({ ...answers('flow'), kind: { choice: 'flow', confidence: 0.4, probabilities: { flow: 0.4, tree: 0.35 } } }, 'balanced'),
@@ -215,7 +221,7 @@ test('the request: a planned card\'s part 4 is the text of the kinds its schema 
     assert.deepEqual(allowedKinds(body.tools[0].input_schema), allowed, name);
     assert.equal(part4(body.tools[0].description), explanationKindsText(allowed), name);
     assert.equal(body.tools[0].description.slice(0, body.tools[0].description.indexOf(HEAD)), plain.tools[0].description.slice(0, plain.tools[0].description.indexOf(HEAD)), `${name}: everything before part 4 is the same`);
-    const repair = { ...body, messages: [...body.messages, { role: 'assistant', content: [{ type: 'tool_use', id: 't1', name: 'make_explanation', input: {} }] }, { role: 'user', content: [{ type: 'tool_result', tool_use_id: 't1', content: 'a problem' }] }] };
+    const repair = withRepair(body);
     for (const request of [body, repair]) for (const provider of ['google', 'fireworks']) {
       const system = stepRequest({ provider, model: 'm' }, 'low', request).messages[0].content;
       assert.equal(system, assembledSystem(request), `${name} ${provider}`);
@@ -225,21 +231,21 @@ test('the request: a planned card\'s part 4 is the text of the kinds its schema 
   const bar = part4(build(FAST, { args: TOPK, depth: 'balanced', plan: plans.bar, planned: true }).tools[0].description);
   assert.ok(bar.length < plainText.length / 5 && bar.includes('bar-chart for comparing quantities') && !bar.includes('coordinate-plot for'));
   // the tool route is not narrowed (its schema is the whole one), and a picture-only plan is left as it is until its own task
-  assert.equal(part4(build(TOOLS, { args: TOPK, depth: 'balanced', plan: plans.bar, planned: true }).tools[0].description), explanationKindsText());
+  assert.equal(part4(build(TOOLS, { args: TOPK, depth: 'balanced', plan: plans.bar, planned: true }).tools[0].description), TODAY);
   const picture = planFromAnswers({ ...answers('flow'), visualType: { choice: 'picture', confidence: 0.9 } }, 'balanced');
-  assert.equal(part4(build(FAST, { args: TOPK, depth: 'balanced', plan: picture, planned: true }).tools[0].description), explanationKindsText());
+  assert.equal(part4(build(FAST, { args: TOPK, depth: 'balanced', plan: picture, planned: true }).tools[0].description), TODAY);
 });
 
 test('the tool description holds part 4 once, and a schema that was not narrowed leaves it alone', () => {
-  const description = `before\n\n${EXPLANATION_GUIDANCE}\n\nafter`;
+  const description = `before\n\n${TODAY}\n\nafter`;
   assert.equal(narrowKindsText(description, null), description);
   const cut = narrowKindsText(description, new Set(['bar-chart']));
   assert.ok(cut.startsWith('before\n\n') && cut.endsWith('\n\nafter') && cut.includes(explanationKindsText(new Set(['bar-chart']))) && cut.length < description.length - 5000);
   assert.throws(() => narrowKindsText('no kinds text here', new Set(['flow'])), /exactly once/);
-  assert.throws(() => narrowKindsText(`${description}${explanationKindsText()}`, new Set(['flow'])), /exactly once/);
+  assert.throws(() => narrowKindsText(`${description}${TODAY}`, new Set(['flow'])), /exactly once/);
 });
 
-test('every prompt of the reference library: a planned request is sent the entries of the kinds its schema allows, and a request with no plan every entry', () => {
+test('every prompt of the reference library: a planned request is sent the entries of the kinds its schema allows, and a request with no plan the live file', () => {
   const log = console.log; console.log = () => {};
   let planned = 0, plainChecked = 0, narrowed = 0;
   try {
@@ -255,7 +261,7 @@ test('every prompt of the reference library: a planned request is sent the entri
         assert.equal(text.includes(keepWhen(own, new Set(SCHEMA_KINDS)).slice(0, 48)), allowed.has(entry), `${ref.id}: the ${entry} entry`);
       }
       planned++; if (allowed.size < SCHEMA_KINDS.length) narrowed++;
-      if (planned % 10 === 0) { assert.equal(part4(prepareArtifactAuthorRequest(FAST, planWithReferenceKind(input)).body.tools[0].description), explanationKindsText(), ref.id); plainChecked++; }
+      if (planned % 10 === 0) { assert.equal(part4(prepareArtifactAuthorRequest(FAST, planWithReferenceKind(input)).body.tools[0].description), TODAY, ref.id); plainChecked++; }
     }
   } finally { console.log = log; }
   assert.equal(planned, 742);
