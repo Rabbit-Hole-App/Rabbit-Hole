@@ -5,7 +5,7 @@
 // ONE small model call per card, off the critical path: the client calls it after a new Explanation is on the canvas (and on the first minimize of an old card with none),
 // then writes the answer onto the card it already holds through its normal save path (explanation-minimize.js landSummary). The server never writes a board: canvas
 // content is browser-only, so the card's title and body prose come in the request (no diagram JSON, no questions) and nothing is stored here.
-// Provider: the cheapest steps of the written /explain chain (the fireworks-low profile: inkling-2-mini at low effort, then Gemini Flash Lite), each only when its credential is
+// Provider: the steps of the written /explain chain's google-low profile (owner 2026-12-02: Gemini Flash Lite first, then the Fireworks step, inkling-2-mini), each only when its credential is
 // set on this server; the endpoints, deadlines and key handling are explanation-fast-chain.js's. Every call is admitted, priced and settled by spendTransport under the
 // category explanation_summary (its ledger row is the cost); a log line `explanation_summary` carries latency, provider, size and outcome. Access: the signed-in owner of
 // the canvas, as /api/learn/artifact (authorizedBoardApp, then the subscription owner rule).
@@ -18,9 +18,10 @@ import { capSummary } from '../../web/src/explanation-summary-text.js';
 
 // Owner 2026-11-08: one COMPLETE sentence of about 150 characters (never cut, never an ellipsis); the server's hard cap is the shared rule (explanation-summary-text.js capSummary: 160, whole sentences only).
 export const SUMMARY_INSTRUCTION = 'Summarise this explanation in one complete sentence of at most about 150 characters, plain words, no maths or markup, ending with a full stop, for a collapsed preview.';
-// The output cap. The spec asks for about 80 tokens, but gpt-oss (the Fireworks step until 2026-12-02) spends hidden reasoning tokens inside max_tokens (explanation-models.js CHAIN_MAX_TOKENS), and 80 leaves none
-// for them: an empty answer. 300 is still under a tenth of a cent a call.
-export const SUMMARY_MAX_TOKENS = 300;
+// The output cap. The spec asks for about 80 tokens, but a reasoning model spends hidden reasoning tokens inside max_tokens (explanation-models.js CHAIN_MAX_TOKENS), and 80 leaves none
+// for them: an empty answer. 300 was set for gpt-oss; inkling-2-mini (the Fireworks step since 2026-12-02) used up 300 on reasoning in 17 of 20 summaries, so the owner
+// raised it to 1,000 (2026-12-02; checks/fallback-model/SWITCH.md on film/evidence): at most US$0.0025 a call on Gemini Flash Lite, US$0.0005 on inkling-2-mini.
+export const SUMMARY_MAX_TOKENS = 1000;
 const SCHEMA = { type: 'object', additionalProperties: false, required: ['summary'], properties: { summary: { type: 'string' } } };
 const BODY_CHARS = 6000;
 const json = (body, status = 200) => Response.json(body, { status, headers: { 'Cache-Control': 'private, no-store' } });
@@ -49,7 +50,7 @@ export function summaryRequest(step, { title, body }) {
 
 // -> { summary, provider, model, outcome: 'ok' } or { summary: null, outcome: <the last step's reason> }. input: { title, body } already checked.
 export async function writeSummary(env, input, org, identity = {}) {
-  const steps = chainSteps(resolveExplanationProfile('fireworks-low').roles.author).filter(step => env[step.credentialRef]);
+  const steps = chainSteps(resolveExplanationProfile('google-low').roles.author).filter(step => env[step.credentialRef]);
   let outcome = 'no_credential';
   for (const step of steps) {
     const { url, deadlineMs } = CHAIN_ENDPOINTS[step.provider], request = summaryRequest(step, input);

@@ -4,6 +4,7 @@ import test from 'node:test';
 import { readFileSync } from 'node:fs';
 import assert from 'node:assert/strict';
 import { CHAIN_ENDPOINTS } from '../src/explanation-fast-chain.js';
+import { CHAIN_STEPS } from '../src/explanation-models.js';
 import { SUMMARY_INSTRUCTION, SUMMARY_MAX_TOKENS, explanationSummaryRoute, summaryRequest } from '../src/explanation-summary.js';
 import { capSummary } from '../../web/src/explanation-summary-text.js';
 
@@ -29,19 +30,21 @@ function providers(t, ...answers) {
   return { sent, events: () => lines.filter(line => line.event === 'explanation_summary') };
 }
 
-test('one small call after delivery: the instruction, the title and body prose only (no diagram JSON), one string, 300 output tokens, low effort', async t => {
+test('one small call after delivery: the instruction, the title and body prose only (no diagram JSON), one string, 1,000 output tokens, low effort', async t => {
   const seen = providers(t, reply('A hot cup loses heat fastest at first because the room is much cooler.'));
   const answer = await call(BODY);
   assert.deepEqual(await answer.json(), { summary: 'A hot cup loses heat fastest at first because the room is much cooler.' });
   assert.equal(seen.sent.length, 1);
   const [{ url, body, headers }] = seen.sent;
-  assert.equal(url, CHAIN_ENDPOINTS.fireworks.url, 'the cheapest step of the chain: inkling-2-mini on Fireworks');
-  assert.equal(headers.Authorization, 'Bearer fw-synthetic');
+  assert.equal(url, CHAIN_ENDPOINTS.google.url, 'the first step of google-low: Gemini Flash Lite (owner 2026-12-02)');
+  assert.equal(body.model, 'gemini-3.5-flash-lite');
+  assert.equal(headers.Authorization, 'Bearer gm-synthetic');
   assert.equal(body.messages[0].content, SUMMARY_INSTRUCTION);
   assert.match(SUMMARY_INSTRUCTION, /one complete sentence of at most about 150 characters, plain words, no maths or markup, ending with a full stop, for a collapsed preview/);
   assert.match(body.messages[1].content, /^Title: Why coffee cools\n\nA hot cup loses heat/);
   assert.ok(!/rh-diagram|"kind"/.test(body.messages[1].content), 'the diagram fence is not sent');
   assert.equal(body.max_tokens, SUMMARY_MAX_TOKENS);
+  assert.equal(SUMMARY_MAX_TOKENS, 1000, 'room for a reasoning model: inkling-2-mini used up 300 on reasoning in 17 of 20 (owner 2026-12-02)');
   assert.equal(body.reasoning_effort, 'low');
   assert.deepEqual(body.response_format.json_schema.schema.properties, { summary: { type: 'string' } }, 'a single string, nothing else');
   assert.equal(body.stream, false);
@@ -68,17 +71,18 @@ test('the 160-character cap is enforced on the answer: whole sentences only, els
   assert.ok(!/\.\.\.|\u2026/.test(capSummary(example)));
 });
 
-test('Fireworks failing falls to Gemini Flash Lite; each call is logged with its latency, provider, size and outcome', async t => {
-  const seen = providers(t, 500, reply('Gemini wrote this one.'));
+test('Gemini Flash Lite failing falls to the Fireworks step; each call is logged with its latency, provider, size and outcome', async t => {
+  const seen = providers(t, 500, reply('The Fireworks step wrote this one.'));
   const answer = await call(BODY);
-  assert.deepEqual(await answer.json(), { summary: 'Gemini wrote this one.' });
-  assert.deepEqual(seen.sent.map(s => s.url), [CHAIN_ENDPOINTS.fireworks.url, CHAIN_ENDPOINTS.google.url]);
-  assert.equal(seen.sent[1].body.model, 'gemini-3.5-flash-lite');
-  assert.equal(seen.sent[1].body.temperature, undefined, 'Gemini takes its default temperature, as in the chain');
+  assert.deepEqual(await answer.json(), { summary: 'The Fireworks step wrote this one.' });
+  assert.deepEqual(seen.sent.map(s => s.url), [CHAIN_ENDPOINTS.google.url, CHAIN_ENDPOINTS.fireworks.url]);
+  assert.equal(seen.sent[0].body.temperature, undefined, 'Gemini takes its default temperature, as in the chain');
+  assert.equal(seen.sent[1].body.model, CHAIN_STEPS.fireworks.model);
+  assert.equal(seen.sent[1].body.temperature, 0);
   const [event, ...rest] = seen.events();
   assert.equal(rest.length, 0);
-  assert.equal(event.provider, 'google');
-  assert.equal(event.chars, 'Gemini wrote this one.'.length);
+  assert.equal(event.provider, 'fireworks');
+  assert.equal(event.chars, 'The Fireworks step wrote this one.'.length);
   assert.equal(event.outcome, 'ok');
   assert.ok(Number.isFinite(event.ms) && event.ms >= 0);
 });

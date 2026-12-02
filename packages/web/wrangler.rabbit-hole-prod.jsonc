@@ -141,8 +141,8 @@
     // Written /explain E2 (explanation-interactions.js; owner 2026-11-08): ON. Only "true" adds the three questions and term pills to new Explanation cards; "false" (or delete) stops new ones, saved cards keep theirs.
     "EXPLANATION_INTERACTIONS": "true",
     // Written /explain author (owner model decision 2026-11-08, release 116; docs/features/explain/benchmarks/test-ledger.md "Arm E v2 on Gemini"): Gemini 3.5 Flash Lite first at low effort,
-    // falling back to Fireworks gpt-oss-120b (never Opus, never Cerebras). Needs the GEMINI_API_KEY and FIREWORKS_API_KEY secrets (both set). Rollback: set "fireworks-low" (the previous
-    // order: gpt-oss first, then Gemini) or "plan-default" for the plan model; EXPLANATION_FALLBACK stays on (default) so a failed first step goes to the second.
+    // falling back to Fireworks inkling-2-mini (owner 2026-12-02; gpt-oss-120b left Fireworks serverless on 2026-11-07) (never Opus, never Cerebras). Needs the GEMINI_API_KEY and FIREWORKS_API_KEY secrets (both set). Rollback: set "fireworks-low" (the
+    // other order: Fireworks inkling-2-mini first, then Gemini) or "plan-default" for the plan model; EXPLANATION_FALLBACK stays on (default) so a failed first step goes to the second.
     "EXPLANATION_MODEL_PROFILE": "google-low",
     // Written /explain planner (explanation-planner.js; owner 2026-11-08, release 116): ON. One TypeSafe System One call (jev-latest, 1.2 s limit) before the author decides the card's visual type, kind and depth
     // treatment; any failure or timeout runs the author as before. Needs the TYPESAFE_API_KEY secret (owner launcher set-typesafe-secret). Only "jev" enables it; delete the line to turn it off.
