@@ -1,0 +1,6 @@
+✖ failing tests:
+✖ production /animation: bound, on, kill switch off, no diagnostics; each rollback flip stops its part and keeps the objects (204.662108ms)
+✖ production /whiteboard: bound, on (W1), its own renderer, no secret in the file; dev points at the same renderer (0.588629ms)
+✖ production binds FILE_JOBS and enables file conversion and Ctrl+K image edit, not JavaScript runs (0.730644ms)
+✖ production roadmap: ROADMAP_JOBS bound last with roadmap-jobs-1, ROADMAP_ENABLED and ROADMAP_AUTO_ENABLED exactly true in production and unset in dev, parallel and the control plane (0.678412ms)
+✖ the app Worker owns digrabbithole.com and binds its own control plane, with the dev worker Durable Objects (1.988782ms)
