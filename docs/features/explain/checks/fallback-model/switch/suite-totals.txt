@@ -1,0 +1,5 @@
+cp-test.log: ℹ tests 5089 ℹ pass 5075 ℹ fail 6 
+cp-test-2.log: ℹ tests 5089 ℹ pass 5076 ℹ fail 5 
+web-unit.log: ℹ tests 7704 ℹ pass 7676 ℹ fail 0 
+mvp-fast-path.log: ℹ tests 26 ℹ pass 26 ℹ fail 0 
+check-map.log: ℹ tests 22 ℹ pass 21 ℹ fail 1 

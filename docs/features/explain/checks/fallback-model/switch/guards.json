@@ -1,0 +1,21 @@
+{
+ "references": 492,
+ "prompts": 742,
+ "forms": 1484,
+ "gemini": {
+  "identical": 1484,
+  "differ": []
+ },
+ "fireworks": {
+  "identicalButModel": 1484,
+  "differ": [],
+  "badModel": []
+ },
+ "refusedBoth": 0,
+ "refusedOneSide": [],
+ "stepOrder": {
+  "google>fireworks": 2968
+ },
+ "prepareRefused": [],
+ "summary": "SUMMARY PASS: 492 references, 742 prompts x 2 forms = 1484 request pairs per step; Gemini byte-identical 1484/1484; Fireworks identical except model 1484/1484 (model accounts/fireworks/models/gpt-oss-120b -> accounts/fireworks/models/inkling-2-mini on all, 0 wrong); refused on both sides 0, on one side 0; step order {\"google>fireworks\":2968}"
+}
