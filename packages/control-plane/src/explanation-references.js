@@ -214,6 +214,7 @@ export function diagramReferenceContext(references, requestSeed = null) {
   // Owner N1 (2026-11-08): numbers follow the one number rule in ARTIFACT_SYSTEM (agents/learn-artifact.js); this block carries no second wording of it.
   const declared = !references.every(ref => ref.seededExample) && references.some(ref => !ref.shape && !ref.seededExample && isDeclared(ref));
   const baseHeading = references.every(ref => ref.seededExample) ? SEEDED_EXAMPLES_HEADING : declared ? DECLARED_HEADING : MAIN_HEADING;
+  // ponytail: these two sentences (M1, release 171) belong to the Examples part but stay in code, like the detailSpec sentence below: explanation-examples.md holds the heading texts only.
   const startingSentence = declared && requestSeed
     ? ' For this card, build your input values from these starting numbers, in this order, scaling or rounding them where the diagram needs shares or weights: ' + startingNumbers(requestSeed).join(', ') + '. Do not mention these starting numbers in the card.' : '';
   const calculationSentence = declared && references.some(ref => !ref.shape && !ref.seededExample && hasFunction(ref))
@@ -222,6 +223,7 @@ export function diagramReferenceContext(references, requestSeed = null) {
   const heading = extraSentences ? baseHeading.slice(0, -1) + extraSentences + baseHeading.slice(-1) : baseHeading;
   let out = heading;
   if (references.some(ref => ref.detailSpec)) {
+    // ponytail: this sentence belongs to the Examples part but stays in code: the spec's explanation-examples.md holds the heading texts only. Move it when the spec says so.
     out += 'If you use a detailSpec, write it as a separate visual. If a block points to it, set that block’s detail index to the visual’s position on the card.\n';
   }
   for (const ref of references.slice(0, MAX_REFERENCES + 1)) { // the planner's shape example may come first (explanation-planner.js), then at most two topical ones

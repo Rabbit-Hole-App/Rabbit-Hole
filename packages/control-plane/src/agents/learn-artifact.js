@@ -14,7 +14,9 @@ const INTRO = promptBlock('explanation-opening.md', 'intro');
 export const NUMBER_RULE = promptBlock('explanation-numbers-and-maths.md', 'number-rule');
 // GEN-1 G2 (R2, Reviewer to approve): with the seeded examples of GEN-1 the number rule gets this sentence right after it (learn-artifact.js adds it only to those requests, so every other request stays byte-identical).
 // MVP1 same-json (owner 2026-11-19, Fix A): the explanation card's number rule, one sentence changed (NUMBER_RULE above keeps today's wording for every other card command).
+// ponytail: both sentences are model-facing text that stays in code (M1, release 171): explanation-numbers-and-maths.md is sent whole as its section, so it has no place for a second number rule; the replaced sentence copies the file's, so an edit of it there is made here too.
 export const EXPLANATION_NUMBER_RULE = NUMBER_RULE.replace("Otherwise a diagram may use only the checked values of a selected reference, and its title or caption must say 'illustrative', or values you compute exactly from a formula the prose states, labelled 'worked example'.", () => "Otherwise build a small worked example of your own: choose simple input values, compute every other number exactly from them, and say 'illustrative' in the title or caption. Do not reuse the values of an example.");
+// ponytail: INPUTS_RULE is model-facing text that stays in code: the spec's table assigns it to no section file and task 3 keeps it unchanged.
 export const INPUTS_RULE = "You choose the inputs; a result that follows from them is computed for you.";
 const DATA_RULE = promptBlock('explanation-opening.md', 'data-rule');
 
