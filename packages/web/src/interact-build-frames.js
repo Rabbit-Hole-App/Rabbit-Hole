@@ -6,13 +6,15 @@ import { sample, sampleGraph } from './interact-blueprint-check.js';
 import { getEngine } from './interact-blueprint-run.js';
 import { runProgram } from './explain-program/runtime.js';
 import { CONTRACT_LIMITS } from './explain-program/contract.js';
+import { LIMITS } from './explain-program/limits.js';
 import { FRAME_MS } from './interact-blueprint-constants.js';
 
 const num = value => (Number.isInteger(value) ? String(value) : String(Math.round(value * 1000) / 1000));
 const describe = (setting, time) => `${setting.name}, t = ${num(time)}`;
 
 // -> { written, source?, bytes?, validate: { ok, problems }, frames: { ok, firstSentence, list: [{ setting, time, ok, objects, ms, dropped: { labels, arrows }, sentence? }] }, dropped: { labels: n, arrows: n }, error? }
-export async function checkBuilt({ blueprint, buildSchema }) {
+// sourceBytes: the Program's size limit, the contract's 16,384 unless INTERACT_BLUEPRINT_LIMITS=off raises it (interact-blueprint-limits.js); the headless runs below take the same.
+export async function checkBuilt({ blueprint, buildSchema, sourceBytes = CONTRACT_LIMITS.sourceBytes }) {
   const result = { written: false, validate: { ok: false, problems: [] }, frames: { ok: false, firstSentence: null, list: [] }, dropped: { labels: 0, arrows: 0 } };
   let program;
   try {
@@ -27,7 +29,8 @@ export async function checkBuilt({ blueprint, buildSchema }) {
   result.written = true; result.source = program.source; result.placed = program.placed;
   const bytes = new TextEncoder().encode(program.source).length; result.bytes = bytes;
   const problems = [], validate = message => problems.push(message);
-  if (bytes > CONTRACT_LIMITS.sourceBytes) validate(`The Program is ${bytes} bytes; at most ${CONTRACT_LIMITS.sourceBytes}.`);
+  if (bytes > sourceBytes) validate(`The Program is ${bytes} bytes; at most ${sourceBytes}.`);
+  const limits = sourceBytes === CONTRACT_LIMITS.sourceBytes ? LIMITS : { ...LIMITS, sourceBytes };
   const { parseFrame } = await import('./explain-program/contract.js'), { normalizeFrame } = await import('./explain-program/frame.js'), { frameOverlaps, layoutProblems } = await import('./explain-program/frame-overlap.js');
   const engine = await getEngine(), sampled = result.sampled, settings = [sampled.points[0], sampled.points.at(-1), sampled.points.at(-2)].filter(Boolean), times = [0, blueprint.time.duration / 2, blueprint.time.duration];
   const main = buildSchema.pictures.main, dropped = new Set(main.dropped.map(entry => entry.id)), byId = Object.fromEntries(blueprint.pictures.main.parts.map(part => [part.id, part]));
@@ -37,7 +40,7 @@ export async function checkBuilt({ blueprint, buildSchema }) {
     result.frames.list.push(entry);
     // the engine's limit is wall-clock (50 ms a frame), so a busy machine can fail a frame the Program would pass: a frame that hits the limit is run again, up to three times, and the best run counts
     let run, started;
-    for (let attempt = 0; attempt < 3; attempt++) { started = performance.now(); run = runProgram(engine, { source: program.source, request: { requestId: '1', inputs: setting.inputs, time, seed: 1, state: null }, sdkVersion: 'sdk-8' }); entry.ms = Math.round((performance.now() - started) * 10) / 10; entry.attempts = attempt + 1; if (run.ok || run.code !== 'runtime_limit') break; }
+    for (let attempt = 0; attempt < 3; attempt++) { started = performance.now(); run = runProgram(engine, { source: program.source, request: { requestId: '1', inputs: setting.inputs, time, seed: 1, state: null }, sdkVersion: 'sdk-8' }, limits); entry.ms = Math.round((performance.now() - started) * 10) / 10; entry.attempts = attempt + 1; if (run.ok || run.code !== 'runtime_limit') break; }
     if (!run.ok) { entry.sentence = run.code === 'runtime_limit' ? `One frame takes longer than ${FRAME_MS} ms at ${describe(setting, time)}.` : `The Program does not run at ${describe(setting, time)}: ${run.detail}.`; validate(entry.sentence); continue; }
     const frame = run.value.frame; entry.objects = frame.objects.length;
     if (frame.objects.length >= CONTRACT_LIMITS.objects) validate(`One frame has ${frame.objects.length} objects; at most ${CONTRACT_LIMITS.objects - 1}.`);

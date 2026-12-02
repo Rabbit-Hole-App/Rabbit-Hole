@@ -6,7 +6,7 @@
 // refusal that gives the author a one-line fix; they are not the security boundary.
 import { resolveTimeline } from '../../web/src/interact-composition.js';
 import {
-  CAPABILITIES, CONTRACT_LIMITS, ProgramBundle, STATEFUL_SCHEMA_VERSION, StatefulBundle, draftSchemaVersion, requiresHeatGrid, resolveInputs, sealProgram, unsupportedCapabilities, verifyHashes,
+  CAPABILITIES, CONTRACT_LIMITS, ProgramBundle, STATEFUL_SCHEMA_VERSION, StatefulBundle, draftSchemaVersion, parseBundle, requiresHeatGrid, resolveInputs, sealProgram, unsupportedCapabilities, verifyHashes,
 } from '../../web/src/explain-program/contract.js';
 import { FIGURES_CAPABILITY, FIGURES_PROGRAM_STAMPS, STATEFUL_FIGURES_PROGRAM_STAMPS, PROPS_CAPABILITY, PROPS_PROGRAM_STAMPS, STATEFUL_PROPS_PROGRAM_STAMPS, RENDERER_VERSION, CYCLIC_CAPABILITY, CYCLIC_PROGRAM_STAMPS, HEAT_GRID_PROGRAM_STAMPS, RASTER_CAPABILITY, RASTER_PROGRAM_STAMPS, STATEFUL_CYCLIC_PROGRAM_STAMPS, STATEFUL_HEAT_GRID_PROGRAM_STAMPS, STATEFUL_RASTER_PROGRAM_STAMPS, MEDIUM_CAPABILITY, MEDIUM_PROGRAM_STAMPS, STATEFUL_MEDIUM_PROGRAM_STAMPS, STATEFUL_VISUAL_PROGRAM_STAMPS, VISUAL_PROGRAM_STAMPS } from '../../web/src/explain-program/stamps.js';
 
@@ -49,12 +49,18 @@ export function sourceProblems(source, schemaVersion = 1) {
 // The author's draft -> { bundle, schemaVersion } or { problems } (repairable, one sentence each) or { gap } for a capability the runtime
 // lacks. An unknown key (a model-supplied hash, version, permission or limit) is a problem, never copied: both bundles are strict. With
 // stateful off, a draft is read as schema 1 exactly as before (a viewport, actions or targets are unknown keys).
-export function checkProgramDraft(draft, { stateful = false } = {}) {
+// sourceBytes: a blueprint card's own source limit with INTERACT_BLUEPRINT_LIMITS=off (interact-blueprint-limits.js); absent, the contract's 16,384 as always.
+export function checkProgramDraft(draft, { stateful = false, sourceBytes = undefined } = {}) {
   if (!plain(draft)) return { problems: ['the program must be {source, manifest}'] };
   const missing = unsupportedCapabilities(draft.manifest);
   if (missing.length) return { gap: { needs: ['other'], reason: `The explanation needs a capability that is not available yet (${missing.slice(0, 3).join(', ')}).` } };
   const schemaVersion = stateful ? draftSchemaVersion(draft) : 1;
   const problems = sourceProblems(draft.source, schemaVersion);
+  if (sourceBytes && sourceBytes !== CONTRACT_LIMITS.sourceBytes) {
+    const raised = parseBundle(draft, schemaVersion, sourceBytes);
+    if (!raised.ok) problems.push(`program: ${raised.issue ?? raised.error?.message ?? 'the bundle is refused'}`);
+    return problems.length ? { problems: problems.map(p => p.slice(0, 400)) } : { bundle: raised.value, schemaVersion };
+  }
   const parsed = (schemaVersion === STATEFUL_SCHEMA_VERSION ? StatefulBundle : ProgramBundle).safeParse(draft);
   if (!parsed.success) problems.push(...parsed.error.issues.slice(0, 8).map(issue => `${issue.path.join('.') || 'program'}: ${issue.message}`));
   return problems.length ? { problems: problems.map(p => p.slice(0, 400)) } : { bundle: parsed.data, schemaVersion };
@@ -75,9 +81,9 @@ export function programStampsFor(capabilities, stateful) {
 }
 // The whole version tuple of a sealed artifact (stamps.js SUPPORTED_PROGRAM_TUPLES entries are built the same way).
 export const programTupleFor = (capabilities, stateful) => ({ schemaVersion: 1, sdkVersion: 'sdk-1', rendererVersion: RENDERER_VERSION, ...programStampsFor(capabilities, stateful) });
-export async function buildProgramArtifact(bundle, stamps) {
+export async function buildProgramArtifact(bundle, stamps, sourceBytes = undefined) {
   if (stamps === undefined) stamps = programStampsFor(bundle?.manifest?.capabilities, draftSchemaVersion(bundle) === STATEFUL_SCHEMA_VERSION);
-  const sealed = await sealProgram(bundle, stamps);
+  const sealed = await sealProgram(bundle, stamps, sourceBytes);
   if (!sealed.ok) throw Object.assign(new Error(sealed.issue || 'the program could not be sealed'), { code: 'invalid_program' });
   return sealed.value;
 }

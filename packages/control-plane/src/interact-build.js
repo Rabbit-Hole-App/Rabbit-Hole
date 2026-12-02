@@ -15,6 +15,7 @@ import { catalogue } from '../../web/src/visual-components/registry.js';
 import { MANIFEST_SENTENCES, INTERACT_BUILD_SYSTEM, INTERACT_BUILD_TOOL_NAME, interactBuildSchema, programContext } from './agents/explain-author.js';
 import { SPEC_LIMITS, authorComposition, capabilityGap, validateStage } from './explain-author.js';
 import { PROGRAM_CAPABILITIES, PROGRAM_LIMITS, buildProgramArtifact, checkProgramDraft } from './explain-program.js';
+import { blueprintLimitsOff, blueprintSourceBytes } from '../../web/src/interact-blueprint-limits.js';
 import { modelEvidence } from './explain-evidence.js';
 import { InteractModelError, callInteractRole } from './interact-models.js';
 import { stripUnknown } from './learn-primitives.js';
@@ -118,11 +119,13 @@ async function sealPanel(draft, panel, plan, job, ctx, bad) {
   if (!plain(draft) || draft.kind !== runtime.renderer) { bad(at, 'renderer_mismatch', `panel "${id}" was approved as ${runtime.renderer}; return it as kind ${runtime.renderer}`); return null; }
   if (runtime.renderer === 'program') {
     if (!plain(draft.program)) { bad(at, 'invalid_program', `panel "${id}" returned no program`); return null; }
-    const checked = checkProgramDraft(draft.program, { stateful: runtime.schemaVersion === 2 });
+    // INTERACT_BLUEPRINT_LIMITS=off (owner, 2026-12-02): a blueprint card's Program is accepted up to 65,536 bytes; every other card keeps the contract's limit
+    const sourceBytes = job.flow?.designKind === 'blueprint' ? blueprintSourceBytes(blueprintLimitsOff(ctx.env)) : undefined;
+    const checked = checkProgramDraft(draft.program, { stateful: runtime.schemaVersion === 2, sourceBytes });
     if (checked.gap) return { gap: capabilityGap(checked.gap.needs, checked.gap.reason, 'compiler') };
     if (checked.problems) { for (const p of checked.problems) bad(at, 'invalid_program', p); return null; }
     if (checked.schemaVersion !== runtime.schemaVersion) { bad(at, 'tuple_mismatch', `panel "${id}" was approved as schema ${runtime.schemaVersion} and was written as schema ${checked.schemaVersion}`); return null; }
-    try { return { artifact: { kind: 'program', program: await buildProgramArtifact(checked.bundle, runtime.programTuple) } }; } // sealed with the approved tuple, never an inferred one
+    try { return { artifact: { kind: 'program', program: await buildProgramArtifact(checked.bundle, runtime.programTuple, sourceBytes) } }; } // sealed with the approved tuple, never an inferred one
     catch (error) { bad(at, 'seal_refused', `panel "${id}" cannot be sealed with its approved SDK tuple: ${String(error.message).slice(0, 300)}`); return null; }
   }
   if (!plain(draft.spec)) { bad(at, 'invalid_spec', `panel "${id}" returned no spec`); return null; }

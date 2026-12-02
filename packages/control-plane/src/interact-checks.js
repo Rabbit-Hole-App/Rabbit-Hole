@@ -24,6 +24,7 @@ import { INTERACT_REPAIR_SYSTEM, INTERACT_REPAIR_TOOL_NAME, interactRepairTool }
 import { approvedPlanOf, buildInput, callRecord, callWithCorrection, correctable, refusalProblems, schemaOptions, validateBuildOutput } from './interact-build.js';
 import { REPAIR_FORWARD } from './explain-program-stage.js';
 import { conventionProblems } from './interact-convention.js';
+import { blueprintLimitsOff, runtimeLimits } from '../../web/src/interact-blueprint-limits.js';
 
 // correctionRounds: shared across validation, render and review failures (INT-05-C08). renderRetries: recapture attempts after a render
 // outage, which spend no model call and no correction round (INT-05-C10). maxCases: the rendered reviewer's images per round (the profile's
@@ -477,13 +478,13 @@ const viewOf = a => (a?.kind === 'program' ? { kind: 'program', manifest: a.prog
 // bundle) and hands it over here once with provideEngineWasm. Node (the tests, the scripts) loads the engine itself and needs nothing.
 let engine = null, engineWasm;
 export const provideEngineWasm = wasmModule => { engineWasm = wasmModule; };
-export function headlessCaptureCard(_env, { limits } = {}) {
+export function headlessCaptureCard(env, { limits } = {}) {
   return async ({ composition, artifacts, cases }) => {
     const [{ loadEngine, runProgram }, { LIMITS }] = await Promise.all([import('../../web/src/explain-program/runtime.js'), import('../../web/src/explain-program/limits.js')]);
     engine ??= await loadEngine(undefined, engineWasm);
     const run = async (artifact, inputs, time) => {
       const program = artifact.program, request = { requestId: '1', inputs, time, seed: 0, state: null };
-      const out = runProgram(engine, { source: program.source, request, sdkVersion: program.sdkVersion }, limits ?? LIMITS);
+      const out = runProgram(engine, { source: program.source, request, sdkVersion: program.sdkVersion }, limits ?? (blueprintLimitsOff(env) ? runtimeLimits(true) : LIMITS)); // INTERACT_BLUEPRINT_LIMITS=off: a sealed Program up to 65,536 bytes runs
       if (!out.ok) return { error: { code: out.code, diagnostic: out.detail } };
       const bodySize = composition.main.layout ? LAYOUT_BODY_SIZE : undefined; // a card with a scene layout draws its body text at 14 px, and so does the overlap estimate
       const parsed = fitGuestLabels(parseGuestResult(out.value, program.manifest, program.sdkVersion), program.sdkVersion, bodySize);

@@ -46,8 +46,11 @@ test('step 1: a formula that fits its box leaves the Program unchanged (the thre
 test('step 2: the failed job\'s formula gets its own full-width row at the bottom, the frame one row taller, and passes checkBuilt 9 of 9 in rows and in columns', async () => {
   for (const arrangement of ['rows', 'columns']) {
     const result = await checkBuilt(withFormula(FAILED_FORMULA, arrangement));
-    assert.deepEqual([result.placed.formulaFit, result.placed.frame], [2, { width: 640, height: 400 + rowHeight }], arrangement);
-    assert.deepEqual(result.placed.formula, { at: [320, 411.2], align: 'middle' }, `${arrangement}: centred in the new row`);
+    // the saved card has three explanation lines: in rows the two after the first are now drawn under the card (owner, 2026-12-02: nothing is left out), so its text area grows 35 px first
+    const grow = result.placed.textGrow;
+    assert.equal(grow, arrangement === 'rows' ? 2 * CONFIG.text.lineHeight : 0, arrangement);
+    assert.deepEqual([result.placed.formulaFit, result.placed.frame], [2, { width: 640, height: Math.round((400 + grow + rowHeight) * 100) / 100 }], arrangement);
+    assert.deepEqual(result.placed.formula, { at: [320, Math.round((411.2 + grow) * 100) / 100], align: 'middle' }, `${arrangement}: centred in the new row, under the grown text area`);
     assert.equal(passes(result), '9 of 9', `${arrangement}: ${result.frames.firstSentence}`);
   }
 });
@@ -61,7 +64,7 @@ test('the attention formula passes in the rows arrangement (it failed 0 of 9 bef
 test('step 3: a formula wider than the full row is drawn on two lines, split at ",\\quad", the frame two rows taller', async () => {
   assert.equal(formulaWidth(TWO_LINES) > fullRow, true);
   const result = await checkBuilt(withFormula(TWO_LINES, 'rows'));
-  assert.deepEqual([result.placed.formulaFit, result.placed.frame], [3, { width: 640, height: Math.round((400 + 2 * rowHeight) * 100) / 100 }]);
+  assert.deepEqual([result.placed.formulaFit, result.placed.frame], [3, { width: 640, height: Math.round((400 + result.placed.textGrow + 2 * rowHeight) * 100) / 100 }]); // textGrow: the rows card's two further explanation lines
   assert.deepEqual(result.placed.formulaLines, [String.raw`\mathrm{Attention}(Q,K,V)=\mathrm{softmax}\left(\frac{QK^{T}}{\sqrt{d_k}}\right)V,`, String.raw`\mathrm{head}_i=\mathrm{Attention}\left(QW_i^{Q},KW_i^{K},VW_i^{V}\right)`]);
   assert.match(result.source, /sdk\.math\('formula\.2'/, 'the second line is its own math object');
   assert.equal(passes(result), '9 of 9', result.frames.firstSentence ?? '');
@@ -70,7 +73,7 @@ test('step 3: a formula wider than the full row is drawn on two lines, split at 
 test('step 4: an unbreakable line wider than the full row widens the frame to that line plus the margins', async () => {
   assert.equal(splitFormula(UNBREAKABLE), null);
   const result = await checkBuilt(withFormula(UNBREAKABLE, 'rows'));
-  assert.deepEqual([result.placed.formulaFit, result.placed.frame], [4, { width: Math.ceil(formulaWidth(UNBREAKABLE) + 2 * margin), height: 400 + rowHeight }]);
+  assert.deepEqual([result.placed.formulaFit, result.placed.frame], [4, { width: Math.ceil(formulaWidth(UNBREAKABLE) + 2 * margin), height: Math.round((400 + result.placed.textGrow + rowHeight) * 100) / 100 }]);
   assert.match(result.source, new RegExp(`width: ${result.placed.frame.width}, height: ${result.placed.frame.height}`), 'sdk.frame has the grown size');
   assert.equal(passes(result), '9 of 9', result.frames.firstSentence ?? '');
 });

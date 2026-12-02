@@ -11,6 +11,7 @@ import { INTERACT_LOOK, LAYOUT_LOOK } from '../interact-style.js';
 import { LAYOUT_BODY_SIZE, LAYOUT_RESET_BUTTON } from '../scene-style.js';
 import { figureOptions } from '../interact-layout.js';
 import { createProgramHost, programStamps } from './host.js';
+import { browserLimitsOff, runtimeLimits } from '../interact-blueprint-limits.js';
 import { createFrameScheduler, frameKey, watchSeen } from './playback.js';
 import { useProgramState } from './use-program-state.js';
 import ProgramNotes from './ProgramNotes.jsx';
@@ -113,7 +114,7 @@ export default function ProgramScene({ block: saved, onChange: save, onChangeQui
   // One host per artifact, disposed with the card (hidden, deleted, navigated away): a Worker is never left behind.
   useEffect(() => {
     if (!artifact) return undefined;
-    const created = createProgramHost({ artifact, bodySize: composition?.main?.layout ? LAYOUT_BODY_SIZE : undefined });
+    const created = createProgramHost({ artifact, bodySize: composition?.main?.layout ? LAYOUT_BODY_SIZE : undefined, limits: runtimeLimits(browserLimitsOff()) });
     host.current = created;
     setHostReady(count => count + 1);
     return () => { if (host.current === created) host.current = null; created.dispose('card closed'); };

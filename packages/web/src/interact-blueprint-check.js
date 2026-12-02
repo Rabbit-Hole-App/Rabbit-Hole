@@ -263,7 +263,7 @@ function checkLayout(blueprint, sampled, graph) {
 // The design checks are 1 to 9 (brief 46): check 10, building the Program and testing its frames, is Build's and runs on the build-schema (interact-build-frames.js).
 const withStandIn = value => { const copy = structuredClone(value), first = copy.pictures?.main?.parts?.find(part => part.type !== 'label'); for (const part of copy.pictures?.main?.parts ?? []) if (part.type === 'label' && part.at && first) { delete part.at; part.near = first.id; } return copy; };
 const withAtBack = (parsed, original) => { for (const part of parsed.pictures.main.parts) { const was = original.pictures.main.parts.find(other => other.id === part.id); if (part.type === 'label' && was?.at) { part.at = was.at; delete part.near; } } return parsed; };
-export async function checkBlueprint(value, { seeded = null, light = false, legacyLabels = false } = {}) {
+export async function checkBlueprint(value, { seeded = null, light = false, legacyLabels = false, limitsOff = false } = {}) {
   const notes = [], done = (failed, problems, measured = null) => ({ ok: !failed, failed, problems: problems.slice(0, MAX_PROBLEMS).map(problem => ({ ...problem, check: failed })), notes, measured });
   const form = checkForm(legacyLabels ? withStandIn(value) : value);
   if (!form.ok) return done(1, form.problems);
@@ -279,8 +279,10 @@ export async function checkBlueprint(value, { seeded = null, light = false, lega
   const parts = checkParts(blueprint, sampled).map(problem => ({ ...problem, check: CHECK_OF[problem.code] ?? 6 }));
   const graph = await sampleGraph(blueprint, sampled), graphProblems = checkGraph(blueprint, graph).map(problem => ({ ...problem, check: 7 }));
   const claims = (await checkClaims(blueprint, sampled)).map(problem => ({ ...problem, check: 8 }));
-  const layout = graphProblems.length && graph.plot ? null : checkLayout(blueprint, sampled, graph);
-  const all = [...parts, ...graphProblems, ...claims, ...(layout?.problems ?? []).map(problem => ({ ...problem, check: 9 }))];
+  const layout = graphProblems.length && graph.plot ? null : checkLayout(blueprint, sampled, graph), layoutProblems = (layout?.problems ?? []).map(problem => ({ ...problem, check: 9 }));
+  // limitsOff (INTERACT_BLUEPRINT_LIMITS=off, owner 2026-12-02, interact-blueprint-limits.js): check 9 never fails a design; what it would have said is kept as notes, never sent to the model
+  if (limitsOff) notes.push(...layoutProblems.map(problem => ({ ...problem, limitsOff: true })));
+  const all = [...parts, ...graphProblems, ...claims, ...(limitsOff ? [] : layoutProblems)];
   if (all.length) { const failed = Math.min(...all.map(problem => problem.check)); return { ok: false, failed, problems: all.slice(0, MAX_PROBLEMS), notes, measured: layout?.measured ?? null }; }
   const turns = {};
   if (graph.plot) graph.plot.series.forEach((series, k) => { turns[series.value] = Math.max(...graph.curves.map(entry => turnsOf(entry.ys[k]))); });

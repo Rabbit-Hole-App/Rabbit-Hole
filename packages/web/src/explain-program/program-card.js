@@ -1,5 +1,6 @@
 import { RuntimeError, STATEFUL_SCHEMA_VERSION, draftSchemaVersion, indexItems, parseArtifact, resolveInputs, sealProgram, stateProblem, verifyHashes } from './contract.js';
 import { resolveTimeline } from '../interact-composition.js';
+import { blueprintSourceBytes, browserLimitsOff } from '../interact-blueprint-limits.js';
 import { compositionOf } from '../interact-composition-adapter.js';
 import { RASTER_CAPABILITY, RASTER_PROGRAM_STAMPS, CYCLIC_CAPABILITY, CYCLIC_PROGRAM_STAMPS, MEDIUM_CAPABILITY, MEDIUM_PROGRAM_STAMPS } from './stamps.js';
 
@@ -54,7 +55,7 @@ export async function resolveProgram(block, { client, fixtures = false, stamps =
     || ('canvas' in result && result.canvas?.boardId !== identity.canvas?.boardId)) return refuse('version_unavailable', 'result does not match this card');
   // Server execution policy: the server decides whether this audience may run it (eligibility and kill switch).
   if (answer.execution?.allowed !== true) return refuse('unsupported_capability', 'execution is not allowed by the server');
-  const parsed = parseArtifact(answer.artifact);
+  const parsed = parseArtifact(answer.artifact, blueprintSourceBytes(browserLimitsOff()));
   if (!parsed.ok) return { ok: false, error: parsed.error };
   if (parsed.value.bundleHash !== ref.bundleHash || !(await verifyHashes(parsed.value))) return refuse('version_unavailable', 'bundle hash mismatch');
   // Task 9.4: the owner's answer names the sources the result was made from (identity only; a share link's names none).

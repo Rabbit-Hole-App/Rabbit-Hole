@@ -4,6 +4,7 @@
 // rebuilt and tested again; a second failure ends the job with the sentence recorded. A pass becomes the card's plan (planFromBlueprint) and the job's normal path follows. -> { plan, stop?, fast, record }; `record` goes into the design record.
 import { buildInputs } from './agents/interactive-blueprint/build/index.js';
 import { checkBuilt } from '../../web/src/interact-build-frames.js';
+import { blueprintLimitsOff, blueprintSourceBytes } from '../../web/src/interact-blueprint-limits.js';
 import { planFromBlueprint } from '../../web/src/interact-blueprint-plan.js';
 import { callOnce, pairsAsLists } from './interact-blueprint-design.js';
 import { schemaProblems } from './interact-model-adapters.js';
@@ -23,7 +24,7 @@ async function attempt(ctx, blueprint, inputs, input, kind, calls) {
   if (!answer.output) return { raw: answer.raw, problems: [`the build-schema was not usable: ${answer.error?.message ?? 'no answer'}`] };
   const bounds = schemaProblems(BUILD_SCHEMA, answer.output);
   if (bounds.length) return { raw: answer.raw, output: answer.output, problems: [`the build-schema does not match its schema: ${bounds.slice(0, 5).join('; ')}`] };
-  const checked = await checkBuilt({ blueprint, buildSchema: answer.output });
+  const checked = await checkBuilt({ blueprint, buildSchema: answer.output, sourceBytes: blueprintSourceBytes(blueprintLimitsOff(ctx.env)) }); // INTERACT_BLUEPRINT_LIMITS=off: up to 65,536 bytes
   const sentences = [...new Set(checked.error ? [checked.error] : [...checked.validate.problems, ...checked.frames.list.filter(entry => !entry.ok && entry.sentence).map(entry => entry.sentence)])];
   return { raw: answer.raw, output: answer.output, checked, problems: checked.written && checked.validate.ok && checked.frames.ok ? [] : sentences };
 }

@@ -182,14 +182,15 @@ export function splitFormula(tex, width = formulaWidth) {
 // Where the formula goes and how big the frame is, working down until a step fits: 1. its own box (nothing changes); 2. its own full-width row at the bottom, centred, the frame one grid row taller;
 // 3. two lines (splitFormula), two rows taller; 4. a line still wider than the full row (or one that cannot be split) widens the frame to that line plus the margins. There is no error path.
 // -> { step, frame: { width, height }, formula (the placement of the first line), formula2?, lines? (the two lines, when split) }
-export function fitFormula(formula, layoutId, arrangement, inBox) {
-  const scene = CONFIG.scene, grid = scene.grid, frame = { width: scene.width, height: scene.height };
+// below: the height the text area already grew by (placeFromBuild); the formula's own rows sit under it.
+export function fitFormula(formula, layoutId, arrangement, inBox, below = 0) {
+  const scene = CONFIG.scene, grid = scene.grid, frame = { width: scene.width, height: r2(scene.height + below) };
   if (formula === null || formula === undefined) return { step: 1, frame, formula: inBox };
   const columns = CONFIG.boxes.columns, room = arrangement === 'rows' ? CONFIG.layouts[layoutId].formula[2] : columns.textBox[1] - 2 * CONFIG.boxes.textClear;
   const one = formulaWidth(formula);
   if (one <= room) return { step: 1, frame, formula: inBox };
   const margin = scene.padding + grid.inset, fullRoom = scene.width - 2 * margin, rowHeight = grid.rowHeight;
-  const rowAt = (k, width) => ({ at: [r2(width / 2), r2(scene.padding + (grid.rows + k) * rowHeight + rowHeight / 2)], align: 'middle' });
+  const rowAt = (k, width) => ({ at: [r2(width / 2), r2(scene.padding + below + (grid.rows + k) * rowHeight + rowHeight / 2)], align: 'middle' });
   if (one <= fullRoom) return { step: 2, frame: { width: frame.width, height: r2(frame.height + rowHeight) }, formula: rowAt(0, frame.width) };
   const lines = splitFormula(formula) ?? [formula], widest = Math.max(...lines.map(formulaWidth));
   // shortcut: a line wider than 1096 px is drawn in a 1120 px frame and runs past its edge; a 200 character formula of plain glyphs is the only way there
@@ -230,8 +231,10 @@ export function placeFromBuild(blueprint, build) {
   const capacity = tall => ({ values: tall === 2 ? 2 : 3, lines: Math.floor((columns.heights[tall].h - columns.formulaBand) / columns.lineHeight) });
   if (arrangement === 'columns') {
     if (!['wide', 'side-by-side', 'equal-split', 'stacked'].includes(layoutId)) throw Object.assign(new Error(`layout ${layoutId} has no columns arrangement`), { code: 'arrangement' });
-    rowsTall = valueCount <= 2 && lineCount <= capacity(2).lines ? 2 : 3; valueCount = Math.min(valueCount, capacity(rowsTall).values);
+    rowsTall = valueCount <= 2 && lineCount <= capacity(2).lines ? 2 : 3; // owner, 2026-12-02: no value is left out for lack of room any more (the text area grows below)
   }
+  // the card grows to fit its text: every value and every explanation line is drawn; a text area with no room grows downward and the frame by exactly that height (nothing above moves)
+  let grow = 0;
   const picture = slot => { const box = slots[slot]; if (!box) return null; const bottom = box[1] + box[3]; return arrangement === 'columns' && rowsTall === 3 && Math.abs(bottom - 311.2) < 0.5 ? [box[0], box[1], box[2], r2(box[3] - grid.rowHeight)] : box; };
   const centred = ([x, y, w, h]) => [x, r2(y + (h - CONFIG.boxes.valueHeight) / 2), w, CONFIG.boxes.valueHeight];
   const out = { layout: layoutId, arrangement, rowsTall, stage: picture('stage'), panel: picture('panel'), valueCount };
@@ -242,16 +245,27 @@ export function placeFromBuild(blueprint, build) {
       formula: { at: [fx + fw / 2, fy + fh / 2], align: 'middle' },
       explanation: { kind: 'box', box: layoutId === 'tall' ? note : layoutId === 'tall-with-panel' ? [note[0], r2(note[1] + note[3] - CONFIG.boxes.noteTwoLines), note[2], CONFIG.boxes.noteTwoLines] : centred(note) },
     });
+    // the note box holds the first line; every further line is a bullet line of its own under the card, full width, the frame one line taller for each
+    if (lineCount > 1) {
+      const top = CONFIG.scene.height - CONFIG.scene.padding;
+      out.explanation.more = { x: CONFIG.scene.padding + grid.inset + CONFIG.boxes.textClear, ys: Array.from({ length: lineCount - 1 }, (_, i) => r2(top + columns.lineHeight * (i + 0.5))) };
+      grow = r2((lineCount - 1) * columns.lineHeight);
+    }
   } else {
-    const area = columns.heights[rowsTall], slot = (area.h - CONFIG.boxes.valueGap * (valueCount - 1)) / valueCount, left = columns.textBox[0] + CONFIG.boxes.textClear, below = area.y + columns.formulaBand;
+    // a text area that cannot hold every value (each in the slot it has at capacity) or every line grows downward by what is missing
+    const cap = capacity(rowsTall), area = columns.heights[rowsTall], gap = CONFIG.boxes.valueGap, capSlot = (area.h - gap * (cap.values - 1)) / cap.values;
+    const valuesHeight = valueCount <= cap.values ? area.h : valueCount * capSlot + gap * (valueCount - 1), linesHeight = lineCount <= cap.lines ? area.h : columns.formulaBand + lineCount * columns.lineHeight;
+    grow = r2(Math.max(valuesHeight, linesHeight) - area.h);
+    const slot = (valuesHeight - gap * (valueCount - 1)) / valueCount, left = columns.textBox[0] + CONFIG.boxes.textClear, below = area.y + columns.formulaBand;
     const boxes = Array.from({ length: valueCount }, (_, i) => { const top = area.y + i * (slot + CONFIG.boxes.valueGap); return { box: [columns.valuesBox[0], r2(top + (slot - CONFIG.boxes.valueHeight) / 2), columns.valuesBox[1], CONFIG.boxes.valueHeight], dot: [columns.valuesBox[0] + VALUE_DOT.centreX, r2(top + slot / 2), VALUE_DOT.diameter] }; });
     Object.assign(out, {
       valueBoxes: boxes.map(entry => entry.box), valueDots: boxes.map(entry => entry.dot), formula: { at: [left, r2(area.y + columns.formulaBand / 2)], align: 'start' },
-      explanation: { kind: 'lines', x: left, ys: Array.from({ length: Math.min(lineCount, capacity(rowsTall).lines) }, (_, i) => r2(below + columns.lineHeight * (i + 0.5))) },
+      explanation: { kind: 'lines', x: left, ys: Array.from({ length: lineCount }, (_, i) => r2(below + columns.lineHeight * (i + 0.5))) },
     });
   }
-  // the card fits the formula: in its box nothing changes; otherwise its own row(s) at the bottom and a bigger frame (fitFormula)
-  const fit = fitFormula(build.texts.formula, layoutId, arrangement, out.formula);
+  // the card fits the formula: in its box nothing changes; otherwise its own row(s) at the bottom, below the grown text area, and a bigger frame (fitFormula)
+  const fit = fitFormula(build.texts.formula, layoutId, arrangement, out.formula, grow);
+  out.textGrow = grow;
   Object.assign(out, { frame: fit.frame, formulaFit: fit.step, formula: fit.formula, ...(fit.lines ? { formula2: fit.formula2, formulaLines: fit.lines } : {}) });
   return out;
 }
@@ -369,7 +383,8 @@ export function evaluate({ inputs, time }) {
   if (L.formula) objects.push(sdk.math('formula', L.formula.at[0], L.formula.at[1] + 5.25, P.formula, { align: L.formula.align, role: 'neutral' }));${data.L.formula2 ? `
   objects.push(sdk.math('formula.2', L.formula2.at[0], L.formula2.at[1] + 5.25, P.formula2, { align: L.formula2.align, role: 'neutral' }));` : ''}
   const hit = P.cases.find(entry => out[entry.when] === true), lines = [...P.always, ...(hit ? [hit.text] : P.otherwise !== undefined ? [P.otherwise] : [])];
-  if (L.explanation.kind === 'box') { if (lines.length) objects.push(sdk.box('note', L.explanation.box[0], L.explanation.box[1], L.explanation.box[2], L.explanation.box[3], { role: 'neutral', text: lines[0] })); }
+  if (L.explanation.kind === 'box') { if (lines.length) objects.push(sdk.box('note', L.explanation.box[0], L.explanation.box[1], L.explanation.box[2], L.explanation.box[3], { role: 'neutral', text: lines[0] })); }${data.L.explanation.more ? `
+  if (L.explanation.kind === 'box') L.explanation.more.ys.forEach((cy, k) => { if (lines[k + 1] !== undefined) objects.push(sdk.text('line.' + (k + 1), L.explanation.more.x, cy + 4.9, L.bullet + lines[k + 1], { align: 'start', role: 'neutral' })); });` : ''}
   else L.explanation.ys.forEach((cy, k) => { if (lines[k] !== undefined) objects.push(sdk.text('line.' + k, L.explanation.x, cy + 4.9, L.bullet + lines[k], { align: 'start', role: 'neutral' })); });
   const quantities = {};
   for (const id of P.quantityIds) quantities[id] = typeof out[id] === 'boolean' ? (out[id] ? 1 : 0) : out[id];

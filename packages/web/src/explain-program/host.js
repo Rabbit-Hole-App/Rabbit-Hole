@@ -36,8 +36,8 @@ const supported = program => SUPPORTED_PROGRAM_TUPLES.some(({ fingerprints, ...v
   && Object.entries(fingerprints).every(([key, value]) => program.fingerprints[key] === value));
 
 // The synchronous half of verification (schema and version), so a request can be checked against the manifest when it is made.
-function admit(artifact) {
-  const parsed = parseArtifact(artifact);
+function admit(artifact, sourceBytes) {
+  const parsed = parseArtifact(artifact, sourceBytes);
   if (!parsed.ok) return { error: parsed.error };
   if (!supported(parsed.value)) return { error: new RuntimeError('version_unavailable', `artifact needs ${parsed.value.runtimeVersion} (schema ${parsed.value.schemaVersion})`) };
   return { program: parsed.value };
@@ -63,7 +63,7 @@ function parseResult(operation, value, program, bodySize) {
 
 // bodySize: the body text size a card with a scene layout draws at (14 px), for the label fit's estimate; absent for every other card.
 export function createProgramHost({ artifact, limits = LIMITS, createWorker = defaultWorker, bodySize = undefined }) {
-  const admission = admit(artifact);
+  const admission = admit(artifact, limits.sourceBytes);
   const verified = admission.error ? Promise.reject(admission.error)
     : verifyHashes(admission.program).then(ok => {
       if (!ok) throw new RuntimeError('invalid_program', 'stored hashes do not match the artifact');
@@ -118,7 +118,7 @@ export function createProgramHost({ artifact, limits = LIMITS, createWorker = de
       resolve({ requestId: request.requestId, ...result.value, metrics: { ms: performance.now() - started, outputBytes: data.metrics.outputBytes } });
     };
     const { requestId, ...fields } = request;
-    target.postMessage({ id: requestId, operation, source: program.source, sdkVersion: program.sdkVersion, request: fields });
+    target.postMessage({ id: requestId, operation, source: program.source, sdkVersion: program.sdkVersion, request: fields, ...(limits.sourceBytes !== LIMITS.sourceBytes ? { sourceBytes: limits.sourceBytes } : {}) });
   });
 
   async function pump() {

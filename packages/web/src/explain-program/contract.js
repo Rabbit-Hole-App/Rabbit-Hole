@@ -208,16 +208,17 @@ export const STATEFUL_CONTRACT = Object.freeze({
 
 // ---- artifact ---------------------------------------------------------------------------------------------------------
 
-const sourceSchema = z.string().min(1).refine(text => utf8(text) <= CONTRACT_LIMITS.sourceBytes, `the source is over ${CONTRACT_LIMITS.sourceBytes} bytes`);
+const sourceSchemaOf = (bytes = CONTRACT_LIMITS.sourceBytes) => z.string().min(1).refine(text => utf8(text) <= bytes, `the source is over ${bytes} bytes`), sourceSchema = sourceSchemaOf(); // bytes: interact-blueprint-limits.js (owner, 2026-12-02)
+const otherSourceBytes = bytes => bytes && bytes !== CONTRACT_LIMITS.sourceBytes; // a caller's own source limit; absent or the contract's, every schema below is used as it is
 // What the author model supplies. Never versions, never hashes: the host stamps and computes those.
 export const ProgramBundle = z.object({ manifest: ProgramManifest, source: sourceSchema }).strict();
 export const StatefulBundle = z.object({ manifest: StatefulManifest, source: sourceSchema }).strict();
-const artifactSchema = schemaVersion => z.object({
+const artifactSchema = (schemaVersion, source = sourceSchema) => z.object({
   kind: z.literal(PROGRAM_KIND), schemaVersion: z.literal(schemaVersion),
   runtimeVersion: version, sdkVersion: version, rendererVersion: version, runtimePolicyVersion: version, permissionProfileVersion: version,
   fingerprints: z.object({ engine: version, sdk: version, renderer: version }).strict(),
   dependencies: z.array(version).max(8).default([]),
-  manifest: manifestFor(schemaVersion), source: sourceSchema, sourceHash: hash, manifestHash: hash, bundleHash: hash,
+  manifest: manifestFor(schemaVersion), source, sourceHash: hash, manifestHash: hash, bundleHash: hash,
 }).strict();
 export const ProgramArtifact = artifactSchema(SCHEMA_VERSION);
 export const StatefulArtifact = artifactSchema(STATEFUL_SCHEMA_VERSION);
@@ -446,13 +447,13 @@ export function parseManifest(raw, schemaVersion = SCHEMA_VERSION) {
   return missing.length ? { ok: false, error: new RuntimeError('unsupported_capability'), issue: `capabilities: ${missing.join(', ')}` } : result;
 }
 const stateful = schemaVersion => schemaVersion === STATEFUL_SCHEMA_VERSION;
-export const parseBundle = (raw, schemaVersion = SCHEMA_VERSION) => {
+export const parseBundle = (raw, schemaVersion = SCHEMA_VERSION, sourceBytes = undefined) => {
   const manifest = parseManifest(raw?.manifest, schemaVersion);
-  return manifest.ok ? parseWith(stateful(schemaVersion) ? StatefulBundle : ProgramBundle, raw, 'invalid_program') : manifest;
+  return manifest.ok ? parseWith(otherSourceBytes(sourceBytes) ? z.object({ manifest: manifestFor(schemaVersion), source: sourceSchemaOf(sourceBytes) }).strict() : stateful(schemaVersion) ? StatefulBundle : ProgramBundle, raw, 'invalid_program') : manifest;
 };
 // The artifact's own schemaVersion picks its schema: 2 is the stateful one, anything else is read as schema 1, whose literal refuses
 // a version it does not know.
-export const parseArtifact = raw => {
+export const parseArtifact = (raw, sourceBytes = undefined) => {
   const schemaVersion = stateful(raw?.schemaVersion) ? STATEFUL_SCHEMA_VERSION : SCHEMA_VERSION;
   const manifest = parseManifest(raw?.manifest, schemaVersion);
   if (!manifest.ok) return manifest;
@@ -471,7 +472,7 @@ export const parseArtifact = raw => {
   if (manifest.value.capabilities.includes(RASTER_CAPABILITY) && raw.sdkVersion !== RASTER_SDK_VERSION) {
     return { ok: false, error: new RuntimeError('version_unavailable'), issue: 'raster visuals require their SDK version' };
   }
-  const parsed = parseWith(stateful(schemaVersion) ? StatefulArtifact : ProgramArtifact, raw, 'invalid_program');
+  const parsed = parseWith(otherSourceBytes(sourceBytes) ? artifactSchema(schemaVersion, sourceSchemaOf(sourceBytes)) : stateful(schemaVersion) ? StatefulArtifact : ProgramArtifact, raw, 'invalid_program');
   if (parsed.ok && requiresHeatGrid(manifest.value) && parsed.value.sdkVersion !== HEAT_GRID_SDK_VERSION) {
     return { ok: false, error: new RuntimeError('unsupported_capability'), issue: `heat_grid requires ${HEAT_GRID_SDK_VERSION}` };
   }
@@ -636,11 +637,11 @@ export async function computeHashes(artifact) {
 // not read: parseBundle is strict, so it is refused before this runs.
 // stamps: { runtimeVersion, fingerprints: { engine, sdk, renderer }, dependencies?, ...overrides of PROGRAM_VERSIONS }. A stamp set
 // with schemaVersion 2 (STATEFUL_PROGRAM_STAMPS, stamps.js) seals a stateful bundle.
-export async function sealProgram(bundle, stamps) {
-  const parsed = parseBundle(bundle, stamps?.schemaVersion ?? SCHEMA_VERSION);
+export async function sealProgram(bundle, stamps, sourceBytes = undefined) {
+  const parsed = parseBundle(bundle, stamps?.schemaVersion ?? SCHEMA_VERSION, sourceBytes);
   if (!parsed.ok) return parsed;
   const draft = { kind: PROGRAM_KIND, ...PROGRAM_VERSIONS, dependencies: [], ...stamps, ...parsed.value };
-  return parseArtifact({ ...draft, ...(await computeHashes(draft)) });
+  return parseArtifact({ ...draft, ...(await computeHashes(draft)) }, sourceBytes);
 }
 // True only when every stored hash matches the artifact's actual content: the check before anything executes or is reviewed.
 export async function verifyHashes(artifact) {

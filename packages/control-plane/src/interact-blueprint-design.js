@@ -5,6 +5,7 @@
 // A call that fails before it can be answered is recorded with its reason and its problems; one that spent nothing (a refused admission) is the job's, as in the fast path.
 import { providerSchema, quantitiesProviderSchema, quantitiesSchema as quantitiesForm } from '../../web/src/interact-blueprint.js';
 import { issuesToProblems } from '../../web/src/interact-blueprint-form.js';
+import { blueprintLimitsOff } from '../../web/src/interact-blueprint-limits.js';
 import { checkBlueprint } from '../../web/src/interact-blueprint-check.js';
 import { seededRandom } from '../../web/src/tutor-diagrams/random.js';
 import { withoutBounds } from './explanation-fast-chain.js';
@@ -59,8 +60,8 @@ export async function callOnce(ctx, role, kind, args) {
       ...(error ? { error: `${error.code}: ${String(error.message).slice(0, 400)}`, ...(error.problems ? { adapterProblems: error.problems.slice(0, 12) } : {}) } : {}) } };
 }
 const refused = (error, what) => ({ ok: false, failed: 1, problems: [{ check: 1, path: '', message: `${what} was not usable: ${error?.message ?? 'no answer'}` }], measured: null });
-async function checked(answer, settled) {
-  try { return await checkBlueprint(answer, { seeded: settled }); } catch (e) { return { ok: false, failed: 0, problems: [{ check: 0, path: '', message: `the checker could not run: ${String(e?.message ?? e).slice(0, 300)}` }], measured: null, checkerError: true }; }
+async function checked(answer, settled, limitsOff = false) {
+  try { return await checkBlueprint(answer, { seeded: settled, limitsOff }); } catch (e) { return { ok: false, failed: 0, problems: [{ check: 0, path: '', message: `the checker could not run: ${String(e?.message ?? e).slice(0, 300)}` }], measured: null, checkerError: true }; }
 }
 
 // The first call's answer is the part of the blueprint the Design call must copy exactly (check 2), so a limit it breaks can never be fixed later: check 1 would want it shorter and check 2 unchanged (job ej_89e4480162a445d4b52446f4c55e2eea: a 41 character formula,
@@ -75,8 +76,8 @@ export function planCheck(output) {
 export const trimGiven = value => (typeof value === 'string' ? value.trim() : Array.isArray(value) ? value.map(trimGiven) : value && typeof value === 'object' ? Object.fromEntries(Object.entries(value).map(([key, entry]) => [key, trimGiven(entry)])) : value);
 
 export async function blueprintDesign(job, ctx) {
-  const depth = job.depth, seed = job.flow.seed, began = Date.now(), calls = [];
-  const record = { kind: 'blueprint', version: BLUEPRINT_RECORD_VERSION, jobId: job.id, prompt: job.prompt, depth, seed, model: MODEL, effort: EFFORT, quantities: null, dice: null, settled: null, planChecks: null, blueprint: { first: null, corrected: null, final: null }, checks: { first: null, corrected: null }, passed: false, problems: [], calls, seconds: 0, costUsd: 0 };
+  const depth = job.depth, seed = job.flow.seed, began = Date.now(), calls = [], limitsOff = blueprintLimitsOff(ctx.env); // INTERACT_BLUEPRINT_LIMITS=off: check 9 only notes (interact-blueprint-limits.js)
+  const record = { kind: 'blueprint', version: BLUEPRINT_RECORD_VERSION, jobId: job.id, prompt: job.prompt, depth, seed, model: MODEL, effort: EFFORT, ...(limitsOff ? { limits: 'off' } : {}), quantities: null, dice: null, settled: null, planChecks: null, blueprint: { first: null, corrected: null, final: null }, checks: { first: null, corrected: null }, passed: false, problems: [], calls, seconds: 0, costUsd: 0 };
   const end = (problems, final = null) => { record.problems = problems; record.seconds = Math.round(Date.now() - began) / 1000; record.costUsd = calls.reduce((t, c) => t + (c.costUsd ?? 0), 0); return { blueprint: record, final }; };
 
   // The first call, and its one correction when the answer breaks a limit of the form (only when the provider answered). quantities.raw is the answer that was used; first and corrected are kept as blueprint.first and blueprint.corrected are; planChecks as checks are.
@@ -101,14 +102,14 @@ export async function blueprintDesign(job, ctx) {
 
   const first = seededMessage(job.prompt, depth, record.settled), ask = input => callOnce(ctx, 'blueprint_design', 'blueprint', { system: blueprintPrompt(depth), schema: blueprintSchema(), input });
   const b1 = await ask(first); calls.push(b1.call); record.blueprint.first = { raw: b1.raw };
-  record.checks.first = b1.output ? await checked(b1.output, record.settled) : refused(b1.error, 'The answer');
+  record.checks.first = b1.output ? await checked(b1.output, record.settled, limitsOff) : refused(b1.error, 'The answer');
   if (record.checks.first.ok) { record.passed = true; record.blueprint.final = 'first'; return end([], b1.output); }
   if (record.checks.first.checkerError) return end(record.checks.first.problems.map(problem => problem.message)); // the checker failing is not the model's fault: no correction
 
   // one correction, only when the provider answered (a call that failed without an answer says the same again)
   if (b1.raw === null) return end(record.checks.first.problems.map(problem => problem.message));
   const b2 = await ask(correctionMessage(first, b1.raw, record.checks.first.problems.map(problem => problem.message))); calls.push(b2.call); record.blueprint.corrected = { raw: b2.raw };
-  record.checks.corrected = b2.output ? await checked(b2.output, record.settled) : refused(b2.error, 'The corrected answer');
+  record.checks.corrected = b2.output ? await checked(b2.output, record.settled, limitsOff) : refused(b2.error, 'The corrected answer');
   if (record.checks.corrected.ok) { record.passed = true; record.blueprint.final = 'corrected'; return end([], b2.output); }
   return end(record.checks.corrected.problems.map(problem => problem.message));
 }

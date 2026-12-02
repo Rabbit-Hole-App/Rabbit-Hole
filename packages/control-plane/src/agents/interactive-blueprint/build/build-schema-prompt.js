@@ -33,7 +33,7 @@ A picture of type "kind" is drawn by the renderer from a description, and you de
 
 texts: { arrangement, values, formula, explanation }.
 - arrangement: "rows" or "columns", as the layout offers them.
-- values: ${items(T.values)} entries, each { id, label, decimals }: id is the id of the lesson's value; the lesson's order is kept; include at most what fits. label is the label as shown, ${lengths(T.values.items.properties.label)}. decimals is a whole number ${range(T.values.items.properties.decimals)}; it may be left out.
+- values: ${items(T.values)} entries, each { id, label, decimals }: id is the id of the lesson's value; the lesson's order is kept; include every value of the lesson (the card grows to hold them). label is the label as shown, ${lengths(T.values.items.properties.label)}. decimals is a whole number ${range(T.values.items.properties.decimals)}; it may be left out.
 - formula: the formula as shown, ${lengths(T.formula.anyOf[0])}, or null when it does not fit.
 - explanation: { always, cases, otherwise }. always is ${items(E.always)} lines, each ${lengths(E.always.items)}; cases is ${items(E.cases)} entries, each { when, text }, where when is the id of the lesson's true-or-false number that selects the line and text is ${lengths(E.cases.items.properties.text)}; otherwise, when the lesson has one, is a line of ${lengths(E.otherwise)}. Lines are as shown, shortened where needed.
 
