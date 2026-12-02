@@ -47,7 +47,8 @@ export const REASONING_EFFORTS = Object.freeze(['low', 'medium', 'high']);
 // "Accepts only 'low', 'medium', or 'high'" for Harmony models (GPT-OSS 120B/20B) (https://docs.fireworks.ai/api-reference/post-chatcompletions); Gemini's
 // OpenAI-compatible endpoint maps low|medium|high to its thinking levels (https://aistudio.google.com/docs/openai). All read 2026-11-08.
 export const CHAIN_STEPS = Object.freeze({
-  fireworks: { provider: 'fireworks', model: 'accounts/fireworks/models/gpt-oss-120b', credentialRef: 'FIREWORKS_API_KEY' },
+  // Owner 2026-12-02: inkling-2-mini replaces gpt-oss-120b, which Fireworks took off serverless (HTTP 404 NOT_FOUND since 2026-11-07; checks/fallback-model on film/evidence).
+  fireworks: { provider: 'fireworks', model: 'accounts/fireworks/models/inkling-2-mini', credentialRef: 'FIREWORKS_API_KEY' },
   cerebras: { provider: 'cerebras', model: CEREBRAS_MODEL, credentialRef: 'CEREBRAS_API_KEY' },
   google: { provider: 'google', model: 'gemini-3.5-flash-lite', credentialRef: 'GEMINI_API_KEY' },
 });
