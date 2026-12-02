@@ -1,6 +1,6 @@
 # Build MVP 1: the ten pendulum blueprints through the Build model (brief 45)
 
-Made by `scripts/interact/bench-build.mjs`. Blueprint in, build-schema out, nothing drawn: Gemini 4 Hydrogen at high, the system text of `build/index.js` (prompts/), the trimmed blueprint and its measurements (prompts/user-*, measurements/), one call each, no correction. "Accepted" is ajv (2020) against `docs/features/interact/interactive-build-schema.schema.json` with every bound; otherwise the first problem. The brief-41 blueprints (`b41-`) had labels with `at` (a point), sent as stored: the model picked each label's `near` itself; the brief-43 ones (`b43-`) had `near`. The answers are in `build-schemas/` exactly as returned.
+Made by `scripts/interact/bench-build.mjs`. Blueprint in, build-schema out, nothing drawn: Gemini 4 Hydrogen at high, the system text of `build/index.js` (prompts/), the trimmed blueprint and its measurements (prompts/user-*, measurements/), one call each, no correction. "Accepted" is ajv (2020) against `packages/control-plane/src/agents/interactive-blueprint/build/interactive-build-schema.schema.json` with every bound; otherwise the first problem. The brief-41 blueprints (`b41-`) had labels with `at` (a point), sent as stored: the model picked each label's `near` itself; the brief-43 ones (`b43-`) had `near`. The answers are in `build-schemas/` exactly as returned.
 
 | Blueprint | Labels had `at` | Layout chosen | Accepted by the schema, or the first problem | Seconds | Cost | The `changes` list |
 |---|---|---|---|---|---|---|

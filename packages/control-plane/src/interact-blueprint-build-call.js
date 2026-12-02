@@ -9,7 +9,7 @@ import { planFromBlueprint } from '../../web/src/interact-blueprint-plan.js';
 import { callOnce, pairsAsLists } from './interact-blueprint-design.js';
 import { schemaProblems } from './interact-model-adapters.js';
 import { withoutBounds } from './explanation-fast-chain.js';
-import BUILD_SCHEMA from '../../../docs/features/interact/interactive-build-schema.schema.json' with { type: 'json' };
+import BUILD_SCHEMA from './agents/interactive-blueprint/build/interactive-build-schema.schema.json' with { type: 'json' };
 import { parseScenePlan } from '../../web/src/interact-plan.js';
 
 // the schema sent: the reference schema with the one re-expression of Design (a no-op here) and the bounds the provider need not hold dropped; the answer is tested against the full schema below

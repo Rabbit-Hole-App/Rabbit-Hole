@@ -1,6 +1,6 @@
 // Brief 45, step 3: the build-schema field by field, with every limit (spec section 10). Hand-written prose; every number is read from the reference schema
-// (docs/features/interact/interactive-build-schema.schema.json, the file the response schema is made from), so the prompt and the schema cannot drift. No subject word, no example scene.
-import schema from '../../../../../../docs/features/interact/interactive-build-schema.schema.json' with { type: 'json' };
+// (interactive-build-schema.schema.json beside this file, the file the response schema is made from), so the prompt and the schema cannot drift. No subject word, no example scene.
+import schema from './interactive-build-schema.schema.json' with { type: 'json' };
 
 const P = schema.properties, pictures = P.pictures.properties, [PARTS, KIND] = pictures.main.oneOf.map(entry => entry.properties), T = P.texts.properties, E = T.explanation.properties;
 const list = values => values.map(value => `"${value}"`).join(', ');

@@ -3,7 +3,7 @@
 //   node scripts/interact/bench-build.mjs [--cap-usd 4] [--concurrency 3] [--only b43-pendulum-4]    the run; resumable (a finished answer is skipped); the first call is the probe
 // The call is Hydrogen at high through a raw fetch (hydrogenCall of bench-blueprint.mjs: the openai-compatible request, strict json_schema, bounds dropped, oneOf as anyOf, thinking billed as output, $1.50 / $7.50 per million),
 // so the answer is saved EXACTLY as returned and parsed afterwards: ajv (2020) against the full reference schema with every bound. The system text is build/index.js (build-general + card-facts + kinds-facts + build-schema-prompt),
-// the user message the trimmed blueprint and the measurements (5.2, 5.3). The response schema is docs/features/interact/interactive-build-schema.schema.json with the same pairsAsLists re-expression as Design (a no-op here: no tuple).
+// the user message the trimmed blueprint and the measurements (5.2, 5.3). The response schema is packages/control-plane/src/agents/interactive-blueprint/build/interactive-build-schema.schema.json with the same pairsAsLists re-expression as Design (a no-op here: no tuple).
 // The first call is the probe: on an HTTP 400 the schema is re-expressed ONCE (empty `required` lists and zero minimums dropped, which accept the same objects) and sent again; a second 400 stops the run and says so.
 import { parseArgs } from 'node:util';
 import { appendFileSync, existsSync, mkdirSync, readFileSync, readdirSync, writeFileSync } from 'node:fs';
@@ -15,7 +15,7 @@ import { buildInputs } from '../../packages/control-plane/src/agents/interactive
 
 const REPO = resolve(dirname(fileURLToPath(import.meta.url)), '..', '..');
 const OUT = join(REPO, 'docs/features/interact/benchmarks/build-mvp1'), MVP3 = join(REPO, 'docs/features/interact/benchmarks/blueprint-mvp3');
-const SCHEMA_FILE = join(REPO, 'docs/features/interact/interactive-build-schema.schema.json'), LEVEL = 'high';
+const SCHEMA_FILE = join(REPO, 'packages/control-plane/src/agents/interactive-blueprint/build/interactive-build-schema.schema.json'), LEVEL = 'high';
 const Ajv = createRequire(join(REPO, 'packages/web/package.json'))('ajv/dist/2020');
 const write = (path, text) => { mkdirSync(dirname(path), { recursive: true }); writeFileSync(path, text); };
 const rel = path => path.replace(`${REPO.replace(/\\/g, '/')}/`, '').replace(/\\/g, '/');
@@ -91,7 +91,7 @@ export function table() {
   }
   write(join(OUT, 'table.md'), [
     '# Build MVP 1: the ten pendulum blueprints through the Build model (brief 45)', '',
-    'Made by `scripts/interact/bench-build.mjs`. Blueprint in, build-schema out, nothing drawn: Gemini 4 Hydrogen at high, the system text of `build/index.js` (prompts/), the trimmed blueprint and its measurements (prompts/user-*, measurements/), one call each, no correction. "Accepted" is ajv (2020) against `docs/features/interact/interactive-build-schema.schema.json` with every bound; otherwise the first problem. The brief-41 blueprints (`b41-`) had labels with `at` (a point), sent as stored: the model picked each label\'s `near` itself; the brief-43 ones (`b43-`) had `near`. The answers are in `build-schemas/` exactly as returned.', '',
+    'Made by `scripts/interact/bench-build.mjs`. Blueprint in, build-schema out, nothing drawn: Gemini 4 Hydrogen at high, the system text of `build/index.js` (prompts/), the trimmed blueprint and its measurements (prompts/user-*, measurements/), one call each, no correction. "Accepted" is ajv (2020) against `packages/control-plane/src/agents/interactive-blueprint/build/interactive-build-schema.schema.json` with every bound; otherwise the first problem. The brief-41 blueprints (`b41-`) had labels with `at` (a point), sent as stored: the model picked each label\'s `near` itself; the brief-43 ones (`b43-`) had `near`. The answers are in `build-schemas/` exactly as returned.', '',
     '| Blueprint | Labels had `at` | Layout chosen | Accepted by the schema, or the first problem | Seconds | Cost | The `changes` list |', '|---|---|---|---|---|---|---|', ...lines, '',
     `Accepted: ${accepted} of ${BLUEPRINTS.length}. Total cost: $${total.toFixed(4)}.`, '',
   ].join('\n'));
