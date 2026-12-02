@@ -71,6 +71,25 @@ Preflight outputs: exact working SHA; relevant-file delta from the source-map au
 
 **Authority:** latest explicit owner decisions → this active specification → cited UI/examples within their stated scope → historical audit. If code differs from the target, treat it as a gap, not permission to weaken the requirement. If an older HTML/example has long card prose or a supporting comparison below the animation, apply this document's later composition decision. Engineering defaults (schema limits, token/call caps and trial counts) are proposed implementation defaults, not measured claims or new owner authorizations; record justified revisions before running a comparison. No paid benchmark cap is set here.
 
+<a id="production-settings"></a>
+### Production settings (blueprint path, owner production GO 2026-12-02)
+
+Production runs `/interactive` on the blueprint path with the settings the owner's local stack (8879) ran the accepted cards with: `packages/web/wrangler.rabbit-hole-prod.jsonc` (each with its comment and rollback), and `wrangler.dev.jsonc` so dev and clones match.
+
+| Setting | Value | What it does |
+| --- | --- | --- |
+| `INTERACT_DESIGN_KIND` | `blueprint` | A Plan call and a Design call on Gemini 4 Hydrogen (`GEMINI_API_KEY`), each with one correction, a dice pick over the controls, checks 1 to 9; then one Build call (and one repair) places the card and code writes the Program. No Anthropic call. |
+| `INTERACT_BLUEPRINT_LIMITS` | `off` | The switch (`packages/web/src/interact-blueprint-limits.js`): check 9 only notes; a blueprint card's Program may be up to 65,536 bytes (every other card keeps 16,384); the math function may have 8,000 characters and 48 outputs; the Design call may write 65,536 tokens, the model's largest for one synchronous call. The browser build carries the same switch: `VITE_INTERACT_BLUEPRINT_LIMITS: 'off'` in `scripts/prod-release.mjs` `BUILD_ENV`. A card made with it says so in its data (`limits: 'off'`), and a server without the switch will not seal it. |
+| `INTERACT_BLUEPRINT_DESIGN_EFFORT` | `medium` | The Design calls' thinking effort (`interact-models.js` `blueprintEffort`); unset is `high`. Plan and Build stay at `high`. |
+| `INTERACT_BUILD_KIND`, `INTERACT_RUN` | `template`, `headless` | The Program is written by code and its frames are tested in the Worker. |
+| `INTERACT_SEEK`, `INTERACT_INPUTS_V2` | `on` | The scrubber seeks; select and on/off inputs are offered. |
+| `INTERACT_REVIEW`, `INTERACT_JUDGE` | `shadow`, `off` | No review gates a card and no judge call is made. |
+| `INTERACT_FAST_OPUS_BRIEF`, `INTERACT_GAP`, `INTERACT_CHAIN` | `off`, `message`, `on` | As 8879; the first two are read only by the fast design path. |
+
+No migration. The Programs are stored in the `ExplainJobs` Durable Object, as before.
+
+**Rollback** (the recovery branch of the release): `explain: false` in `packages/web/src/agent/slash.js` hides `/interactive`, and deleting `INTERACT_DESIGN_KIND` stops new blueprint designs. Both `INTERACT_BLUEPRINT_LIMITS=off` and the browser flag stay: cards already made with the limits off are over 16,384 bytes and must still open and run. `INTERACT_BLUEPRINT_DESIGN_EFFORT` can be deleted alone to return Design to `high`.
+
 <a id="workflow"></a>
 ## 3. End-to-end workflow
 

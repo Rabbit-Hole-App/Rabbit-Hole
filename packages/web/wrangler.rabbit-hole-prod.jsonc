@@ -109,6 +109,35 @@
     "INTERACT_SCENE_PLAN_ENABLED": "true",
     // /interact description-fit gate (owner 2026-11-13, release 130): the gate fails closed when this is unset, so /interactive stopped at design_verifying; "estimate" selects the pure line estimate the clone has run on since 2026-11-13.
     "INTERACT_DESCRIPTION_FIT": "estimate",
+    // /interactive on the blueprint path (owner production GO 2026-12-02 15:02, MVP; docs/features/interact.md "Production settings"): the settings the owner's local stack (8879) ran the accepted cards with.
+    // A Plan call and a Design call on Gemini 4 Hydrogen (GEMINI_API_KEY), each with one correction, a dice pick over the controls and checks 1 to 9; then one Build call (and one repair) places the card,
+    // the Program is written from it and tested headless. No Anthropic call. Jobs already started keep their snapshot (designKind is pinned on the job).
+    // Rollback: delete INTERACT_DESIGN_KIND (the Opus design it had before) together with `explain: false` in packages/web/src/agent/slash.js, which hides /interactive again: the recovery branch does both.
+    "INTERACT_DESIGN_KIND": "blueprint",
+    // The blueprint card's test limits (packages/web/src/interact-blueprint-limits.js), on 8879 since 2026-12-02: "off" keeps check 9 (the old layout rules) as notes only, accepts a blueprint card's Program up to
+    // 65,536 bytes (every other card keeps the contract's 16,384), allows the math function 8,000 characters and 48 outputs, and lets the Design call write 65,536 tokens (Plan and Build keep 48,000).
+    // The browser build carries the same switch (VITE_INTERACT_BLUEPRINT_LIMITS in scripts/prod-release.mjs BUILD_ENV); a card made with it says so in its data (limits: 'off').
+    // Rollback: keep "off" while cards made with it are kept: their Programs pass 16,384 bytes, and with the limits on the server will not seal them and the browser will not open them. The recovery branch keeps it.
+    "INTERACT_BLUEPRINT_LIMITS": "off",
+    // The Design calls' thinking effort (interact-models.js blueprintEffort; owner 2026-12-02): "medium"; unset is "high", Plan and Build stay "high". On 8879 the decision tree's Design took 7,279 to 9,149 thinking
+    // tokens and about 50 s at medium, against 26,669 to 48,000 tokens and 134 to 225 s at high. A misspelling refuses the job. Rollback: delete for high.
+    "INTERACT_BLUEPRINT_DESIGN_EFFORT": "medium",
+    // The controls a blueprint card can carry (interact-design.js designCapabilities): "on" offers seeking on the time scrubber (INTERACT_SEEK) and select and on/off inputs (INTERACT_INPUTS_V2).
+    // Rollback: delete either to stop offering that control to new cards; saved cards keep theirs.
+    "INTERACT_SEEK": "on",
+    "INTERACT_INPUTS_V2": "on",
+    // The card's Program is written by code from the plan (interact-template.js), with no build_author call; unset runs the Opus build_author path. Rollback: delete with INTERACT_DESIGN_KIND.
+    "INTERACT_BUILD_KIND": "template",
+    // The card's frames are tested headless in the Worker (interact-checks.js), no render service. Rollback: delete for the capture service.
+    "INTERACT_RUN": "headless",
+    // Review: "shadow" never gates a card; with INTERACT_JUDGE "off" no judge call is made either (the judge is an Anthropic call). Rollback: delete both lines.
+    "INTERACT_REVIEW": "shadow",
+    "INTERACT_JUDGE": "off",
+    // Fast-path settings, set as 8879 runs them; the blueprint design reads neither (a failed fill gets no Opus brief; a prompt no family fits ends with a plain sentence). Rollback: delete both.
+    "INTERACT_FAST_OPUS_BRIEF": "off",
+    "INTERACT_GAP": "message",
+    // Stage chaining (owner 2026-11-14): design and build run back to back inside one alarm; the recovery alarm is 5 s for quiet stages and 30 s while a model call runs. Rollback: delete for one stage per alarm.
+    "INTERACT_CHAIN": "on",
     // Written /explain E2 (explanation-interactions.js; owner 2026-11-08): ON. Only "true" adds the three questions and term pills to new Explanation cards; "false" (or delete) stops new ones, saved cards keep theirs.
     "EXPLANATION_INTERACTIONS": "true",
     // Written /explain author (owner model decision 2026-11-08, release 116; docs/features/explain/benchmarks/test-ledger.md "Arm E v2 on Gemini"): Gemini 3.5 Flash Lite first at low effort,

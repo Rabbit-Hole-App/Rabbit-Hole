@@ -310,3 +310,17 @@ test('production roadmap: ROADMAP_JOBS bound last with roadmap-jobs-1, ROADMAP_E
   }
   assert.equal(new Set(app.migrations.map(m => m.tag)).size, app.migrations.length, 'every tag is unique');
 });
+
+// /interactive on the blueprint path (owner production GO 2026-12-02 15:02, docs/features/interact.md "Production settings"): exactly the INTERACT_* settings the owner's
+// local stack (8879) ran the accepted cards with, the browser flag beside the limits switch, and dev and clones on the same design.
+test('production /interactive: the blueprint design with the limits off and Design at medium, the template build headless, no judge, no diagnostics; the browser build carries the same switch', async () => {
+  const app = config(APP), cp = config(CP), dev = config('../../web/wrangler.dev.jsonc');
+  const want = { INTERACT_SCENE_PLAN_ENABLED: 'true', INTERACT_DESCRIPTION_FIT: 'estimate', INTERACT_DESIGN_KIND: 'blueprint', INTERACT_BLUEPRINT_LIMITS: 'off', INTERACT_BLUEPRINT_DESIGN_EFFORT: 'medium',
+    INTERACT_SEEK: 'on', INTERACT_INPUTS_V2: 'on', INTERACT_BUILD_KIND: 'template', INTERACT_RUN: 'headless', INTERACT_REVIEW: 'shadow', INTERACT_JUDGE: 'off', INTERACT_FAST_OPUS_BRIEF: 'off', INTERACT_GAP: 'message', INTERACT_CHAIN: 'on' };
+  assert.deepEqual(Object.fromEntries(Object.entries(app.vars).filter(([name]) => name.startsWith('INTERACT_'))), want);
+  assert.equal(app.vars.EXPLAIN_DIAGNOSTICS, undefined, 'never in production');
+  assert.deepEqual(Object.keys(cp.vars ?? {}).filter(name => name.startsWith('INTERACT_')), [], 'the control plane runs no /interactive job');
+  for (const name of ['INTERACT_DESIGN_KIND', 'INTERACT_BLUEPRINT_LIMITS', 'INTERACT_BLUEPRINT_DESIGN_EFFORT']) assert.equal(dev.vars[name], want[name], `dev and clones run what production runs: ${name}`);
+  const { BUILD_ENV } = await import('../../../scripts/prod-release.mjs');
+  assert.equal(BUILD_ENV.VITE_INTERACT_BLUEPRINT_LIMITS, 'off', 'the browser opens the cards the server seals: a blueprint Program of up to 65,536 bytes');
+});

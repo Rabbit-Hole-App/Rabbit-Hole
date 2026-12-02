@@ -49,6 +49,9 @@ export const BUILD_ENV = {
   VITE_MOTION: 'true',
   // Explain-back durable attempts, voice notes, Sketch panel and Tutor review (owner GO required to release; plan 2026-10-30).
   VITE_EXPLAIN_BACK: 'true',
+  // /interactive's blueprint cards (owner production GO 2026-12-02): the browser side of INTERACT_BLUEPRINT_LIMITS=off (wrangler.rabbit-hole-prod.jsonc), so a card's Program of up to
+  // 65,536 bytes opens and runs (packages/web/src/interact-blueprint-limits.js). It stays with the server setting: cards made with it are over 16,384 bytes.
+  VITE_INTERACT_BLUEPRINT_LIMITS: 'off',
   VITE_NOTEBOOK_ORIGIN: 'https://rabbit-hole-canvas-notebook.tryrabbithole.workers.dev',
   VITE_LESSON_NOTEBOOK_ORIGIN: 'https://rabbit-hole-notebook.tryrabbithole.workers.dev',
   // Usage analytics (docs/features/usage-analytics.md, owner brief 2026-11-02): PostHog project "Rabbit Hole Project" (644462), US
