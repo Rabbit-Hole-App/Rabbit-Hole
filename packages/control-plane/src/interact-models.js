@@ -63,7 +63,7 @@ function interactRoleSpec(role) {
 }
 
 // ---- Fast build profiles (item 4; /explain's fast chain, explanation-fast-chain.js and explanation-models.js CHAIN_STEPS) ----
-// build_author and build_repair on Gemini (google-low) or Fireworks gpt-oss-120b (fireworks-low), each falling back to the other; design and review roles stay on Opus.
+// build_author and build_repair on Gemini (google-low) or Fireworks inkling-2-mini (fireworks-low), each falling back to the other; design and review roles stay on Opus.
 // Provider, model id and credential NAME come from CHAIN_STEPS, endpoint and deadline from CHAIN_ENDPOINTS (google 12 s, fireworks 8 s: per PROVIDER, not per role); none is written here.
 // Sampling as /explain: author temperature 0 + seed 7 on Fireworks only, Gemini gets neither; repair 0.3 on every provider. reasoning_effort low.
 // max_tokens counts reasoning: three programs (main + two supports) at the contract's source + manifest bytes, ~3.4 characters a token (explanation-models.js), plus ~650 reasoning tokens at low.

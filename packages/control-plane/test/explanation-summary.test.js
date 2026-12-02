@@ -35,7 +35,7 @@ test('one small call after delivery: the instruction, the title and body prose o
   assert.deepEqual(await answer.json(), { summary: 'A hot cup loses heat fastest at first because the room is much cooler.' });
   assert.equal(seen.sent.length, 1);
   const [{ url, body, headers }] = seen.sent;
-  assert.equal(url, CHAIN_ENDPOINTS.fireworks.url, 'the cheapest step of the chain: gpt-oss on Fireworks');
+  assert.equal(url, CHAIN_ENDPOINTS.fireworks.url, 'the cheapest step of the chain: inkling-2-mini on Fireworks');
   assert.equal(headers.Authorization, 'Bearer fw-synthetic');
   assert.equal(body.messages[0].content, SUMMARY_INSTRUCTION);
   assert.match(SUMMARY_INSTRUCTION, /one complete sentence of at most about 150 characters, plain words, no maths or markup, ending with a full stop, for a collapsed preview/);

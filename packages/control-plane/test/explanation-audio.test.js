@@ -275,7 +275,7 @@ test('Gemini failing falls to Fireworks; the log carries the provider, counts an
   const seen = providers(t, { models: [500, reply(SAFE)] });
   const answer = await (await script()).json();
   assert.deepEqual(seen.models().map(s => s.url), [CHAIN_ENDPOINTS.google.url, CHAIN_ENDPOINTS.fireworks.url]);
-  assert.equal(seen.models()[1].body.model, 'accounts/fireworks/models/gpt-oss-120b');
+  assert.equal(seen.models()[1].body.model, 'accounts/fireworks/models/inkling-2-mini');
   assert.equal(seen.models()[1].body.reasoning_effort, 'low');
   assert.equal(seen.models()[1].body.messages[0].content, scriptSystem('balanced', 'standard'), 'Fireworks gets the v1.1 length block');
   assert.equal(answer.scriptBy.provider, 'fireworks');

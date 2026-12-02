@@ -51,7 +51,7 @@ test('profiles resolve with the /explain model ids, per-provider deadlines and s
     }
   }
   const g = resolveInteractProfile('google-low').roles, f = resolveInteractProfile('fireworks-low').roles;
-  assert.equal(g.build_author.model, 'gemini-3.5-flash-lite'); assert.equal(g.build_author.timeoutMs, 12000); assert.equal(g.build_author.fallbacks[0].model, 'accounts/fireworks/models/gpt-oss-120b');
+  assert.equal(g.build_author.model, 'gemini-3.5-flash-lite'); assert.equal(g.build_author.timeoutMs, 12000); assert.equal(g.build_author.fallbacks[0].model, CHAIN_STEPS.fireworks.model);
   assert.equal(f.build_author.timeoutMs, 8000); assert.equal(f.build_author.fallbacks[0].provider, 'google');
   assert.deepEqual(g.build_author.settings, { reasoning_effort: 'low' }, 'Gemini: no temperature, no seed'); assert.equal(g.build_author.capabilities.stripBounds, true);
   assert.deepEqual(f.build_author.settings, { reasoning_effort: 'low', temperature: 0, seed: 7 }); assert.ok(!f.build_author.capabilities.stripBounds);
@@ -84,7 +84,7 @@ test('every role of both fast profiles is priced from the existing registry (a n
 test('the served model check accepts the dated Gemini id and the Fireworks accounts path, and still refuses another model', () => {
   const g = resolveInteractProfile('google-low').roles.build_author, f = resolveInteractProfile('fireworks-low').roles.build_author;
   assert.equal(verifyServed(g, 'gemini-3.5-flash-lite-20260601').verified, true); assert.equal(verifyServed(g, 'gemini-3.5-flash-lite').verified, true);
-  assert.equal(verifyServed(f, 'accounts/fireworks/models/gpt-oss-120b').verified, true);
+  assert.equal(verifyServed(f, CHAIN_STEPS.fireworks.model).verified, true);
   assert.throws(() => verifyServed(g, 'gemini-3.5-pro'), { code: 'model_substituted' }); assert.throws(() => verifyServed(f, 'accounts/fireworks/models/llama'), { code: 'model_substituted' });
 });
 
@@ -111,11 +111,11 @@ test('build_author on Fireworks: its endpoint, temperature 0 and seed 7, bounds 
   const result = await buildScene(await job(), a.ctx); await buildScene(await job(), b.ctx);
   assert.ok(result.artifacts && result.composition, JSON.stringify(result.problems));
   const { url, init, body } = a.requests[0];
-  assert.equal(url, CHAIN_ENDPOINTS.fireworks.url); assert.equal(init.headers.Authorization, 'Bearer f-test'); assert.equal(body.model, 'accounts/fireworks/models/gpt-oss-120b');
+  assert.equal(url, CHAIN_ENDPOINTS.fireworks.url); assert.equal(init.headers.Authorization, 'Bearer f-test'); assert.equal(body.model, CHAIN_STEPS.fireworks.model);
   assert.equal(body.temperature, 0); assert.equal(body.seed, 7); assert.equal(body.reasoning_effort, 'low');
   assert.ok(keysOf(body.response_format.json_schema.schema).has('maxItems')); assert.ok(!keysOf(body.response_format.json_schema.schema).has('oneOf'));
   assert.equal(JSON.stringify(a.requests[0].body.response_format), JSON.stringify(b.requests[0].body.response_format), 'the schema bundle is fixed, never built per request');
-  assert.equal(result.call.served.model, 'accounts/fireworks/models/gpt-oss-120b'); assert.equal(result.call.fallbackFired, false);
+  assert.equal(result.call.served.model, CHAIN_STEPS.fireworks.model); assert.equal(result.call.fallbackFired, false);
 });
 
 test('a first step that answers 429 moves the same request to the next step, and the call record says so', async () => {
@@ -125,7 +125,7 @@ test('a first step that answers 429 moves the same request to the next step, and
   assert.deepEqual(requests.map(r => r.url), [CHAIN_ENDPOINTS.google.url, CHAIN_ENDPOINTS.fireworks.url]); assert.deepEqual(admitted, ['google', 'fireworks'], 'each step is its own admitted call');
   assert.deepEqual(requests[1].body.messages, requests[0].body.messages, 'the SAME request');
   assert.equal(requests[1].body.temperature, 0); assert.equal(requests[1].body.seed, 7, 'the fallback samples as Fireworks');
-  assert.equal(result.call.fallbackFired, true); assert.equal(result.call.requested.model, 'accounts/fireworks/models/gpt-oss-120b');
+  assert.equal(result.call.fallbackFired, true); assert.equal(result.call.requested.model, CHAIN_STEPS.fireworks.model);
   assert.deepEqual(settled.map(s => s.status), ['refused', 'settled']);
 });
 

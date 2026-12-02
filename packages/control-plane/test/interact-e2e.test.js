@@ -827,7 +827,7 @@ test('INTERACT_BUILD_PROFILE=google-low on a real job: a schema-invalid Gemini a
     if (!/generativelanguage|fireworks/.test(u)) return anthropicFetch(url, options);
     const body = JSON.parse(options.body); sent.push({ host: new URL(u).host, auth: options.headers.Authorization, seed: body.seed, temperature: body.temperature });
     const content = /generativelanguage/.test(u) ? JSON.stringify({ kind: 5 }) : JSON.stringify({ kind: 'scene', ...good }); // a reply the schema refuses, then a good one
-    return Response.json({ model: /generativelanguage/.test(u) ? 'gemini-3.5-flash-lite-20260901' : 'accounts/fireworks/models/gpt-oss-120b', choices: [{ message: { content }, finish_reason: 'stop' }], usage: { prompt_tokens: 3000, completion_tokens: 1500, total_tokens: 4500 } });
+    return Response.json({ model: /generativelanguage/.test(u) ? 'gemini-3.5-flash-lite-20260901' : 'accounts/fireworks/models/inkling-2-mini', choices: [{ message: { content }, finish_reason: 'stop' }], usage: { prompt_tokens: 3000, completion_tokens: 1500, total_tokens: 4500 } });
   };
   t.after(() => { globalThis.fetch = anthropicFetch; });
   const { body } = await s.create({ depth: 'standard' }), id = body.job.id;

@@ -23,7 +23,7 @@ export const CHAIN_PROVIDERS = Object.freeze(['cerebras', 'fireworks', 'google']
 export const EXPLANATION_CANDIDATES = Object.freeze({
   opus: { status: 'supported', via: 'plan', note: 'the repository MODEL through ask.js planModel (LEARN_TASKS.artifact)' },
   celeris: { status: 'dev_route_only', via: 'explain-celeris-dev.js celerisExplainRoute', note: 'EXPLAIN_CELERIS_DEV on a dev or test Worker; not a profile adapter yet' },
-  cerebras: { status: 'supported', via: 'fast-chain', note: 'gpt-oss-120b on Cerebras or Fireworks: profiles fireworks-low|medium|high and cerebras-low|medium|high (explanation-fast-chain.js)' },
+  cerebras: { status: 'supported', via: 'fast-chain', note: 'gpt-oss-120b on Cerebras, inkling-2-mini on Fireworks: profiles fireworks-low|medium|high and cerebras-low|medium|high (explanation-fast-chain.js)' },
   'gemini-flash': { status: 'supported', via: 'fast-chain', note: 'gemini-3.5-flash-lite, the last fallback step of the fireworks-* and cerebras-* profiles (OpenAI-compatible endpoint)' },
 });
 
@@ -42,18 +42,19 @@ export const ROADMAP_CARD_PROFILE = 'roadmap-gemini';
 
 export const CEREBRAS_MODEL = 'gpt-oss-120b';
 export const REASONING_EFFORTS = Object.freeze(['low', 'medium', 'high']);
-// One step per provider; model ids as the coordinator verified them in each account's models list (2026-11-08). Every step gets the profile's effort:
-// gpt-oss takes reasoning_effort low|medium|high on Cerebras (https://inference-docs.cerebras.ai/models/openai-oss) and on Fireworks, which documents
-// "Accepts only 'low', 'medium', or 'high'" for Harmony models (GPT-OSS 120B/20B) (https://docs.fireworks.ai/api-reference/post-chatcompletions); Gemini's
-// OpenAI-compatible endpoint maps low|medium|high to its thinking levels (https://aistudio.google.com/docs/openai). All read 2026-11-08.
+// One step per provider; model ids as the coordinator verified them in each account's models list (2026-11-08; the Fireworks id is the owner's pick of 2026-12-02, below). Every step gets the profile's effort:
+// gpt-oss takes reasoning_effort low|medium|high on Cerebras (https://inference-docs.cerebras.ai/models/openai-oss). Fireworks documents reasoning_effort
+// ("Accepts only 'low', 'medium', or 'high'") for Harmony models (GPT-OSS 120B/20B) (https://docs.fireworks.ai/api-reference/post-chatcompletions); nothing on the inkling-2-mini
+// model page documents it, and the 2026-12-02 probes sent reasoning_effort "low" with a strict json_schema and got HTTP 200 and schema JSON (C:/s/same-json-run/fb/probe-fw.out,
+// probe-real.out). Gemini's OpenAI-compatible endpoint maps low|medium|high to its thinking levels (https://aistudio.google.com/docs/openai). The links read 2026-11-08.
 export const CHAIN_STEPS = Object.freeze({
   // Owner 2026-12-02: inkling-2-mini replaces gpt-oss-120b, which Fireworks took off serverless (HTTP 404 NOT_FOUND since 2026-11-07; checks/fallback-model on film/evidence).
   fireworks: { provider: 'fireworks', model: 'accounts/fireworks/models/inkling-2-mini', credentialRef: 'FIREWORKS_API_KEY' },
   cerebras: { provider: 'cerebras', model: CEREBRAS_MODEL, credentialRef: 'CEREBRAS_API_KEY' },
   google: { provider: 'google', model: 'gemini-3.5-flash-lite', credentialRef: 'GEMINI_API_KEY' },
 });
-// Owner order 2026-11-08 (revised the same day): a fireworks-* profile is Fireworks gpt-oss-120b, then Gemini; Cerebras is never a fallback step. A
-// cerebras-* profile stays selectable on its own (Cerebras, then Fireworks, then Gemini). Production uses google-low (Gemini flash-lite first, Fireworks gpt-oss-120b as the fallback; packages/web/wrangler.rabbit-hole-prod.jsonc). Never the plan model.
+// Owner order 2026-11-08 (revised the same day): a fireworks-* profile is Fireworks (inkling-2-mini since 2026-12-02), then Gemini; Cerebras is never a fallback step. A
+// cerebras-* profile stays selectable on its own (Cerebras, then Fireworks, then Gemini). Production uses google-low (Gemini flash-lite first, Fireworks inkling-2-mini as the fallback; packages/web/wrangler.rabbit-hole-prod.jsonc). Never the plan model.
 // Output cap per effort (owner review 2026-11-08: output tokens are latency, so the model must not run long). Measured 2026-11-08 on Fireworks gpt-oss-120b
 // (C:/s/spec/benchmarks/explain-gpt-oss-2026-11-08): the largest delivered card is 2,395 JSON characters (title, body, questions, terms; about 700 tokens at
 // ~3.4 characters a token), and output including reasoning averaged 643 tokens a call at low (56,604 over 88 calls) and 1,356 at medium (44,740 over 33).
@@ -61,7 +62,8 @@ export const CHAIN_STEPS = Object.freeze({
 // finished inside the 8 s deadline, so there is no measurement to tighten it). Reasoning counts in the cap: a truncated answer is a max_tokens failure.
 // Re-derived for three visuals (owner 2026-11-08): the prose budget is unchanged, and the largest third visual the guidance asks for, a 4-column comparison
 // of 5 short items each, is about 900 JSON characters (~265 tokens), so the largest card grows to ~3,300 characters (~970 tokens). Low: 2 x 970 + 643 =
-// 2,583, inside 3,000; medium: 2 x 970 + 1,356 = 3,296, inside 5,000. The caps stay; unmeasured with a real three-visual card.
+// 2,583, inside 3,000; medium: 2 x 970 + 1,356 = 3,296, inside 5,000. The caps stay; unmeasured with a real three-visual card. These measurements are gpt-oss-120b's;
+// the caps were not re-derived for inkling-2-mini, the Fireworks step since 2026-12-02.
 export const CHAIN_MAX_TOKENS = Object.freeze({ low: 3000, medium: 5000, high: 8000 });
 const chainRole = (primary, effort) => ({ role: 'author', task: 'artifact', ...CHAIN_STEPS[primary], adapter: 'fast-chain', maxOutputTokens: CHAIN_MAX_TOKENS[effort], settings: { reasoning_effort: effort },
   fallbacks: (primary === 'fireworks' ? [CHAIN_STEPS.google] : primary === 'google' ? [CHAIN_STEPS.fireworks] : [CHAIN_STEPS.fireworks, CHAIN_STEPS.google]).map(step => ({ ...step })) });

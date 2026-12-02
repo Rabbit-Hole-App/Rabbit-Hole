@@ -1,5 +1,5 @@
 // OWNER-AUTHORIZED ONLY (each run is 2 small paid calls, about US$0.01). The written /explain chain against the REAL providers: one author request per
-// step of the production profile (fireworks-low: Fireworks gpt-oss-120b, then Gemini gemini-3.5-flash-lite), each built by the chain's own stepRequest
+// step of the production profile (fireworks-low: Fireworks inkling-2-mini, then Gemini gemini-3.5-flash-lite), each built by the chain's own stepRequest
 // from the real author request, sent with stream:false. A step passes when the provider answers HTTP 200 and the answer is a schema-valid make_explanation
 // input whose every visual parses (artifactBlock + parseTutorDiagram/parseIllustration; the card's layout and wording checks are a model-quality question,
 // not the provider's, and are not asserted). Written after 2026-11-08, when Gemini refused 9 of 9 fallback requests (HTTP 400) and no check ever sent one.
