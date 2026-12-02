@@ -74,6 +74,16 @@ The reviewer re-ran release 172's checks on 95e62082a against 08eab4313 (guard 7
 | C. Are the 27 fast-e2e failures on main too? | **Done: yes, the same 27.** fast-e2e run 46989699027 on main 95e62082a failed the same 27 checks as 46961812711 and passed the same 25. It was pushed as ci/e2e-on-main-95e62082a 7695fd83f, main plus one inert file under .github/, because a dispatch on main selects 0 checks and readiness=1 runs each check three times. Its verify run 46989699001 failed the same five prod-config tests. Parts 1, 3 and 5 timed out at 20 minutes in both runs, so they are compared in neither. Not M2's; no fix | checks/same-json/task-1/RECEIPT-172.md (addendum) |
 | The production-check launcher (prepare, do not run) | **STOPPED: no signed-in production path exists today**, so nothing was written. /test/session is test-only; a CLI token (/api/cli/login, /api/cli/verify) carries no user id, and admitSpend refuses a paid call without one (spend_identity_unavailable); no credential in small-deploy/.env holds a production session; no existing owner launcher sends a signed-in production request. The owner decides whether to build a new path | this file |
 
+## The owner's order of 2026-12-02 (night): close and release 173 (fallback) and 174 (M3a for planned requests)
+
+Decisions: the card summary runs google-low (Gemini first) with SUMMARY_MAX_TOKENS 1,000; the production config comment names inkling-2-mini and keeps "never Opus, never Cerebras"; no production-check launcher (the owner asks the eight questions by hand after 173 is live; his report goes to checks/prod-check/REPORT.md); the provider smoke runs in the release check; M3a is released for planned requests only (same-json/DECISIONS.md); M3a's no-plan regrouping, M3b and M3c are parked; clean-up after 174's receipt.
+
+| Task | State (2026-12-02) | Evidence |
+|---|---|---|
+| 1. The provider smoke in the release check | **Done.** release-mvp.sh: 19 lines after line 55 (the provider smoke, CHECK=1 only, from the candidate's worktree, keys by name; MVP_SKIP_PROVIDER_SMOKE=1 in the .cmd skips it and prints a line); the old script kept as release-mvp.pre-smoke-20261202.sh; release-108.test.sh 51 passed, 0 failed (+5: smoke pass, smoke fail with nothing pushed, smoke skip, keys missing, the release run does not repeat it) | checks/launcher-smoke/ |
+| 2. Release 173: the fallback switch | | in progress | |
+| 3. Release 174: M3a for planned requests only | | in progress | |
+
 ## On hold
 
 | What | Branch / SHA | Notes |

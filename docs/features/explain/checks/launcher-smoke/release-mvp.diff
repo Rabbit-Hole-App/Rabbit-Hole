@@ -1,0 +1,20 @@
+55a56,74
+> # The provider smoke (owner 2026-12-02, after the Fireworks step answered 404 for weeks unnoticed): one real author request per step of the CANDIDATE's
+> # chain (its own scripts/explain-provider-smoke.mjs, about US$0.01), in the check step only, so a dead provider step stops the release before any push.
+> # Keys are read by name from small-deploy/.env (MVP_KEYS_FILE overrides the path) into that one command's environment, never printed or sourced.
+> # MVP_SKIP_PROVIDER_SMOKE=1 (set in the .cmd) releases without it, and says so.
+> if [ $CHECK = 1 ]; then
+>   if [ "${MVP_SKIP_PROVIDER_SMOKE:-}" = 1 ]; then
+>     echo "provider smoke SKIPPED (MVP_SKIP_PROVIDER_SMOKE=1 in the .cmd): the Explain chain's providers were not checked for this release"
+>   else
+>     [ -f "$W/scripts/explain-provider-smoke.mjs" ] || die "the candidate has no scripts/explain-provider-smoke.mjs: set MVP_SKIP_PROVIDER_SMOKE=1 in the .cmd to release without the provider smoke"
+>     KEYF=${MVP_KEYS_FILE:-C:/Users/cyudhist/Desktop/workspace/small-deploy/.env}
+>     keyof() { sed -n "s/^[[:space:]]*\(export[[:space:]]\{1,\}\)\{0,1\}$1[[:space:]]*=[[:space:]]*//p" "$KEYF" 2>/dev/null | head -1 | tr -d '\r' | sed "s/^[\"']//; s/[\"']\$//"; }
+>     FK=$(keyof FIREWORKS_API_KEY); GK=$(keyof GEMINI_API_KEY)
+>     if [ -z "$FK" ] || [ -z "$GK" ]; then unset FK GK; die "FIREWORKS_API_KEY or GEMINI_API_KEY is not in $KEYF (read by name), so the provider smoke cannot run: set MVP_SKIP_PROVIDER_SMOKE=1 in the .cmd to release without it"; fi
+>     echo "provider smoke: one author request per step of the candidate's chain, from $W (about US\$0.01)"
+>     (cd "$W" && EXPLAIN_PROVIDER_SMOKE=yes-spend-approved FIREWORKS_API_KEY="$FK" GEMINI_API_KEY="$GK" node scripts/explain-provider-smoke.mjs); SMOKE_RC=$?
+>     unset FK GK
+>     [ $SMOKE_RC = 0 ] || die "the provider smoke failed (exit $SMOKE_RC; its FAIL line is above): nothing was pushed. To release anyway, set MVP_SKIP_PROVIDER_SMOKE=1 in the .cmd"
+>   fi
+> fi
