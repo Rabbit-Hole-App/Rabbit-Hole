@@ -12,5 +12,5 @@ export const blueprintLimitsOff = env => env?.INTERACT_BLUEPRINT_LIMITS === 'off
 export const blueprintSourceBytes = off => (off ? LIMITS_OFF_SOURCE_BYTES : CONTRACT_LIMITS.sourceBytes);
 // the runtime limits with that source size (runProgram and createProgramHost take these); the very object LIMITS when the limits are on
 export const runtimeLimits = off => (off ? Object.freeze({ ...LIMITS, sourceBytes: LIMITS_OFF_SOURCE_BYTES }) : LIMITS);
-// the browser: the build-time switch (Vite replaces import.meta.env.VITE_* when it builds; elsewhere it is absent)
-export const browserLimitsOff = () => import.meta.env?.VITE_INTERACT_BLUEPRINT_LIMITS === 'off';
+// the browser: the build-time switch. Vite replaces the exact expression import.meta.env.VITE_INTERACT_BLUEPRINT_LIMITS when it builds; in Node and in a Worker import.meta.env is absent, so the read throws and the limits stay on.
+export const browserLimitsOff = () => { try { return import.meta.env.VITE_INTERACT_BLUEPRINT_LIMITS === 'off'; } catch { return false; } };
