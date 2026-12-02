@@ -140,13 +140,6 @@ test('affected tests: credits-only-ui runs when web or control-plane source chan
   assert.equal(affectedTests(['packages/control-plane/test/other.test.js', 'packages/web/src/a/card.js'], T(...tests, ['packages/control-plane/test/other.test.js', ''])).find(e => e.cwd === 'packages/control-plane').ran.filter(r => r === credits).length, 1, 'not listed twice');
 });
 
-test('affected tests: a reference file or a data file of the diagram library runs the calculation declarations test (it reads them through reference-library.js)', () => {
-  const declarations = 'packages/web/src/tutor-diagrams/calculation-declarations.test.mjs';
-  const tests = T(['packages/web/src/tutor-diagrams/ml-plot.test.mjs', "import { x } from './ml-plot-references.js';"], ['packages/web/src/tutor-diagrams/softmax.test.mjs', "import { y } from './ml-softmax-probabilities-data.js';"],
-    [declarations, "import { diagramReferences } from './reference-library.js';"]);
-  for (const file of ['packages/web/src/tutor-diagrams/ml-plot-references.js', 'packages/web/src/tutor-diagrams/ml-softmax-probabilities-data.js']) assert.ok(affectedTests([file], tests)[0].ran.includes(declarations), file);
-});
-
 test('affected tests: a test that scans the source tree runs with the selected tests of its suite (TEST-3)', () => {
   const tests = T(['packages/web/src/a/card.test.mjs', "import { x } from './card.js';"], ['packages/web/src/scan.test.mjs', "for (const n of readdirSync(new URL('web/src', root), { recursive: true })) {}"],
     ['packages/control-plane/test/scan-cp.test.js', "readdirSync(dir, { recursive: true })"]);

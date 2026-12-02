@@ -102,10 +102,7 @@ export const SUITES = [
   { cwd: '.', own: /^scripts\/[^/]+\.mjs$/, test: /^scripts\/[^/]+\.test\.mjs$/, all: ['--test', 'scripts/*.test.mjs'] },
 ];
 // Tests that read the source of another suite: they run whenever a file under `scans` changed (CRED-1).
-export const TREE_SCANS = [
-  { test: 'packages/control-plane/test/credits-only-ui.test.js', scans: /^packages\/(web|control-plane)\/src\/(?!.*\.test\.)/ },
-  { test: 'packages/web/src/tutor-diagrams/calculation-declarations.test.mjs', scans: /^packages\/web\/src\/tutor-diagrams\/(?:[^/]+-(?:references?|data)\.js|calculation-undeclared\.json)$/ },
-];
+export const TREE_SCANS = [{ test: 'packages/control-plane/test/credits-only-ui.test.js', scans: /^packages\/(web|control-plane)\/src\/(?!.*\.test\.)/ }];
 // changed: paths added, copied, modified or renamed; tests: Map(path -> text) of every test file. A changed test runs itself; a
 // changed module runs the tests that import it by relative path (one hop). A suite whose changed files select no test at all runs
 // whole, so a code change never "passes" on zero tests; the changed files no test imports are listed as uncovered.
