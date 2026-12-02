@@ -3,18 +3,19 @@
 //   all ten checks of interact-blueprint-check.js (brief 43, for the owner's measurement: this reverses brief 42's split, which ran 1 to 9 and left check 10 to Build), and at most one correction call with the problems of whichever check failed. The prompt files and the schema are MVP 1's, unchanged; nothing here knows the prompt.
 // The job stops after this phase and never enters Build. -> { blueprint: record, final }; `final` is the parsed blueprint that passed all ten checks (null when none did), saved by the job as its own JSON beside the record; the record is the run record: every answer exactly as returned (the message text, not parsed), the dice, the checker outputs, per call seconds, tokens and cost.
 // A call that fails before it can be answered is recorded with its reason and its problems; one that spent nothing (a refused admission) is the job's, as in the fast path.
-import { providerSchema, quantitiesProviderSchema, quantitiesSchema as quantitiesForm } from '../../web/src/interact-blueprint.js';
+import { FORM_LIMITS_OFF, providerSchema, quantitiesProviderSchema, quantitiesSchema as quantitiesForm } from '../../web/src/interact-blueprint.js';
 import { issuesToProblems } from '../../web/src/interact-blueprint-form.js';
 import { blueprintLimitsOff } from '../../web/src/interact-blueprint-limits.js';
 import { checkBlueprint } from '../../web/src/interact-blueprint-check.js';
 import { seededRandom } from '../../web/src/tutor-diagrams/random.js';
 import { withoutBounds } from './explanation-fast-chain.js';
 import { InteractModelError } from './interact-model-adapters.js';
+import { blueprintEffort } from './interact-models.js';
 import { priceUsage } from './pricing-registry.js';
 import { blueprintPrompt, correctionMessage, quantitiesCorrectionMessage, quantitiesMessage, quantitiesPrompt, seededMessage } from './agents/interactive-blueprint/index.js';
 
 export const BLUEPRINT_RECORD_VERSION = 1;
-const MODEL = 'gemini-4-hydrogen', EFFORT = 'high';
+const MODEL = 'gemini-4-hydrogen', EFFORT = 'high'; // the Plan call's; the Design calls' is blueprintEffort (INTERACT_BLUEPRINT_DESIGN_EFFORT, owner 2026-12-02), and every call row says its own
 
 // Spec 7.9, the one re-expression MVP 1 used (bench-blueprint.mjs pairsAsLists): Google refuses a tuple (`items: [a, b]`), so a pair is written as a two-item list whose items may be either; the checker tests each position.
 export function pairsAsLists(node) {
@@ -25,7 +26,8 @@ export function pairsAsLists(node) {
   return out;
 }
 // What is sent: MVP 1's schemas (the adapter turns exclusive oneOf into anyOf itself). Bounds are dropped as MVP 1 dropped them; the checker holds them.
-const blueprintSchema = () => withoutBounds(pairsAsLists(providerSchema())), quantitiesSchema = () => withoutBounds(quantitiesProviderSchema());
+// limits: FORM_LIMITS_OFF with INTERACT_BLUEPRINT_LIMITS=off (the math function's raised limits, owner 2026-12-02), so the schema sent states the numbers check 1 holds
+const blueprintSchema = limits => withoutBounds(pairsAsLists(providerSchema(limits))), quantitiesSchema = () => withoutBounds(quantitiesProviderSchema());
 
 // Spec 8, as bench-blueprint.mjs rollDice for ONE seed (a live job has no earlier pick to repeat): k from 1 to min(3, n), then k of the n control quantities, both from seededRandom(seed). Replaying a stored seed gives the same pick.
 export function rollDice(controlIds, seed) {
@@ -56,7 +58,7 @@ export async function callOnce(ctx, role, kind, args) {
     try { const parsed = JSON.parse(answer.raw); if (parsed && typeof parsed === 'object' && !Array.isArray(parsed)) { output = parsed; refusal = `${error.code}: ${String(error.message).slice(0, 400)}`; error = null; } } catch { /* not JSON: the call stays failed */ }
   }
   return { output, raw: answer?.raw ?? null, error,
-    call: { kind, role, ok: !error, ...(refusal ? { adapterRefusal: refusal } : {}), seconds: (Date.now() - began) / 1000, finish: answer?.stopReason ?? answer?.stopRaw ?? null, served: answer?.served?.model ?? null, tokens, costUsd: error?.code === 'unknown_outcome' ? null : costOf(tokens),
+    call: { kind, role, effort: blueprintEffort(role, ctx.env), ok: !error, ...(refusal ? { adapterRefusal: refusal } : {}), seconds: (Date.now() - began) / 1000, finish: answer?.stopReason ?? answer?.stopRaw ?? null, served: answer?.served?.model ?? null, tokens, costUsd: error?.code === 'unknown_outcome' ? null : costOf(tokens),
       ...(error ? { error: `${error.code}: ${String(error.message).slice(0, 400)}`, ...(error.problems ? { adapterProblems: error.problems.slice(0, 12) } : {}) } : {}) } };
 }
 const refused = (error, what) => ({ ok: false, failed: 1, problems: [{ check: 1, path: '', message: `${what} was not usable: ${error?.message ?? 'no answer'}` }], measured: null });
@@ -77,7 +79,7 @@ export const trimGiven = value => (typeof value === 'string' ? value.trim() : Ar
 
 export async function blueprintDesign(job, ctx) {
   const depth = job.depth, seed = job.flow.seed, began = Date.now(), calls = [], limitsOff = blueprintLimitsOff(ctx.env); // INTERACT_BLUEPRINT_LIMITS=off: check 9 only notes (interact-blueprint-limits.js)
-  const record = { kind: 'blueprint', version: BLUEPRINT_RECORD_VERSION, jobId: job.id, prompt: job.prompt, depth, seed, model: MODEL, effort: EFFORT, ...(limitsOff ? { limits: 'off' } : {}), quantities: null, dice: null, settled: null, planChecks: null, blueprint: { first: null, corrected: null, final: null }, checks: { first: null, corrected: null }, passed: false, problems: [], calls, seconds: 0, costUsd: 0 };
+  const record = { kind: 'blueprint', version: BLUEPRINT_RECORD_VERSION, jobId: job.id, prompt: job.prompt, depth, seed, model: MODEL, effort: EFFORT, ...(blueprintEffort('blueprint_design', ctx.env) !== EFFORT ? { designEffort: blueprintEffort('blueprint_design', ctx.env) } : {}), ...(limitsOff ? { limits: 'off' } : {}), quantities: null, dice: null, settled: null, planChecks: null, blueprint: { first: null, corrected: null, final: null }, checks: { first: null, corrected: null }, passed: false, problems: [], calls, seconds: 0, costUsd: 0 };
   const end = (problems, final = null) => { record.problems = problems; record.seconds = Math.round(Date.now() - began) / 1000; record.costUsd = calls.reduce((t, c) => t + (c.costUsd ?? 0), 0); return { blueprint: record, final }; };
 
   // The first call, and its one correction when the answer breaks a limit of the form (only when the provider answered). quantities.raw is the answer that was used; first and corrected are kept as blueprint.first and blueprint.corrected are; planChecks as checks are.
@@ -100,7 +102,8 @@ export async function blueprintDesign(job, ctx) {
   if (!ids.length) { record.dice = { controlQuantities: ids, n: 0, skipped: 'the model marked no quantity as a control' }; return end(['the model marked no quantity as a control, so there is nothing to roll']); }
   record.dice = rollDice(ids, seed); record.settled = settle(q.output, record.dice.ids);
 
-  const first = seededMessage(job.prompt, depth, record.settled), ask = input => callOnce(ctx, 'blueprint_design', 'blueprint', { system: blueprintPrompt(depth), schema: blueprintSchema(), input });
+  const first = seededMessage(job.prompt, depth, record.settled), formLimits = limitsOff ? FORM_LIMITS_OFF : undefined;
+  const ask = input => callOnce(ctx, 'blueprint_design', 'blueprint', { system: blueprintPrompt(depth, formLimits), schema: blueprintSchema(formLimits), input });
   const b1 = await ask(first); calls.push(b1.call); record.blueprint.first = { raw: b1.raw };
   record.checks.first = b1.output ? await checked(b1.output, record.settled, limitsOff) : refused(b1.error, 'The answer');
   if (record.checks.first.ok) { record.passed = true; record.blueprint.final = 'first'; return end([], b1.output); }

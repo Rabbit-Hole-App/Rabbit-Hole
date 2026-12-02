@@ -3,6 +3,7 @@
 // only when the earlier ones pass. The model's function runs only in the pinned QuickJS engine (interact-blueprint-run.js). Texts that go into an /explain spec are counted by /explain's own parser
 // (parseTutorDiagram, which applies its shownLength inside); a picture's room is measured with the renderer (renderTutorDiagram with figureOptions) and the card's own texts with the layout module (arrangeText).
 import { checkForm } from './interact-blueprint-form.js';
+import { FORM_LIMITS_OFF, LIMITS } from './interact-blueprint.js';
 import { blueprintRunner } from './interact-blueprint-run.js';
 import {
   FRAME_MS, MAX_PROBLEMS, MIN_MOVE_PX, REL_TOLERANCE, SAMPLE_POSITIONS, SAMPLE_TIMES, SELECT_BUTTON_PAD_PX, SELECT_GAP_PX, SELECT_ROW_PX, STAGE_MIN_HEIGHT, TURN_LIMIT, WINDOW_PAD_PX, WINDOW_TIMES, GRAPH_SAMPLES, KEPT_SAMPLES,
@@ -265,7 +266,7 @@ const withStandIn = value => { const copy = structuredClone(value), first = copy
 const withAtBack = (parsed, original) => { for (const part of parsed.pictures.main.parts) { const was = original.pictures.main.parts.find(other => other.id === part.id); if (part.type === 'label' && was?.at) { part.at = was.at; delete part.near; } } return parsed; };
 export async function checkBlueprint(value, { seeded = null, light = false, legacyLabels = false, limitsOff = false } = {}) {
   const notes = [], done = (failed, problems, measured = null) => ({ ok: !failed, failed, problems: problems.slice(0, MAX_PROBLEMS).map(problem => ({ ...problem, check: failed })), notes, measured });
-  const form = checkForm(legacyLabels ? withStandIn(value) : value);
+  const form = checkForm(legacyLabels ? withStandIn(value) : value, limitsOff ? FORM_LIMITS_OFF : LIMITS); // limitsOff: the math function's raised limits too (owner, 2026-12-02)
   if (!form.ok) return done(1, form.problems);
   const blueprint = legacyLabels ? withAtBack(form.value, value) : form.value;
   const names = checkNames(blueprint, seeded);

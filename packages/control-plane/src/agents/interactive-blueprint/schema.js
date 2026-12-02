@@ -1,10 +1,11 @@
 // Brief 38 spec section 7.6: the blueprint field by field with every limit, the rules for the math function, and what the program tests. Hand-written wording, but every number is read from LIMITS
 // (packages/web/src/interact-blueprint.js), so a lowered limit is one edit there; schema.test.mjs checks each phrase against LIMITS. Only BUILT options are described (the named ones are not told).
-import { LIMITS as L } from '../../../../web/src/interact-blueprint.js';
+import { LIMITS } from '../../../../web/src/interact-blueprint.js';
 
 const range = ([low, high]) => `${low} to ${high}`;
 
-export const SCHEMA = `## The blueprint
+// L: LIMITS, or FORM_LIMITS_OFF with INTERACT_BLUEPRINT_LIMITS=off (owner, 2026-12-02), so the prompt states the numbers check 1 holds
+export const schemaText = (L = LIMITS) => `## The blueprint
 
 Return one JSON object, the interactive-blueprint, in the shape of the response schema. Its fields come in the order of the reasoning: the relationship, the quantities, the controls, the math, the pictures, and the words last. Everything the learner reads is plain text: no markdown, no HTML, and no ellipsis.
 
@@ -93,3 +94,4 @@ Ids are letters, digits and underscores and start with a letter. An id is unique
 10. One frame computes quickly.
 
 Return the JSON object only.`;
+export const SCHEMA = schemaText();

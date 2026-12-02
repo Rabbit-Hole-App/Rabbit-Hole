@@ -124,6 +124,8 @@ async function sealPanel(draft, panel, plan, job, ctx, bad) {
     if (!plain(draft.program)) { bad(at, 'invalid_program', `panel "${id}" returned no program`); return null; }
     // INTERACT_BLUEPRINT_LIMITS=off (owner, 2026-12-02): a blueprint card's Program is accepted up to 65,536 bytes; every other card keeps the contract's limit
     const sourceBytes = blueprintProgramBytes(plan, ctx.env);
+    // a card designed with the function's raised limits (its data carries limits: 'off') is never sealed by a server without the switch
+    if (plan?.scene?.data?.limits === 'off' && !blueprintLimitsOff(ctx.env)) { bad(at, 'invalid_program', `panel "${id}" was designed with INTERACT_BLUEPRINT_LIMITS=off, which this server does not set`); return null; }
     const checked = checkProgramDraft(draft.program, { stateful: runtime.schemaVersion === 2, sourceBytes });
     if (checked.gap) return { gap: capabilityGap(checked.gap.needs, checked.gap.reason, 'compiler') };
     if (checked.problems) { for (const p of checked.problems) bad(at, 'invalid_program', p); return null; }

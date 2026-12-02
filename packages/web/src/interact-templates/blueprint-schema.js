@@ -1,4 +1,7 @@
 import { z } from 'zod';
-import { BUILT_SCHEMA } from '../interact-blueprint.js';
+import { BUILT, BUILT_SCHEMA, FORM_LIMITS_OFF, blueprintSchema } from '../interact-blueprint.js';
 // Brief 46: a card is { blueprint, buildSchema }: the blueprint (the lesson and its math function) and the build-schema (where everything goes, returned by the Build model). A leaf module: the family data imports it, the template re-exports it.
-export const blueprintCardSchema = z.object({ blueprint: BUILT_SCHEMA, buildSchema: z.record(z.string(), z.unknown()), yRange: z.tuple([z.number(), z.number()]).optional() }).strict();
+// Owner, 2026-12-02: a card whose design was checked with INTERACT_BLUEPRINT_LIMITS=off carries limits: 'off' (written by the server only with that switch off, interact-blueprint-build-call.js), and its blueprint is
+// admitted with the math function's raised limits (FORM_LIMITS_OFF). A card without it is admitted exactly as before, with the same problems.
+const card = (blueprint, marker) => z.object({ blueprint, buildSchema: z.record(z.string(), z.unknown()), yRange: z.tuple([z.number(), z.number()]).optional(), limits: marker }).strict();
+export const blueprintCardSchema = z.discriminatedUnion('limits', [card(BUILT_SCHEMA, z.undefined().optional()), card(blueprintSchema(BUILT, FORM_LIMITS_OFF), z.literal('off'))]);

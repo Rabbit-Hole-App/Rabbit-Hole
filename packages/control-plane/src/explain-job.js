@@ -39,7 +39,7 @@ import { consumeProposal, envelopeFor, proposalRecord, proposalState, publishRev
 import { blockedBody, referencesKey, resolveReferences } from './generation-review-refs.js';
 import { isReviewProposal } from '../../web/src/generation-review.js';
 import { needsPreparation, prepareStage } from './explain-brief.js';
-import { BLUEPRINT_ROLES, INTERACT_DESIGN_KIND_SETTING, INTERACT_LIMITS, INTERACT_POLICY_VERSION, callInteractRole, interactAdapters, interactCallKind, interactFlowEnabled, interactPhase, interactProfileFor, interactProfileHash, interactReservation, resolveInteractProfile, roleBoundMicros } from './interact-models.js';
+import { BLUEPRINT_ROLES, INTERACT_DESIGN_KIND_SETTING, INTERACT_LIMITS, INTERACT_POLICY_VERSION, callInteractRole, interactAdapters, interactCallKind, interactFlowEnabled, interactJobProfile, interactPhase, interactProfileFor, interactProfileHash, interactReservation, roleBoundMicros } from './interact-models.js';
 import { designPinOf, pinnedDesignCall, pinnedFixtureId } from './interact-design-pin.js';
 import { SCRIPTED_PROFILE, scriptedBuildAdapter, scriptedBuildAllowed } from './interact-scripted.js';
 import { BLUEPRINT_FAILED_MESSAGE, DESIGN_BOUNDS, DESIGN_PUBLIC_STATE, DESIGN_ROLE_KEY, DESIGN_STAGES, approvalHashOf, designCapabilities, designPipeline, designPromptContracts, freshDesign, isBlocking, modeToPresentation, runtimeProblems } from './interact-design.js';
@@ -811,7 +811,7 @@ export class ExplainJobs {
   async interactCall(job, role, args) {
     const short = DESIGN_ROLE_KEY[role];
     if (!short) throw fail(`No scene design role ${String(role).slice(0, 40)}.`, 500);
-    const profile = resolveInteractProfile(job.flow.profile.id);
+    const profile = interactJobProfile(job.flow.profile.id, this.env);
     if (await interactProfileHash(profile) !== job.flow.profile.hash) throw Object.assign(fail('The model settings changed since this request started. Start a new request.', 409, 'profile_changed'), { stopReason: 'profile_changed' });
     const key = await this.locked(async () => {
       const current = await this.get(job.id);
@@ -860,7 +860,7 @@ export class ExplainJobs {
   // The role context of interact-build.js / interact-checks.js under this job's pinned profile. Every call is fenced as interactCall fences one: admit stores the intent
   // (job still this stage and attempt, not stopped, nothing in flight, the role's ceiling and the deadline allow it) before anything is sent; settle closes the record.
   async buildRoleCtx(job) {
-    const profile = resolveInteractProfile(job.flow.profile.id);
+    const profile = interactJobProfile(job.flow.profile.id, this.env);
     if (await interactProfileHash(profile) !== job.flow.profile.hash) throw Object.assign(fail('The model settings changed since this request started. Start a new request.', 409, 'profile_changed'), { stopReason: 'profile_changed' });
     reviewMode(this.env); // a misspelled INTERACT_REVIEW stops the build before anything is spent
     const scripted = profile.id === SCRIPTED_PROFILE;
@@ -999,7 +999,7 @@ export class ExplainJobs {
     if (!started) return;
     let judge, error;
     try {
-      const b = await this.loadBuild(job), profile = resolveInteractProfile(job.flow.profile.id);
+      const b = await this.loadBuild(job), profile = interactJobProfile(job.flow.profile.id, this.env);
       if (await interactProfileHash(profile) !== job.flow.profile.hash) throw Object.assign(fail('The model settings changed since this request started.', 409, 'profile_changed'), { stopReason: 'profile_changed' });
       if (profile.id === SCRIPTED_PROFILE) judge = null; // a scripted job has no model call, so no judge call either
       else judge = await benchJudge({ id: job.id, plan: job.design.plan, artifacts: b.artifacts, composition: b.composition, captures: b.captures },
@@ -1189,7 +1189,7 @@ export class ExplainJobs {
       Object.assign(d, { plan: out.plan, planHash: out.planHash, draftHash: out.planHash, problems: out.bindingProblems, review: null, pending: null, changes: [], reviews: [], revisions: [] });
       await keep('draft', { plan: out.plan, planHash: out.planHash, bindingProblems: out.bindingProblems, at: now });
       // A fast design passed its checks in the fill stage: no review and no reviser, straight to the closing check. A fallback began the Opus design here: its roles are reserved now.
-      if (out.fast?.fallback && out.fast.fallback !== 'none') { const profile = resolveInteractProfile(job.flow.profile.id); job.reservation.preparationMicros += interactReservation(profile).preparationMicros; }
+      if (out.fast?.fallback && out.fast.fallback !== 'none') { const profile = interactJobProfile(job.flow.profile.id, this.env); job.reservation.preparationMicros += interactReservation(profile).preparationMicros; }
       next(out.fast?.kind === 'fast' || out.fast?.opusBrief ? 'design_verifying' : 'design_reviewing'); // an Opus-written brief (INTERACT_FAST_OPUS_BRIEF) passed the same checks as a fill: no review, no reviser
     } else if (stage === 'design_reviewing') {
       const followUp = d.revisions.length > 0, blocking = out.review.findings.filter(isBlocking);

@@ -1,13 +1,14 @@
 // Brief 38 spec section 7.2: the joining, and the user-message builders. No prompt wording lives here: blueprint-prompt = general + depth + schema [+ examples], parts joined by one blank line.
 import { GENERAL } from './general.js';
 import { DEPTH_LABELS, DEPTH_PROMPTS } from './depth.js';
-import { SCHEMA } from './schema.js';
+import { SCHEMA, schemaText } from './schema.js';
 import { EXAMPLES } from './examples.js';
 import { QUANTITIES } from './quantities.js';
 
 const join = parts => parts.filter(Boolean).join('\n\n');
 const depthPrompt = depth => { if (!DEPTH_PROMPTS[depth]) throw new Error(`unknown depth "${depth}"`); return DEPTH_PROMPTS[depth]; };
-export const blueprintPrompt = depth => join([GENERAL, depthPrompt(depth), SCHEMA, EXAMPLES]);
+// limits: the form's limits the answer is checked with (FORM_LIMITS_OFF with INTERACT_BLUEPRINT_LIMITS=off); unset, the prompt is as before
+export const blueprintPrompt = (depth, limits) => join([GENERAL, depthPrompt(depth), limits ? schemaText(limits) : SCHEMA, EXAMPLES]);
 export const quantitiesPrompt = depth => join([GENERAL, depthPrompt(depth), QUANTITIES]);
 
 // 7.7: the blueprint call, complete (and the seeded arm's first call has the same user message)

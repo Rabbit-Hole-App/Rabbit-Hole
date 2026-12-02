@@ -11,6 +11,7 @@ import { InteractModelError, canonical, usesOneOf } from './interact-model-adapt
 import { AUTHOR_SEED, AUTHOR_TEMPERATURE, CHAIN_ENDPOINTS, REPAIR_TEMPERATURE, withoutBounds } from './explanation-fast-chain.js';
 import { CHAIN_STEPS } from './explanation-models.js';
 import { CONTRACT_LIMITS } from '../../web/src/explain-program/contract.js';
+import { blueprintLimitsOff } from '../../web/src/interact-blueprint-limits.js';
 
 export { InteractModelError, interactAdapters } from './interact-model-adapters.js';
 
@@ -82,6 +83,26 @@ const fillRole = () => ({ ...fastStep('design_fill', 'google', false), maxOutput
 // The blueprint roles: Gemini 4 Hydrogen at reasoning high, the repo's Google endpoint, strict json_schema (the schema is sent bounds-free with exclusive oneOf as anyOf, as MVP 1 sent it; the checker holds the bounds), no temperature, no fallback.
 export const BLUEPRINT_ROLES = Object.freeze(['blueprint_quantities', 'blueprint_design', 'blueprint_build']);
 const HYDROGEN_MODEL = 'gemini-4-hydrogen';
+// Owner, 2026-12-02 (8879 only; unset, everything below is as before):
+// - INTERACT_BLUEPRINT_LIMITS=off: the blueprint_design call (and its correction) may write up to gemini-4-hydrogen's largest output of one synchronous call, thinking and answer together: 65,536 tokens
+//   ("Max output 65,536 (default synchronous) / up to 1,048,576 (with long decode)", https://aistudio.google.com/docs/models/gemini-4-hydrogen; "A single foreground segment generates up to 65,536 output tokens",
+//   https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/gemini/4-hydrogen; read 2026-12-02). Plan and Build keep 48,000.
+// - INTERACT_BLUEPRINT_DESIGN_EFFORT (low, medium or high; unset = high): the blueprint_design calls' thinking effort. Plan and Build stay at high. A misspelling is refused, never silently high.
+// The job's profile carries both (interactProfileFor, interactJobProfile), so the role's cost bound, the blueprint reservation and the profile hash pinned on the job follow them.
+export const BLUEPRINT_DESIGN_EFFORT_SETTING = 'INTERACT_BLUEPRINT_DESIGN_EFFORT';
+export const BLUEPRINT_DESIGN_TOKENS_LIMITS_OFF = 65536;
+const EFFORTS = ['low', 'medium', 'high'];
+export function blueprintEffort(role, env) {
+  const set = env?.[BLUEPRINT_DESIGN_EFFORT_SETTING];
+  if (role !== 'blueprint_design' || set === undefined || set === '') return 'high';
+  if (!EFFORTS.includes(set)) throw refuse('invalid_profile', `${BLUEPRINT_DESIGN_EFFORT_SETTING} is one of ${EFFORTS.join(', ')}.`);
+  return set;
+}
+export function withBlueprintSettings(profile, env) {
+  const role = profile.roles.blueprint_design, effort = blueprintEffort('blueprint_design', env), maxOutputTokens = blueprintLimitsOff(env) ? BLUEPRINT_DESIGN_TOKENS_LIMITS_OFF : role.maxOutputTokens;
+  if (effort === role.settings.reasoning_effort && maxOutputTokens === role.maxOutputTokens) return profile;
+  return deepFreeze({ ...profile, roles: { ...profile.roles, blueprint_design: { ...role, maxOutputTokens, settings: { ...role.settings, reasoning_effort: effort } } } });
+}
 const blueprintRole = role => ({ role, task: INTERACT_ROLES[role].task, provider: 'google', model: HYDROGEN_MODEL, adapter: 'openai-compatible', endpoint: CHAIN_ENDPOINTS.google.url.replace(/\/chat\/completions$/, ''), credentialRef: CHAIN_STEPS.google.credentialRef,
   maxOutputTokens: INTERACT_ROLES[role].maxOutputTokens, maxInputBytes: INTERACT_ROLES[role].maxInputBytes, maxImages: 0, timeoutMs: 300000, settings: { reasoning_effort: 'high' }, pricingKey: { provider: 'google', model: HYDROGEN_MODEL, tier: 'standard' },
   capabilities: { vision: false, structuredOutput: 'json_schema', oneOf: 'anyOf', settings: ['reasoning_effort'], stripBounds: false, sanitize: false }, servedModelAliases: [], servedMatch: 'snapshot' });
@@ -177,7 +198,9 @@ export function resolveInteractProfile(profileId, registry = INTERACT_REGISTRY, 
   return deepFreeze({ id: profileId, version: def.version, roles: structuredClone(roles) });
 }
 // The server setting INTERACT_MODEL_PROFILE, default opus-baseline.
-export const interactProfileFor = (env, registry = INTERACT_REGISTRY) => resolveInteractProfile(env?.[INTERACT_PROFILE_SETTING] || env?.[INTERACT_BUILD_PROFILE_SETTING] || registry.defaultProfile, registry);
+export const interactProfileFor = (env, registry = INTERACT_REGISTRY) => withBlueprintSettings(resolveInteractProfile(env?.[INTERACT_PROFILE_SETTING] || env?.[INTERACT_BUILD_PROFILE_SETTING] || registry.defaultProfile, registry), env);
+// The profile pinned on a job, resolved again for its calls: the same blueprint settings, so its hash matches the one stored (a setting changed mid-job stops it with profile_changed).
+export const interactJobProfile = (profileId, env) => withBlueprintSettings(resolveInteractProfile(profileId), env);
 // Profile ID, version and hash are stored on each job and cannot change halfway through a run.
 export const interactProfileHash = async profile => (await sha256Hex(canonical({ id: profile.id, version: profile.version, roles: profile.roles }))).slice(0, 16);
 

@@ -10,6 +10,11 @@ import { LIMITS } from './explain-program/limits.js';
 import { loadEngine, runProgram } from './explain-program/runtime.js';
 import { FIGURES_PROGRAM_STAMPS } from './explain-program/stamps.js';
 import CONFIG from './interact-card.config.json' with { type: 'json' };
+import { z } from 'zod';
+import { checkForm } from './interact-blueprint-form.js';
+import { BUILT_SCHEMA, FORM_LIMITS_OFF } from './interact-blueprint.js';
+import { planFromBlueprint } from './interact-blueprint-plan.js';
+import { blueprintCardSchema } from './interact-templates/blueprint-schema.js';
 
 // Owner decisions, 2026-12-02: two limits behind INTERACT_BLUEPRINT_LIMITS=off (check 9, and the Program's 16,384 bytes), off on 8879 for testing and unset everywhere else; and the card grows to fit its text.
 const fixture = name => JSON.parse(readFileSync(new URL(`./__fixtures__/${name}`, import.meta.url), 'utf8'));
@@ -112,4 +117,39 @@ test('a design whose values and lines fit today is unchanged (the saved card, by
   const result = await checkBuilt(savedCard());
   assert.equal(result.source, stored);
   assert.deepEqual([result.placed.textGrow, result.placed.frame], [0, { width: 640, height: 400 }]);
+});
+
+// ---- owner, 2026-12-02, later: the math function's limits behind the same switch (8,000 characters, 48 outputs) -------------------------------------------------------------------------------
+// Run 3 of the limits-off set (ej_d91206f): the corrected Design answer, refused by check 1 with the function's limits on.
+const run3 = fixture('blueprint-design-ej_d91206f.json'), run3Answer = () => JSON.parse(run3.answers.corrected);
+const withOutputs = (blueprint, count) => { const outputs = blueprint.math.outputs; while (outputs.length < count) outputs.push({ ...outputs[0], id: `extra${outputs.length}` }); return blueprint; };
+
+test("check 1 with the limits off: run 3's corrected answer (4,031 characters, 29 outputs) passes; unset, check 1 refuses it with the two sentences the live job recorded", async () => {
+  const answer = run3Answer();
+  assert.deepEqual([answer.math.code.length, answer.math.outputs.length], [4031, 29]);
+  assert.deepEqual(checkForm(answer, FORM_LIMITS_OFF), { ok: true, problems: [], value: checkForm(answer, FORM_LIMITS_OFF).value });
+  assert.deepEqual(checkForm(answer).problems.map(problem => problem.message), run3.recordedProblems.corrected);
+  const unset = await checkBlueprint(answer, { seeded: run3.settled });
+  assert.deepEqual([unset.failed, unset.problems.map(problem => problem.message)], [1, run3.recordedProblems.corrected]);
+});
+
+test('check 1 with the limits off still refuses a function over 8,000 characters or with more than 48 outputs', () => {
+  const long = run3Answer(); long.math.code += `\n// ${'x'.repeat(8001 - 4 - long.math.code.length)}`;
+  assert.equal(long.math.code.length, 8001);
+  assert.deepEqual(checkForm(long, FORM_LIMITS_OFF).problems.map(problem => problem.message), ['`math.code` is 8001 characters; at most 8000.']);
+  const many = withOutputs(run3Answer(), 49);
+  assert.deepEqual(checkForm(many, FORM_LIMITS_OFF).problems.map(problem => problem.message), ['`math.outputs` has 49 entries; at most 48.']);
+  assert.equal(checkForm(withOutputs(run3Answer(), 48), FORM_LIMITS_OFF).ok, true);
+});
+
+test("the card's data: a card designed with the limits off says so and its function's raised limits are admitted; unmarked, the card is admitted exactly as before (same data, same problems)", () => {
+  const { blueprint, buildSchema } = attempt2, big = run3Answer();
+  const unmarked = planFromBlueprint(blueprint, buildSchema, 'detailed'), marked = planFromBlueprint(blueprint, buildSchema, 'detailed', { limitsOff: true });
+  assert.deepEqual(Object.keys(unmarked.scene.data), ['blueprint', 'buildSchema'], 'unset: no new key');
+  assert.equal(marked.scene.data.limits, 'off');
+  assert.equal(blueprintCardSchema.safeParse(unmarked.scene.data).success, true);
+  const withBig = limits => ({ blueprint: { ...blueprint, math: big.math }, buildSchema, ...(limits ? { limits } : {}) });
+  assert.equal(blueprintCardSchema.safeParse(withBig('off')).success, true);
+  const refused = blueprintCardSchema.safeParse(withBig()), before = z.object({ blueprint: BUILT_SCHEMA, buildSchema: z.record(z.string(), z.unknown()), yRange: z.tuple([z.number(), z.number()]).optional() }).strict().safeParse(withBig());
+  assert.deepEqual(refused.error.issues, before.error.issues, "unmarked: the same problems as the card's schema before");
 });

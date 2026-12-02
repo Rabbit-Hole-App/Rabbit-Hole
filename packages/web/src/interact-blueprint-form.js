@@ -1,6 +1,6 @@
 // Check 1 of the blueprint checker, the form (Brief 38 spec section 5): the strict schema and every limit of section 4 answered as sentences the model can act on, and every option outside BUILT answered "not built yet".
 // A sentence names the field by its path and says what is wrong and what is allowed. No subject appears here.
-import { BUILT, FULL_SCHEMA, BUILT_SCHEMA, pathText } from './interact-blueprint.js';
+import { BUILT, FULL, FULL_SCHEMA, BUILT_SCHEMA, LIMITS, blueprintSchema, pathText } from './interact-blueprint.js';
 
 const code = text => `\`${text}\``;
 const where = path => (path ? code(path) : 'the blueprint');
@@ -67,13 +67,15 @@ export function notBuilt(blueprint) {
   return out;
 }
 
-// -> { ok, problems }
-export function checkForm(value) {
-  const full = FULL_SCHEMA.safeParse(value);
+// limits: LIMITS, or FORM_LIMITS_OFF with INTERACT_BLUEPRINT_LIMITS=off (the math function's raised limits, owner 2026-12-02). -> { ok, problems }
+const forms = new Map([[LIMITS, { full: FULL_SCHEMA, built: BUILT_SCHEMA }]]);
+const formsOf = limits => { if (!forms.has(limits)) forms.set(limits, { full: blueprintSchema(FULL, limits), built: blueprintSchema(BUILT, limits) }); return forms.get(limits); };
+export function checkForm(value, limits = LIMITS) {
+  const form = formsOf(limits), full = form.full.safeParse(value);
   if (!full.success) return { ok: false, problems: issuesToProblems(value, full.error.issues) };
   const named = notBuilt(full.data);
   if (named.length) return { ok: false, problems: named };
-  const built = BUILT_SCHEMA.safeParse(full.data);
+  const built = form.built.safeParse(full.data);
   if (!built.success) return { ok: false, problems: issuesToProblems(value, built.error.issues) };
   return { ok: true, problems: [], value: built.data };
 }

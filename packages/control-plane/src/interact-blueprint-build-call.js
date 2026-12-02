@@ -46,7 +46,7 @@ export async function buildCard(job, ctx, blueprint, designRecord) {
   build.problems = final.problems;
   if (final.problems.length) { done(); return { stop: `the card could not be placed: ${final.problems[0]}`, record: build }; }
   build.final = final.output; build.checks = compact(final.checked);
-  const plan = planFromBlueprint(blueprint, final.output, job.depth);
+  const plan = planFromBlueprint(blueprint, final.output, job.depth, { limitsOff: blueprintLimitsOff(ctx.env) }); // the card's data says the design was checked with the raised limits (owner, 2026-12-02)
   plan.scene.runtime.catalogueHash = ctx.capabilities.catalogueHash;
   if (final.checked.yRange) plan.scene.data.yRange = final.checked.yRange;
   const parsed = parseScenePlan(plan, ctx.capabilities);

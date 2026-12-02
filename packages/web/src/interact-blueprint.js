@@ -21,6 +21,9 @@ export const LIMITS = Object.freeze({
   claims: [2, 6], at: [1, 3],
   lessonTitle: 60, description: [130, 200], instructions: 300, goal: 200,
 });
+// Owner, 2026-12-02: with INTERACT_BLUEPRINT_LIMITS=off (8879 only, interact-blueprint-limits.js) the math function may be up to 8,000 characters with up to 48 outputs; check 1, the schema sent to the model and the
+// prompt are all made from this table then. Unset, LIMITS everywhere.
+export const FORM_LIMITS_OFF = Object.freeze({ ...LIMITS, code: Object.freeze([LIMITS.code[0], 8000]), outputs: Object.freeze([LIMITS.outputs[0], 48]) });
 
 // The full set of options, and the subset this test builds (section 4.13). Every list names what a field may take.
 export const FULL = Object.freeze({
@@ -148,8 +151,8 @@ const relationship = object({ statement: str(1, L.statement), formula: z.union([
 const quantities = z.array(object({ id: idRule, label: str(1, L.quantityLabel), unit: str(0, L.quantityUnit), role: z.enum(['control', 'fixed', 'result']), meaning: str(1, L.meaning) })).min(L.quantities[0]).max(L.quantities[1]);
 export const quantitiesSchema = object({ relationship, quantities });
 
-// The form, in the order of the reasoning. options = FULL or BUILT.
-export function blueprintSchema(options = BUILT) {
+// The form, in the order of the reasoning. options = FULL or BUILT. limits: LIMITS or FORM_LIMITS_OFF, which differ only in the math function's (code and outputs), the only ones read from it.
+export function blueprintSchema(options = BUILT, limits = LIMITS) {
   const o = options;
   return object({
     version: lit(1),
@@ -159,8 +162,8 @@ export function blueprintSchema(options = BUILT) {
     inputs: z.array(inputs(o)).min(L.inputs[0]).max(L.inputs[1]),
     time: time(o),
     math: object({
-      code: str(L.code[0], L.code[1]),
-      outputs: z.array(outputs(o)).min(L.outputs[0]).max(L.outputs[1]),
+      code: str(limits.code[0], limits.code[1]),
+      outputs: z.array(outputs(o)).min(limits.outputs[0]).max(limits.outputs[1]),
       ...(o.sweeps ? { sweeps: z.array(object({ id: idRule, min: z.number(), max: z.number(), default: z.number() })).min(L.sweeps[0]).max(L.sweeps[1]).optional() } : {}),
     }),
     pictures: object({ main: picture(o, 'main'), panel: z.union([picture(o, 'panel'), z.null()]) }),
@@ -176,7 +179,7 @@ export const FULL_SCHEMA = blueprintSchema(FULL), BUILT_SCHEMA = blueprintSchema
 
 // The JSON schema sent to the model: the form restricted to BUILT, the fields in the form's order (zod keeps the order a shape is written in).
 const toJson = schema => { const { $schema, ...json } = z.toJSONSchema(schema, { target: 'draft-7', io: 'input' }); return json; };
-export const providerSchema = () => toJson(BUILT_SCHEMA);
+export const providerSchema = (limits = LIMITS) => toJson(limits === LIMITS ? BUILT_SCHEMA : blueprintSchema(BUILT, limits));
 // The first call of the seeded arm: the first two fields only.
 export const quantitiesProviderSchema = () => toJson(quantitiesSchema);
 

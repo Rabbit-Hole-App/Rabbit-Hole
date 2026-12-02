@@ -3,6 +3,8 @@
 // Limit 1, check 9 (the old layout module's rules, interact-blueprint-check.js checkLayout): off, its sentences go to the design record's notes, never to the model.
 // Limit 2, the Program's size (explain-program/contract.js CONTRACT_LIMITS.sourceBytes, 16,384 bytes): off, a blueprint card's Program of up to 65,536 bytes is accepted where it is
 // tested (Build's frame check), sealed (the server's validation), run headless and run in the browser. Nothing derived from the number (FAST_BUILD_TOKENS and the like) changes.
+// Owner, 2026-12-02, later: the same switch raises the math function's limits to 8,000 characters and 48 outputs (interact-blueprint.js FORM_LIMITS_OFF: check 1, the schema sent, the prompt, the card's data) and the
+// Design call's output allowance to the model's largest (interact-models.js withBlueprintSettings). Design's thinking effort has its own setting there, INTERACT_BLUEPRINT_DESIGN_EFFORT.
 import { CONTRACT_LIMITS } from './explain-program/contract.js';
 import { LIMITS } from './explain-program/limits.js';
 
