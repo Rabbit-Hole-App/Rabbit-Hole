@@ -1,0 +1,272 @@
+{
+  "what": "\"how does a decision tree works?\" at Deep on 8879 (commit 554fb2e21), up to three attempts until a card is ready (owner, 2026-12-02)",
+  "rows": [
+    {
+      "attempt": 1,
+      "canvas": "http://127.0.0.1:8879/apps/canvas-d42b5687",
+      "jobId": "ej_4a2113a84c504e709e93f64c397fa28c",
+      "stage": "failed",
+      "stopReason": "design_invalid",
+      "learnerMessage": "The scene design could not be completed. Try again or edit the request.",
+      "seed": 4194708078,
+      "dice": [
+        "x2"
+      ],
+      "of": [
+        "t1",
+        "x1",
+        "x2"
+      ],
+      "planCalls": 1,
+      "planChecks": {
+        "first": {
+          "ok": true,
+          "problems": []
+        },
+        "corrected": null
+      },
+      "designAnswers": {
+        "first": {
+          "ok": false,
+          "failed": 9,
+          "problems": [
+            "check 9 explanation: The layout refuses the scene (explanation_lines): layout tall-with-panel takes one explanation line, not 3."
+          ]
+        },
+        "corrected": {
+          "ok": false,
+          "failed": 9,
+          "problems": [
+            "check 9 pictures.panel: The layout refuses the scene (figure_too_big): the graph needs at least 198 x 300 px; its box is 304 x 222.4 px."
+          ]
+        }
+      },
+      "designSeconds": 144.624,
+      "designUsd": 0.28179099999999996,
+      "build": null,
+      "totalSeconds": 144.9,
+      "steps": [
+        {
+          "step": "plan",
+          "correcting": false,
+          "at": 0.6
+        },
+        {
+          "step": "design",
+          "correcting": false,
+          "at": 14.5
+        },
+        {
+          "step": "design",
+          "correcting": true,
+          "at": 126
+        },
+        {
+          "step": "failed",
+          "correcting": false,
+          "at": 144.9
+        }
+      ],
+      "frame": null,
+      "formulaFit": null,
+      "formula": null,
+      "buildArrangement": null,
+      "layout": null
+    },
+    {
+      "attempt": 2,
+      "canvas": "http://127.0.0.1:8879/apps/canvas-92d0f25d",
+      "jobId": "ej_8fe11cdb890c495aa75ef33259251893",
+      "stage": "failed",
+      "stopReason": "design_invalid",
+      "learnerMessage": "The scene design could not be completed. Try again or edit the request.",
+      "seed": 3894669278,
+      "dice": [
+        "split_x1",
+        "split_x2"
+      ],
+      "of": [
+        "split_x1",
+        "split_x2",
+        "query_x2"
+      ],
+      "planCalls": 1,
+      "planChecks": {
+        "first": {
+          "ok": true,
+          "problems": []
+        },
+        "corrected": null
+      },
+      "designAnswers": {
+        "first": {
+          "ok": true,
+          "failed": 0,
+          "problems": []
+        },
+        "corrected": null
+      },
+      "designSeconds": 131.631,
+      "designUsd": 0.246725,
+      "build": {
+        "seconds": 140.749,
+        "usd": 0.247402,
+        "repair": "failed",
+        "problems": [
+          "The Program is 16579 bytes; at most 16384.",
+          "The Program does not run at the defaults, t = 0: source is missing or over its size limit.",
+          "The Program does not run at the defaults, t = 3: source is missing or over its size limit.",
+          "The Program does not run at the defaults, t = 6: source is missing or over its size limit.",
+          "The Program does not run at every number control at its maximum, t = 0: source is missing or over its size limit.",
+          "The Program does not run at every number control at its maximum, t = 3: source is missing or over its size limit.",
+          "The Program does not run at every number control at its maximum, t = 6: source is missing or over its size limit.",
+          "The Program does not run at every number control at its minimum, t = 0: source is missing or over its size limit.",
+          "The Program does not run at every number control at its minimum, t = 3: source is missing or over its size limit.",
+          "The Program does not run at every number control at its minimum, t = 6: source is missing or over its size limit."
+        ],
+        "checks": null
+      },
+      "totalSeconds": 272.7,
+      "steps": [
+        {
+          "step": "plan",
+          "correcting": false,
+          "at": 0.6
+        },
+        {
+          "step": "design",
+          "correcting": false,
+          "at": 19.5
+        },
+        {
+          "step": "build",
+          "correcting": false,
+          "at": 139.6
+        },
+        {
+          "step": "build",
+          "correcting": true,
+          "at": 210.4
+        },
+        {
+          "step": "failed",
+          "correcting": false,
+          "at": 272.7
+        }
+      ],
+      "frame": null,
+      "formulaFit": null,
+      "formula": null,
+      "buildArrangement": null,
+      "layout": null
+    },
+    {
+      "attempt": 3,
+      "canvas": "http://127.0.0.1:8879/apps/canvas-642eb461",
+      "jobId": "ej_fcaf344bf8fa4d7dadd2489f9398ea2b",
+      "stage": "ready",
+      "stopReason": "accepted",
+      "learnerMessage": null,
+      "seed": 2908802169,
+      "dice": [
+        "t1"
+      ],
+      "of": [
+        "t1",
+        "t2",
+        "max_depth"
+      ],
+      "planCalls": 1,
+      "planChecks": {
+        "first": {
+          "ok": true,
+          "problems": []
+        },
+        "corrected": null
+      },
+      "designAnswers": {
+        "first": {
+          "ok": false,
+          "failed": 8,
+          "problems": [
+            "check 8 claims[2]: Claim 3 fails: `left_count` does not rise as `t1` rises from 1 to 2 (0 to 0).",
+            "check 8 claims[3]: Claim 4 fails: `right_count` does not fall as `t1` rises from 1 to 2 (6 to 6)."
+          ]
+        },
+        "corrected": {
+          "ok": true,
+          "failed": 0,
+          "problems": []
+        }
+      },
+      "designSeconds": 175.438,
+      "designUsd": 0.317688,
+      "build": {
+        "seconds": 104.239,
+        "usd": 0.206453,
+        "repair": "fixed",
+        "problems": [],
+        "checks": {
+          "written": true,
+          "bytes": 16322,
+          "validate": {
+            "ok": true,
+            "problems": []
+          },
+          "frames": {
+            "ok": true,
+            "firstSentence": null,
+            "passed": 9,
+            "total": 9
+          },
+          "dropped": {
+            "labels": 0,
+            "arrows": 0
+          },
+          "error": null
+        }
+      },
+      "totalSeconds": 280.294,
+      "steps": [
+        {
+          "step": "plan",
+          "correcting": false,
+          "at": 0.6
+        },
+        {
+          "step": "design",
+          "correcting": false,
+          "at": 16.6
+        },
+        {
+          "step": "design",
+          "correcting": true,
+          "at": 152
+        },
+        {
+          "step": "build",
+          "correcting": false,
+          "at": 179.2
+        },
+        {
+          "step": "build",
+          "correcting": true,
+          "at": 242.2
+        },
+        {
+          "step": "ready",
+          "correcting": false,
+          "at": 280.3
+        }
+      ],
+      "frame": {
+        "width": 640,
+        "height": 400
+      },
+      "formulaFit": 1,
+      "formula": "G_{\\text{split}} = \\sum_{i=1}^{L} \\frac{N_i}{N}\\left(1 - \\sum_{k} p_{i,k}^2\\right)",
+      "buildArrangement": "columns",
+      "layout": "equal-split"
+    }
+  ]
+}
