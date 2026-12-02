@@ -113,7 +113,7 @@
     // A Plan call and a Design call on Gemini 4 Hydrogen (GEMINI_API_KEY), each with one correction, a dice pick over the controls and checks 1 to 9; then one Build call (and one repair) places the card,
     // the Program is written from it and tested headless. No Anthropic call. Jobs already started keep their snapshot (designKind is pinned on the job).
     // Rollback: delete INTERACT_DESIGN_KIND (the Opus design it had before) together with `explain: false` in packages/web/src/agent/slash.js, which hides /interactive again: the recovery branch does both.
-    "INTERACT_DESIGN_KIND": "blueprint",
+    // RECOVERY (proof/blueprint-b38-recovery): INTERACT_DESIGN_KIND is deleted and /interactive is hidden (explain: false); new requests behave as before the release. The limits switch and its browser flag stay, so cards made with it still open and run.
     // The blueprint card's test limits (packages/web/src/interact-blueprint-limits.js), on 8879 since 2026-12-02: "off" keeps check 9 (the old layout rules) as notes only, accepts a blueprint card's Program up to
     // 65,536 bytes (every other card keeps the contract's 16,384), allows the math function 8,000 characters and 48 outputs, and lets the Design call write 65,536 tokens (Plan and Build keep 48,000).
     // The browser build carries the same switch (VITE_INTERACT_BLUEPRINT_LIMITS in scripts/prod-release.mjs BUILD_ENV); a card made with it says so in its data (limits: 'off').
