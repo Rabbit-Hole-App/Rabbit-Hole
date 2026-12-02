@@ -4,6 +4,8 @@ import { readFileSync } from 'node:fs';
 import { blueprintDesign } from '../src/interact-blueprint-design.js';
 import { InteractModelError } from '../src/interact-model-adapters.js';
 import { checkProgramDraft } from '../src/explain-program.js';
+import { blueprintProgramBytes } from '../src/interact-build.js';
+import { planFromBlueprint } from '../../web/src/interact-blueprint-plan.js';
 
 // Owner, 2026-12-02: INTERACT_BLUEPRINT_LIMITS=off (8879 only, for testing). Check 9 never fails a design (its sentences go to the record's notes, never to the model), and a blueprint
 // card's Program is accepted up to 65,536 bytes by the server's validation. Unset, everything is as before. The fixture is attempt 1 of that day, job ej_4a2113a84c504e709e93f64c397fa28c.
@@ -45,4 +47,14 @@ test('the server\'s draft check: a blueprint card\'s Program over 16,384 bytes p
   assert.ok(checkProgramDraft(draft(20000), { sourceBytes: 65536 }).bundle);
   assert.match(checkProgramDraft(draft(20000)).problems.join(' | '), /the source is over 16384 bytes/);
   assert.match(checkProgramDraft(draft(70000), { sourceBytes: 65536 }).problems.join(' | '), /the source is over 65536 bytes/);
+});
+
+// Run 1 of 2026-12-02 with the limits off (ej_a47d5a9b) built a 16,873-byte Program that Build accepted and the server's seal refused: the seal looked for the job's flow, which the build job does not carry.
+test("the seal raises the limit for a blueprint card's plan (the stepper-blueprint template) with the switch off, and for nothing else", () => {
+  const { blueprint, buildSchema } = JSON.parse(readFileSync(new URL('../../web/src/__fixtures__/blueprint-build-ej_8fe11cd.json', import.meta.url), 'utf8'));
+  const plan = planFromBlueprint(blueprint, buildSchema, 'detailed');
+  assert.equal(plan.scene.template, 'stepper-blueprint');
+  assert.equal(blueprintProgramBytes(plan, { INTERACT_BLUEPRINT_LIMITS: 'off' }), 65536);
+  assert.equal(blueprintProgramBytes(plan, {}), undefined, "unset: the contract's limit");
+  assert.equal(blueprintProgramBytes({ ...plan, scene: { ...plan.scene, template: 'stepper-pendulum' } }, { INTERACT_BLUEPRINT_LIMITS: 'off' }), undefined, "another template keeps the contract's limit");
 });

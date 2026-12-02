@@ -114,13 +114,16 @@ export const buildSchema = plan => interactBuildSchema(schemaOptions(plan));
 
 // One panel's draft -> a sealed program or a compiler-accepted spec, or the problems. The panel's approved runtime decides the renderer and
 // the tuple it is sealed with; nothing the model wrote can select another.
+// INTERACT_BLUEPRINT_LIMITS=off: the source size a blueprint card's Program is sealed with (65,536), undefined (the contract's 16,384) for every other card or with the switch unset.
+// A blueprint card is a plan of the stepper-blueprint template: the build job carries the plan, not the job's flow (interact-job.js planJob).
+export const blueprintProgramBytes = (plan, env) => (plan?.scene?.template === 'stepper-blueprint' && blueprintLimitsOff(env) ? blueprintSourceBytes(true) : undefined);
 async function sealPanel(draft, panel, plan, job, ctx, bad) {
   const { id, runtime } = panel, at = id === 'main' ? 'main' : `supporting.${id}`;
   if (!plain(draft) || draft.kind !== runtime.renderer) { bad(at, 'renderer_mismatch', `panel "${id}" was approved as ${runtime.renderer}; return it as kind ${runtime.renderer}`); return null; }
   if (runtime.renderer === 'program') {
     if (!plain(draft.program)) { bad(at, 'invalid_program', `panel "${id}" returned no program`); return null; }
     // INTERACT_BLUEPRINT_LIMITS=off (owner, 2026-12-02): a blueprint card's Program is accepted up to 65,536 bytes; every other card keeps the contract's limit
-    const sourceBytes = job.flow?.designKind === 'blueprint' ? blueprintSourceBytes(blueprintLimitsOff(ctx.env)) : undefined;
+    const sourceBytes = blueprintProgramBytes(plan, ctx.env);
     const checked = checkProgramDraft(draft.program, { stateful: runtime.schemaVersion === 2, sourceBytes });
     if (checked.gap) return { gap: capabilityGap(checked.gap.needs, checked.gap.reason, 'compiler') };
     if (checked.problems) { for (const p of checked.problems) bad(at, 'invalid_program', p); return null; }
