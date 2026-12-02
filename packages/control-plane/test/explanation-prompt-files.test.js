@@ -38,7 +38,8 @@ test('every section heading is written in exactly one file under src, the one th
   const searched = files().filter(path => /\.(js|mjs)$/.test(path) && !path.endsWith('.generated.js') || path.startsWith(FOLDER) && path.endsWith('.md'));
   assert.ok(searched.length > 100 && searched.includes(`${FOLDER}explanation-depth.md`) && searched.includes('learn-primitives.js'));
   for (const [heading, owner] of Object.entries(HEADINGS)) {
-    const holders = searched.filter(path => readFileSync(here(path), 'utf8').includes(heading));
+    // (?<!#): the section's level-one heading, not a deeper one of another prompt (the interactive blueprint's own depth prompt has a '## Depth' heading, agents/interactive-blueprint/depth.js)
+    const holders = searched.filter(path => new RegExp(`(?<!#)${heading}`).test(readFileSync(here(path), 'utf8')));
     assert.deepEqual(holders, [FOLDER + owner], heading);
   }
 });
