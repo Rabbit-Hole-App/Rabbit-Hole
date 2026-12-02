@@ -1,0 +1,1454 @@
+{
+ "event": "interact_blueprint",
+ "jobId": "ej_73355f055efa473c901fe70bd4711a02",
+ "record": {
+  "kind": "blueprint",
+  "version": 1,
+  "jobId": "ej_73355f055efa473c901fe70bd4711a02",
+  "prompt": "how does a decision tree works?",
+  "depth": "detailed",
+  "seed": 2905925113,
+  "model": "gemini-4-hydrogen",
+  "effort": "high",
+  "designEffort": "medium",
+  "limits": "off",
+  "quantities": {
+   "raw": "{\n  \"relationship\": {\n    \"statement\": \"A decision tree classifies data by recursively splitting samples with axis-aligned threshold rules that maximize purity gain. Each split partitions a node into two branches, lowering the weighted Gini impurity until terminal leaves assign a majority class.\",\n    \"formula\": \"G = 2p(1-p), \\\\quad \\\\Delta G = G_0 - \\\\frac{N_L}{N}G_L - \\\\frac{N_R}{N}G_R\",\n    \"assumptions\": [\n      \"Two balanced classes (50% each) are classified using two numeric features, X and Y.\",\n      \"The tree is capped at depth 2 with axis-aligned splits (X first, then Y on the right branch).\",\n      \"Each terminal leaf predicts the majority class among the samples inside its region.\"\n    ]\n  },\n  \"quantities\": [\n    {\n      \"id\": \"split_x\",\n      \"label\": \"Root threshold (X)\",\n      \"unit\": \"\",\n      \"role\": \"control\",\n      \"meaning\": \"Cutoff on feature X dividing samples into left (X <= t_X) and right (X > t_X) branches\"\n    },\n    {\n      \"id\": \"split_y\",\n      \"label\": \"Branch threshold (Y)\",\n      \"unit\": \"\",\n      \"role\": \"control\",\n      \"meaning\": \"Cutoff on feature Y dividing the right branch into upper and lower terminal leaves\"\n    },\n    {\n      \"id\": \"class_overlap\",\n      \"label\": \"Class overlap\",\n      \"unit\": \"\",\n      \"role\": \"control\",\n      \"meaning\": \"Spread of each class cluster that mixes Class A and Class B points near the center\"\n    },\n    {\n      \"id\": \"total_samples\",\n      \"label\": \"Total samples\",\n      \"unit\": \"pts\",\n      \"role\": \"fixed\",\n      \"meaning\": \"Total number of labeled points in the two-class training dataset\"\n    },\n    {\n      \"id\": \"root_gini\",\n      \"label\": \"Root Gini impurity\",\n      \"unit\": \"\",\n      \"role\": \"fixed\",\n      \"meaning\": \"Gini impurity of the unsplit root node before any threshold rule is applied\"\n    },\n    {\n      \"id\": \"left_gini\",\n      \"label\": \"Left branch Gini\",\n      \"unit\": \"\",\n      \"role\": \"result\",\n      \"meaning\": \"Gini impurity of the left child node containing points with X at or below t_X\"\n    },\n    {\n      \"id\": \"right_gini\",\n      \"label\": \"Right branch Gini\",\n      \"unit\": \"\",\n      \"role\": \"result\",\n      \"meaning\": \"Gini impurity of the right child node containing points with X above t_X\"\n    },\n    {\n      \"id\": \"gini_gain\",\n      \"label\": \"Root Gini gain\",\n      \"unit\": \"\",\n      \"role\": \"result\",\n      \"meaning\": \"Reduction in weighted Gini impurity achieved by the root split on feature X\"\n    },\n    {\n      \"id\": \"final_gini\",\n      \"label\": \"Weighted leaf Gini\",\n      \"unit\": \"\",\n      \"role\": \"result\",\n      \"meaning\": \"Weighted average Gini impurity remaining across all three leaves after both splits\"\n    },\n    {\n      \"id\": \"accuracy\",\n      \"label\": \"Tree accuracy\",\n      \"unit\": \"%\",\n      \"role\": \"result\",\n      \"meaning\": \"Percentage of samples correctly classified by majority vote in their assigned leaf\"\n    }\n  ]\n}",
+   "first": {
+    "raw": "{\n  \"relationship\": {\n    \"statement\": \"A decision tree classifies data by recursively splitting samples with axis-aligned threshold rules that maximize purity gain. Each split partitions a node into two branches, lowering the weighted Gini impurity until terminal leaves assign a majority class.\",\n    \"formula\": \"G = 2p(1-p), \\\\quad \\\\Delta G = G_0 - \\\\frac{N_L}{N}G_L - \\\\frac{N_R}{N}G_R\",\n    \"assumptions\": [\n      \"Two balanced classes (50% each) are classified using two numeric features, X and Y.\",\n      \"The tree is capped at depth 2 with axis-aligned splits (X first, then Y on the right branch).\",\n      \"Each terminal leaf predicts the majority class among the samples inside its region.\"\n    ]\n  },\n  \"quantities\": [\n    {\n      \"id\": \"split_x\",\n      \"label\": \"Root threshold (X)\",\n      \"unit\": \"\",\n      \"role\": \"control\",\n      \"meaning\": \"Cutoff on feature X dividing samples into left (X <= t_X) and right (X > t_X) branches\"\n    },\n    {\n      \"id\": \"split_y\",\n      \"label\": \"Branch threshold (Y)\",\n      \"unit\": \"\",\n      \"role\": \"control\",\n      \"meaning\": \"Cutoff on feature Y dividing the right branch into upper and lower terminal leaves\"\n    },\n    {\n      \"id\": \"class_overlap\",\n      \"label\": \"Class overlap\",\n      \"unit\": \"\",\n      \"role\": \"control\",\n      \"meaning\": \"Spread of each class cluster that mixes Class A and Class B points near the center\"\n    },\n    {\n      \"id\": \"total_samples\",\n      \"label\": \"Total samples\",\n      \"unit\": \"pts\",\n      \"role\": \"fixed\",\n      \"meaning\": \"Total number of labeled points in the two-class training dataset\"\n    },\n    {\n      \"id\": \"root_gini\",\n      \"label\": \"Root Gini impurity\",\n      \"unit\": \"\",\n      \"role\": \"fixed\",\n      \"meaning\": \"Gini impurity of the unsplit root node before any threshold rule is applied\"\n    },\n    {\n      \"id\": \"left_gini\",\n      \"label\": \"Left branch Gini\",\n      \"unit\": \"\",\n      \"role\": \"result\",\n      \"meaning\": \"Gini impurity of the left child node containing points with X at or below t_X\"\n    },\n    {\n      \"id\": \"right_gini\",\n      \"label\": \"Right branch Gini\",\n      \"unit\": \"\",\n      \"role\": \"result\",\n      \"meaning\": \"Gini impurity of the right child node containing points with X above t_X\"\n    },\n    {\n      \"id\": \"gini_gain\",\n      \"label\": \"Root Gini gain\",\n      \"unit\": \"\",\n      \"role\": \"result\",\n      \"meaning\": \"Reduction in weighted Gini impurity achieved by the root split on feature X\"\n    },\n    {\n      \"id\": \"final_gini\",\n      \"label\": \"Weighted leaf Gini\",\n      \"unit\": \"\",\n      \"role\": \"result\",\n      \"meaning\": \"Weighted average Gini impurity remaining across all three leaves after both splits\"\n    },\n    {\n      \"id\": \"accuracy\",\n      \"label\": \"Tree accuracy\",\n      \"unit\": \"%\",\n      \"role\": \"result\",\n      \"meaning\": \"Percentage of samples correctly classified by majority vote in their assigned leaf\"\n    }\n  ]\n}"
+   },
+   "corrected": null,
+   "final": "first"
+  },
+  "dice": {
+   "controlQuantities": [
+    "split_x",
+    "split_y",
+    "class_overlap"
+   ],
+   "n": 3,
+   "k": 1,
+   "ids": [
+    "split_x"
+   ]
+  },
+  "settled": {
+   "relationship": {
+    "statement": "A decision tree classifies data by recursively splitting samples with axis-aligned threshold rules that maximize purity gain. Each split partitions a node into two branches, lowering the weighted Gini impurity until terminal leaves assign a majority class.",
+    "formula": "G = 2p(1-p), \\quad \\Delta G = G_0 - \\frac{N_L}{N}G_L - \\frac{N_R}{N}G_R",
+    "assumptions": [
+     "Two balanced classes (50% each) are classified using two numeric features, X and Y.",
+     "The tree is capped at depth 2 with axis-aligned splits (X first, then Y on the right branch).",
+     "Each terminal leaf predicts the majority class among the samples inside its region."
+    ]
+   },
+   "quantities": [
+    {
+     "id": "split_x",
+     "label": "Root threshold (X)",
+     "unit": "",
+     "role": "control",
+     "meaning": "Cutoff on feature X dividing samples into left (X <= t_X) and right (X > t_X) branches"
+    },
+    {
+     "id": "split_y",
+     "label": "Branch threshold (Y)",
+     "unit": "",
+     "role": "fixed",
+     "meaning": "Cutoff on feature Y dividing the right branch into upper and lower terminal leaves"
+    },
+    {
+     "id": "class_overlap",
+     "label": "Class overlap",
+     "unit": "",
+     "role": "fixed",
+     "meaning": "Spread of each class cluster that mixes Class A and Class B points near the center"
+    },
+    {
+     "id": "total_samples",
+     "label": "Total samples",
+     "unit": "pts",
+     "role": "fixed",
+     "meaning": "Total number of labeled points in the two-class training dataset"
+    },
+    {
+     "id": "root_gini",
+     "label": "Root Gini impurity",
+     "unit": "",
+     "role": "fixed",
+     "meaning": "Gini impurity of the unsplit root node before any threshold rule is applied"
+    },
+    {
+     "id": "left_gini",
+     "label": "Left branch Gini",
+     "unit": "",
+     "role": "result",
+     "meaning": "Gini impurity of the left child node containing points with X at or below t_X"
+    },
+    {
+     "id": "right_gini",
+     "label": "Right branch Gini",
+     "unit": "",
+     "role": "result",
+     "meaning": "Gini impurity of the right child node containing points with X above t_X"
+    },
+    {
+     "id": "gini_gain",
+     "label": "Root Gini gain",
+     "unit": "",
+     "role": "result",
+     "meaning": "Reduction in weighted Gini impurity achieved by the root split on feature X"
+    },
+    {
+     "id": "final_gini",
+     "label": "Weighted leaf Gini",
+     "unit": "",
+     "role": "result",
+     "meaning": "Weighted average Gini impurity remaining across all three leaves after both splits"
+    },
+    {
+     "id": "accuracy",
+     "label": "Tree accuracy",
+     "unit": "%",
+     "role": "result",
+     "meaning": "Percentage of samples correctly classified by majority vote in their assigned leaf"
+    }
+   ]
+  },
+  "planChecks": {
+   "first": {
+    "ok": true,
+    "problems": []
+   },
+   "corrected": null
+  },
+  "blueprint": {
+   "first": {
+    "raw": "{\n  \"version\": 1,\n  \"relationship\": {\n    \"statement\": \"A decision tree classifies data by recursively splitting samples with axis-aligned threshold rules that maximize purity gain. Each split partitions a node into two branches, lowering the weighted Gini impurity until terminal leaves assign a majority class.\",\n    \"formula\": \"G = 2p(1-p), \\\\quad \\\\Delta G = G_0 - \\\\frac{N_L}{N}G_L - \\\\frac{N_R}{N}G_R\",\n    \"assumptions\": [\n      \"Two balanced classes (50% each) are classified using two numeric features, X and Y.\",\n      \"The tree is capped at depth 2 with axis-aligned splits (X first, then Y on the right branch).\",\n      \"Each terminal leaf predicts the majority class among the samples inside its region.\"\n    ]\n  },\n  \"quantities\": [\n    {\n      \"id\": \"split_x\",\n      \"label\": \"Root threshold (X)\",\n      \"unit\": \"\",\n      \"role\": \"control\",\n      \"meaning\": \"Cutoff on feature X dividing samples into left (X <= t_X) and right (X > t_X) branches\"\n    },\n    {\n      \"id\": \"split_y\",\n      \"label\": \"Branch threshold (Y)\",\n      \"unit\": \"\",\n      \"role\": \"fixed\",\n      \"meaning\": \"Cutoff on feature Y dividing the right branch into upper and lower terminal leaves\"\n    },\n    {\n      \"id\": \"class_overlap\",\n      \"label\": \"Class overlap\",\n      \"unit\": \"\",\n      \"role\": \"fixed\",\n      \"meaning\": \"Spread of each class cluster that mixes Class A and Class B points near the center\"\n    },\n    {\n      \"id\": \"total_samples\",\n      \"label\": \"Total samples\",\n      \"unit\": \"pts\",\n      \"role\": \"fixed\",\n      \"meaning\": \"Total number of labeled points in the two-class training dataset\"\n    },\n    {\n      \"id\": \"root_gini\",\n      \"label\": \"Root Gini impurity\",\n      \"unit\": \"\",\n      \"role\": \"fixed\",\n      \"meaning\": \"Gini impurity of the unsplit root node before any threshold rule is applied\"\n    },\n    {\n      \"id\": \"left_gini\",\n      \"label\": \"Left branch Gini\",\n      \"unit\": \"\",\n      \"role\": \"result\",\n      \"meaning\": \"Gini impurity of the left child node containing points with X at or below t_X\"\n    },\n    {\n      \"id\": \"right_gini\",\n      \"label\": \"Right branch Gini\",\n      \"unit\": \"\",\n      \"role\": \"result\",\n      \"meaning\": \"Gini impurity of the right child node containing points with X above t_X\"\n    },\n    {\n      \"id\": \"gini_gain\",\n      \"label\": \"Root Gini gain\",\n      \"unit\": \"\",\n      \"role\": \"result\",\n      \"meaning\": \"Reduction in weighted Gini impurity achieved by the root split on feature X\"\n    },\n    {\n      \"id\": \"final_gini\",\n      \"label\": \"Weighted leaf Gini\",\n      \"unit\": \"\",\n      \"role\": \"result\",\n      \"meaning\": \"Weighted average Gini impurity remaining across all three leaves after both splits\"\n    },\n    {\n      \"id\": \"accuracy\",\n      \"label\": \"Tree accuracy\",\n      \"unit\": \"%\",\n      \"role\": \"result\",\n      \"meaning\": \"Percentage of samples correctly classified by majority vote in their assigned leaf\"\n    }\n  ],\n  \"things\": [\n    {\n      \"id\": \"tree\",\n      \"label\": \"Decision tree\"\n    },\n    {\n      \"id\": \"class_a\",\n      \"label\": \"Class A\"\n    },\n    {\n      \"id\": \"class_b\",\n      \"label\": \"Class B\"\n    },\n    {\n      \"id\": \"sample\",\n      \"label\": \"Query point\"\n    }\n  ],\n  \"inputs\": [\n    {\n      \"type\": \"number\",\n      \"id\": \"split_x\",\n      \"label\": \"Root threshold (X)\",\n      \"unit\": \"\",\n      \"min\": 1,\n      \"max\": 9,\n      \"default\": 3.5,\n      \"step\": 0.25\n    }\n  ],\n  \"time\": {\n    \"mode\": \"continuous\",\n    \"duration\": 12,\n    \"label\": \"Time\",\n    \"unit\": \"s\"\n  },\n  \"math\": {\n    \"code\": \"function compute(inputs, t) { var tx = inputs.split_x; var ty = 5.0; var s = 1.1; var nTotal = 100; var rootGini = 0.5; function sig(z) { return 1 / (1 + Math.exp(-z)); } var a1L = 35 * sig((tx - 2.5) / s); var a2L = 15 * sig((tx - 7.5) / s); var bL = 50 * sig((tx - 7.5) / s); var aL = a1L + a2L; var nL = aL + bL; var nR = nTotal - nL; var aR = 50 - aL; var bR = 50 - bL; var pL = nL > 0 ? aL / nL : 0.5; var pR = nR > 0 ? aR / nR : 0.5; var leftGini = 2 * pL * (1 - pL); var rightGini = 2 * pR * (1 - pR); var giniGain = rootGini - (nL / nTotal) * leftGini - (nR / nTotal) * rightGini; var pY2 = sig((ty - 2.5) / s); var pYB = sig((ty - 7.5) / s); var a1R = 35 - a1L; var a2R = 15 - a2L; var aRB = a1R * 0.5 + a2R * pY2; var bRB = bR * pYB; var nRB = aRB + bRB; var aRT = a1R * 0.5 + a2R * (1 - pY2); var bRT = bR * (1 - pYB); var nRT = aRT + bRT; var pRB = nRB > 0 ? aRB / nRB : 0.5; var pRT = nRT > 0 ? aRT / nRT : 0.5; var rbGini = 2 * pRB * (1 - pRB); var rtGini = 2 * pRT * (1 - pRT); var finalGini = (nL * leftGini + nRB * rbGini + nRT * rtGini) / nTotal; var correct = Math.max(aL, bL) + Math.max(aRB, bRB) + Math.max(aRT, bRT); var accuracy = (correct / nTotal) * 100; var angle = (2 * Math.PI * t) / 12 + 0.5; var qx = 5.0 + 3.5 * Math.cos(angle); var qy = 5.0 + 3.2 * Math.sin(angle); var inLeft = qx <= tx; var inRightTop = qx > tx && qy > ty; var inRightBot = qx > tx && qy <= ty; return { split_x_val: tx, split_y_val: ty, left_gini: leftGini, right_gini: rightGini, gini_gain: giniGain, final_gini: finalGini, accuracy: accuracy, qx: qx, qy: qy, in_left: inLeft, in_right_top: inRightTop, in_right_bot: inRightBot }; }\",\n    \"outputs\": [\n      {\n        \"id\": \"split_x_val\",\n        \"unit\": \"\",\n        \"meaning\": \"Current X position of the root split threshold line\",\n        \"kind\": \"number\"\n      },\n      {\n        \"id\": \"split_y_val\",\n        \"unit\": \"\",\n        \"meaning\": \"Fixed Y position of the right-branch split threshold line\",\n        \"kind\": \"number\"\n      },\n      {\n        \"id\": \"left_gini\",\n        \"unit\": \"\",\n        \"meaning\": \"Gini impurity of the left child node\",\n        \"kind\": \"number\"\n      },\n      {\n        \"id\": \"right_gini\",\n        \"unit\": \"\",\n        \"meaning\": \"Gini impurity of the right child node\",\n        \"kind\": \"number\"\n      },\n      {\n        \"id\": \"gini_gain\",\n        \"unit\": \"\",\n        \"meaning\": \"Reduction in weighted Gini impurity from the root split\",\n        \"kind\": \"number\"\n      },\n      {\n        \"id\": \"final_gini\",\n        \"unit\": \"\",\n        \"meaning\": \"Weighted average Gini impurity across all three leaves\",\n        \"kind\": \"number\"\n      },\n      {\n        \"id\": \"accuracy\",\n        \"unit\": \"%\",\n        \"meaning\": \"Percentage of samples correctly classified by majority vote\",\n        \"kind\": \"number\"\n      },\n      {\n        \"id\": \"qx\",\n        \"unit\": \"\",\n        \"meaning\": \"Feature X coordinate of the moving query point\",\n        \"kind\": \"number\"\n      },\n      {\n        \"id\": \"qy\",\n        \"unit\": \"\",\n        \"meaning\": \"Feature Y coordinate of the moving query point\",\n        \"kind\": \"number\"\n      },\n      {\n        \"id\": \"in_left\",\n        \"unit\": \"\",\n        \"meaning\": \"True when the query point falls in the left leaf\",\n        \"kind\": \"flag\"\n      },\n      {\n        \"id\": \"in_right_top\",\n        \"unit\": \"\",\n        \"meaning\": \"True when the query point falls in the top-right leaf\",\n        \"kind\": \"flag\"\n      },\n      {\n        \"id\": \"in_right_bot\",\n        \"unit\": \"\",\n        \"meaning\": \"True when the query point falls in the bottom-right leaf\",\n        \"kind\": \"flag\"\n      }\n    ]\n  },\n  \"pictures\": {\n    \"main\": {\n      \"type\": \"parts\",\n      \"unit\": \"feature units\",\n      \"parts\": [\n        {\n          \"type\": \"line\",\n          \"id\": \"x_axis\",\n          \"from\": [0, 0],\n          \"to\": [10, 0]\n        },\n        {\n          \"type\": \"line\",\n          \"id\": \"y_axis\",\n          \"from\": [0, 0],\n          \"to\": [0, 10]\n        },\n        {\n          \"type\": \"line\",\n          \"id\": \"root_line\",\n          \"from\": [\"split_x_val\", 0],\n          \"to\": [\"split_x_val\", 10],\n          \"of\": \"tree\"\n        },\n        {\n          \"type\": \"line\",\n          \"id\": \"branch_line\",\n          \"from\": [\"split_x_val\", \"split_y_val\"],\n          \"to\": [10, \"split_y_val\"],\n          \"of\": \"tree\"\n        },\n        {\n          \"type\": \"dot\",\n          \"id\": \"cluster_a1\",\n          \"at\": [2.5, 5],\n          \"size\": \"large\",\n          \"of\": \"class_a\"\n        },\n        {\n          \"type\": \"dot\",\n          \"id\": \"cluster_a2\",\n          \"at\": [7.5, 2.5],\n          \"size\": \"medium\",\n          \"of\": \"class_a\"\n        },\n        {\n          \"type\": \"dot\",\n          \"id\": \"cluster_b1\",\n          \"at\": [7.5, 7.5],\n          \"size\": \"large\",\n          \"of\": \"class_b\"\n        },\n        {\n          \"type\": \"trace\",\n          \"id\": \"query_trace\",\n          \"at\": [\"qx\", \"qy\"],\n          \"of\": \"sample\"\n        },\n        {\n          \"type\": \"dot\",\n          \"id\": \"query_dot\",\n          \"at\": [\"qx\", \"qy\"],\n          \"size\": \"medium\",\n          \"of\": \"sample\"\n        },\n        {\n          \"type\": \"label\",\n          \"id\": \"root_label\",\n          \"near\": \"root_line\",\n          \"text\": \"Root split (X)\",\n          \"of\": \"tree\"\n        },\n        {\n          \"type\": \"label\",\n          \"id\": \"branch_label\",\n          \"near\": \"branch_line\",\n          \"text\": \"Branch split (Y)\",\n          \"of\": \"tree\"\n        },\n        {\n          \"type\": \"label\",\n          \"id\": \"query_label\",\n          \"near\": \"query_dot\",\n          \"text\": \"Query sample\",\n          \"of\": \"sample\"\n        }\n      ]\n    },\n    \"panel\": {\n      \"type\": \"kind\",\n      \"kind\": \"coordinate-plot\",\n      \"title\": \"Purity Gain vs Threshold X\",\n      \"x\": {\n        \"over\": \"split_x\",\n        \"label\": \"Root threshold (X)\",\n        \"unit\": \"\"\n      },\n      \"y\": {\n        \"label\": \"Gini impurity / gain\",\n        \"unit\": \"\"\n      },\n      \"series\": [\n        {\n          \"value\": \"gini_gain\",\n          \"label\": \"Gini gain\",\n          \"of\": \"tree\",\n          \"style\": \"line\"\n        },\n        {\n          \"value\": \"left_gini\",\n          \"label\": \"Left Gini\",\n          \"of\": \"class_a\",\n          \"style\": \"line\"\n        },\n        {\n          \"value\": \"right_gini\",\n          \"label\": \"Right Gini\",\n          \"of\": \"class_b\",\n          \"style\": \"line\"\n        }\n      ]\n    }\n  },\n  \"values\": [\n    {\n      \"value\": \"gini_gain\",\n      \"label\": \"Gini gain\",\n      \"unit\": \"\",\n      \"decimals\": 3,\n      \"of\": \"tree\"\n    },\n    {\n      \"value\": \"accuracy\",\n      \"label\": \"Accuracy\",\n      \"unit\": \"%\",\n      \"decimals\": 1,\n      \"of\": \"tree\"\n    },\n    {\n      \"value\": \"left_gini\",\n      \"label\": \"Left Gini\",\n      \"unit\": \"\",\n      \"decimals\": 3,\n      \"of\": \"class_a\"\n    },\n    {\n      \"value\": \"right_gini\",\n      \"label\": \"Right Gini\",\n      \"unit\": \"\",\n      \"decimals\": 3,\n      \"of\": \"class_b\"\n    }\n  ],\n  \"explanation\": {\n    \"always\": [\n      \"Root splits X; branch splits Y.\"\n    ],\n    \"cases\": [\n      {\n        \"when\": \"in_left\",\n        \"text\": \"Query in left leaf: predicts Class A\"\n      },\n      {\n        \"when\": \"in_right_top\",\n        \"text\": \"Query top-right: predicts Class B\"\n      },\n      {\n        \"when\": \"in_right_bot\",\n        \"text\": \"Query bottom-right: predicts Class A\"\n      }\n    ],\n    \"otherwise\": \"Query routed to a terminal leaf.\"\n  },\n  \"layout\": {\n    \"pictureCount\": \"two\",\n    \"runs\": \"compact\",\n    \"panelRole\": \"equal\"\n  },\n  \"claims\": [\n    {\n      \"type\": \"increases\",\n      \"value\": \"left_gini\",\n      \"with\": \"split_x\"\n    },\n    {\n      \"type\": \"unchanged\",\n      \"value\": \"split_y_val\",\n      \"when\": \"split_x\"\n    }\n  ],\n  \"lesson\": {\n    \"title\": \"How does a decision tree classify data?\",\n    \"description\": \"Move the root threshold X to split two classes and watch the Gini impurity curves respond. Follow the moving query point as the tree routes it to a leaf.\",\n    \"instructions\": \"Drag the Root threshold (X) slider from 1 to 9 to see how the split changes left and right Gini impurities, purity gain, and accuracy. Pause or scrub time to inspect how the query point is routed into each leaf.\",\n    \"goal\": \"A decision tree chooses axis-aligned thresholds that maximize Gini impurity reduction, creating purer child nodes until leaves predict a majority class.\"\n  }\n}"
+   },
+   "corrected": null,
+   "final": "first"
+  },
+  "checks": {
+   "first": {
+    "ok": true,
+    "failed": 0,
+    "problems": [],
+    "notes": [],
+    "measured": {
+     "reach": {
+      "minX": 0,
+      "maxX": 10,
+      "minY": 0,
+      "maxY": 10
+     },
+     "yRange": [
+      -0.03,
+      0.55
+     ],
+     "valueTexts": [
+      "Gini gain: 0.148",
+      "Accuracy: 87.8%",
+      "Left Gini: 0.092",
+      "Right Gini: 0.446"
+     ],
+     "variants": [
+      [
+       "Root splits X; branch splits Y.",
+       "Query top-right: predicts Class B"
+      ],
+      [
+       "Root splits X; branch splits Y.",
+       "Query in left leaf: predicts Class A"
+      ],
+      [
+       "Root splits X; branch splits Y.",
+       "Query bottom-right: predicts Class A"
+      ]
+     ],
+     "plot": {
+      "geometry": {
+       "min": {
+        "width": 208,
+        "height": 297
+       },
+       "plotArea": {
+        "left": 64,
+        "right": 280,
+        "top": 44,
+        "bottom": 166
+       },
+       "x": {
+        "min": 1,
+        "max": 9
+       },
+       "y": {
+        "min": -0.03,
+        "max": 0.55
+       }
+      },
+      "figureParts": {
+       "title": false
+      }
+     },
+     "facts": {
+      "turns": {
+       "gini_gain": 1,
+       "left_gini": 0,
+       "right_gini": 0
+      }
+     }
+    },
+    "blueprint": {
+     "version": 1,
+     "relationship": {
+      "statement": "A decision tree classifies data by recursively splitting samples with axis-aligned threshold rules that maximize purity gain. Each split partitions a node into two branches, lowering the weighted Gini impurity until terminal leaves assign a majority class.",
+      "formula": "G = 2p(1-p), \\quad \\Delta G = G_0 - \\frac{N_L}{N}G_L - \\frac{N_R}{N}G_R",
+      "assumptions": [
+       "Two balanced classes (50% each) are classified using two numeric features, X and Y.",
+       "The tree is capped at depth 2 with axis-aligned splits (X first, then Y on the right branch).",
+       "Each terminal leaf predicts the majority class among the samples inside its region."
+      ]
+     },
+     "quantities": [
+      {
+       "id": "split_x",
+       "label": "Root threshold (X)",
+       "unit": "",
+       "role": "control",
+       "meaning": "Cutoff on feature X dividing samples into left (X <= t_X) and right (X > t_X) branches"
+      },
+      {
+       "id": "split_y",
+       "label": "Branch threshold (Y)",
+       "unit": "",
+       "role": "fixed",
+       "meaning": "Cutoff on feature Y dividing the right branch into upper and lower terminal leaves"
+      },
+      {
+       "id": "class_overlap",
+       "label": "Class overlap",
+       "unit": "",
+       "role": "fixed",
+       "meaning": "Spread of each class cluster that mixes Class A and Class B points near the center"
+      },
+      {
+       "id": "total_samples",
+       "label": "Total samples",
+       "unit": "pts",
+       "role": "fixed",
+       "meaning": "Total number of labeled points in the two-class training dataset"
+      },
+      {
+       "id": "root_gini",
+       "label": "Root Gini impurity",
+       "unit": "",
+       "role": "fixed",
+       "meaning": "Gini impurity of the unsplit root node before any threshold rule is applied"
+      },
+      {
+       "id": "left_gini",
+       "label": "Left branch Gini",
+       "unit": "",
+       "role": "result",
+       "meaning": "Gini impurity of the left child node containing points with X at or below t_X"
+      },
+      {
+       "id": "right_gini",
+       "label": "Right branch Gini",
+       "unit": "",
+       "role": "result",
+       "meaning": "Gini impurity of the right child node containing points with X above t_X"
+      },
+      {
+       "id": "gini_gain",
+       "label": "Root Gini gain",
+       "unit": "",
+       "role": "result",
+       "meaning": "Reduction in weighted Gini impurity achieved by the root split on feature X"
+      },
+      {
+       "id": "final_gini",
+       "label": "Weighted leaf Gini",
+       "unit": "",
+       "role": "result",
+       "meaning": "Weighted average Gini impurity remaining across all three leaves after both splits"
+      },
+      {
+       "id": "accuracy",
+       "label": "Tree accuracy",
+       "unit": "%",
+       "role": "result",
+       "meaning": "Percentage of samples correctly classified by majority vote in their assigned leaf"
+      }
+     ],
+     "things": [
+      {
+       "id": "tree",
+       "label": "Decision tree"
+      },
+      {
+       "id": "class_a",
+       "label": "Class A"
+      },
+      {
+       "id": "class_b",
+       "label": "Class B"
+      },
+      {
+       "id": "sample",
+       "label": "Query point"
+      }
+     ],
+     "inputs": [
+      {
+       "type": "number",
+       "id": "split_x",
+       "label": "Root threshold (X)",
+       "unit": "",
+       "min": 1,
+       "max": 9,
+       "default": 3.5,
+       "step": 0.25
+      }
+     ],
+     "time": {
+      "mode": "continuous",
+      "duration": 12,
+      "label": "Time",
+      "unit": "s"
+     },
+     "math": {
+      "code": "function compute(inputs, t) { var tx = inputs.split_x; var ty = 5.0; var s = 1.1; var nTotal = 100; var rootGini = 0.5; function sig(z) { return 1 / (1 + Math.exp(-z)); } var a1L = 35 * sig((tx - 2.5) / s); var a2L = 15 * sig((tx - 7.5) / s); var bL = 50 * sig((tx - 7.5) / s); var aL = a1L + a2L; var nL = aL + bL; var nR = nTotal - nL; var aR = 50 - aL; var bR = 50 - bL; var pL = nL > 0 ? aL / nL : 0.5; var pR = nR > 0 ? aR / nR : 0.5; var leftGini = 2 * pL * (1 - pL); var rightGini = 2 * pR * (1 - pR); var giniGain = rootGini - (nL / nTotal) * leftGini - (nR / nTotal) * rightGini; var pY2 = sig((ty - 2.5) / s); var pYB = sig((ty - 7.5) / s); var a1R = 35 - a1L; var a2R = 15 - a2L; var aRB = a1R * 0.5 + a2R * pY2; var bRB = bR * pYB; var nRB = aRB + bRB; var aRT = a1R * 0.5 + a2R * (1 - pY2); var bRT = bR * (1 - pYB); var nRT = aRT + bRT; var pRB = nRB > 0 ? aRB / nRB : 0.5; var pRT = nRT > 0 ? aRT / nRT : 0.5; var rbGini = 2 * pRB * (1 - pRB); var rtGini = 2 * pRT * (1 - pRT); var finalGini = (nL * leftGini + nRB * rbGini + nRT * rtGini) / nTotal; var correct = Math.max(aL, bL) + Math.max(aRB, bRB) + Math.max(aRT, bRT); var accuracy = (correct / nTotal) * 100; var angle = (2 * Math.PI * t) / 12 + 0.5; var qx = 5.0 + 3.5 * Math.cos(angle); var qy = 5.0 + 3.2 * Math.sin(angle); var inLeft = qx <= tx; var inRightTop = qx > tx && qy > ty; var inRightBot = qx > tx && qy <= ty; return { split_x_val: tx, split_y_val: ty, left_gini: leftGini, right_gini: rightGini, gini_gain: giniGain, final_gini: finalGini, accuracy: accuracy, qx: qx, qy: qy, in_left: inLeft, in_right_top: inRightTop, in_right_bot: inRightBot }; }",
+      "outputs": [
+       {
+        "id": "split_x_val",
+        "unit": "",
+        "meaning": "Current X position of the root split threshold line",
+        "kind": "number"
+       },
+       {
+        "id": "split_y_val",
+        "unit": "",
+        "meaning": "Fixed Y position of the right-branch split threshold line",
+        "kind": "number"
+       },
+       {
+        "id": "left_gini",
+        "unit": "",
+        "meaning": "Gini impurity of the left child node",
+        "kind": "number"
+       },
+       {
+        "id": "right_gini",
+        "unit": "",
+        "meaning": "Gini impurity of the right child node",
+        "kind": "number"
+       },
+       {
+        "id": "gini_gain",
+        "unit": "",
+        "meaning": "Reduction in weighted Gini impurity from the root split",
+        "kind": "number"
+       },
+       {
+        "id": "final_gini",
+        "unit": "",
+        "meaning": "Weighted average Gini impurity across all three leaves",
+        "kind": "number"
+       },
+       {
+        "id": "accuracy",
+        "unit": "%",
+        "meaning": "Percentage of samples correctly classified by majority vote",
+        "kind": "number"
+       },
+       {
+        "id": "qx",
+        "unit": "",
+        "meaning": "Feature X coordinate of the moving query point",
+        "kind": "number"
+       },
+       {
+        "id": "qy",
+        "unit": "",
+        "meaning": "Feature Y coordinate of the moving query point",
+        "kind": "number"
+       },
+       {
+        "id": "in_left",
+        "unit": "",
+        "meaning": "True when the query point falls in the left leaf",
+        "kind": "flag"
+       },
+       {
+        "id": "in_right_top",
+        "unit": "",
+        "meaning": "True when the query point falls in the top-right leaf",
+        "kind": "flag"
+       },
+       {
+        "id": "in_right_bot",
+        "unit": "",
+        "meaning": "True when the query point falls in the bottom-right leaf",
+        "kind": "flag"
+       }
+      ]
+     },
+     "pictures": {
+      "main": {
+       "type": "parts",
+       "unit": "feature units",
+       "parts": [
+        {
+         "type": "line",
+         "id": "x_axis",
+         "from": [
+          0,
+          0
+         ],
+         "to": [
+          10,
+          0
+         ]
+        },
+        {
+         "type": "line",
+         "id": "y_axis",
+         "from": [
+          0,
+          0
+         ],
+         "to": [
+          0,
+          10
+         ]
+        },
+        {
+         "type": "line",
+         "id": "root_line",
+         "from": [
+          "split_x_val",
+          0
+         ],
+         "to": [
+          "split_x_val",
+          10
+         ],
+         "of": "tree"
+        },
+        {
+         "type": "line",
+         "id": "branch_line",
+         "from": [
+          "split_x_val",
+          "split_y_val"
+         ],
+         "to": [
+          10,
+          "split_y_val"
+         ],
+         "of": "tree"
+        },
+        {
+         "type": "dot",
+         "id": "cluster_a1",
+         "at": [
+          2.5,
+          5
+         ],
+         "size": "large",
+         "of": "class_a"
+        },
+        {
+         "type": "dot",
+         "id": "cluster_a2",
+         "at": [
+          7.5,
+          2.5
+         ],
+         "size": "medium",
+         "of": "class_a"
+        },
+        {
+         "type": "dot",
+         "id": "cluster_b1",
+         "at": [
+          7.5,
+          7.5
+         ],
+         "size": "large",
+         "of": "class_b"
+        },
+        {
+         "type": "trace",
+         "id": "query_trace",
+         "at": [
+          "qx",
+          "qy"
+         ],
+         "of": "sample"
+        },
+        {
+         "type": "dot",
+         "id": "query_dot",
+         "at": [
+          "qx",
+          "qy"
+         ],
+         "size": "medium",
+         "of": "sample"
+        },
+        {
+         "type": "label",
+         "id": "root_label",
+         "near": "root_line",
+         "text": "Root split (X)",
+         "of": "tree"
+        },
+        {
+         "type": "label",
+         "id": "branch_label",
+         "near": "branch_line",
+         "text": "Branch split (Y)",
+         "of": "tree"
+        },
+        {
+         "type": "label",
+         "id": "query_label",
+         "near": "query_dot",
+         "text": "Query sample",
+         "of": "sample"
+        }
+       ]
+      },
+      "panel": {
+       "type": "kind",
+       "kind": "coordinate-plot",
+       "title": "Purity Gain vs Threshold X",
+       "x": {
+        "over": "split_x",
+        "label": "Root threshold (X)",
+        "unit": ""
+       },
+       "y": {
+        "label": "Gini impurity / gain",
+        "unit": ""
+       },
+       "series": [
+        {
+         "value": "gini_gain",
+         "label": "Gini gain",
+         "of": "tree",
+         "style": "line"
+        },
+        {
+         "value": "left_gini",
+         "label": "Left Gini",
+         "of": "class_a",
+         "style": "line"
+        },
+        {
+         "value": "right_gini",
+         "label": "Right Gini",
+         "of": "class_b",
+         "style": "line"
+        }
+       ]
+      }
+     },
+     "values": [
+      {
+       "value": "gini_gain",
+       "label": "Gini gain",
+       "unit": "",
+       "decimals": 3,
+       "of": "tree"
+      },
+      {
+       "value": "accuracy",
+       "label": "Accuracy",
+       "unit": "%",
+       "decimals": 1,
+       "of": "tree"
+      },
+      {
+       "value": "left_gini",
+       "label": "Left Gini",
+       "unit": "",
+       "decimals": 3,
+       "of": "class_a"
+      },
+      {
+       "value": "right_gini",
+       "label": "Right Gini",
+       "unit": "",
+       "decimals": 3,
+       "of": "class_b"
+      }
+     ],
+     "explanation": {
+      "always": [
+       "Root splits X; branch splits Y."
+      ],
+      "cases": [
+       {
+        "when": "in_left",
+        "text": "Query in left leaf: predicts Class A"
+       },
+       {
+        "when": "in_right_top",
+        "text": "Query top-right: predicts Class B"
+       },
+       {
+        "when": "in_right_bot",
+        "text": "Query bottom-right: predicts Class A"
+       }
+      ],
+      "otherwise": "Query routed to a terminal leaf."
+     },
+     "layout": {
+      "pictureCount": "two",
+      "runs": "compact",
+      "panelRole": "equal"
+     },
+     "claims": [
+      {
+       "type": "increases",
+       "value": "left_gini",
+       "with": "split_x"
+      },
+      {
+       "type": "unchanged",
+       "value": "split_y_val",
+       "when": "split_x"
+      }
+     ],
+     "lesson": {
+      "title": "How does a decision tree classify data?",
+      "description": "Move the root threshold X to split two classes and watch the Gini impurity curves respond. Follow the moving query point as the tree routes it to a leaf.",
+      "instructions": "Drag the Root threshold (X) slider from 1 to 9 to see how the split changes left and right Gini impurities, purity gain, and accuracy. Pause or scrub time to inspect how the query point is routed into each leaf.",
+      "goal": "A decision tree chooses axis-aligned thresholds that maximize Gini impurity reduction, creating purer child nodes until leaves predict a majority class."
+     }
+    }
+   },
+   "corrected": null
+  },
+  "passed": true,
+  "problems": [],
+  "calls": [
+   {
+    "kind": "quantities",
+    "role": "blueprint_quantities",
+    "effort": "high",
+    "ok": true,
+    "seconds": 22.063,
+    "finish": "complete",
+    "served": "gemini-4-hydrogen",
+    "tokens": {
+     "input": 1234,
+     "thinking": 3223,
+     "output": 834,
+     "billed": 4057
+    },
+    "costUsd": 0.032279
+   },
+   {
+    "kind": "blueprint",
+    "role": "blueprint_design",
+    "effort": "medium",
+    "ok": true,
+    "seconds": 50.096,
+    "finish": "complete",
+    "served": "gemini-4-hydrogen",
+    "tokens": {
+     "input": 10429,
+     "thinking": 7568,
+     "output": 3990,
+     "billed": 11558
+    },
+    "costUsd": 0.102329
+   }
+  ],
+  "seconds": 73.797,
+  "costUsd": 0.134608,
+  "build": {
+   "calls": [
+    {
+     "kind": "build",
+     "role": "blueprint_build",
+     "effort": "high",
+     "ok": true,
+     "seconds": 62.314,
+     "finish": "complete",
+     "served": "gemini-4-hydrogen",
+     "tokens": {
+      "input": 9965,
+      "thinking": 14913,
+      "output": 721,
+      "billed": 15634
+     },
+     "costUsd": 0.132203
+    }
+   ],
+   "repair": "none",
+   "first": {
+    "raw": "{\"version\":1,\"layout\":\"equal-split\",\"pictures\":{\"main\":{\"type\":\"parts\",\"mapping\":{\"pxPerUnit\":20,\"originPx\":[26,260]},\"fixedParts\":[{\"id\":\"x_axis\",\"from\":[0,0],\"to\":[10,0]},{\"id\":\"y_axis\",\"from\":[0,0],\"to\":[0,10]},{\"id\":\"cluster_a1\",\"at\":[2.5,5],\"size\":\"large\"},{\"id\":\"cluster_a2\",\"at\":[7.5,2.5],\"size\":\"medium\"},{\"id\":\"cluster_b1\",\"at\":[7.5,7.5],\"size\":\"large\"}],\"labels\":[{\"id\":\"root_label\",\"near\":\"root_line\",\"side\":\"above\",\"text\":\"Root X\"},{\"id\":\"branch_label\",\"near\":\"branch_line\",\"side\":\"right\",\"text\":\"Branch Y\"}],\"arrows\":[],\"dropped\":[{\"id\":\"query_label\",\"why\":\"Query dot sweeps across [1.5,8.5]x[1.8,8.2] and its moving label would cross split lines, trace, or cluster dots.\"}]},\"panel\":{\"type\":\"kind\",\"kind\":\"coordinate-plot\",\"parts\":{\"title\":false,\"legend\":\"auto\"},\"texts\":{\"labels\":[\"Gini gain\",\"Left Gini\",\"Right Gini\"]}}},\"texts\":{\"arrangement\":\"columns\",\"values\":[{\"id\":\"gini_gain\",\"label\":\"Gini gain\",\"decimals\":3},{\"id\":\"accuracy\",\"label\":\"Accuracy\",\"decimals\":1},{\"id\":\"left_gini\",\"label\":\"Left Gini\",\"decimals\":3},{\"id\":\"right_gini\",\"label\":\"Right Gini\",\"decimals\":3}],\"formula\":\"G = 2p(1-p), \\\\quad \\\\Delta G = G_0 - \\\\frac{N_L}{N}G_L - \\\\frac{N_R}{N}G_R\",\"explanation\":{\"always\":[\"Root splits X; branch splits Y.\"],\"cases\":[{\"when\":\"in_left\",\"text\":\"Query in left leaf: predicts Class A\"},{\"when\":\"in_right_top\",\"text\":\"Query top-right: predicts Class B\"},{\"when\":\"in_right_bot\",\"text\":\"Query bottom-right: predicts Class A\"}],\"otherwise\":\"Query routed to a terminal leaf.\"}},\"time\":{\"duration\":12},\"changes\":[\"Set layout to equal-split and text arrangement to columns so all 4 values, the 310 px formula, and all explanation bullets fit without shortening.\",\"Mapped main picture at 20 px per unit with origin [26, 260] to fit the 0-10 feature space and labels inside the 304x299.2 stage.\",\"Placed root_label above root_line and shortened it to 'Root X' so it stays inside the stage and clear of axes, dots, and query_trace.\",\"Placed branch_label to the right of branch_line and shortened it to 'Branch Y' so it stays clear of moving query_dot and clusters.\",\"Dropped query_label because query_dot sweeps across [1.5, 8.5] x [1.8, 8.2] and a moving label would collide with lines, trace, or clusters.\",\"Hid the coordinate-plot title and kept the auto legend so the panel fits its 297 px least height in the 299.2 px slot and clears the Reset button.\"]}",
+    "problems": [],
+    "checks": {
+     "written": true,
+     "bytes": 16731,
+     "validate": {
+      "ok": true,
+      "problems": []
+     },
+     "frames": {
+      "ok": true,
+      "firstSentence": null,
+      "passed": 9,
+      "total": 9
+     },
+     "dropped": {
+      "labels": 0,
+      "arrows": 0
+     },
+     "error": null
+    }
+   },
+   "repairAttempt": null,
+   "final": {
+    "version": 1,
+    "layout": "equal-split",
+    "pictures": {
+     "main": {
+      "type": "parts",
+      "mapping": {
+       "pxPerUnit": 20,
+       "originPx": [
+        26,
+        260
+       ]
+      },
+      "fixedParts": [
+       {
+        "id": "x_axis",
+        "from": [
+         0,
+         0
+        ],
+        "to": [
+         10,
+         0
+        ]
+       },
+       {
+        "id": "y_axis",
+        "from": [
+         0,
+         0
+        ],
+        "to": [
+         0,
+         10
+        ]
+       },
+       {
+        "id": "cluster_a1",
+        "at": [
+         2.5,
+         5
+        ],
+        "size": "large"
+       },
+       {
+        "id": "cluster_a2",
+        "at": [
+         7.5,
+         2.5
+        ],
+        "size": "medium"
+       },
+       {
+        "id": "cluster_b1",
+        "at": [
+         7.5,
+         7.5
+        ],
+        "size": "large"
+       }
+      ],
+      "labels": [
+       {
+        "id": "root_label",
+        "near": "root_line",
+        "side": "above",
+        "text": "Root X"
+       },
+       {
+        "id": "branch_label",
+        "near": "branch_line",
+        "side": "right",
+        "text": "Branch Y"
+       }
+      ],
+      "arrows": [],
+      "dropped": [
+       {
+        "id": "query_label",
+        "why": "Query dot sweeps across [1.5,8.5]x[1.8,8.2] and its moving label would cross split lines, trace, or cluster dots."
+       }
+      ]
+     },
+     "panel": {
+      "type": "kind",
+      "kind": "coordinate-plot",
+      "parts": {
+       "title": false,
+       "legend": "auto"
+      },
+      "texts": {
+       "labels": [
+        "Gini gain",
+        "Left Gini",
+        "Right Gini"
+       ]
+      }
+     }
+    },
+    "texts": {
+     "arrangement": "columns",
+     "values": [
+      {
+       "id": "gini_gain",
+       "label": "Gini gain",
+       "decimals": 3
+      },
+      {
+       "id": "accuracy",
+       "label": "Accuracy",
+       "decimals": 1
+      },
+      {
+       "id": "left_gini",
+       "label": "Left Gini",
+       "decimals": 3
+      },
+      {
+       "id": "right_gini",
+       "label": "Right Gini",
+       "decimals": 3
+      }
+     ],
+     "formula": "G = 2p(1-p), \\quad \\Delta G = G_0 - \\frac{N_L}{N}G_L - \\frac{N_R}{N}G_R",
+     "explanation": {
+      "always": [
+       "Root splits X; branch splits Y."
+      ],
+      "cases": [
+       {
+        "when": "in_left",
+        "text": "Query in left leaf: predicts Class A"
+       },
+       {
+        "when": "in_right_top",
+        "text": "Query top-right: predicts Class B"
+       },
+       {
+        "when": "in_right_bot",
+        "text": "Query bottom-right: predicts Class A"
+       }
+      ],
+      "otherwise": "Query routed to a terminal leaf."
+     }
+    },
+    "time": {
+     "duration": 12
+    },
+    "changes": [
+     "Set layout to equal-split and text arrangement to columns so all 4 values, the 310 px formula, and all explanation bullets fit without shortening.",
+     "Mapped main picture at 20 px per unit with origin [26, 260] to fit the 0-10 feature space and labels inside the 304x299.2 stage.",
+     "Placed root_label above root_line and shortened it to 'Root X' so it stays inside the stage and clear of axes, dots, and query_trace.",
+     "Placed branch_label to the right of branch_line and shortened it to 'Branch Y' so it stays clear of moving query_dot and clusters.",
+     "Dropped query_label because query_dot sweeps across [1.5, 8.5] x [1.8, 8.2] and a moving label would collide with lines, trace, or clusters.",
+     "Hid the coordinate-plot title and kept the auto legend so the panel fits its 297 px least height in the 299.2 px slot and clears the Reset button."
+    ]
+   },
+   "seconds": 66.286,
+   "costUsd": 0.132203,
+   "problems": [],
+   "measurements": {
+    "outputs": {
+     "split_x_val": [
+      1,
+      9
+     ],
+     "split_y_val": [
+      5,
+      5
+     ],
+     "left_gini": [
+      0.0364,
+      0.497
+     ],
+     "right_gini": [
+      0.361,
+      0.497
+     ],
+     "gini_gain": [
+      0.0214,
+      0.172
+     ],
+     "final_gini": [
+      0.196,
+      0.451
+     ],
+     "accuracy": [
+      58.9,
+      88.6
+     ],
+     "qx": [
+      1.5,
+      8.5
+     ],
+     "qy": [
+      1.8,
+      8.2
+     ]
+    },
+    "flags": {
+     "in_left": "both",
+     "in_right_top": "both",
+     "in_right_bot": "both"
+    },
+    "reach": {
+     "root_line": [
+      1,
+      9,
+      0,
+      10
+     ],
+     "branch_line": [
+      1,
+      10,
+      5,
+      5
+     ],
+     "query_trace": [
+      1.5,
+      8.5,
+      1.8,
+      8.2
+     ],
+     "query_dot": [
+      1.5,
+      8.5,
+      1.8,
+      8.2
+     ]
+    },
+    "widths": {
+     "labels": {
+      "root_label": 116,
+      "branch_label": 136,
+      "query_label": 109
+     },
+     "values": [
+      123,
+      134,
+      127,
+      132
+     ],
+     "explanation": {
+      "always": [
+       249
+      ],
+      "cases": [
+       292,
+       281,
+       313
+      ],
+      "otherwise": 270
+     },
+     "formula": 310,
+     "kind": {
+      "title": [
+       26,
+       218
+      ],
+      "lines": [
+       [
+        9,
+        68.9
+       ],
+       [
+        9,
+        73.1
+       ],
+       [
+        10,
+        78.4
+       ]
+      ]
+     }
+    },
+    "turns": {
+     "gini_gain": 1,
+     "left_gini": 0,
+     "right_gini": 0
+    },
+    "kinds": {}
+   },
+   "checks": {
+    "written": true,
+    "bytes": 16731,
+    "validate": {
+     "ok": true,
+     "problems": []
+    },
+    "frames": {
+     "ok": true,
+     "firstSentence": null,
+     "passed": 9,
+     "total": 9
+    },
+    "dropped": {
+     "labels": 0,
+     "arrows": 0
+    },
+    "error": null
+   }
+  }
+ },
+ "final": {
+  "version": 1,
+  "relationship": {
+   "statement": "A decision tree classifies data by recursively splitting samples with axis-aligned threshold rules that maximize purity gain. Each split partitions a node into two branches, lowering the weighted Gini impurity until terminal leaves assign a majority class.",
+   "formula": "G = 2p(1-p), \\quad \\Delta G = G_0 - \\frac{N_L}{N}G_L - \\frac{N_R}{N}G_R",
+   "assumptions": [
+    "Two balanced classes (50% each) are classified using two numeric features, X and Y.",
+    "The tree is capped at depth 2 with axis-aligned splits (X first, then Y on the right branch).",
+    "Each terminal leaf predicts the majority class among the samples inside its region."
+   ]
+  },
+  "quantities": [
+   {
+    "id": "split_x",
+    "label": "Root threshold (X)",
+    "unit": "",
+    "role": "control",
+    "meaning": "Cutoff on feature X dividing samples into left (X <= t_X) and right (X > t_X) branches"
+   },
+   {
+    "id": "split_y",
+    "label": "Branch threshold (Y)",
+    "unit": "",
+    "role": "fixed",
+    "meaning": "Cutoff on feature Y dividing the right branch into upper and lower terminal leaves"
+   },
+   {
+    "id": "class_overlap",
+    "label": "Class overlap",
+    "unit": "",
+    "role": "fixed",
+    "meaning": "Spread of each class cluster that mixes Class A and Class B points near the center"
+   },
+   {
+    "id": "total_samples",
+    "label": "Total samples",
+    "unit": "pts",
+    "role": "fixed",
+    "meaning": "Total number of labeled points in the two-class training dataset"
+   },
+   {
+    "id": "root_gini",
+    "label": "Root Gini impurity",
+    "unit": "",
+    "role": "fixed",
+    "meaning": "Gini impurity of the unsplit root node before any threshold rule is applied"
+   },
+   {
+    "id": "left_gini",
+    "label": "Left branch Gini",
+    "unit": "",
+    "role": "result",
+    "meaning": "Gini impurity of the left child node containing points with X at or below t_X"
+   },
+   {
+    "id": "right_gini",
+    "label": "Right branch Gini",
+    "unit": "",
+    "role": "result",
+    "meaning": "Gini impurity of the right child node containing points with X above t_X"
+   },
+   {
+    "id": "gini_gain",
+    "label": "Root Gini gain",
+    "unit": "",
+    "role": "result",
+    "meaning": "Reduction in weighted Gini impurity achieved by the root split on feature X"
+   },
+   {
+    "id": "final_gini",
+    "label": "Weighted leaf Gini",
+    "unit": "",
+    "role": "result",
+    "meaning": "Weighted average Gini impurity remaining across all three leaves after both splits"
+   },
+   {
+    "id": "accuracy",
+    "label": "Tree accuracy",
+    "unit": "%",
+    "role": "result",
+    "meaning": "Percentage of samples correctly classified by majority vote in their assigned leaf"
+   }
+  ],
+  "things": [
+   {
+    "id": "tree",
+    "label": "Decision tree"
+   },
+   {
+    "id": "class_a",
+    "label": "Class A"
+   },
+   {
+    "id": "class_b",
+    "label": "Class B"
+   },
+   {
+    "id": "sample",
+    "label": "Query point"
+   }
+  ],
+  "inputs": [
+   {
+    "type": "number",
+    "id": "split_x",
+    "label": "Root threshold (X)",
+    "unit": "",
+    "min": 1,
+    "max": 9,
+    "default": 3.5,
+    "step": 0.25
+   }
+  ],
+  "time": {
+   "mode": "continuous",
+   "duration": 12,
+   "label": "Time",
+   "unit": "s"
+  },
+  "math": {
+   "code": "function compute(inputs, t) { var tx = inputs.split_x; var ty = 5.0; var s = 1.1; var nTotal = 100; var rootGini = 0.5; function sig(z) { return 1 / (1 + Math.exp(-z)); } var a1L = 35 * sig((tx - 2.5) / s); var a2L = 15 * sig((tx - 7.5) / s); var bL = 50 * sig((tx - 7.5) / s); var aL = a1L + a2L; var nL = aL + bL; var nR = nTotal - nL; var aR = 50 - aL; var bR = 50 - bL; var pL = nL > 0 ? aL / nL : 0.5; var pR = nR > 0 ? aR / nR : 0.5; var leftGini = 2 * pL * (1 - pL); var rightGini = 2 * pR * (1 - pR); var giniGain = rootGini - (nL / nTotal) * leftGini - (nR / nTotal) * rightGini; var pY2 = sig((ty - 2.5) / s); var pYB = sig((ty - 7.5) / s); var a1R = 35 - a1L; var a2R = 15 - a2L; var aRB = a1R * 0.5 + a2R * pY2; var bRB = bR * pYB; var nRB = aRB + bRB; var aRT = a1R * 0.5 + a2R * (1 - pY2); var bRT = bR * (1 - pYB); var nRT = aRT + bRT; var pRB = nRB > 0 ? aRB / nRB : 0.5; var pRT = nRT > 0 ? aRT / nRT : 0.5; var rbGini = 2 * pRB * (1 - pRB); var rtGini = 2 * pRT * (1 - pRT); var finalGini = (nL * leftGini + nRB * rbGini + nRT * rtGini) / nTotal; var correct = Math.max(aL, bL) + Math.max(aRB, bRB) + Math.max(aRT, bRT); var accuracy = (correct / nTotal) * 100; var angle = (2 * Math.PI * t) / 12 + 0.5; var qx = 5.0 + 3.5 * Math.cos(angle); var qy = 5.0 + 3.2 * Math.sin(angle); var inLeft = qx <= tx; var inRightTop = qx > tx && qy > ty; var inRightBot = qx > tx && qy <= ty; return { split_x_val: tx, split_y_val: ty, left_gini: leftGini, right_gini: rightGini, gini_gain: giniGain, final_gini: finalGini, accuracy: accuracy, qx: qx, qy: qy, in_left: inLeft, in_right_top: inRightTop, in_right_bot: inRightBot }; }",
+   "outputs": [
+    {
+     "id": "split_x_val",
+     "unit": "",
+     "meaning": "Current X position of the root split threshold line",
+     "kind": "number"
+    },
+    {
+     "id": "split_y_val",
+     "unit": "",
+     "meaning": "Fixed Y position of the right-branch split threshold line",
+     "kind": "number"
+    },
+    {
+     "id": "left_gini",
+     "unit": "",
+     "meaning": "Gini impurity of the left child node",
+     "kind": "number"
+    },
+    {
+     "id": "right_gini",
+     "unit": "",
+     "meaning": "Gini impurity of the right child node",
+     "kind": "number"
+    },
+    {
+     "id": "gini_gain",
+     "unit": "",
+     "meaning": "Reduction in weighted Gini impurity from the root split",
+     "kind": "number"
+    },
+    {
+     "id": "final_gini",
+     "unit": "",
+     "meaning": "Weighted average Gini impurity across all three leaves",
+     "kind": "number"
+    },
+    {
+     "id": "accuracy",
+     "unit": "%",
+     "meaning": "Percentage of samples correctly classified by majority vote",
+     "kind": "number"
+    },
+    {
+     "id": "qx",
+     "unit": "",
+     "meaning": "Feature X coordinate of the moving query point",
+     "kind": "number"
+    },
+    {
+     "id": "qy",
+     "unit": "",
+     "meaning": "Feature Y coordinate of the moving query point",
+     "kind": "number"
+    },
+    {
+     "id": "in_left",
+     "unit": "",
+     "meaning": "True when the query point falls in the left leaf",
+     "kind": "flag"
+    },
+    {
+     "id": "in_right_top",
+     "unit": "",
+     "meaning": "True when the query point falls in the top-right leaf",
+     "kind": "flag"
+    },
+    {
+     "id": "in_right_bot",
+     "unit": "",
+     "meaning": "True when the query point falls in the bottom-right leaf",
+     "kind": "flag"
+    }
+   ]
+  },
+  "pictures": {
+   "main": {
+    "type": "parts",
+    "unit": "feature units",
+    "parts": [
+     {
+      "type": "line",
+      "id": "x_axis",
+      "from": [
+       0,
+       0
+      ],
+      "to": [
+       10,
+       0
+      ]
+     },
+     {
+      "type": "line",
+      "id": "y_axis",
+      "from": [
+       0,
+       0
+      ],
+      "to": [
+       0,
+       10
+      ]
+     },
+     {
+      "type": "line",
+      "id": "root_line",
+      "from": [
+       "split_x_val",
+       0
+      ],
+      "to": [
+       "split_x_val",
+       10
+      ],
+      "of": "tree"
+     },
+     {
+      "type": "line",
+      "id": "branch_line",
+      "from": [
+       "split_x_val",
+       "split_y_val"
+      ],
+      "to": [
+       10,
+       "split_y_val"
+      ],
+      "of": "tree"
+     },
+     {
+      "type": "dot",
+      "id": "cluster_a1",
+      "at": [
+       2.5,
+       5
+      ],
+      "size": "large",
+      "of": "class_a"
+     },
+     {
+      "type": "dot",
+      "id": "cluster_a2",
+      "at": [
+       7.5,
+       2.5
+      ],
+      "size": "medium",
+      "of": "class_a"
+     },
+     {
+      "type": "dot",
+      "id": "cluster_b1",
+      "at": [
+       7.5,
+       7.5
+      ],
+      "size": "large",
+      "of": "class_b"
+     },
+     {
+      "type": "trace",
+      "id": "query_trace",
+      "at": [
+       "qx",
+       "qy"
+      ],
+      "of": "sample"
+     },
+     {
+      "type": "dot",
+      "id": "query_dot",
+      "at": [
+       "qx",
+       "qy"
+      ],
+      "size": "medium",
+      "of": "sample"
+     },
+     {
+      "type": "label",
+      "id": "root_label",
+      "near": "root_line",
+      "text": "Root split (X)",
+      "of": "tree"
+     },
+     {
+      "type": "label",
+      "id": "branch_label",
+      "near": "branch_line",
+      "text": "Branch split (Y)",
+      "of": "tree"
+     },
+     {
+      "type": "label",
+      "id": "query_label",
+      "near": "query_dot",
+      "text": "Query sample",
+      "of": "sample"
+     }
+    ]
+   },
+   "panel": {
+    "type": "kind",
+    "kind": "coordinate-plot",
+    "title": "Purity Gain vs Threshold X",
+    "x": {
+     "over": "split_x",
+     "label": "Root threshold (X)",
+     "unit": ""
+    },
+    "y": {
+     "label": "Gini impurity / gain",
+     "unit": ""
+    },
+    "series": [
+     {
+      "value": "gini_gain",
+      "label": "Gini gain",
+      "of": "tree",
+      "style": "line"
+     },
+     {
+      "value": "left_gini",
+      "label": "Left Gini",
+      "of": "class_a",
+      "style": "line"
+     },
+     {
+      "value": "right_gini",
+      "label": "Right Gini",
+      "of": "class_b",
+      "style": "line"
+     }
+    ]
+   }
+  },
+  "values": [
+   {
+    "value": "gini_gain",
+    "label": "Gini gain",
+    "unit": "",
+    "decimals": 3,
+    "of": "tree"
+   },
+   {
+    "value": "accuracy",
+    "label": "Accuracy",
+    "unit": "%",
+    "decimals": 1,
+    "of": "tree"
+   },
+   {
+    "value": "left_gini",
+    "label": "Left Gini",
+    "unit": "",
+    "decimals": 3,
+    "of": "class_a"
+   },
+   {
+    "value": "right_gini",
+    "label": "Right Gini",
+    "unit": "",
+    "decimals": 3,
+    "of": "class_b"
+   }
+  ],
+  "explanation": {
+   "always": [
+    "Root splits X; branch splits Y."
+   ],
+   "cases": [
+    {
+     "when": "in_left",
+     "text": "Query in left leaf: predicts Class A"
+    },
+    {
+     "when": "in_right_top",
+     "text": "Query top-right: predicts Class B"
+    },
+    {
+     "when": "in_right_bot",
+     "text": "Query bottom-right: predicts Class A"
+    }
+   ],
+   "otherwise": "Query routed to a terminal leaf."
+  },
+  "layout": {
+   "pictureCount": "two",
+   "runs": "compact",
+   "panelRole": "equal"
+  },
+  "claims": [
+   {
+    "type": "increases",
+    "value": "left_gini",
+    "with": "split_x"
+   },
+   {
+    "type": "unchanged",
+    "value": "split_y_val",
+    "when": "split_x"
+   }
+  ],
+  "lesson": {
+   "title": "How does a decision tree classify data?",
+   "description": "Move the root threshold X to split two classes and watch the Gini impurity curves respond. Follow the moving query point as the tree routes it to a leaf.",
+   "instructions": "Drag the Root threshold (X) slider from 1 to 9 to see how the split changes left and right Gini impurities, purity gain, and accuracy. Pause or scrub time to inspect how the query point is routed into each leaf.",
+   "goal": "A decision tree chooses axis-aligned thresholds that maximize Gini impurity reduction, creating purer child nodes until leaves predict a majority class."
+  }
+ }
+}

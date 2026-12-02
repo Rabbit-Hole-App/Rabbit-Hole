@@ -1,0 +1,442 @@
+{
+ "what": "Owner, 2026-12-02: INTERACT_BLUEPRINT_LIMITS=off and INTERACT_BLUEPRINT_DESIGN_EFFORT=medium on 8879 (commit 33c1fb729): \"how does a decision tree works?\" at Deep three times and \"what changes a pendulum swing\" at Deep once",
+ "rows": [
+  {
+   "run": "decision-tree-1",
+   "prompt": "how does a decision tree works?",
+   "canvas": "http://127.0.0.1:8879/apps/canvas-ce9e2b86",
+   "jobId": "ej_73355f055efa473c901fe70bd4711a02",
+   "designCalls": [
+    {
+     "which": "first",
+     "effort": "medium",
+     "thinking": 7568,
+     "answer": 3990,
+     "seconds": 50.096,
+     "finish": "complete",
+     "usd": 0.102329,
+     "failedCheck": 0,
+     "function": {
+      "chars": 1635,
+      "outputs": 12
+     }
+    }
+   ],
+   "designEffort": "medium",
+   "stage": "ready",
+   "stopReason": "accepted",
+   "learnerMessage": null,
+   "limits": "off",
+   "seed": 2905925113,
+   "dice": [
+    "split_x"
+   ],
+   "of": [
+    "split_x",
+    "split_y",
+    "class_overlap"
+   ],
+   "planCalls": 1,
+   "designAnswers": {
+    "first": {
+     "ok": true,
+     "failed": 0,
+     "problems": [],
+     "check9WouldSay": []
+    },
+    "corrected": null
+   },
+   "designSeconds": 73.797,
+   "designUsd": 0.134608,
+   "build": {
+    "seconds": 66.286,
+    "usd": 0.132203,
+    "repair": "none",
+    "problems": [],
+    "firstBytes": 16731,
+    "finalBytes": 16731
+   },
+   "totalSeconds": 140.429,
+   "frame": {
+    "width": 640,
+    "height": 476.8
+   },
+   "formulaFit": 2,
+   "textGrow": 38.4,
+   "layout": "equal-split",
+   "arrangement": "columns",
+   "values": {
+    "design": 4,
+    "buildSchema": 4,
+    "drawn": 4
+   },
+   "lines": {
+    "design": 2,
+    "buildSchema": 2,
+    "drawn": 2
+   },
+   "shot": "design-medium-decision-tree-1-viewport.png",
+   "record": "design-medium-decision-tree-1-record.json"
+  },
+  {
+   "run": "decision-tree-2",
+   "prompt": "how does a decision tree works?",
+   "canvas": "http://127.0.0.1:8879/apps/canvas-1aef7b83",
+   "jobId": "ej_06fe1a859db4431f85928815ede3fa93",
+   "designCalls": [
+    {
+     "which": "first",
+     "effort": "medium",
+     "thinking": 9149,
+     "answer": 3726,
+     "seconds": 53.723,
+     "finish": "complete",
+     "usd": 0.112002,
+     "failedCheck": 0,
+     "function": {
+      "chars": 1521,
+      "outputs": 10
+     }
+    }
+   ],
+   "designEffort": "medium",
+   "stage": "ready",
+   "stopReason": "accepted",
+   "learnerMessage": null,
+   "limits": "off",
+   "seed": 232813745,
+   "dice": [
+    "split_x2"
+   ],
+   "of": [
+    "split_x1",
+    "split_x2",
+    "class_sep"
+   ],
+   "planCalls": 1,
+   "designAnswers": {
+    "first": {
+     "ok": true,
+     "failed": 0,
+     "problems": [],
+     "check9WouldSay": []
+    },
+    "corrected": null
+   },
+   "designSeconds": 67.611,
+   "designUsd": 0.13225800000000001,
+   "build": {
+    "seconds": 72.066,
+    "usd": 0.132708,
+    "repair": "none",
+    "problems": [],
+    "firstBytes": 16466,
+    "finalBytes": 16466
+   },
+   "totalSeconds": 139.987,
+   "frame": {
+    "width": 640,
+    "height": 476.8
+   },
+   "formulaFit": 2,
+   "textGrow": 38.4,
+   "layout": "equal-split",
+   "arrangement": "columns",
+   "values": {
+    "design": 4,
+    "buildSchema": 4,
+    "drawn": 4
+   },
+   "lines": {
+    "design": 3,
+    "buildSchema": 3,
+    "drawn": 3
+   },
+   "shot": "design-medium-decision-tree-2-viewport.png",
+   "record": "design-medium-decision-tree-2-record.json"
+  },
+  {
+   "run": "decision-tree-3",
+   "prompt": "how does a decision tree works?",
+   "canvas": "http://127.0.0.1:8879/apps/canvas-9f772cc4",
+   "jobId": "ej_4c93a983d7d1400bbf6ce43d19eeb34c",
+   "designCalls": [
+    {
+     "which": "first",
+     "effort": "medium",
+     "thinking": 7279,
+     "answer": 3785,
+     "seconds": 49.515,
+     "finish": "complete",
+     "usd": 0.098406,
+     "failedCheck": 2,
+     "function": {
+      "chars": 1838,
+      "outputs": 10
+     }
+    },
+    {
+     "which": "corrected",
+     "effort": "medium",
+     "thinking": 624,
+     "answer": 3841,
+     "seconds": 16.234,
+     "finish": "complete",
+     "usd": 0.054758,
+     "failedCheck": 0,
+     "function": {
+      "chars": 1856,
+      "outputs": 11
+     }
+    }
+   ],
+   "designEffort": "medium",
+   "stage": "ready",
+   "stopReason": "accepted",
+   "learnerMessage": null,
+   "limits": "off",
+   "seed": 188648891,
+   "dice": [
+    "split_x1"
+   ],
+   "of": [
+    "split_x1",
+    "split_x2",
+    "tree_depth"
+   ],
+   "planCalls": 1,
+   "designAnswers": {
+    "first": {
+     "ok": false,
+     "failed": 2,
+     "problems": [
+      "check 2 pictures.main.parts[2].from[0]: `pictures.main.parts[2].from[0]` names `split_x1`, which is not a declared output.",
+      "check 2 pictures.main.parts[2].to[0]: `pictures.main.parts[2].to[0]` names `split_x1`, which is not a declared output.",
+      "check 2 pictures.main.parts[4].from[0]: `pictures.main.parts[4].from[0]` names `split_x1`, which is not a declared output."
+     ],
+     "check9WouldSay": []
+    },
+    "corrected": {
+     "ok": true,
+     "failed": 0,
+     "problems": [],
+     "check9WouldSay": []
+    }
+   },
+   "designSeconds": 80.734,
+   "designUsd": 0.176278,
+   "build": {
+    "seconds": 164.157,
+    "usd": 0.31317700000000004,
+    "repair": "fixed",
+    "problems": [],
+    "firstBytes": 17232,
+    "finalBytes": 17230
+   },
+   "totalSeconds": 245.232,
+   "frame": {
+    "width": 640,
+    "height": 455.9
+   },
+   "formulaFit": 2,
+   "textGrow": 17.5,
+   "layout": "equal-split",
+   "arrangement": "rows",
+   "values": {
+    "design": 4,
+    "buildSchema": 4,
+    "drawn": 4
+   },
+   "lines": {
+    "design": 2,
+    "buildSchema": 2,
+    "drawn": 2
+   },
+   "shot": "design-medium-decision-tree-3-viewport.png",
+   "record": "design-medium-decision-tree-3-record.json"
+  },
+  {
+   "run": "pendulum",
+   "prompt": "what changes a pendulum swing",
+   "canvas": "http://127.0.0.1:8879/apps/canvas-a135b642",
+   "jobId": "ej_e622b43df13144bbaf151c6c2dee949f",
+   "designCalls": [
+    {
+     "which": "first",
+     "effort": "medium",
+     "thinking": 5576,
+     "answer": 1679,
+     "seconds": 28.989,
+     "finish": "complete",
+     "usd": 0.069894,
+     "failedCheck": 0,
+     "function": {
+      "chars": 760,
+      "outputs": 12
+     }
+    }
+   ],
+   "designEffort": "medium",
+   "stage": "ready",
+   "stopReason": "accepted",
+   "learnerMessage": null,
+   "limits": "off",
+   "seed": 1719812774,
+   "dice": [
+    "length"
+   ],
+   "of": [
+    "length",
+    "mass",
+    "gravity",
+    "amplitude"
+   ],
+   "planCalls": 1,
+   "designAnswers": {
+    "first": {
+     "ok": true,
+     "failed": 0,
+     "problems": [],
+     "check9WouldSay": []
+    },
+    "corrected": null
+   },
+   "designSeconds": 45.625,
+   "designUsd": 0.093605,
+   "build": {
+    "seconds": 53.963,
+    "usd": 0.105441,
+    "repair": "none",
+    "problems": [],
+    "firstBytes": 15309,
+    "finalBytes": 15309
+   },
+   "totalSeconds": 99.931,
+   "frame": {
+    "width": 640,
+    "height": 438.4
+   },
+   "formulaFit": 1,
+   "textGrow": 38.4,
+   "layout": "side-by-side",
+   "arrangement": "columns",
+   "values": {
+    "design": 4,
+    "buildSchema": 4,
+    "drawn": 4
+   },
+   "lines": {
+    "design": 3,
+    "buildSchema": 3,
+    "drawn": 3
+   },
+   "shot": "design-medium-pendulum-viewport.png",
+   "record": "design-medium-pendulum-record.json"
+  }
+ ],
+ "comparison": {
+  "what": "First Design call: medium (these runs) against high (earlier live jobs of the same two prompts at Deep on 8879)",
+  "high": [
+   {
+    "prompt": "decision tree",
+    "jobId": "ej_89e4480162a445d4b52446f4c55e2eea",
+    "source": "plan-dead-end-ej_89e4480-record.txt",
+    "thinking": 27964,
+    "answer": 4249,
+    "seconds": 136.902,
+    "firstPassed": false,
+    "note": "the first answer was corrected; the corrected one failed too"
+   },
+   {
+    "prompt": "decision tree",
+    "jobId": "ej_318bdf4291f94c7a8a9cb1109471e36f",
+    "source": "plan-check-run-ej_318bdf4-record.json",
+    "thinking": 28309,
+    "answer": 4125,
+    "seconds": 140.396,
+    "firstPassed": false
+   },
+   {
+    "prompt": "decision tree",
+    "jobId": "ej_dd10ac4216bf47c289a7326c3d8a0f88",
+    "source": "checker-faults-run-ej_dd10ac4-record.json",
+    "thinking": 28894,
+    "answer": 4993,
+    "seconds": 136.943,
+    "firstPassed": false
+   },
+   {
+    "prompt": "decision tree",
+    "jobId": "ej_fcaf344bf8fa4d7dadd2489f9398ea2b",
+    "source": "decision-tree-card-ej_fcaf344-record.txt",
+    "thinking": 26669,
+    "answer": 2632,
+    "seconds": 133.632,
+    "firstPassed": false
+   },
+   {
+    "prompt": "decision tree",
+    "jobId": "ej_249e3985707945439cca628209c798ec",
+    "source": "limits-off-runs.json (run 2)",
+    "thinking": 48000,
+    "answer": 0,
+    "seconds": 225.302,
+    "firstPassed": false,
+    "note": "cut off at 48,000 tokens"
+   },
+   {
+    "prompt": "decision tree",
+    "jobId": "ej_d91206f81aef4e619134e71b374e103e",
+    "source": "limits-off-runs.json (run 3)",
+    "thinking": 42471,
+    "answer": 5529,
+    "seconds": 205.746,
+    "firstPassed": false,
+    "note": "cut off at 48,000 tokens"
+   },
+   {
+    "prompt": "pendulum",
+    "jobId": "ej_67066d8613a5499ab024d7cd088c1461",
+    "source": "design-record.json",
+    "thinking": 9613,
+    "answer": 3567,
+    "seconds": 52.413,
+    "firstPassed": true
+   }
+  ],
+  "medium": [
+   {
+    "prompt": "how does a decision tree works?",
+    "jobId": "ej_73355f055efa473c901fe70bd4711a02",
+    "thinking": 7568,
+    "answer": 3990,
+    "seconds": 50.096,
+    "firstPassed": true
+   },
+   {
+    "prompt": "how does a decision tree works?",
+    "jobId": "ej_06fe1a859db4431f85928815ede3fa93",
+    "thinking": 9149,
+    "answer": 3726,
+    "seconds": 53.723,
+    "firstPassed": true
+   },
+   {
+    "prompt": "how does a decision tree works?",
+    "jobId": "ej_4c93a983d7d1400bbf6ce43d19eeb34c",
+    "thinking": 7279,
+    "answer": 3785,
+    "seconds": 49.515,
+    "firstPassed": false
+   },
+   {
+    "prompt": "what changes a pendulum swing",
+    "jobId": "ej_e622b43df13144bbaf151c6c2dee949f",
+    "thinking": 5576,
+    "answer": 1679,
+    "seconds": 28.989,
+    "firstPassed": true
+   }
+  ]
+ }
+}
