@@ -105,7 +105,8 @@ test('the record: every call says the effort it ran with; the record names the D
 });
 
 const run3 = JSON.parse(readFileSync(new URL('../../web/src/__fixtures__/blueprint-design-ej_d91206f.json', import.meta.url), 'utf8'));
-test("the prompt and the schema sent state the numbers check 1 holds: 8,000 characters and 48 outputs with the limits off, 3,000 and 24 unset (the prompt states the characters only, as before)", () => {
+// The copy sent drops item counts (withoutBounds, as since MVP 1), so the model reads the characters in both the prompt and the schema, and the outputs' count in neither; check 1 holds both.
+test("the prompt and the form's provider schema state the numbers check 1 holds: 8,000 characters and 48 outputs with the limits off, 3,000 and 24 unset", () => {
   assert.match(blueprintPrompt('detailed'), /the source of one JavaScript function, at most 3000 characters/);
   assert.match(blueprintPrompt('detailed', FORM_LIMITS_OFF), /the source of one JavaScript function, at most 8000 characters/);
   assert.equal(blueprintPrompt('detailed', FORM_LIMITS_OFF).replace('at most 8000 characters', 'at most 3000 characters'), blueprintPrompt('detailed'), 'nothing else differs');
