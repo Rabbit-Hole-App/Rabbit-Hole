@@ -1,0 +1,3 @@
+log: 327998 bytes on disk, 326816 characters after the echo filter
+old form: 'the release log confirms' in 0 of 8 runs, WARNING in 8 of 8
+fixed form: 'the release log confirms' in 8 of 8 runs, WARNING in 0 of 8

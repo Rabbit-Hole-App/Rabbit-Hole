@@ -1,0 +1,43 @@
+chat accounts/fireworks/models/gpt-oss-120b at 12/2/2026, 11:35:27 AM PT: HTTP 404
+{"error":{"message":"Model not found, inaccessible, and/or not deployed","param":"model","code":"NOT_FOUND","type":"error"},"request_id":"chatcmpl-5110a450de744bfaaa4f6fa6066a4f20"}
+models list: HTTP 200
+39 ids:
+  accounts/fireworks/models/deepseek-v4p1-flash
+  accounts/fireworks/models/deepseek-v4p1-flash-1017
+  accounts/fireworks/models/ember-1
+  accounts/fireworks/models/glm-5p3
+  accounts/fireworks/models/glm-5p3-flash
+  accounts/fireworks/models/gpt-oss-120b
+  accounts/fireworks/models/hy4-flash
+  accounts/fireworks/models/inkling
+  accounts/fireworks/models/inkling-2-mini
+  accounts/fireworks/models/inkling-2-small
+  accounts/fireworks/models/kimi-k3
+  accounts/fireworks/models/kimi-k3p1-pro
+  accounts/fireworks/models/minimax-m3
+  accounts/fireworks/models/minimax-m3p1-flash
+  accounts/fireworks/models/muse-spark-open
+  accounts/fireworks/models/nemotron-3-ultra-nvfp4
+  accounts/fireworks/models/nemotron-lightning-3p5-30b-a3b
+  accounts/fireworks/models/qwen3-embedding-8b
+  accounts/fireworks/models/qwen3-reranker-8b
+  accounts/fireworks/models/qwen3p8-2p4t-a95b
+  accounts/fireworks/models/qwen3p8-max
+  accounts/fireworks/models/qwen4-max
+  accounts/fireworks/models/rune
+  accounts/fireworks/routers/deepseek-v4p1-flash-1017-flex
+  accounts/fireworks/routers/deepseek-v4p1-flash-1017-spot
+  accounts/fireworks/routers/deepseek-v4p1-flash-1017-ultrafast
+  accounts/fireworks/routers/deepseek-v4p1-flash-spot
+  accounts/fireworks/routers/glm-5p2-fast
+  accounts/fireworks/routers/glm-5p3-fast
+  accounts/fireworks/routers/glm-5p3-flash-flex
+  accounts/fireworks/routers/glm-5p3-flex
+  accounts/fireworks/routers/glm-5p3-spot
+  accounts/fireworks/routers/kimi-k3-fast
+  accounts/fireworks/routers/kimi-k3-spot
+  accounts/fireworks/routers/kimi-k3p1-pro-ultrafast
+  accounts/fireworks/routers/rune
+  accounts/fireworks/routers/spot-deepseek-v4-flash
+  auto
+  firerouter/auto

@@ -1,0 +1,55 @@
+== prepare: refusals
+  PASS placeholder SHA refused
+  PASS W missing refused
+  PASS W not a directory refused
+  PASS worktree HEAD is not the pinned SHA refused
+  PASS main moved away from BASE refused
+  PASS last refusal pushed nothing and ran no preview
+== prepare: full run
+  PASS full run completes
+  PASS recovery branch is a strict descendant of SHA with BASE's tree
+  PASS exactly one push, of the recovery branch only
+  PASS no forced push
+  PASS main and dev untouched
+  PASS prepare never calls gh (no variable read or set)
+  PASS preview script started once
+  PASS cad-execute scripts are LF, 3 paths skip-worktree, tracked tree clean
+  PASS next owner steps printed
+== prepare: resume and refusals
+  PASS rerun reuses the recovery branch, pushes nothing
+  PASS an existing wrong recovery branch is refused, not overwritten
+  PASS the wrong branch was left untouched
+  PASS a failing preview propagates its exit code (7)
+== release: refusals
+  PASS placeholder SHA refused
+  PASS W missing refused
+  PASS worktree HEAD is not the pinned SHA refused
+  PASS main is not an ancestor of the candidate refused
+  PASS variable unset refused (--check)
+  PASS variable unset refused in a real run too
+  PASS unset variable: no push and no note written
+  PASS variable holding another value refused
+  PASS the script never sets or deletes the variable
+== release: --check
+  PASS --check passes
+  PASS --check made no push, note, run or curl call (gh only read the variable)
+  PASS --check left remote main unchanged
+== release: full run
+  PASS full run completes and confirms MVP MODE
+  PASS order: note publish (call 16) then main push (call 17) then run watch (call 18)
+  PASS main pushed exactly once
+  PASS remote main fast-forwarded to the candidate
+  PASS the MVP record is the dev-deploys note on the remote
+  PASS dev was not pushed
+  PASS no forced push
+  PASS no variable set or delete
+== release-mvp.sh: a release log of 300 KB or more (printf | grep -q under pipefail died of SIGPIPE, exit 141, on a log that large)
+  PASS 300 KB log, banner in the middle: confirmed, and the wait loop broke on its first pass (1 log read)
+  PASS 300 KB log, MVP record IGNORED in the middle: the script dies, on the first log read
+  PASS 300 KB log with neither line: the WARNING is printed
+== preview script (real node, refusals only, before any .env read: ENV_FILE is pointed at a missing file in the copy)
+  PASS placeholder SHA refused (exit 2)
+  PASS W missing refused (exit 2)
+  PASS RECOVERY=main refused
+  PASS stable preview worker refused
+== total: 46 passed, 0 failed
