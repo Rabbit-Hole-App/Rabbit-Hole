@@ -1,0 +1,56 @@
+{
+ "references": 492,
+ "prompts": 742,
+ "planned": {
+  "against": "m3a ed2c195b6",
+  "gemini": {
+   "same": 742,
+   "differ": []
+  },
+  "fireworks": {
+   "same": 742,
+   "differ": []
+  },
+  "gemini repair": {
+   "same": 742,
+   "differ": []
+  },
+  "fireworks repair": {
+   "same": 742,
+   "differ": []
+  },
+  "badModel": []
+ },
+ "plain": {
+  "against": "r173 8cb5b165b",
+  "gemini": {
+   "same": 742,
+   "differ": []
+  },
+  "fireworks": {
+   "same": 742,
+   "differ": []
+  },
+  "gemini repair": {
+   "same": 742,
+   "differ": []
+  },
+  "fireworks repair": {
+   "same": 742,
+   "differ": []
+  }
+ },
+ "info": {
+  "plainDiffersFromM3a": 742,
+  "plannedDiffersFrom173": 742,
+  "plannedRepairCarriesSamePart4": 742
+ },
+ "refusedBoth": 0,
+ "refusedOneSide": [],
+ "prepareRefused": [],
+ "stepOrder": {
+  "google>fireworks": 2968
+ },
+ "summary": "SUMMARY PASS: 492 references, 742 prompts. Planned vs M3a ed2c195b6: Gemini byte-identical 742/742, Gemini repair 742/742; Fireworks identical except model 742/742, Fireworks repair 742/742 (model accounts/fireworks/models/gpt-oss-120b -> accounts/fireworks/models/inkling-2-mini, 0 wrong). No plan vs 173 8cb5b165b: Gemini 742/742, Fireworks 742/742, Gemini repair 742/742, Fireworks repair 742/742 byte-identical. Refused on both sides 0, on one side 0; step order {\"google>fireworks\":2968}",
+ "infoLine": "INFO: no-plan Gemini request differs from M3a's 742/742; planned Gemini request differs from 173's 742/742; planned repair system = planned author system (Gemini and Fireworks) 742/742"
+}
