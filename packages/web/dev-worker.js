@@ -30,8 +30,10 @@ import { roadmapDeps, registerRoadmapHandlers, scheduledRoadmapKick } from '../c
 registerRoadmapHandlers(); // the durable handlers (plan_requested, step_accepted) must exist wherever the object or the scheduler runs events
 export { AnimationJobs } from '../control-plane/src/animation-job.js';
 export { WhiteboardJobs } from '../control-plane/src/whiteboard-job.js';
+export { ManimJobs } from '../control-plane/src/manim-job.js';
 import { animationRoute } from '../control-plane/src/animation-job.js';
 import { whiteboardRoute } from '../control-plane/src/whiteboard-routes.js';
+import { manimRoute } from '../control-plane/src/manim-routes.js';
 export { ImageJobs } from '../control-plane/src/image-jobs.js';
 import { imageJobsRoute } from '../control-plane/src/image-jobs.js';
 import { explainRoute } from '../control-plane/src/explain-job.js';
@@ -361,6 +363,8 @@ const routes = {
     // /animation jobs (animation-job.js, AN-05): 404 unless ANIMATION_ENABLED is 'true'.
     if (path.startsWith('/api/learn/animation/')) { const animated = await animationRoute(path, req, env); if (animated) return animated; }
     if (path.startsWith('/api/learn/whiteboard/')) { const drawn = await whiteboardRoute(path, req, env); if (drawn) return drawn; }
+    // /motion Manim style jobs (manim-job.js; owner 2026-12-03): 404 unless MANIM_ENABLED is 'true'.
+    if (path.startsWith('/api/learn/manim/')) { const manim = await manimRoute(path, req, env); if (manim) return manim; }
     if (path.startsWith('/api/learn/code-runs')) { const codeRun = await inlineCodeRoute(path, req, env); if (codeRun) return codeRun; }
     // IMG-01 durable image generation jobs (image-jobs.js): no new job unless IMAGE_GENERATE_ENABLED is 'true'.
     if (path.startsWith('/api/learn/image-jobs')) { const imageGen = await imageJobsRoute(path, req, env); if (imageGen) return imageGen; }
