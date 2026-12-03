@@ -32,28 +32,47 @@ The cards of a, b and c are the same 20 recorded cards as SWITCH.md: delivered B
 
 
 ### a. The card summary as release 173 runs it (google-low: Gemini Flash Lite first, then inkling-2-mini; cap 1,000)
+
 | summaries | written by the first step (Gemini) | fell through to inkling-2-mini | none written | median ms | p90 ms | answers cut off at 1,000 | settled cost | line |
+|---|---|---|---|---|---|---|---|---|
 | 20 | **20** | 0 | 0 | 582 | 670 | 0 | US$0.00324 | Gemini at least 16 of 20 and at most 1 with none: **met** |
+
 Gemini completion tokens per summary: min 21, median 26, max 36.
+
 ### b. The summary's fallback: the same 20 cards with the Gemini step failed locally (inkling-2-mini writes; report only)
+
 | summaries | written by inkling-2-mini | none written | cut off at 1,000 | completion tokens: min | median | max | reasoning share (sum of reasoning / sum of completion) | inkling call ms: median / p90 | settled cost |
+|---|---|---|---|---|---|---|---|---|---|
 | 20 | **19** | 1 | 1 | 205 | 482 | 1000 | 92.8% | 1538 / 2127 | US$0.00619 |
+
 Per card: 1 289/245; 4 669/626; 10 772/726; 13 834/793; 19 613/565; 25 377/335; 28 469/423; 32 755/714; 35 778/734; 39 777/739; 43 931/890; 46 205/167; 50 1000/998 (cut off); 53 273/235; 58 302/258; 68 403/355; 120 482/439; 124 646/596; 128 479/435; 132 306/270 (completion/reasoning tokens).
+
 The one with none (card 50), verbatim: HTTP 200, finish_reason "length", content null, usage {"prompt_tokens":124,"completion_tokens":1000,"total_tokens":1124,"prompt_tokens_details":{"cached_tokens":64},"completion_tokens_details":{"accepted_prediction_tokens":null,"reasoning_tokens":998,"rejected_prediction_tokens":null}}.
+
 ### c. The audio script's fallback: 5 scripts with the Gemini step failed locally
+
 | scripts | written (by inkling-2-mini) | none | median ms | max ms | re-asked | exampleMissing | words of the kept script: min / max | settled cost | line |
+|---|---|---|---|---|---|---|---|---|---|
 | 5 | **5** | 0 | 3726 | 8112 | 0 | 0 | 258 / 379 | US$0.00514 | at least 4 of 5: **met** |
+
 Per script: 1 written by fireworks, 3497 ms, finish stop, completion tokens 1331; 19 written by fireworks, 4147 ms, finish stop, completion tokens 1595; 35 written by fireworks, 3505 ms, finish stop, completion tokens 1223; 50 written by fireworks, 8112 ms, finish stop, completion tokens 2884; 120 written by fireworks, 3726 ms, finish stop, completion tokens 1259.
+
 ### d. fireworks-low as the Explain author's first step (inkling-2-mini, then Gemini), 20 planned asks of the gate list (report only)
+
 | asks | delivered | by inkling-2-mini | fell through to Gemini | valid on the first answer | repairs | median ms | p90 ms | answers cut off at 3,000 | settled cost |
+|---|---|---|---|---|---|---|---|---|---|
 | 20 | **20** | 19 | 1 | 17 | 3 | 3986 | 6012 | 2 | US$0.03870 |
+
 Every refusal of d, verbatim:
+
+```
 ask 28 (what is the difference between depth-first and breadth-first search?; balanced): attempt 0: explanation_bad_diagram: the rh-diagram spec is not valid (diagram.edges: A flow cannot contain a cycle or unreachable nodes)
 ask 95 (what is gini impurity; brief): attempt 0: explanation_bad_diagram: the rh-diagram spec is not valid (diagram.groups.0.outOfBagFor: Out-of-bag membership must reference a different replacement draw)
 ask 102 (what does softmax do?; balanced): attempt 0: The artifact was cut off before it was complete
 ask 102 (what does softmax do?; balanced): attempt 1: The artifact was cut off before it was complete
 ask 102: step fireworks accounts/fireworks/models/inkling-2-mini: validation_error: The artifact was cut off before it was complete
 ```
+
 Settled spend of the four items: US$0.0533 (planner calls of d add about US$0.0002 each, estimated).
 
 ## Answers cut off at their cap
