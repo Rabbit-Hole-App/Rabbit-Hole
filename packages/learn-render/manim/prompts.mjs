@@ -15,8 +15,9 @@ export const PLAN_SCHEMA = {
 };
 
 // Length (owner 2026-12-03): a length the request states is the target (at most 60 s); otherwise about 20 s, and the planner may go from
-// 12 to 30 s as the idea needs. Speech is about 2.4 words per second; the recorded voice sets the final length.
-export const WORDS_PER_SECOND = 2.4;
+// 12 to 30 s as the idea needs. The recorded voice sets the final length.
+// Measured on the narrator (ElevenLabs Jessica at speed 1.1): 45 words in 12.8 s (run 1), 47 in 13.2 s (run 2), about 3.5 words per second.
+export const WORDS_PER_SECOND = 3.4;
 const beatsFor = s => (s <= 12 ? '2 or 3' : s <= 20 ? '3 to 5' : s <= 30 ? '4 to 6' : s <= 45 ? '6 to 8' : '7 to 10');
 const lengthRule = ({ seconds, stated }) => (stated
   ? `The video lasts about ${seconds} seconds: the narration of all beats together is about ${Math.round(seconds * WORDS_PER_SECOND)} words. Write ${beatsFor(seconds)} beats.`
