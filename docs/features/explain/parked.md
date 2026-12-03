@@ -27,3 +27,12 @@ Work the owner stopped on purpose. Each entry says why, where the evidence is an
 - The code: `explanationKindsText()` in `explanation-kinds.js` still builds the regrouped text, and no request is sent it. `feat/same-json-task2a-r2` at ed2c195b6 (local, not pushed) is the build that sends it to a card with no plan.
 - M3b and M3c are parked.
 - To un-park: the owner's decision.
+
+## A heatmap row for shares per row (a later candidate, not started)
+
+- Noted by the owner on 2026-12-03, Stage 2c of the order "numbers that differ on every ask, without a function per reference". No new derived row is built now.
+- The candidate: one `DERIVED_ROWS` row (`packages/web/src/tutor-diagrams/derived.js`) for a heatmap whose cells are shares per row over its non-null cells, computed by the server like token-links' `normalized`.
+- It would cover 11 of the 25 share-normalisation references: d2l-attention-additive-score-projection, d2l-attention-bandwidth-weight-spread, d2l-attention-pooling-neighbor-weight-grid, d2l-attention-valid-length-padding, d2l-bahdanau-changing-decoder-context, d2l-bahdanau-read-translation-alignment, d2l-transformer-cross-attention-grid-padding, d2l-transformer-encoder-head-weight-grids, figure-gallery-learned-sink-weight, ml-transformer-batched-attention, ml-transformer-causal-mask.
+- Open point: 8 of the 25 write 3 decimals, while today's rows fix shares at 2 (`derived.js:9-10`).
+- Evidence: `docs/features/explain/checks/switch/REPORT.md` (Stage 2c section) on `film/evidence`.
+- To start: the owner's decision.
