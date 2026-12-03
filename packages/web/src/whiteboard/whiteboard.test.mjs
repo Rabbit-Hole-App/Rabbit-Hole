@@ -9,8 +9,8 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import * as esbuild from 'esbuild';
-import { RETRY_LABELS, WHITEBOARD_ROUTES, whiteboardAssetUrl, whiteboardClient, whiteboardPollDelay, whiteboardRefusal, whiteboardRunning } from './client.js';
-import { describeWhiteboard, downloadName, pendingBlock, settleWhiteboard, stageWord, videoOf } from './card.js';
+import { RETRY_LABELS, WHITEBOARD_ROUTES, manimAssetUrl, manimClient, manimRefusal, whiteboardAssetUrl, whiteboardClient, whiteboardPollDelay, whiteboardRefusal, whiteboardRunning } from './client.js';
+import { describeWhiteboard, downloadName, manimProgress, pendingBlock, settleWhiteboard, stageWord, videoOf } from './card.js';
 import { approvesJob, durationRefinement, jobReviewCopy, proposalOnly, startAdapter } from '../generation-proposal-chat.js';
 import { commandDefinition, settingsOf, validateSettings } from '../generation-confirmation-schema.js';
 
@@ -112,6 +112,63 @@ test('the card is registered (no Insert sample) and the Tutor reads its title an
   const ready = settleWhiteboard(waiting('authoring'), READY).block;
   assert.deepEqual(B.describeBlock(ready), describeWhiteboard(ready));
   assert.match(describeWhiteboard(ready).text, /Gradient descent[\s\S]*Goal: See one update step\./);
+});
+
+// /motion in the Manim style (owner 2026-12-03, MVP2): the same card with style 'manim', its own routes and words, and the job's step on
+// the shared step bar (StageProgress) instead of the stage word; the whiteboard card is unchanged.
+const MJOB = { id: 'mj_1', cardId: 'card-0003', boardId: 'b1', stage: 'queued', step: 'plan', correcting: false };
+const manimWaiting = (over = {}) => ({ ...pendingBlock(MJOB, { boardId: 'b1', requestId: 'req-00000003', style: 'manim' }), ...over });
+const MREADY = { ...MJOB, stage: 'ready', terminal: true, step: null, title: 'Softmax', result: { artifactId: 'ma_' + '0'.repeat(32), revision: 1, measured: { seconds: 20, bytes: 1000 } } };
+
+test('manim client: create and status under /api/learn/manim/jobs, assets by kind, refusals by code only', async () => {
+  const calls = [];
+  const client = manimClient(async (path, init) => { calls.push([path, init ? JSON.parse(init.body) : null]); return {}; }, 'b1');
+  await client.create({ requestId: 'r', cardId: 'c', prompt: 'softmax', threadId: 't' }); await client.get('mj_1');
+  assert.deepEqual(calls, [['/api/learn/manim/jobs', { boardId: 'b1', requestId: 'r', cardId: 'c', prompt: 'softmax', threadId: 't' }], ['/api/learn/manim/jobs/mj_1?board=b1', null]]);
+  assert.equal(manimAssetUrl('canvas-abc', 'ma_1', 'final', { download: true }), '/api/learn/manim/assets?app=canvas-abc&workspace=&artifact=ma_1&kind=final&download=1');
+  assert.equal(manimAssetUrl('canvas-abc', 'ma_1', 'poster'), '/api/learn/manim/assets?app=canvas-abc&workspace=&artifact=ma_1&kind=poster');
+  assert.equal(manimRefusal({ data: { code: 'card_busy' } }), 'This card already has a Manim video in progress.');
+  assert.equal(manimRefusal({ data: { code: 'manim_killed' } }), 'AI is paused.');
+  assert.equal(manimRefusal({ data: { code: 'something_new', error: 'Server words' } }), null);
+});
+
+test('manim settle: pending carries style, title and step; a step or correction change rides quietly; ready lands the video as the whiteboard does', () => {
+  const block = manimWaiting();
+  assert.deepEqual([block.type, block.style, block.title, block.whiteboardJob.step], ['whiteboardVideo', 'manim', 'Manim video', 'plan']);
+  const voice = settleWhiteboard(block, { ...MJOB, stage: 'narrating', step: 'voice' });
+  assert.deepEqual([voice.action, voice.block.whiteboardJob.stage, voice.block.whiteboardJob.step, voice.block.whiteboardJob.correcting], ['progress', 'narrating', 'voice', undefined]);
+  assert.equal(settleWhiteboard(voice.block, { ...MJOB, stage: 'narrating', step: 'voice' }).action, 'keep');
+  const fixing = settleWhiteboard(voice.block, { ...MJOB, stage: 'repairing', step: 'code', correcting: true });
+  assert.deepEqual([fixing.block.whiteboardJob.step, fixing.block.whiteboardJob.correcting], ['code', true]);
+  assert.equal(settleWhiteboard(fixing.block, { ...MJOB, stage: 'repairing', step: 'code', correcting: false }).action, 'progress', 'a correction ending is a change');
+  const failed = settleWhiteboard(fixing.block, { ...MJOB, stage: 'failed', terminal: true, step: null, failure: { message: 'Softmax: the render failed.' } });
+  assert.deepEqual([failed.block.whiteboardJob.message, failed.block.whiteboardJob.step, failed.block.whiteboardJob.correcting], ['Softmax: the render failed.', undefined, undefined]);
+  const ready = settleWhiteboard(fixing.block, MREADY);
+  assert.equal(ready.action, 'apply');
+  assert.deepEqual(ready.block.whiteboard, { artifactId: MREADY.result.artifactId, revision: 1, planHash: null, measured: { seconds: 20, bytes: 1000 }, status: 'ready' });
+  assert.deepEqual([ready.block.style, ready.block.title, ready.block.whiteboardJob], ['manim', 'Softmax', undefined]);
+  assert.deepEqual([manimProgress({ step: 'render' }), manimProgress({ step: null })].map(p => p.current), [3, 0], 'Plan while queued');
+  assert.equal(downloadName('数学', 'manim'), 'manim.mp4');
+});
+
+test('manim card: the pending card is the step bar, a failure is its message, the ready card is the Manim caption and routes; the Tutor reads "Manim video"', () => {
+  const pending = render(manimWaiting({ whiteboardJob: { ...manimWaiting().whiteboardJob, stage: 'rendering', step: 'render' } }));
+  assert.match(pending, /role="progressbar" aria-label="Manim video progress"[^>]*aria-valuenow="4"/);
+  assert.match(pending, /data-manim-progress-label="true"[^>]*>Step 4 of 4</);
+  assert.deepEqual([...pending.matchAll(/data-step-name="([^"]+)"/g)].map(m => m[1]), ['Plan', 'Voice', 'Code', 'Render']);
+  assert.match(pending, />Manim video</, 'the card meta');
+  assert.doesNotMatch(pending, /data-whiteboard-pending|data-go-to-plan/, 'no stage word line and no Go to plan');
+  assert.match(render(manimWaiting({ whiteboardJob: { ...manimWaiting().whiteboardJob, stage: 'repairing', step: 'code', correcting: true } })), />Correcting</);
+  assert.match(render(manimWaiting({ whiteboardJob: { ...manimWaiting().whiteboardJob, stage: 'failed', message: 'Softmax: the render failed.' } })), /data-whiteboard-pending="failed"[^>]*>Softmax: the render failed\.<\/p>/);
+  const ready = render(settleWhiteboard(manimWaiting(), MREADY).block);
+  assert.match(ready, /src="\/api\/learn\/manim\/assets\?[^"]*kind=final"/);
+  assert.match(ready, />AI-narrated Manim video</);
+  assert.match(ready, /download="softmax\.mp4"/);
+  assert.doesNotMatch(pending + ready, /\.\.\.|…|whiteboard\/assets/);
+  const described = B.describeBlock(settleWhiteboard(manimWaiting(), MREADY).block);
+  assert.equal(described.kind, 'Manim video');
+  assert.match(described.text, /^Narrated Manim video on the canvas: Softmax/);
+  assert.equal(describeWhiteboard(settleWhiteboard(waiting('authoring'), READY).block).kind, 'Whiteboard video', 'the whiteboard card is unchanged');
 });
 
 test('Ctrl+K never opens from inside the player: inlineTarget refuses a focused [data-player]', () => {

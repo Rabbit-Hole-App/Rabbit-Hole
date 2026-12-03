@@ -28,8 +28,20 @@ export function whiteboardClient(fetchJson, boardId) {
 }
 
 // A finished video's files (owner only): final (the MP4), poster or captions; download asks for an attachment.
-export const whiteboardAssetUrl = (app, artifactId, kind, { download = false } = {}) =>
-  `${WHITEBOARD_ROUTES.assets}?app=${q(app)}&workspace=${q(getWs())}&artifact=${q(artifactId)}&kind=${q(kind)}${download ? '&download=1' : ''}`;
+const assetUrl = root => (app, artifactId, kind, { download = false } = {}) =>
+  `${root}?app=${q(app)}&workspace=${q(getWs())}&artifact=${q(artifactId)}&kind=${q(kind)}${download ? '&download=1' : ''}`;
+export const whiteboardAssetUrl = assetUrl(WHITEBOARD_ROUTES.assets);
+
+// /motion in the Manim style (owner 2026-12-03; control-plane motion-style.js routes it, manim-job.js runs it): this card with its own
+// routes. One request starts one job with no plan to review ({ requestId, cardId, prompt, threadId? }); the card polls its status.
+export const MANIM_ROUTES = Object.freeze({ jobs: '/api/learn/manim/jobs', assets: '/api/learn/manim/assets' });
+export function manimClient(fetchJson, boardId) {
+  return {
+    create: body => fetchJson(MANIM_ROUTES.jobs, { method: 'POST', body: JSON.stringify({ boardId, ...body }) }),
+    get: jobId => fetchJson(`${MANIM_ROUTES.jobs}/${q(jobId)}?board=${q(boardId)}`),
+  };
+}
+export const manimAssetUrl = assetUrl(MANIM_ROUTES.assets);
 
 // The server's refusals the learner may read, by code (owner-approved words, 2026-11-04; wb-server whiteboard-job.js). Any other code
 // is said by the caller's own line, never the server's text.
@@ -43,6 +55,14 @@ export const WHITEBOARD_REFUSALS = Object.freeze({
   whiteboard_killed: 'AI is paused.',
 });
 export const whiteboardRefusal = error => WHITEBOARD_REFUSALS[error?.data?.code] ?? null;
+// The Manim job's refusals (control-plane manim-job.js codes), in the whiteboard's words for the same cases.
+const INVALID_MANIM = 'Invalid Manim video request.';
+export const MANIM_REFUSALS = Object.freeze({
+  invalid_request: INVALID_MANIM, prompt_too_long: INVALID_MANIM, prompt_required: 'Say what to explain.',
+  card_busy: 'This card already has a Manim video in progress.', canvas_busy: 'Another Manim video is being made on this canvas.',
+  manim_killed: 'AI is paused.', not_configured: "Manim videos aren't available here.",
+});
+export const manimRefusal = error => MANIM_REFUSALS[error?.data?.code] ?? null;
 
 // W1 offers no recovery action (W3 adds them).
 export const RETRY_LABELS = Object.freeze({});

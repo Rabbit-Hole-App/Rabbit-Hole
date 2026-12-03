@@ -15,10 +15,18 @@ const STAGE_WORDS = Object.freeze({
 });
 export const stageWord = stage => STAGE_WORDS[stage] ?? null;
 
+// /motion in the Manim style (owner 2026-12-03) is this card with style 'manim': its job has no plan to review and reports its step
+// (plan, voice, code, render; correcting while a repair runs), shown on the shared step bar (StageProgress) instead of a stage word.
+export const MANIM_STYLE = 'manim';
+export const MANIM_TITLE = 'Manim video';
+export const MANIM_STEPS = Object.freeze(['Plan', 'Voice', 'Code', 'Render']);
+// -> StageProgress's progress for a waiting Manim job: Plan while it is queued (no step yet).
+export const manimProgress = waiting => ({ steps: MANIM_STEPS, current: Math.max(0, MANIM_STEPS.findIndex(name => name.toLowerCase() === waiting.step)), correcting: waiting.correcting === true });
+
 // The card placed when the job is created, under the job's own card id.
-export const pendingBlock = (job, { boardId, requestId, threadId = null }) => ({
-  id: job.cardId, type: WHITEBOARD_CARD, title: WHITEBOARD_TITLE,
-  whiteboardJob: { id: job.id, boardId, requestId, stage: job.stage, ...(threadId ? { threadId } : {}) },
+export const pendingBlock = (job, { boardId, requestId, threadId = null, style = null }) => ({
+  id: job.cardId, type: WHITEBOARD_CARD, ...(style ? { style } : {}), title: style === MANIM_STYLE ? MANIM_TITLE : WHITEBOARD_TITLE,
+  whiteboardJob: { id: job.id, boardId, requestId, stage: job.stage, ...(job.step ? { step: job.step } : {}), ...(threadId ? { threadId } : {}) },
 });
 export const jobOf = block => block?.whiteboardJob ?? null;
 export const videoOf = block => (block?.whiteboard?.status === 'ready' && typeof block.whiteboard.artifactId === 'string' ? block.whiteboard : null);
@@ -36,17 +44,23 @@ export function settleWhiteboard(block, job) {
       whiteboard: { artifactId: r.artifactId, revision: r.revision, planHash: r.planHash ?? null, measured: r.measured ?? null, status: 'ready' } } };
   }
   const message = job.stage === 'failed' && job.failure?.message ? String(job.failure.message).slice(0, 300) : null;
-  if (job.stage === waiting.stage && (message ?? null) === (waiting.message ?? null) && (!job.title || job.title === block.title)) return { action: 'keep', block };
-  const { message: _old, ...kept } = waiting;
-  return { action: 'progress', block: { ...block, ...(job.title ? { title: String(job.title).slice(0, 200) } : {}), whiteboardJob: { ...kept, stage: job.stage, ...(message ? { message } : {}) } } };
+  // step and correcting: a Manim job's (a whiteboard job has neither, so they never differ for it).
+  if (job.stage === waiting.stage && (message ?? null) === (waiting.message ?? null) && (!job.title || job.title === block.title)
+    && (job.step ?? null) === (waiting.step ?? null) && !!job.correcting === !!waiting.correcting) return { action: 'keep', block };
+  const { message: _old, step: _step, correcting: _correcting, ...kept } = waiting;
+  return { action: 'progress', block: { ...block, ...(job.title ? { title: String(job.title).slice(0, 200) } : {}),
+    whiteboardJob: { ...kept, stage: job.stage, ...(message ? { message } : {}), ...(job.step ? { step: job.step } : {}), ...(job.correcting ? { correcting: true } : {}) } } };
 }
 
 // The download's file name (roadmap 1.3): the card title as an ASCII slug of at most 60 characters, then .mp4.
-export function downloadName(title) {
+export function downloadName(title, fallback = 'whiteboard') {
   const slug = String(title ?? '').normalize('NFKD').replace(/[^\x20-\x7e]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 60).replace(/-+$/, '');
-  return `${slug || 'whiteboard'}.mp4`;
+  return `${slug || fallback}.mp4`;
 }
 
-// What the Tutor reads about the card (LearningBlocks describeBlock): its title and goal (W5 adds the transcript).
-export const describeWhiteboard = block => ({ kind: 'Whiteboard video', title: block.title,
-  text: [`Narrated whiteboard video on the canvas: ${block.title}`, block.goal ? `Goal: ${block.goal}` : '', jobOf(block) ? `Generation status: ${jobOf(block).stage}` : ''].filter(Boolean).join('\n') });
+// What the Tutor reads about the card (LearningBlocks describeBlock): its title and goal (W5 adds the transcript). A Manim one says so.
+export const describeWhiteboard = block => {
+  const manim = block.style === MANIM_STYLE;
+  return { kind: manim ? 'Manim video' : 'Whiteboard video', title: block.title,
+    text: [`Narrated ${manim ? 'Manim' : 'whiteboard'} video on the canvas: ${block.title}`, block.goal ? `Goal: ${block.goal}` : '', jobOf(block) ? `Generation status: ${jobOf(block).stage}` : ''].filter(Boolean).join('\n') };
+};
