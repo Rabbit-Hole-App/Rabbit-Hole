@@ -80,7 +80,7 @@ export const authorPrompt = ({ plan, beats }) => [
   { role: 'user', content: `Video: ${plan.title}
 Scene: ${plan.theme === 'dark' ? 'dark (near-black ground)' : 'light (cream ground)'}
 
-Beats (lengths are measured from the recorded narration and are fixed):
+Beats (each length is fixed):
 ${beats.map((b, i) => `beat ${i}: ${b.seconds.toFixed(2)} s
   narration (shown as caption, spoken): ${b.caption}
   visual: ${plan.beats[i].visual}`).join('\n')}

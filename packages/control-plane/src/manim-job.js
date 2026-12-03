@@ -3,12 +3,15 @@
 // mutations, alarm-driven stages, a call ledger with leases. No proposal card (D10): the job starts when /motion is typed and its pending
 // card shows the step; the recorded narration sets the length (D11).
 //
-// Stages: queued -> planning -> narrating -> (revising -> narrating, once) -> authoring -> rendering -> (repairing -> rendering, once) -> ready;
-// failed is terminal.
+// Stages: queued -> planning -> narrating -> (revising -> narrating, once) -> rendering -> (repairing -> rendering, once) -> ready;
+// failed is terminal. authoring runs only when the scene was not written during narrating.
 //   planning    one Gemini call (manim/prompts.mjs planPrompt): title, theme, beats (narration + visual)
-//   narrating   one narrator call per beat (whiteboard-tts.js narrateBeat), each MP3 checkpointed to R2 and measured; when all are in, a
-//               narration too long for its target gets one storyline revision (revising), anything outside 5 to 60 s fails
-//   authoring   one Gemini call: the Manim scene through the kit (rh_kit), for the measured beat lengths
+//   narrating   voice and scene together (owner 2026-12-03): one narrator call per beat (whiteboard-tts.js narrateBeat), a few at once,
+//               each MP3 checkpointed to R2 and measured, while one Gemini call writes the scene through the kit (rh_kit) for beat
+//               lengths estimated from the words (plan.mjs estimateSeconds). A narration too long for its target gets one storyline
+//               revision (revising, the scene discarded); anything outside 5 to 60 s fails. A plan whose words already look too long
+//               is voiced first and its scene written after (authoring), as the revision would discard it.
+//   authoring   one Gemini call: the scene for the measured beat lengths
 //   rendering   the Manim renderer's /manim routes (learn-render motion/service/manim-routes.mjs); a render the scene caused gets one Author
 //               repair (repairing); the MP4 and poster are pulled to R2, the captions written: ready
 //
@@ -16,8 +19,9 @@
 // through elevenSpendTransport (whiteboard-tts.js), all under the job's actionKey. A failed job is refunded by key (refundActionByKey); a ready
 // video is charged. The render is platform-funded, as the whiteboard's.
 //
-// Lease: a call's intent is stored before it is sent (inFlight, with `until`); its result is applied only while that same call is still the
-// running one. An in-flight call this object is not running (the object restarted) is never sent again: once its lease has expired the job fails.
+// Lease: a call's intent is stored before it is sent (inFlight, a list with `until` per call: voice and scene run together); its result is
+// applied only while that same call is still the running one. An in-flight call this object is not running (the object restarted) is never
+// sent again: once every lease has expired the job fails.
 // ponytail: POST /manim/render carries no idempotency key (the MVP1 routes have none): an eviction between the POST and saving its render id
 // renders once more (platform-funded, no model call). Add the key with the production renderer.
 import { logJobFailure } from './job-failure-log.js';
@@ -33,7 +37,7 @@ import { withSpendUsage } from './interact-model-adapters.js';
 import { priceUsage } from './pricing-registry.js';
 import { learnMedia } from './learn-storage.js';
 import { PLAN_SCHEMA, authorPrompt, planPrompt, repairPrompt, shortenPrompt } from '../../learn-render/manim/prompts.mjs';
-import { GEMINI_URL, MAX_S, MIN_S, MODEL, REPAIRABLE, beatSeconds, extractPython, geminiBody, parsePlan, targetLength, tooLong } from '../../learn-render/manim/plan.mjs';
+import { AUTHOR_REASONING, GEMINI_URL, MAX_S, MIN_S, MODEL, REASONING, REPAIRABLE, beatSeconds, estimateSeconds, extractPython, geminiBody, parsePlan, targetLength, tooLong } from '../../learn-render/manim/plan.mjs';
 
 export const manimEnabled = env => env.MANIM_ENABLED === 'true';
 export const manimKilled = env => env.MANIM_EXECUTION_KILL === 'true';
@@ -41,13 +45,20 @@ export const manimKilled = env => env.MANIM_EXECUTION_KILL === 'true';
 const PLAN_TOKENS = 8192, AUTHOR_TOKENS = 32768;
 const CALL_MS = 300_000, LEASE_SLACK_MS = 30_000, JOB_DEADLINE_MS = 20 * 60_000, RENDER_DEADLINE_MS = 10 * 60_000;
 const POLL_MS = 5000, BUSY_MS = 30000, MIB = 1024 * 1024;
-const LIMITS = Object.freeze({ promptCodePoints: 2000, contextChars: 8000, planCalls: 2, authorCalls: 2 });
+// authorCalls: the scene, once more after a storyline revision (which discards the scene written alongside the first narration), one repair.
+const LIMITS = Object.freeze({ promptCodePoints: 2000, contextChars: 8000, planCalls: 2, authorCalls: 3 });
+// shortcut: at most 4 narrator calls at once, the number the MVP1 harness ran together without a 429; raise it once a larger plan is measured.
+const VOICES_AT_ONCE = 4;
 const ARTIFACT_BYTES = { 'final.mp4': 50 * MIB, 'poster.png': 8 * MIB };
 
 const FAILURE_PLAN = 'the video could not be planned', FAILURE_NARRATION = 'the narration could not be made', FAILURE_RENDER = 'the video could not be rendered';
 const REASON = { queued: FAILURE_PLAN, planning: FAILURE_PLAN, revising: FAILURE_PLAN, narrating: FAILURE_NARRATION, authoring: FAILURE_RENDER, repairing: FAILURE_RENDER, rendering: FAILURE_RENDER };
 // The card's progress bar (StageProgress steps Plan, Voice, Code, Render).
 const STEP = { queued: 'plan', planning: 'plan', revising: 'plan', narrating: 'voice', authoring: 'code', repairing: 'code', rendering: 'render' };
+// The calls in flight: a list; a job saved before voice and scene ran together holds its one call as an object.
+const flying = job => [].concat(job.inFlight || []);
+// While voice and scene run together the card shows Voice, then Code once every narration is in.
+const stepOf = job => (job.stage === 'narrating' && flying(job).some(c => c.role === 'author') && !flying(job).some(c => c.role === 'narration') ? 'code' : STEP[job.stage] ?? null);
 const problem = (code, message, reason, extra = {}) => Object.assign(new Error(message), { code, reason, ...extra });
 const bytesHash = async bytes => [...new Uint8Array(await crypto.subtle.digest('SHA-256', bytes))].map(b => b.toString(16).padStart(2, '0')).join('');
 
@@ -78,7 +89,7 @@ const timingsOf = job => ({ ...Object.fromEntries(Object.entries(job.stageTime |
 export function publicManimJob(job) {
   return {
     id: job.id, version: 1, boardId: job.boardId, cardId: job.cardId, stage: job.stage, terminal: TERMINAL.has(job.stage), title: titleOf(job),
-    step: STEP[job.stage] ?? null, correcting: job.stage === 'repairing' || job.stage === 'revising', lengthLine: job.target?.line ?? null,
+    step: stepOf(job), correcting: job.stage === 'repairing' || job.stage === 'revising', lengthLine: job.target?.line ?? null,
     failure: job.failure ? { code: job.failure.code, stage: job.failure.stage, message: `${titleOf(job)}: ${job.failure.reason}.` } : null, result: job.result,
     usage: { credits: credits(job.calls.reduce((t, c) => t + (c.costMicros || 0), 0)), unknown: job.calls.some(c => c.status === 'unknown') },
     createdAt: job.createdAt, updatedAt: job.updatedAt,
@@ -91,7 +102,10 @@ function validPlan(plan) {
   if (!ok) throw problem('plan_invalid', 'The plan does not have the expected shape.', FAILURE_PLAN);
   return { title: clean(plan.title, 120), theme: plan.theme, beats: plan.beats.map(b => ({ narration: clean(b.narration, 400), visual: String(b.visual).slice(0, 1200) })) };
 }
-const measuredBeats = job => job.plan.beats.map((b, i) => ({ seconds: beatSeconds(job.audio[i].seconds), caption: b.narration, audio_seconds: job.audio[i].seconds }));
+// A beat lasts its narration plus the pad, or the length its scene was written for when that is longer (job.authored: estimated lengths).
+const measuredBeats = job => job.plan.beats.map((b, i) => ({ seconds: Math.max(beatSeconds(job.audio[i].seconds), job.authored?.[i] ?? 0), caption: b.narration, audio_seconds: job.audio[i].seconds }));
+const estimatedBeats = job => job.plan.beats.map(b => ({ seconds: estimateSeconds(b.narration), caption: b.narration }));
+const SCENE = { maxTokens: AUTHOR_TOKENS, reasoning: AUTHOR_REASONING };
 
 // One render step against the Manim renderer (MANIM_RENDERER_URL, Bearer MANIM_RENDERER_TOKEN). state: { renderId, resubmitted, deadline }.
 // -> { state, waitMs } | { state, failed: { error, detail } } | { state, files, measured }; throws when the renderer cannot be used.
@@ -146,30 +160,43 @@ const stages = {
     return { set: { plan, title: plan.title }, next: 'narrating' };
   },
   async narrating(job, ctx) {
-    const index = job.plan.beats.findIndex((_, i) => !job.audio[i]);
-    if (index >= 0) {
-      const { bytes, seconds: s } = await ctx.narrate(index, job.plan.beats[index].narration);
-      const key = manimAssetKey(job, audioName(index));
-      await ctx.bucket.put(key, bytes, { httpMetadata: { contentType: 'audio/mpeg' } });
-      return { set: { audio: { ...job.audio, [index]: { key, seconds: s, bytes: bytes.length } } } };
+    const estimate = estimatedBeats(job);
+    const write = !job.source && !tooLong(estimate.reduce((t, b) => t + b.seconds, 0), job.target);
+    // Settled, never thrown early: a failure is raised only once nothing is in flight, so no paid call is left running or sent again.
+    const scene = write ? ctx.gemini('author', authorPrompt({ plan: job.plan, beats: estimate }), SCENE).then(text => ({ text }), error => ({ error })) : null;
+    const missing = job.plan.beats.map((_, i) => i).filter(i => !job.audio[i]), audio = { ...job.audio };
+    let broken = null;
+    for (let at = 0; at < missing.length && !broken; at += VOICES_AT_ONCE) {
+      const group = await Promise.allSettled(missing.slice(at, at + VOICES_AT_ONCE).map(async i => {
+        const { bytes, seconds: s } = await ctx.narrate(i, job.plan.beats[i].narration);
+        const key = manimAssetKey(job, audioName(i));
+        await ctx.bucket.put(key, bytes, { httpMetadata: { contentType: 'audio/mpeg' } });
+        audio[i] = { key, seconds: s, bytes: bytes.length };
+      }));
+      broken = group.find(r => r.status === 'rejected')?.reason ?? null;
     }
-    const total = job.plan.beats.reduce((t, _, i) => t + beatSeconds(job.audio[i].seconds), 0);
-    if (tooLong(total, job.target) && !job.revised) return { set: { spoken: total }, next: 'revising' };
+    const written = scene && await scene;
+    if (broken) throw broken;
+    if (written?.error) throw written.error;
+    const set = { audio, ...(written ? { source: extractPython(written.text), authored: estimate.map(b => b.seconds), render: null } : {}) };
+    const spoken = job.plan.beats.reduce((t, _, i) => t + beatSeconds(audio[i].seconds), 0);
+    if (tooLong(spoken, job.target) && !job.revised) return { set: { ...set, spoken }, next: 'revising' };
+    const total = measuredBeats({ ...job, ...set }).reduce((t, b) => t + b.seconds, 0);
     if (total < MIN_S || total > MAX_S) throw problem('narration_length', `The narration lasts ${total.toFixed(2)} s; a Manim video is ${MIN_S} to ${MAX_S} s.`, FAILURE_NARRATION);
-    return { set: { spoken: total }, next: 'authoring' };
+    return { set: { ...set, spoken }, next: set.source || job.source ? 'rendering' : 'authoring' };
   },
   async revising(job, ctx) {
     const text = await ctx.gemini('plan', shortenPrompt({ request: job.prompt, seconds: job.target.seconds, stated: job.target.stated, plan: job.plan, spoken: job.spoken }), { json: PLAN_SCHEMA, maxTokens: PLAN_TOKENS });
     const plan = validPlan(parsePlan(text));
-    return { set: { plan, title: plan.title, audio: {}, revised: true }, next: 'narrating' };
+    return { set: { plan, title: plan.title, audio: {}, revised: true, source: null, authored: null }, next: 'narrating' };
   },
   async authoring(job, ctx) {
-    const source = extractPython(await ctx.gemini('author', authorPrompt({ plan: job.plan, beats: measuredBeats(job) }), { maxTokens: AUTHOR_TOKENS }));
-    return { set: { source, render: null }, next: 'rendering' };
+    const source = extractPython(await ctx.gemini('author', authorPrompt({ plan: job.plan, beats: measuredBeats(job) }), SCENE));
+    return { set: { source, authored: null, render: null }, next: 'rendering' };
   },
   async repairing(job, ctx) {
     const { error, detail } = job.renderFailure;
-    const source = extractPython(await ctx.gemini('author', repairPrompt({ plan: job.plan, beats: measuredBeats(job), source: job.source, error, detail }), { maxTokens: AUTHOR_TOKENS }));
+    const source = extractPython(await ctx.gemini('author', repairPrompt({ plan: job.plan, beats: measuredBeats(job), source: job.source, error, detail }), SCENE));
     return { set: { source, render: null, repaired: true }, next: 'rendering' };
   },
   async rendering(job, ctx) {
@@ -292,31 +319,34 @@ export class ManimJobs {
     try { await refundActionByKey(db, job.owner.userId || job.owner.email, job.actionKey, `${MANIM_REFUND}:${job.attempt}`); } catch (error) { console.warn('manim refund not made:', error?.message); }
   }
 
-  // The lease rule of whiteboard-job.js paidCall: under the lock the job is still this stage and attempt with nothing else in flight; the intent
-  // and its lease are stored before anything is sent; the result is applied only while this call is still the running one.
+  // The lease rule of whiteboard-job.js paidCall: under the lock the job is still this stage and attempt with nothing else in flight in the
+  // same slot (the scene, or one beat's narration); the intent and its lease are stored before anything is sent; the result is applied only
+  // while this call is still the running one.
   async leased(job, role, record, until, run) {
+    const slot = role === 'narration' ? `narration:${record.beat}` : role;
     const key = await this.locked(async () => {
       const current = await this.get(job.id);
-      if (!current || current.attempt !== job.attempt || current.stage !== job.stage || current.inFlight) return null;
+      if (!current || current.attempt !== job.attempt || current.stage !== job.stage || flying(current).some(c => (c.slot ?? c.role) === slot)) return null;
       const limit = { plan: LIMITS.planCalls, author: LIMITS.authorCalls }[role];
       if (limit && (current.counts[role] || 0) + 1 > limit) throw problem('count_limit', `The ${role} call ceiling is reached.`, REASON[current.stage]);
       current.counts[role] = (current.counts[role] || 0) + 1;
       const callKey = `${current.id}-${role}-${current.calls.length + 1}`, now = Date.now();
-      current.inFlight = { key: callKey, role, at: now, until: now + until + LEASE_SLACK_MS };
+      current.inFlight = [...flying(current), { key: callKey, slot, role, at: now, until: now + until + LEASE_SLACK_MS }];
       current.calls.push({ key: callKey, role, stage: current.stage, attempt: current.attempt, status: 'running', costMicros: null, startedAt: now, endedAt: null, ...record });
       await this.save(current);
       return callKey;
     });
     if (!key) throw Object.assign(fail('This video job changed while it was working.', 409), { abandoned: true });
-    this.active.add(job.id);
+    this.active.add(key);
     let out, error;
-    try { out = await run(); } catch (e) { error = e; } finally { this.active.delete(job.id); }
+    try { out = await run(); } catch (e) { error = e; } finally { this.active.delete(key); }
     const kept = await this.locked(async () => {
       const current = await this.get(job.id), call = current?.calls.find(c => c.key === key);
       if (!call || call.status !== 'running') return false; // reconciled meanwhile: the lease is gone, nothing is applied
       Object.assign(call, { status: error ? (error.code === 'spend_refused' ? 'refused' : error.code === 'reconciling' ? 'unknown' : 'failed') : 'settled', error: error?.code ?? null,
         costMicros: error?.code === 'spend_refused' ? 0 : out?.costMicros ?? error?.costMicros ?? null, ...(out?.record || {}), endedAt: Date.now(), seconds: seconds(Date.now() - call.startedAt) });
-      current.inFlight = null;
+      const rest = flying(current).filter(c => c.key !== key);
+      current.inFlight = rest.length ? rest : null;
       await this.save(current);
       return true;
     });
@@ -325,9 +355,10 @@ export class ManimJobs {
     return out.value;
   }
 
-  // One Gemini call (gemini-4-hydrogen, high reasoning), bounded and admitted by spendTransport (price registry row google), settled from its usage.
+  // One Gemini call (gemini-4-hydrogen; high reasoning, the scene medium), bounded and admitted by spendTransport (price registry row google),
+  // settled from its usage.
   gemini(job, role, messages, options) {
-    return this.leased(job, role, { model: MODEL }, CALL_MS, async () => {
+    return this.leased(job, role, { model: MODEL, reasoning: options.reasoning ?? REASONING }, CALL_MS, async () => {
       if (!this.env.GEMINI_API_KEY) throw problem('model_not_configured', 'GEMINI_API_KEY is not set.', REASON[job.stage]);
       const body = geminiBody(messages, options);
       const response = await spendTransport(this.usageEnv(job), body, MODEL, null, async () => {
@@ -365,8 +396,9 @@ export class ManimJobs {
       if (TERMINAL.has(job.stage)) continue;
       if (job.inFlight) {
         busy = true;
-        if (this.active.has(job.id) || Date.now() < job.inFlight.until) continue;
-        await this.locked(async () => { const current = await this.get(job.id); if (current?.inFlight && !this.active.has(job.id) && Date.now() >= current.inFlight.until) await this.reconcile(current); });
+        const live = current => flying(current).some(c => this.active.has(c.key) || Date.now() < c.until);
+        if (live(job)) continue;
+        await this.locked(async () => { const current = await this.get(job.id); if (current?.inFlight && !live(current)) await this.reconcile(current); });
         continue;
       }
       if (manimKilled(this.env)) continue; // the kill switch: nothing new is dispatched
@@ -396,8 +428,10 @@ export class ManimJobs {
     await this.locked(async () => { const current = await this.get(job.id); if (current) { current.swept = true; await this.save(current); } });
   }
   async reconcile(job) {
-    const call = job.calls.find(c => c.key === job.inFlight.key);
-    if (call) Object.assign(call, { status: 'unknown', endedAt: Date.now() });
+    for (const lost of flying(job)) {
+      const call = job.calls.find(c => c.key === lost.key);
+      if (call) Object.assign(call, { status: 'unknown', endedAt: Date.now() });
+    }
     job.inFlight = null;
     await this.end(job, { code: 'call_interrupted', stage: job.stage, reason: REASON[job.stage] ?? FAILURE_PLAN });
   }
