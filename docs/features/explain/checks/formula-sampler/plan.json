@@ -1,0 +1,936 @@
+{
+ "meta": {
+  "note": "Stage 2b: EXPLANATION_FORMULA_SAMPLER off (arm before) vs on (arm after), main f9d50be5e, google-low, planner on. 21 gate asks whose recorded planned kind was coordinate-plot (task2a-r2 BASE) + the first prompt of each coordinate-plot reference classed function in other-references.json.",
+  "stopLineUsd": 3
+ },
+ "items": [
+  {
+   "idx": 1,
+   "set": "gate-coordinate-plot",
+   "gateIdx": 15,
+   "prompt": "how does compound interest grow money over time?",
+   "depth": "balanced",
+   "rep": 1
+  },
+  {
+   "idx": 2,
+   "set": "gate-coordinate-plot",
+   "gateIdx": 16,
+   "prompt": "how do populations grow?",
+   "depth": "balanced",
+   "rep": 1
+  },
+  {
+   "idx": 3,
+   "set": "gate-coordinate-plot",
+   "gateIdx": 33,
+   "prompt": "what is gradient descent?",
+   "depth": "balanced",
+   "rep": 1
+  },
+  {
+   "idx": 4,
+   "set": "gate-coordinate-plot",
+   "gateIdx": 37,
+   "prompt": "what is overfitting?",
+   "depth": "balanced",
+   "rep": 1
+  },
+  {
+   "idx": 5,
+   "set": "gate-coordinate-plot",
+   "gateIdx": 39,
+   "prompt": "what is a vector database?",
+   "depth": "balanced",
+   "rep": 1
+  },
+  {
+   "idx": 6,
+   "set": "gate-coordinate-plot",
+   "gateIdx": 43,
+   "prompt": "what is a learning rate schedule?",
+   "depth": "balanced",
+   "rep": 1
+  },
+  {
+   "idx": 7,
+   "set": "gate-coordinate-plot",
+   "gateIdx": 57,
+   "prompt": "what is gini impurity",
+   "depth": "balanced",
+   "rep": 1
+  },
+  {
+   "idx": 8,
+   "set": "gate-coordinate-plot",
+   "gateIdx": 58,
+   "prompt": "what is cross entropy",
+   "depth": "balanced",
+   "rep": 1
+  },
+  {
+   "idx": 9,
+   "set": "gate-coordinate-plot",
+   "gateIdx": 60,
+   "prompt": "what does the sigmoid activation function do?",
+   "depth": "balanced",
+   "rep": 1
+  },
+  {
+   "idx": 10,
+   "set": "gate-coordinate-plot",
+   "gateIdx": 61,
+   "prompt": "what is a learning rate schedule?",
+   "depth": "balanced",
+   "rep": 1
+  },
+  {
+   "idx": 11,
+   "set": "gate-coordinate-plot",
+   "gateIdx": 62,
+   "prompt": "what is gradient descent?",
+   "depth": "balanced",
+   "rep": 1
+  },
+  {
+   "idx": 12,
+   "set": "gate-coordinate-plot",
+   "gateIdx": 67,
+   "prompt": "what is overfitting?",
+   "depth": "balanced",
+   "rep": 1
+  },
+  {
+   "idx": 13,
+   "set": "gate-coordinate-plot",
+   "gateIdx": 96,
+   "prompt": "what is gini impurity",
+   "depth": "balanced",
+   "rep": 1
+  },
+  {
+   "idx": 14,
+   "set": "gate-coordinate-plot",
+   "gateIdx": 97,
+   "prompt": "what is gini impurity",
+   "depth": "detailed",
+   "rep": 1
+  },
+  {
+   "idx": 15,
+   "set": "gate-coordinate-plot",
+   "gateIdx": 105,
+   "prompt": "what does the sigmoid activation function do?",
+   "depth": "balanced",
+   "rep": 1
+  },
+  {
+   "idx": 16,
+   "set": "gate-coordinate-plot",
+   "gateIdx": 106,
+   "prompt": "what does the sigmoid activation function do?",
+   "depth": "detailed",
+   "rep": 1
+  },
+  {
+   "idx": 17,
+   "set": "gate-coordinate-plot",
+   "gateIdx": 108,
+   "prompt": "what is a learning rate schedule?",
+   "depth": "balanced",
+   "rep": 1
+  },
+  {
+   "idx": 18,
+   "set": "gate-coordinate-plot",
+   "gateIdx": 109,
+   "prompt": "what is a learning rate schedule?",
+   "depth": "detailed",
+   "rep": 1
+  },
+  {
+   "idx": 19,
+   "set": "gate-coordinate-plot",
+   "gateIdx": 111,
+   "prompt": "what is gradient descent?",
+   "depth": "balanced",
+   "rep": 1
+  },
+  {
+   "idx": 20,
+   "set": "gate-coordinate-plot",
+   "gateIdx": 112,
+   "prompt": "what is gradient descent?",
+   "depth": "detailed",
+   "rep": 1
+  },
+  {
+   "idx": 21,
+   "set": "gate-coordinate-plot",
+   "gateIdx": 126,
+   "prompt": "what is overfitting?",
+   "depth": "balanced",
+   "rep": 1
+  },
+  {
+   "idx": 22,
+   "set": "cp-function",
+   "refId": "bayes-class-conditional-densities",
+   "prompt": "How does a continuous feature support a Naive Bayes class prediction?",
+   "depth": "balanced",
+   "rep": 1
+  },
+  {
+   "idx": 23,
+   "set": "cp-function",
+   "refId": "big-o-growth-rates",
+   "prompt": "What is Big-O notation?",
+   "depth": "balanced",
+   "rep": 1
+  },
+  {
+   "idx": 24,
+   "set": "cp-function",
+   "refId": "binary-cross-entropy-loss",
+   "prompt": "Why does cross-entropy punish confident wrong predictions?",
+   "depth": "balanced",
+   "rep": 1
+  },
+  {
+   "idx": 25,
+   "set": "cp-function",
+   "refId": "clustering-elbow-silhouette",
+   "prompt": "What does a silhouette score tell us when choosing the number of clusters?",
+   "depth": "balanced",
+   "rep": 1
+  },
+  {
+   "idx": 26,
+   "set": "cp-function",
+   "refId": "cosine-vector-directions",
+   "prompt": "Why can vectors of different lengths have cosine similarity one?",
+   "depth": "balanced",
+   "rep": 1
+  },
+  {
+   "idx": 27,
+   "set": "cp-function",
+   "refId": "d2l-attention-bandwidth-changes-fit",
+   "prompt": "How does the bandwidth change a kernel regression fit?",
+   "depth": "balanced",
+   "rep": 1
+  },
+  {
+   "idx": 28,
+   "set": "cp-function",
+   "refId": "d2l-attention-distance-kernel-shapes",
+   "prompt": "How do different distance kernels decide which keys matter for attention?",
+   "depth": "balanced",
+   "rep": 1
+  },
+  {
+   "idx": 29,
+   "set": "cp-function",
+   "refId": "d2l-attention-pooling-local-prediction",
+   "prompt": "How does attention pooling make a local regression prediction from nearby examples?",
+   "depth": "balanced",
+   "rep": 1
+  },
+  {
+   "idx": 30,
+   "set": "cp-function",
+   "refId": "d2l-complexity-heldout-error",
+   "prompt": "Why can a more complex model get worse on held-out data?",
+   "depth": "balanced",
+   "rep": 1
+  },
+  {
+   "idx": 31,
+   "set": "cp-function",
+   "refId": "d2l-cosine-warmup-schedules",
+   "prompt": "What does cosine learning-rate decay look like with and without warmup?",
+   "depth": "balanced",
+   "rep": 1
+  },
+  {
+   "idx": 32,
+   "set": "cp-function",
+   "refId": "d2l-forecast-damping-by-horizon",
+   "prompt": "Why does a long-horizon time-series prediction lose its peaks?",
+   "depth": "balanced",
+   "rep": 1
+  },
+  {
+   "idx": 33,
+   "set": "cp-function",
+   "refId": "d2l-forecast-feedback-error",
+   "prompt": "Why can a recursive forecast drift when it feeds its own predictions back?",
+   "depth": "balanced",
+   "rep": 1
+  },
+  {
+   "idx": 34,
+   "set": "cp-function",
+   "refId": "d2l-forecast-one-step-refresh",
+   "prompt": "Why is one-step forecasting easier when new observations keep arriving?",
+   "depth": "balanced",
+   "rep": 1
+  },
+  {
+   "idx": 35,
+   "set": "cp-function",
+   "refId": "d2l-gaussian-location-scale",
+   "prompt": "What happens to a Gaussian when its mean or standard deviation changes?",
+   "depth": "balanced",
+   "rep": 1
+  },
+  {
+   "idx": 36,
+   "set": "cp-function",
+   "refId": "d2l-gradient-descent-local-basin",
+   "prompt": "Why can gradient descent find a local minimum but miss a deeper one?",
+   "depth": "balanced",
+   "rep": 1
+  },
+  {
+   "idx": 37,
+   "set": "cp-function",
+   "refId": "d2l-gradient-descent-rate-regimes",
+   "prompt": "How can I see gradient descent overshoot when the learning rate is too large?",
+   "depth": "balanced",
+   "rep": 1
+  },
+  {
+   "idx": 38,
+   "set": "cp-function",
+   "refId": "d2l-inverse-root-factor-schedules",
+   "prompt": "How does inverse square root learning-rate decay differ from factor decay with a floor?",
+   "depth": "balanced",
+   "rep": 1
+  },
+  {
+   "idx": 39,
+   "set": "cp-function",
+   "refId": "d2l-lag-regression-training-examples",
+   "prompt": "How do I turn a noisy time series into examples for a lag regression?",
+   "depth": "balanced",
+   "rep": 1
+  },
+  {
+   "idx": 40,
+   "set": "cp-function",
+   "refId": "d2l-minibatch-loss-by-wall-time",
+   "prompt": "Can a small batch be fastest in wall-clock time even if one example updates more often?",
+   "depth": "balanced",
+   "rep": 1
+  },
+  {
+   "idx": 41,
+   "set": "cp-function",
+   "refId": "d2l-momentum-gradient-memory",
+   "prompt": "How much do older gradients count in momentum?",
+   "depth": "balanced",
+   "rep": 1
+  },
+  {
+   "idx": 42,
+   "set": "cp-function",
+   "refId": "d2l-momentum-in-narrow-valley",
+   "prompt": "Why does momentum help gradient descent in a narrow loss valley?",
+   "depth": "balanced",
+   "rep": 1
+  },
+  {
+   "idx": 43,
+   "set": "cp-function",
+   "refId": "d2l-newton-convex-curvature-steps",
+   "prompt": "How does Newton optimization use curvature to move to a minimum?",
+   "depth": "balanced",
+   "rep": 1
+  },
+  {
+   "idx": 44,
+   "set": "cp-function",
+   "refId": "d2l-newton-negative-curvature-safeguard",
+   "prompt": "Why can Newton optimization go uphill with negative curvature?",
+   "depth": "balanced",
+   "rep": 1
+  },
+  {
+   "idx": 45,
+   "set": "cp-function",
+   "refId": "d2l-ordered-sequence-readings",
+   "prompt": "What does the order of observations tell me in a time series?",
+   "depth": "balanced",
+   "rep": 1
+  },
+  {
+   "idx": 46,
+   "set": "cp-function",
+   "refId": "d2l-rectifier-activation-shape",
+   "prompt": "What happens to positive and negative inputs in a ReLU activation?",
+   "depth": "balanced",
+   "rep": 1
+  },
+  {
+   "idx": 47,
+   "set": "cp-function",
+   "refId": "d2l-rectifier-local-gradient",
+   "prompt": "Why is the ReLU gradient zero on one side and one on the other?",
+   "depth": "balanced",
+   "rep": 1
+  },
+  {
+   "idx": 48,
+   "set": "cp-function",
+   "refId": "d2l-sigmoid-tanh-saturation-gradients",
+   "prompt": "Why do sigmoid and tanh gradients vanish near saturation?",
+   "depth": "balanced",
+   "rep": 1
+  },
+  {
+   "idx": 49,
+   "set": "cp-function",
+   "refId": "d2l-tanh-sigmoid-activation-ranges",
+   "prompt": "How does tanh squash its input differently from sigmoid?",
+   "depth": "balanced",
+   "rep": 1
+  },
+  {
+   "idx": 50,
+   "set": "cp-function",
+   "refId": "d2l-transformer-position-signal-frequency",
+   "prompt": "Why does sinusoidal positional encoding use several different frequencies?",
+   "depth": "balanced",
+   "rep": 1
+  },
+  {
+   "idx": 51,
+   "set": "cp-function",
+   "refId": "d2l-translation-train-validation-loss",
+   "prompt": "Why can an attention translation model have lower training loss but higher validation loss?",
+   "depth": "balanced",
+   "rep": 1
+  },
+  {
+   "idx": 52,
+   "set": "cp-function",
+   "refId": "dbscan-density-neighbourhoods",
+   "prompt": "How does DBSCAN distinguish a dense core from isolated noise?",
+   "depth": "balanced",
+   "rep": 1
+  },
+  {
+   "idx": 53,
+   "set": "cp-function",
+   "refId": "early-stopping-curves",
+   "prompt": "When should early stopping choose a model checkpoint?",
+   "depth": "balanced",
+   "rep": 1
+  },
+  {
+   "idx": 54,
+   "set": "cp-function",
+   "refId": "figure-retro-neighbor-search",
+   "prompt": "How does nearest-neighbor search choose text chunks for RETRO?",
+   "depth": "balanced",
+   "rep": 1
+  },
+  {
+   "idx": 55,
+   "set": "cp-function",
+   "refId": "gradient-descent-contours",
+   "prompt": "How does gradient descent move through a loss contour map?",
+   "depth": "balanced",
+   "rep": 1
+  },
+  {
+   "idx": 56,
+   "set": "cp-function",
+   "refId": "kmeans-centroid-update",
+   "prompt": "How does K-means move a centroid after assigning points?",
+   "depth": "balanced",
+   "rep": 1
+  },
+  {
+   "idx": 57,
+   "set": "cp-function",
+   "refId": "knn-k-validation",
+   "prompt": "How does the choice of K change KNN training and validation error?",
+   "depth": "balanced",
+   "rep": 1
+  },
+  {
+   "idx": 58,
+   "set": "cp-function",
+   "refId": "knn-l1-l2-distance",
+   "prompt": "Why do Manhattan and Euclidean neighbourhoods have different shapes?",
+   "depth": "balanced",
+   "rep": 1
+  },
+  {
+   "idx": 59,
+   "set": "cp-function",
+   "refId": "knn-neighbourhood",
+   "prompt": "How does KNN choose the neighbours of a query point?",
+   "depth": "balanced",
+   "rep": 1
+  },
+  {
+   "idx": 60,
+   "set": "cp-function",
+   "refId": "ks-empirical-cdfs",
+   "prompt": "What does the Kolmogorov-Smirnov distance measure between distributions?",
+   "depth": "balanced",
+   "rep": 1
+  },
+  {
+   "idx": 61,
+   "set": "cp-function",
+   "refId": "learning-rate-schedules",
+   "prompt": "How do step and exponential learning-rate schedules differ?",
+   "depth": "balanced",
+   "rep": 1
+  },
+  {
+   "idx": 62,
+   "set": "cp-function",
+   "refId": "ml-collective-anomaly-run",
+   "prompt": "How can several normal readings in a row be a collective anomaly?",
+   "depth": "balanced",
+   "rep": 1
+  },
+  {
+   "idx": 63,
+   "set": "cp-function",
+   "refId": "ml-covariate-drift-comparison",
+   "prompt": "Show covariate drift where inputs shift while the target rule stays fixed.",
+   "depth": "balanced",
+   "rep": 1
+  },
+  {
+   "idx": 64,
+   "set": "cp-function",
+   "refId": "ml-linear-regression-cost-bowl",
+   "prompt": "why is the mse cost surface a bowl and where is its bottom for the toy data?",
+   "depth": "balanced",
+   "rep": 1
+  },
+  {
+   "idx": 65,
+   "set": "cp-function",
+   "refId": "ml-linear-regression-feature-scaling-overlay",
+   "prompt": "why does gradient descent struggle when one feature spans 0 to 1 and another 0 to 1,000,000?",
+   "depth": "balanced",
+   "rep": 1
+  },
+  {
+   "idx": 66,
+   "set": "cp-function",
+   "refId": "ml-linear-regression-first-gradient-step",
+   "prompt": "how far does the first gradient descent step move w from zero on the toy data?",
+   "depth": "balanced",
+   "rep": 1
+  },
+  {
+   "idx": 67,
+   "set": "cp-function",
+   "refId": "ml-linear-regression-line-meaning",
+   "prompt": "what do the slope w and the intercept b mean on the line y = wx + b through the toy points?",
+   "depth": "balanced",
+   "rep": 1
+  },
+  {
+   "idx": 68,
+   "set": "cp-function",
+   "refId": "ml-linear-regression-polynomial-overfit",
+   "prompt": "how can a high-degree polynomial pass through every toy point and still predict badly?",
+   "depth": "balanced",
+   "rep": 1
+  },
+  {
+   "idx": 69,
+   "set": "cp-function",
+   "refId": "ml-linear-regression-rate-comparison",
+   "prompt": "why does a learning rate of 0.1 push the cost up while 0.01 brings it down after one step?",
+   "depth": "balanced",
+   "rep": 1
+  },
+  {
+   "idx": 70,
+   "set": "cp-function",
+   "refId": "ml-linear-regression-residual-cost",
+   "prompt": "how does mean squared error turn five residuals into one cost number?",
+   "depth": "balanced",
+   "rep": 1
+  },
+  {
+   "idx": 71,
+   "set": "cp-function",
+   "refId": "ml-linear-regression-ridge-shrinkage",
+   "prompt": "how does the ridge penalty lambda shrink the toy weight toward zero?",
+   "depth": "balanced",
+   "rep": 1
+  },
+  {
+   "idx": 72,
+   "set": "cp-function",
+   "refId": "ml-local-outlier-factor",
+   "prompt": "How does local outlier factor compare a point with its neighbours?",
+   "depth": "balanced",
+   "rep": 1
+  },
+  {
+   "idx": 73,
+   "set": "cp-function",
+   "refId": "ml-logistic-decision-boundary",
+   "prompt": "Why does logistic regression draw a straight line between the classes?",
+   "depth": "balanced",
+   "rep": 1
+  },
+  {
+   "idx": 74,
+   "set": "cp-function",
+   "refId": "ml-logistic-regression-linear-separator",
+   "prompt": "where does the line w1x1 + w2x2 + b = 0 fall between the class 0 cluster at (2,2) and the class 1 cluster at (5,5)?",
+   "depth": "balanced",
+   "rep": 1
+  },
+  {
+   "idx": 75,
+   "set": "cp-function",
+   "refId": "ml-logistic-regression-linear-unbounded",
+   "prompt": "why does a straight line fit to the pass/fail hours data go below 0 at low hours and above 1 at high hours?",
+   "depth": "balanced",
+   "rep": 1
+  },
+  {
+   "idx": 76,
+   "set": "cp-function",
+   "refId": "ml-logistic-regression-log-loss",
+   "prompt": "why does binary cross-entropy loss stay near 0 when p is close to the true label but explode as p moves to the wrong end?",
+   "depth": "balanced",
+   "rep": 1
+  },
+  {
+   "idx": 77,
+   "set": "cp-function",
+   "refId": "ml-logistic-regression-outlier-leverage",
+   "prompt": "how does a single outlier who studied 50 hours drag the whole fitted line and change predictions for everyone?",
+   "depth": "balanced",
+   "rep": 1
+  },
+  {
+   "idx": 78,
+   "set": "cp-function",
+   "refId": "ml-logistic-regression-sigmoid-derivative",
+   "prompt": "why does the sigmoid derivative sigma(z)(1-sigma(z)) peak at z=0 and vanish at the tails?",
+   "depth": "balanced",
+   "rep": 1
+  },
+  {
+   "idx": 79,
+   "set": "cp-function",
+   "refId": "ml-logistic-regression-sigmoid-shape",
+   "prompt": "what shape does sigmoid 1/(1+e^-z) trace and where does it pass through 0.5?",
+   "depth": "balanced",
+   "rep": 1
+  },
+  {
+   "idx": 80,
+   "set": "cp-function",
+   "refId": "ml-logistic-regression-threshold-tradeoff",
+   "prompt": "how do precision and recall trade off as the threshold moves from 0.3 to 0.7 on the same eight predictions?",
+   "depth": "balanced",
+   "rep": 1
+  },
+  {
+   "idx": 81,
+   "set": "cp-function",
+   "refId": "ml-mle-bernoulli-likelihood",
+   "prompt": "how does maximum likelihood estimation find the best coin bias?",
+   "depth": "balanced",
+   "rep": 1
+  },
+  {
+   "idx": 82,
+   "set": "cp-function",
+   "refId": "ml-trees-bootstrap-coverage",
+   "prompt": "why does a bootstrap sample contain only about 63% of the unique training rows?",
+   "depth": "balanced",
+   "rep": 1
+  },
+  {
+   "idx": 83,
+   "set": "cp-function",
+   "refId": "ml-trees-candidate-split",
+   "prompt": "Can you draw one candidate axis split on our two-feature training scatter?",
+   "depth": "balanced",
+   "rep": 1
+  },
+  {
+   "idx": 84,
+   "set": "cp-function",
+   "refId": "ml-trees-cost-complexity-pruning",
+   "prompt": "how does cost-complexity pruning trade tree size against accuracy as alpha increases?",
+   "depth": "balanced",
+   "rep": 1
+  },
+  {
+   "idx": 85,
+   "set": "cp-function",
+   "refId": "ml-trees-decision-regions",
+   "prompt": "Can you shade the tree leaf rectangles on the training scatter?",
+   "depth": "balanced",
+   "rep": 1
+  },
+  {
+   "idx": 86,
+   "set": "cp-function",
+   "refId": "ml-trees-depth-overfit",
+   "prompt": "Can you plot held-out error by tree depth for our toy classifier?",
+   "depth": "balanced",
+   "rep": 1
+  },
+  {
+   "idx": 87,
+   "set": "cp-function",
+   "refId": "ml-trees-forest-size-accuracy",
+   "prompt": "how does test accuracy change with 1, 5, 10, 50 and 200 trees in a random forest?",
+   "depth": "balanced",
+   "rep": 1
+  },
+  {
+   "idx": 88,
+   "set": "cp-function",
+   "refId": "ml-trees-gini-vs-entropy",
+   "prompt": "how does Gini impurity change as the fraction of one class goes from 0 to 1, compared with entropy?",
+   "depth": "balanced",
+   "rep": 1
+  },
+  {
+   "idx": 89,
+   "set": "cp-function",
+   "refId": "ml-trees-regression-step-fit",
+   "prompt": "how does a regression tree fit y = sin(x) with a step function at depth 2 versus depth 4?",
+   "depth": "balanced",
+   "rep": 1
+  },
+  {
+   "idx": 90,
+   "set": "cp-function",
+   "refId": "ml-trees-threshold-search",
+   "prompt": "How do midpoint Gini trials choose the best threshold on x?",
+   "depth": "balanced",
+   "rep": 1
+  },
+  {
+   "idx": 91,
+   "set": "cp-function",
+   "refId": "ml-what-is-machine-learning-bias-variance",
+   "prompt": "how do bias squared, variance and total error change as model complexity grows?",
+   "depth": "balanced",
+   "rep": 1
+  },
+  {
+   "idx": 92,
+   "set": "cp-function",
+   "refId": "ml-what-is-machine-learning-class-centroids",
+   "prompt": "where are the class centroids for the eight toy points and how far is each point from its own centroid?",
+   "depth": "balanced",
+   "rep": 1
+  },
+  {
+   "idx": 93,
+   "set": "cp-function",
+   "refId": "ml-what-is-machine-learning-fit-quality",
+   "prompt": "what do underfitting, good fit and overfitting look like on the same training points?",
+   "depth": "balanced",
+   "rep": 1
+  },
+  {
+   "idx": 94,
+   "set": "cp-function",
+   "refId": "ml-what-is-machine-learning-hidden-groups",
+   "prompt": "what structure can unsupervised learning find in the eight toy points when the labels are hidden?",
+   "depth": "balanced",
+   "rep": 1
+  },
+  {
+   "idx": 95,
+   "set": "cp-function",
+   "refId": "ml-what-is-machine-learning-nearest-centroid-predict",
+   "prompt": "how does the nearest centroid rule classify the new point (4,2) and where is the decision boundary?",
+   "depth": "balanced",
+   "rep": 1
+  },
+  {
+   "idx": 96,
+   "set": "cp-function",
+   "refId": "ml-what-is-machine-learning-output-types",
+   "prompt": "how does a classification output differ from a regression output on a plot?",
+   "depth": "balanced",
+   "rep": 1
+  },
+  {
+   "idx": 97,
+   "set": "cp-function",
+   "refId": "ml-word2vec-profile-directions",
+   "prompt": "How can I see the direction of a profile vector on two axes?",
+   "depth": "balanced",
+   "rep": 1
+  },
+  {
+   "idx": 98,
+   "set": "cp-function",
+   "refId": "ml-zscore-distribution-tails",
+   "prompt": "Why do z scores in the tails get flagged as anomalies?",
+   "depth": "balanced",
+   "rep": 1
+  },
+  {
+   "idx": 99,
+   "set": "cp-function",
+   "refId": "nearest-centroid-boundary",
+   "prompt": "How does a nearest-centroid classifier draw its boundary?",
+   "depth": "balanced",
+   "rep": 1
+  },
+  {
+   "idx": 100,
+   "set": "cp-function",
+   "refId": "nonlinear-dependence",
+   "prompt": "Can two variables be dependent even if their linear correlation is zero?",
+   "depth": "balanced",
+   "rep": 1
+  },
+  {
+   "idx": 101,
+   "set": "cp-function",
+   "refId": "persistent-drift-alerts",
+   "prompt": "Why should a drift alert require several windows above a threshold?",
+   "depth": "balanced",
+   "rep": 1
+  },
+  {
+   "idx": 102,
+   "set": "cp-function",
+   "refId": "polynomial-regression-curve",
+   "prompt": "How can a linear model in polynomial features fit a curve?",
+   "depth": "balanced",
+   "rep": 1
+  },
+  {
+   "idx": 103,
+   "set": "cp-function",
+   "refId": "probability-calibration",
+   "prompt": "How can predicted probabilities be checked for calibration?",
+   "depth": "balanced",
+   "rep": 1
+  },
+  {
+   "idx": 104,
+   "set": "cp-function",
+   "refId": "rbf-kernel-similarity",
+   "prompt": "How does an RBF kernel turn distance into similarity?",
+   "depth": "balanced",
+   "rep": 1
+  },
+  {
+   "idx": 105,
+   "set": "cp-function",
+   "refId": "regression-residuals",
+   "prompt": "Why are regression residuals vertical distances?",
+   "depth": "balanced",
+   "rep": 1
+  },
+  {
+   "idx": 106,
+   "set": "cp-function",
+   "refId": "regression-tree-steps",
+   "prompt": "Why does a regression tree predict a step function?",
+   "depth": "balanced",
+   "rep": 1
+  },
+  {
+   "idx": 107,
+   "set": "cp-function",
+   "refId": "regularization-l1-l2-geometry",
+   "prompt": "Why does L1 regularization encourage zero coefficients?",
+   "depth": "balanced",
+   "rep": 1
+  },
+  {
+   "idx": 108,
+   "set": "cp-function",
+   "refId": "roc-threshold-curve",
+   "prompt": "How does changing a classifier threshold trace an ROC curve?",
+   "depth": "balanced",
+   "rep": 1
+  },
+  {
+   "idx": 109,
+   "set": "cp-function",
+   "refId": "search-grid-and-random",
+   "prompt": "How do grid search and random search cover a hyperparameter space?",
+   "depth": "balanced",
+   "rep": 1
+  },
+  {
+   "idx": 110,
+   "set": "cp-function",
+   "refId": "sigmoid-threshold",
+   "prompt": "How does logistic regression turn a score into a class decision?",
+   "depth": "balanced",
+   "rep": 1
+  },
+  {
+   "idx": 111,
+   "set": "cp-function",
+   "refId": "smote-interpolation",
+   "prompt": "Where does SMOTE place a synthetic minority-class sample?",
+   "depth": "balanced",
+   "rep": 1
+  },
+  {
+   "idx": 112,
+   "set": "cp-function",
+   "refId": "svm-hinge-loss",
+   "prompt": "How does hinge loss depend on the signed margin?",
+   "depth": "balanced",
+   "rep": 1
+  },
+  {
+   "idx": 113,
+   "set": "cp-function",
+   "refId": "svm-margin-support-slack",
+   "prompt": "What are support vectors, the SVM margin and slack?",
+   "depth": "balanced",
+   "rep": 1
+  },
+  {
+   "idx": 114,
+   "set": "cp-function",
+   "refId": "svr-epsilon-tube",
+   "prompt": "Which residuals does epsilon-insensitive SVR ignore?",
+   "depth": "balanced",
+   "rep": 1
+  },
+  {
+   "idx": 115,
+   "set": "cp-function",
+   "refId": "time-series-components",
+   "prompt": "How do trend and seasonality combine in a time series?",
+   "depth": "balanced",
+   "rep": 1
+  },
+  {
+   "idx": 116,
+   "set": "cp-function",
+   "refId": "zscore-anomaly-band",
+   "prompt": "How does a z-score threshold flag unusual observations?",
+   "depth": "balanced",
+   "rep": 1
+  }
+ ]
+}

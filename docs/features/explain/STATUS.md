@@ -12,7 +12,7 @@ Decision recorded in same-json/DECISIONS.md (replaces spec task 5 part 4). Each 
 |---|---|---|
 | 1. The switch (declare the class none / kind-derived references) | in progress | checks/switch/REPORT.md (to come) |
 | 2a. min, max and on-series points written with `derive` (data only) | in progress | checks/derive-annotations/REPORT.md (to come) |
-| 2b. the formula sampler on against off (measure only) | in progress | checks/formula-sampler/REPORT.md (to come) |
+| 2b. the formula sampler on against off (measure only) | **Done (measure only; the owner decides).** Main f9d50be5e, 116 asks per arm (21 gate asks planned coordinate-plot + the first prompt of the 95 coordinate-plot references classed function), US$0.677 of US$3.00: delivered 116 / 116 both; valid first time OFF 114, ON 111; with the sampler on the author wrote a formula series in 2 of 116 first answers (one refused by the sampler: a sample outside the y axis; both also used an invented series kind, both repaired). Points vs a stated formula: not measurable on OFF (no card states y = ... in a parseable place). No config change, no release prep | checks/formula-sampler/REPORT.md |
 | 2c. softmax and normalise (report only) | in progress | a table in checks/switch/REPORT.md |
 | 3. plain arithmetic: a design note, no code | in progress | checks/relations/DESIGN.md (to come) |
 
