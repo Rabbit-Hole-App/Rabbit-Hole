@@ -50,10 +50,9 @@ export default function LearnSlash({ apiRef, composerRef = null, input, setInput
     if (!handoff && !section) setInput('');
     setProposal(null); setBusy(true);
     setNotice(null); // no "Working on /name" pill (owner 2026-11-13): the chat already shimmers while the command works
-    // handoff.outcome (Ctrl+K's /explain, LearnPage inlineAi.explain): the line already ran on the canvas without a card; its ending is shown as if it ran here, with no turn recorded.
-    const turn = section ? { onCard: section.onCard || null } : handoff?.outcome ? null : onRun?.(raw, handoff) || null;
+    const turn = section ? { onCard: section.onCard || null } : onRun?.(raw, handoff) || null;
     let out;
-    try { out = await (handoff?.outcome || run(raw, target, turn, handoff, section)); }
+    try { out = await run(raw, target, turn, handoff, section); }
     catch (error) { out = { notice: { tone: 'error', text: error.message } }; }
     section?.onDone?.(out);
     const ui = commandUi(out, { raw, started, current: scopeNow.current, tracked: !!turn });

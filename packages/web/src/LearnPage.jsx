@@ -1382,20 +1382,8 @@ function LearnSurface({ app, onBack, repository = null, repositoryContext = null
     // build does not offer the command or the Chat cannot take the turn.
     // Ctrl+K's explicit commands (owner spec 2026-10-29 4.2): the line goes to Chat's own dispatcher, about Ctrl+K's selection, and
     // Chat opens. Answers false when Chat could not take it (another command runs there, or Chat did not open in time).
-    // Ctrl+K's /explain with words is the WRITTEN card (owner 2026-12-03: /explain means the written card everywhere): the line Chat runs (learnSlash.run), about Ctrl+K's
-    // selection as a handoff (heldPassageTarget, the passage's sourceRef, beside and alignY exactly as from Chat), with no Chat turn, so no Chat pane opens. Answers true,
-    // never waiting for the card: once its skeleton is reserved (within this call, or after a Markdown passage's ref is minted) or the run ends without one.
-    // A run that ends in anything but a card (a question, an error, an unsupported line) opens Chat, which shows that same notice (LearnSlash exec, handoff.outcome), still with no turn.
-    explain: (words, about = {}) => new Promise(taken => {
-      const line = `/explain ${words}`, ran = learnSlash.run(line, null, { onSlot: slot => slot && taken(true) }, { about, target: about.selection ?? null });
-      ran.then(out => !!(out?.notice || out?.proposal || out?.prompt), () => true).then(shown => {
-        taken(true);
-        if (!shown) return;
-        const live = chatWorkspace.current;
-        live?.panels?.openChat?.();
-        live?.ask?.({ line, about, outcome: ran });
-      });
-    }),
+    // CK-6: Ctrl+K's /explain with words makes its card here, as learn-slash.js does (the passage's minted ref and words ride it), so no Chat pane opens. null: explain v2 is off here (InlineAiEditor deliverLine then uses Chat).
+    explain: async (words, about = {}) => { const held = heldPassageTarget(about.selection ?? null, `/explain ${words}`, passageRef); return startExplain(words, { context: held?.text ? String(held.text).slice(0, 8000) : null, ...(held?.sourceRef ? { sourceRef: held.sourceRef } : {}), ...(about.selection?.beside && about.selection.id ? { near: { cardId: about.selection.id, alignY: about.selection.alignY } } : {}) }); }, // CK-5: highlighted words of a card: the new card stands beside THAT card at the highlighted line
     handoff: async (line, about = {}) => { const live = chatWorkspace.current; if (!live?.ask) return false; live.panels?.openChat?.(); return (await live.ask({ line, about })) === true; },
     propose: async (command, args, about = {}) => { const live = chatWorkspace.current; if (!isLearnCommand(command) || !live?.ask) return false; live.panels?.openChat?.(); return (await live.ask({ prompt: args, command, about })) !== false; },
     // Current Chat's live transcript and deliberately attached source metadata support the selected edit.

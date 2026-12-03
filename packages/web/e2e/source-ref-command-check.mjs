@@ -1,11 +1,10 @@
 // Source passage references, the command path (Tutor release R3; docs/features/source-refs.md), against the LOCAL stack only, with no
-// model call: the source-ref route and /api/learn/artifact are fakes in this browser (as whiteboard-command-check.mjs). The board is
+// model call: the source-ref route and the /explain job API are fakes in this browser (as whiteboard-command-check.mjs). The board is
 // seeded with a stored Markdown file card whose original, revision and highlight list the fakes serve (no upload).
 // Covers: selecting a sentence in the Markdown card offers Explain next to Highlight; Explain mints the reference (the request names the
-// canvas, the file source, its revision and the quote with its surroundings), then makes the WRITTEN explanation (command explanation, owner
-// 2026-12-03: /explain means the written card everywhere; never the interactive job) with the reference id and the passage as its context;
-// the card shows repeat.md as its source and no model request is made; a source that changed since it was selected stops the command with
-// the learner's words before anything is made; no page error.
+// canvas, the file source, its revision and the quote with its surroundings), then starts the explanation with the reference id and the
+// passage as the job's context; the pending card shows "From repeat.md" and no model request is made; a source that changed since it
+// was selected stops the command with the learner's words before any job is made; no page error.
 // Needs the R3 wiring in LearnPage (the rh:explain-passage handler) and AdaptiveCanvas (the source line under a card): hand-back patches.
 // Usage: BASE=http://127.0.0.1:8878 SMALL_CP=http://127.0.0.1:8879 node e2e/source-ref-command-check.mjs [shotsDir]
 import { chromium } from '@playwright/test';
@@ -29,7 +28,7 @@ const MD = `# Notes\n\nSome opening words.\n\n${SENTENCE}\n\nThen a closing para
 const REV = 'a'.repeat(64), FILE_ID = `fs_${'1'.repeat(24)}`, REF_ID = `sref_${'3'.repeat(24)}`;
 const MODEL = /^\/api\/(ask$|learn\/(ask|selection|tutor\/|assess|grade|home-ask|image|inline\/|journey|scene|artifact|animation|chat\/material-proposals|cad\/jobs|motion))/;
 const stray = [], errors = [], results = [];
-const flow = { mints: [], jobs: [], artifacts: [], mode: 'current' };
+const flow = { mints: [], jobs: [], mode: 'current' };
 let current = null;
 const step = async (name, fn) => {
   try { await fn(); results.push(true); console.log(`ok ${results.length}. ${name}`); }
@@ -49,12 +48,6 @@ const router = async route => {
     return route.fulfill({ json: { ref: refOf(body) } });
   }
   if (path === '/api/learn/source-refs/resolve' && method === 'POST') return route.fulfill({ json: { refs: request.postDataJSON().ids.map(id => ({ id, status: 'current', rev: REV })) } });
-  // The written card, as the server answers it: the card carries the passage's ref (learn-artifact.js artifactFetch).
-  if (path === '/api/learn/artifact' && method === 'POST') {
-    const body = request.postDataJSON();
-    flow.artifacts.push(body);
-    return route.fulfill({ json: { result: 'artifact', primitive: 'explanation', block: { type: 'explanation', title: 'The loss', body: SENTENCE, sourceRef: refOf(flow.mints.at(-1)) } } });
-  }
   if (path === '/api/learn/explain/jobs' && method === 'GET') return route.fulfill({ json: { jobs: [] } });
   if (path === '/api/learn/explain/jobs' && method === 'POST') {
     const body = request.postDataJSON();
@@ -109,7 +102,7 @@ try {
     await toolbar().locator('[data-quick-ask]').waitFor();
     await toolbar().getByRole('button', { name: 'Highlight' }).waitFor();
   });
-  await step('Explain mints the reference to this file at this revision and quote, opens Ctrl+K with the passage as a pill and an empty box (nothing made yet), and sending it makes the written explanation with its id and the passage', async () => {
+  await step('Explain mints the reference to this file at this revision and quote, opens Ctrl+K with the passage as a pill and an empty box (no job yet), and sending it starts the explanation with its id and the passage', async () => {
     await toolbar().locator('[data-quick-ask]').click();
     // The bulb never generates (LearnPage.jsx onPassage -> inlineAi with HIGHLIGHT_EXPLAIN_COMMAND, source-refs.js:130): the learner sends the Ctrl+K line.
     const editor = page.locator('[data-inline-ai]');
@@ -119,38 +112,35 @@ try {
     assert.ok((await editor.locator('[data-inline-chip]').getAttribute('title')).includes(SENTENCE), 'the passage is the pill');
     assert.equal(await editor.locator('[data-inline-prompt]').inputValue(), '', 'the box starts empty');
     assert.equal(await editor.locator('[data-command-pill]').count(), 0, 'no command pill');
-    assert.equal(flow.artifacts.length, 0, 'the bulb makes nothing by itself');
+    assert.equal(flow.jobs.length, 0, 'the bulb starts no job by itself');
     const hide = page.getByRole('button', { name: 'Hide the right panel' });
     if (await hide.count()) { await hide.first().click(); await page.getByRole('button', { name: 'Show the right panel' }).first().waitFor(); } // closed first, so any opening is seen
     const panelOpened = () => page.getByRole('button', { name: 'Hide the right panel' }).count();
     await editor.locator('[data-inline-submit]').click();
-    await until(() => flow.artifacts.length === 1, 'one written explanation');
+    await until(() => flow.jobs.length === 1, 'one explanation job');
     assert.equal(flow.mints.length, 1);
     const mint = flow.mints[0];
     assert.deepEqual([mint.app, mint.key, mint.rev, mint.anchor.quote.exact], [canvas.name, `file:${FILE_ID}`, REV, SENTENCE]);
     assert.ok(mint.anchor.quote.prefix.length <= 500 && mint.anchor.quote.suffix.length <= 500);
-    assert.equal(flow.artifacts[0].command, 'explanation', 'the written card (owner 2026-12-03)');
-    assert.equal(flow.artifacts[0].sourceRefId, REF_ID, 'the request is given the id, never an anchor');
-    assert.equal('sourceRef' in flow.artifacts[0], false);
-    assert.ok(JSON.stringify(flow.artifacts[0].context).includes(SENTENCE), 'the passage is the context');
-    assert.equal(flow.jobs.length, 0, 'never the interactive job');
+    assert.equal(flow.jobs[0].sourceRefId, REF_ID, 'the job is given the id, never an anchor');
+    assert.equal('sourceRef' in flow.jobs[0], false);
+    assert.ok(JSON.stringify(flow.jobs[0].context).includes(SENTENCE), 'the passage is the job context');
     assert.equal(await page.locator('[data-inline-accept]').count(), 0, 'no Accept: the card is made, not previewed');
     assert.equal(await panelOpened(), 0, 'Ctrl+K /explain leaves the right panel closed (CK-6)');
   });
-  await step('the card shows where it came from', async () => {
-    const chip = page.locator('[data-block-id]:not([data-block-id="repeat.md"]) [data-source-ref]').first(); // the Explanation card's header Source line
+  await step('the pending card shows where it came from', async () => {
+    const chip = page.locator(`[data-block-id="${flow.jobs[0].cardId}"] [data-source-ref]`);
     await chip.waitFor({ timeout: 20000 });
-    assert.match(await chip.innerText(), /repeat\.md/);
+    assert.match(await chip.innerText(), /From repeat\.md/);
     await chip.screenshot({ path: `${SHOTS}/A-chip.png` });
   });
-  await step('a file that changed since it was shown stops the command with the learner\'s words, and nothing is made', async () => {
+  await step('a file that changed since it was shown stops the command with the learner\'s words, and no job is made', async () => {
     flow.mode = 'changed';
-    const before = flow.artifacts.length;
+    const before = flow.jobs.length;
     assert.equal(await select(page), true);
     await toolbar().locator('[data-quick-ask]').click();
     await page.locator('[data-block-id="repeat.md"] [data-file-doc-highlight-notice]').getByText('This source changed since you selected this passage. Select the passage again.').waitFor();
-    assert.equal(flow.artifacts.length, before);
-    assert.equal(flow.jobs.length, 0);
+    assert.equal(flow.jobs.length, before);
   });
   await context.close();
   await step('no model request and no page error', async () => {

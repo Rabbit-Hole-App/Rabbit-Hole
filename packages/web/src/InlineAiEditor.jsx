@@ -397,7 +397,7 @@ export default function InlineAiEditor({ target, canvas, config, view, readOnly 
     focusField();
   });
   // One Send: a typed command resolves through the registry exactly as a picked one, so both submit the same request.
-  // CK-6: a line goes through deliverLine; an error it throws (not a refusal) is shown, never thrown out of Send.
+  // CK-6: a line goes through deliverLine; the explain job's own error (not a refusal) is shown, never thrown out of Send.
   const refusal = useRef('');
   const deliver = async (line, about) => { refusal.current = ''; try { return await deliverLine(config, line, about); } catch (problem) { refusal.current = problem?.message || ''; return false; } };
   const send = async () => {
@@ -418,7 +418,7 @@ export default function InlineAiEditor({ target, canvas, config, view, readOnly 
     // preview; a canvas with no Chat to hand to falls back to the inline card, which is accepted by itself (below).
     if (overPassage && config.handoff) {
       setHandoffError('');
-      if (await deliver(`/${typedOf('explanation')} ${asked}`, // typed /explain is the id `explanation`, the written card; typedOf('explain') is /interactive, the interactive job
+      if (await deliver(`/${typedOf('explanation')} ${asked}`, // typed /explain is the id `explanation` (the card of the owner's flow); typedOf('explain') is /interactive, off by SLASH_FLAGS
          { selection: highlight ? highlightSelection() : null })) { handedOff.current = true; onClose(); return; }
       setHandoffError(refusal.current || HANDOFF_REFUSED);
       return;
