@@ -1,6 +1,7 @@
 // Brief 38 spec section 7.6: the blueprint field by field with every limit, the rules for the math function, and what the program tests. Hand-written wording, but every number is read from LIMITS
 // (packages/web/src/interact-blueprint.js), so a lowered limit is one edit there; schema.test.mjs checks each phrase against LIMITS. Only BUILT options are described (the named ones are not told).
 import { LIMITS } from '../../../../web/src/interact-blueprint.js';
+import { SAMPLE_POSITIONS } from '../../../../web/src/interact-blueprint-constants.js'; // the positions check 8 tries a control at
 
 const range = ([low, high]) => `${low} to ${high}`;
 
@@ -42,7 +43,7 @@ Rules for the function:
 - Keep it cheap: it is called many times for each frame.
 
 pictures
-- main: { type: "parts", unit, parts, axes }. unit names the picture's unit. parts is ${range(L.parts)} parts, drawn in order. A coordinate is a number, or the id of a number output. A part may name the thing it belongs to with "of"; a part without it is drawn in a neutral colour. Any part may add when, the id of a flag output: the part is drawn only while that flag is true.
+- main: { type: "parts", unit, parts, axes }. unit names the picture's unit. parts is ${range(L.parts)} parts, drawn in order. A coordinate is a number, or the id of a number output. A control's id is not a coordinate: to place a part at a control's value, return that value from the function under an output id of its own. A part may name the thing it belongs to with "of"; a part without it is drawn in a neutral colour. Any part may add when, the id of a flag output: the part is drawn only while that flag is true.
   - line: { type, id, from: [x, y], to: [x, y], of, when }
   - dot: { type, id, at: [x, y], size, mark, of, when }. size is "small", "medium" or "large", or the id of an output between 0 and 1. mark (optional) is 1 or 2 characters drawn inside the dot.
   - arrow: { type, id, from: [x, y], to: [x, y], label, of, when }, for a quantity that has a direction. label is at most ${L.arrowLabel} characters.
@@ -80,7 +81,7 @@ layout: three answers about the scene's shape. A program maps them to a layout.
 
 claims: ${range(L.claims)} statements about your math that must be true. The program tests each one by running your function, so a claim is how you state the lesson's point in a form that gets checked.
 - { type: "unchanged", value, when }: the output stays the same while the control "when" goes across its whole range
-- { type: "increases", value, with } and { type: "decreases", value, with }: the output rises, or falls, as the control "with" rises
+- { type: "increases", value, with } and { type: "decreases", value, with }: the output rises, or falls, as the control "with" rises. The program sets "with" to ${SAMPLE_POSITIONS} evenly spaced values from its minimum to its maximum, and the output must rise (or fall) from each value to the next, never stay level. An output that moves in steps, such as one computed from counts or from which side of a line a value falls, stays level between its steps and fails this test: state it with unchanged or equal, or make the claim about an output that changes at every one of those values.
 - { type: "equal", value, to }: two outputs are equal
 Any claim may add at: a list of ${range(L.at)} of { input, value }, to hold those controls at those settings while it is tested. Controls not named stay at their defaults. At least one claim names a control.
 
