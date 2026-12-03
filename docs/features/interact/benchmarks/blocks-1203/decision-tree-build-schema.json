@@ -1,0 +1,185 @@
+{
+ "version": 1,
+ "layout": "equal-split",
+ "pictures": {
+  "main": {
+   "type": "parts",
+   "mapping": {
+    "pxPerUnit": 11,
+    "originPx": [
+     133,
+     206
+    ]
+   },
+   "fixedParts": [
+    {
+     "id": "rect_left_a",
+     "at": [
+      0,
+      0
+     ]
+    },
+    {
+     "id": "rect_left_b",
+     "at": [
+      0,
+      0
+     ]
+    },
+    {
+     "id": "rect_rb_a",
+     "at": [
+      "split_x_out",
+      0
+     ]
+    },
+    {
+     "id": "rect_rb_b",
+     "at": [
+      "split_x_out",
+      0
+     ]
+    },
+    {
+     "id": "rect_rt_b",
+     "at": [
+      "split_x_out",
+      4.5
+     ]
+    },
+    {
+     "id": "line_root",
+     "from": [
+      "split_x_out",
+      0
+     ],
+     "to": [
+      "split_x_out",
+      10
+     ]
+    },
+    {
+     "id": "line_child",
+     "from": [
+      "split_x_out",
+      4.5
+     ],
+     "to": [
+      10,
+      4.5
+     ]
+    },
+    {
+     "id": "target_dot",
+     "at": [
+      "query_x_out",
+      "query_y_out"
+     ],
+     "size": "medium"
+    },
+    {
+     "id": "query_dot",
+     "at": [
+      "anim_x",
+      "anim_y"
+     ],
+     "size": "large"
+    }
+   ],
+   "labels": [
+    {
+     "id": "label_root",
+     "near": "line_root",
+     "side": "above",
+     "text": "split_label"
+    }
+   ],
+   "arrows": [],
+   "dropped": [
+    {
+     "id": "label_query",
+     "why": "Overlaps query dot (36 px), child line (y=4.5), or root line; prediction already shown in answer line."
+    }
+   ]
+  },
+  "panel": {
+   "type": "kind",
+   "kind": "coordinate-plot",
+   "parts": {
+    "title": false,
+    "legend": "auto"
+   },
+   "texts": {
+    "labels": [
+     "Gini gain",
+     "Child Gini"
+    ]
+   },
+   "ranges": {
+    "x": [
+     1.5,
+     8.5
+    ],
+    "y": [
+     0,
+     0.5
+    ]
+   }
+  }
+ },
+ "texts": {
+  "arrangement": "columns",
+  "values": [
+   {
+    "id": "gini_gain",
+    "label": "Gini gain",
+    "decimals": 3
+   },
+   {
+    "id": "weighted_gini",
+    "label": "Child Gini",
+    "decimals": 3
+   },
+   {
+    "id": "leaf_confidence",
+    "label": "Confidence",
+    "decimals": 2
+   },
+   {
+    "id": "left_gini",
+    "label": "Left Gini",
+    "decimals": 3
+   }
+  ],
+  "explanation": {
+   "always": [
+    "Root tests x1; child tests x2 = 4.5"
+   ],
+   "cases": [
+    {
+     "when": "in_left_a",
+     "text": "Left leaf: Class A majority"
+    },
+    {
+     "when": "in_left_b",
+     "text": "Left leaf: Class B majority"
+    },
+    {
+     "when": "in_rb_a",
+     "text": "Right-low leaf: Class A majority"
+    }
+   ],
+   "otherwise": "Right-low leaf: Class B majority"
+  }
+ },
+ "time": {
+  "duration": 6
+ },
+ "changes": [
+  "Selected equal-split layout with columns text arrangement so both equal-role pictures fit side by side and all four value labels fit without shortening.",
+  "Mapped main picture units [0, 10] x [0, 10] at 11 px/unit from origin (133, 206) so all parts fit inside the axes region x 72..304 and y 92..224.8.",
+  "Placed label_root above line_root so it stays clear of line_child, the legend band, and the y-axis across the full split_x range.",
+  "Dropped label_query because it would overlap query_dot (36 px), line_child, or line_root; the answer line already shows the predicted class.",
+  "Turned off the panel title so the coordinate-plot least height (265 px) fits in the 299.2 px panel slot and keeps the top-right Reset button clear."
+ ]
+}

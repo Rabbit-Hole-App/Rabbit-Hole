@@ -1,0 +1,83 @@
+{
+ "what": "owner brief 2026-12-03 11:30 AM PT: one /interactive how does a decision tree works? at Deep on 8879, fixed and asked again until ready on the owner account",
+ "rows": [
+  {
+   "run": 1,
+   "code": "280bdfc3f",
+   "jobId": "ej_8c728929847e4d1f9b9663afbf004933",
+   "stage": "failed",
+   "seconds": null,
+   "usd": 0.212,
+   "designSeconds": 91.439,
+   "buildSeconds": null,
+   "buildRepair": null,
+   "programBytes": null,
+   "outcome": "Design: first answer used a control id as a coordinate (check 2), corrected answer failed check 8 on step-valued claims; fixed in the Design prompt, 58e388d7e"
+  },
+  {
+   "run": 2,
+   "code": "58e388d7e",
+   "jobId": "ej_045f5d032b5e408a88955d76944fe472",
+   "stage": "ready",
+   "seconds": 173.2,
+   "usd": 0.502,
+   "designSeconds": 99.385,
+   "buildSeconds": 73.345,
+   "buildRepair": "none",
+   "programBytes": 19645,
+   "outcome": "ready; step line marked every sample, legend band 56 px told as 30 px (label never placed); fixed in 203e66b8f"
+  },
+  {
+   "run": 3,
+   "code": "203e66b8f",
+   "jobId": "ej_b045024a68484320bdb71f53400b28c1",
+   "stage": "ready",
+   "seconds": 227,
+   "usd": 0.469,
+   "designSeconds": 92.09,
+   "buildSeconds": 133.878,
+   "buildRepair": "none",
+   "programBytes": 18627,
+   "outcome": "ready; Build mapped the plane past the axes (regions under the tick numbers); axes check added in 8a49c1c37"
+  },
+  {
+   "run": 4,
+   "code": "8a49c1c37",
+   "jobId": "ej_40f595850a704dc791141e651a251672",
+   "stage": "ready",
+   "seconds": 172.1,
+   "usd": 0.41,
+   "designSeconds": null,
+   "buildSeconds": null,
+   "buildRepair": null,
+   "programBytes": null,
+   "outcome": "ready, Build repair fixed the axes; made on the script test account (owner could not open it)"
+  },
+  {
+   "run": 5,
+   "code": "8a49c1c37",
+   "jobId": "ej_5debac4c77ea43f39d2e681345352756",
+   "stage": "failed",
+   "seconds": null,
+   "usd": 0.569,
+   "designSeconds": 99.005,
+   "buildSeconds": 144.106,
+   "buildRepair": "fixed",
+   "programBytes": 20814,
+   "outcome": "Design and Build passed, rendering refused every frame: 34 quantities, contract 32; fixed in f40006933"
+  },
+  {
+   "run": 6,
+   "code": "f40006933",
+   "jobId": "ej_ae4327b6c3d040f48badf3c2121e7788",
+   "stage": "ready",
+   "seconds": 235.1,
+   "usd": 0.659,
+   "designSeconds": 109.111,
+   "buildSeconds": 125.606,
+   "buildRepair": "fixed",
+   "programBytes": 19809,
+   "outcome": "ready on the owner account: the card handed over"
+  }
+ ]
+}
