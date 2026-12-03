@@ -10,6 +10,7 @@ test('a request naming the Manim style goes to Manim, without the style phrase',
   assert.equal(motionStyle('3b1b the chain rule, 30 seconds').request, 'the chain rule, 30 seconds');
   assert.equal(motionStyle('in manim style why 1 + 2 + ... + n equals n(n+1)/2').request, 'why 1 + 2 + ... + n equals n(n+1)/2', 'the learner\'s own text is kept as typed');
   assert.equal(motionStyle('explain gradient descent in manim style, briefly').request, 'explain gradient descent, briefly');
+  assert.equal(motionStyle('in manim style, dark background: why 1 + 2 + ... + n').request, 'dark background: why 1 + 2 + ... + n', 'no leading comma');
 });
 
 test('any other request keeps the current animated pipeline, unchanged', () => {
