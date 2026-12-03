@@ -8,5 +8,5 @@ export function motionStyle(text) {
   if (!request.match(STYLE)) return { style: 'default', request };
   // Only the spaces around the removed phrase are tidied: the learner's own text (a "1 + ... + n") is kept as typed.
   const cut = request.replace(STYLE, '\u0000');
-  return { style: 'manim', request: cut.replace(/\s*\u0000+\s*(?=[,.;:!?])/g, '').replace(/\s*\u0000+\s*/g, ' ').trim() };
+  return { style: 'manim', request: cut.replace(/\s*\u0000+\s*(?=[,.;:!?])/g, '').replace(/\s*\u0000+\s*/g, ' ').trim().replace(/^[,.;:!?]+\s*/, '') };
 }
