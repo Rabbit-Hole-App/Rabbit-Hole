@@ -450,7 +450,11 @@ ${has.axes ? `  L.axes.forEach(axis => objects.push(sdk.axis(axis.id, axis)));
     if (!on(label)) continue;
     const ext = extents[label.near]; if (!ext) continue;
     const ${has.from ? 'text = label.from === undefined ? label.text : out[label.from], width = label.from === undefined ? label.width : widthOf(text)' : 'text = label.text, width = label.width'};
-    const spot = labelAt(ext, width, label.side, ${LABEL_GAPS_PX[0]}, obstacles, L.stageBounds); if (!spot) continue;
+    // the side Build chose first; where that is taken in this frame, the other sides (four, then the diagonals), at ${LABEL_GAPS_PX[0]} px, then at ${LABEL_GAPS_PX[1]} px (owner, 2026-12-03: nothing is left out
+    // silently, and Build cannot see where a picture scaled by code puts its parts)
+    let spot = null;
+    for (const gap of ${JSON.stringify(LABEL_GAPS_PX)}) { for (const side of [label.side, 'above', 'below', 'right', 'left', 'above-right', 'above-left', 'below-right', 'below-left']) { spot = labelAt(ext, width, side, gap, obstacles, L.stageBounds); if (spot) break; } if (spot) break; }
+    if (!spot) continue;
     objects.push(sdk.text(label.object, spot.x, spot.y + 4.9, text, { align: 'middle', role: label.role }));
     obstacles.push({ b: [spot.x - width / 2, spot.y - 5.9, spot.x + width / 2, spot.y + 10.8] });
   }

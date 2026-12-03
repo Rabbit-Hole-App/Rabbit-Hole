@@ -45,12 +45,12 @@ for (const which of ['first', 'corrected']) {
 }
 
 // ---- limit 2: the Program's size ---------------------------------------------------------------------------------------------------------------------------------------------------------
-// owner, 2026-12-03: nothing is left out silently, so this card's label that finds no clear spot in any frame now goes back to Build as its one problem (its size and its 9 frames still pass)
-test('limits off, size: attempt 2\'s Program (over 16,384 bytes) passes all 9 frames, its one problem the label no frame draws; unset, it fails on its size as it did', async () => {
+// owner, 2026-12-03: nothing is left out silently (a label drawn in no frame goes back to Build); this card's root label, on Build's side in no frame, is drawn on another side where that one is taken, so none is
+test('limits off, size: attempt 2\'s Program (over 16,384 bytes) passes Build\'s test and all 9 frames, every label drawn; unset, it fails on its size as it did', async () => {
   const { blueprint, buildSchema } = attempt2;
   const off = await checkBuilt({ blueprint, buildSchema, sourceBytes: blueprintSourceBytes(true) });
   assert.equal(off.bytes > CONTRACT_LIMITS.sourceBytes, true, `${off.bytes} bytes`);
-  assert.deepEqual([off.validate.problems, off.undrawn, passes(off)], [['The label `label_root` finds no clear spot beside `root_split_line` in any of the 9 sampled frames; give it another side, or move what is in its way.'], ['label_root'], '9 of 9']);
+  assert.deepEqual([off.validate.problems, off.undrawn, passes(off)], [[], [], '9 of 9']);
   const on = await checkBuilt({ blueprint, buildSchema });
   assert.equal(on.validate.problems[0], `The Program is ${on.bytes} bytes; at most 16384.`);
   assert.match(on.frames.firstSentence, /source is missing or over its size limit/);
