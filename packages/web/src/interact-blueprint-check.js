@@ -307,10 +307,19 @@ function checkLayout(blueprint, sampled, graph) {
 // The design checks are 1 to 9 (brief 46): check 10, building the Program and testing its frames, is Build's and runs on the build-schema (interact-build-frames.js).
 const withStandIn = value => { const copy = structuredClone(value), first = copy.pictures?.main?.parts?.find(part => part.type !== 'label'); for (const part of copy.pictures?.main?.parts ?? []) if (part.type === 'label' && part.at && first) { delete part.at; part.near = first.id; } return copy; };
 const withAtBack = (parsed, original) => { for (const part of parsed.pictures.main.parts) { const was = original.pictures.main.parts.find(other => other.id === part.id); if (part.type === 'label' && was?.at) { part.at = was.at; delete part.near; } } return parsed; };
-export async function checkBlueprint(value, { seeded = null, light = false, legacyLabels = false, limitsOff = false } = {}) {
+// An answer that check 1 refuses only for a count (too many outputs or parts, or a function too long) is still checked 2 to 9 with those counts lifted, and every problem comes back together, so the one correction hears
+// them all (owner, 2026-12-03: job ej_aed845d68d764a039788506a0d39ae84's first answer had 85 outputs; its later problems surfaced only in the corrected answer, with no correction left). The answer still fails check 1.
+const COUNTED = new Set(['math.outputs', 'pictures.main.parts', 'math.code']);
+const countsLifted = limits => ({ ...limits, code: [limits.code[0], 20000], outputs: [limits.outputs[0], 200], parts: [limits.parts[0], 200] });
+export async function checkBlueprint(value, { seeded = null, light = false, legacyLabels = false, limitsOff = false, formLimits = null } = {}) {
   const notes = [], done = (failed, problems, measured = null) => ({ ok: !failed, failed, problems: problems.slice(0, MAX_PROBLEMS).map(problem => ({ ...problem, check: failed })), notes, measured });
-  const form = checkForm(legacyLabels ? withStandIn(value) : value, limitsOff ? FORM_LIMITS_OFF : LIMITS); // limitsOff: the math function's raised limits too (owner, 2026-12-02)
-  if (!form.ok) return done(1, form.problems);
+  const limits = formLimits ?? (limitsOff ? FORM_LIMITS_OFF : LIMITS); // limitsOff: the math function's raised limits too (owner, 2026-12-02)
+  const form = checkForm(legacyLabels ? withStandIn(value) : value, limits);
+  if (!form.ok) {
+    if (light || formLimits || !form.problems.every(problem => COUNTED.has(problem.path) && /at most/.test(problem.message))) return done(1, form.problems);
+    const later = await checkBlueprint(value, { seeded, legacyLabels, limitsOff, formLimits: countsLifted(limits) });
+    return { ok: false, failed: 1, problems: [...form.problems.map(problem => ({ ...problem, check: 1 })), ...later.problems].slice(0, MAX_PROBLEMS), notes: [...notes, ...later.notes], measured: null };
+  }
   const blueprint = legacyLabels ? withAtBack(form.value, value) : form.value;
   const names = checkNames(blueprint, seeded);
   if (names.length) return done(2, names);
