@@ -985,8 +985,9 @@ export function AskPanel({ scope, appName = null, placeholder = 'Ask anything', 
   // composer's draft and chips stay as they are.
   // Ctrl+K's explicit command (owner spec 2026-10-29 4.2): { line, about } runs through this Chat's own dispatcher (LearnSlash), as if
   // typed here, about Ctrl+K's selection; the composer's draft and chips are never touched. false: not taken (another command runs).
-  useEffect(() => (chatThread ? chat.registerSender(({ regenerate, prompt, command: asked, about, line, onAdmitted } = {}) => {
-    if (line) { if (!slashRef.current?.handoff) return false; promptCommand.current = lineCommand(line); return slashRef.current.handoff(line, { about: about ?? null, target: about?.selection ?? null, onAdmitted }); }
+  // outcome (Ctrl+K's /explain, LearnPage inlineAi.explain): the line already ran on the canvas and made no card; only how it ended is shown here.
+  useEffect(() => (chatThread ? chat.registerSender(({ regenerate, prompt, command: asked, about, line, onAdmitted, outcome } = {}) => {
+    if (line) { if (!slashRef.current?.handoff) return false; promptCommand.current = lineCommand(line); return slashRef.current.handoff(line, { about: about ?? null, target: about?.selection ?? null, onAdmitted, outcome }); }
     if (prompt) return send(prompt, undefined, { command: asked, prompted: true, about, keepDraft: true, onAdmitted });
     const index = msgs.findIndex(m => m.messageId === regenerate?.messageId);
     const question = index > 0 ? msgs.slice(0, index).findLast(m => m.role === 'user')?.content : null;

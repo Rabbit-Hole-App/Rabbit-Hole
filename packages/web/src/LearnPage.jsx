@@ -1385,8 +1385,16 @@ function LearnSurface({ app, onBack, repository = null, repositoryContext = null
     // Ctrl+K's /explain with words is the WRITTEN card (owner 2026-12-03: /explain means the written card everywhere): the line Chat runs (learnSlash.run), about Ctrl+K's
     // selection as a handoff (heldPassageTarget, the passage's sourceRef, beside and alignY exactly as from Chat), with no Chat turn, so no Chat pane opens. Answers true,
     // never waiting for the card: once its skeleton is reserved (within this call, or after a Markdown passage's ref is minted) or the run ends without one.
+    // A run that ends in anything but a card (a question, an error, an unsupported line) opens Chat, which shows that same notice (LearnSlash exec, handoff.outcome), still with no turn.
     explain: (words, about = {}) => new Promise(taken => {
-      learnSlash.run(`/explain ${words}`, null, { onSlot: slot => slot && taken(true) }, { about, target: about.selection ?? null }).then(() => taken(true), () => taken(true));
+      const line = `/explain ${words}`, ran = learnSlash.run(line, null, { onSlot: slot => slot && taken(true) }, { about, target: about.selection ?? null });
+      ran.then(out => !!(out?.notice || out?.proposal || out?.prompt), () => true).then(shown => {
+        taken(true);
+        if (!shown) return;
+        const live = chatWorkspace.current;
+        live?.panels?.openChat?.();
+        live?.ask?.({ line, about, outcome: ran });
+      });
     }),
     handoff: async (line, about = {}) => { const live = chatWorkspace.current; if (!live?.ask) return false; live.panels?.openChat?.(); return (await live.ask({ line, about })) === true; },
     propose: async (command, args, about = {}) => { const live = chatWorkspace.current; if (!isLearnCommand(command) || !live?.ask) return false; live.panels?.openChat?.(); return (await live.ask({ prompt: args, command, about })) !== false; },
