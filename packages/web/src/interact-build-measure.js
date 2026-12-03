@@ -23,25 +23,25 @@ export async function measureBlueprint(blueprint, { kinds = {} } = {}) {
     if (output.kind === 'number') out.outputs[output.id] = [r3(Math.min(...values)), r3(Math.max(...values))];
     else out.flags[output.id] = values.every(v => v === true) ? 'true' : values.every(v => v === false) ? 'false' : 'both';
   }
-  // how far each computed part reaches: [minX, maxX, minY, maxY]; a label with `at` counts that point, a label near a part has none
+  // how far each computed part reaches: [minX, maxX, minY, maxY] while it is drawn; a label with `at` counts that point, a label near a part has none; a rect reaches its far corner (at plus size)
   for (const part of blueprint.pictures.main.parts) {
     const points = pointsOf(part);
-    if (!points.flat().some(isOutput)) continue;
+    if (![...points.flat(), ...(part.type === 'rect' ? part.size : [])].some(isOutput)) continue;
     const box = reachOf({ pictures: { main: { parts: [part] } } }, rows);
     out.reach[part.id] = [r3(box.minX), r3(box.maxX), r3(box.minY), r3(box.maxY)];
   }
 
-  // (b) widths in px of every text drawn: labels, arrow labels, each value's widest text, each explanation line, the formula as the layout module measures it, a kind picture's own texts (shown characters and px)
-  const labels = {};
+  // (b) widths in px of every text drawn: labels, arrow labels, each value's widest text, each explanation line, a kind picture's own texts (shown characters and px). A text that comes from a text output (textFrom) is its widest
+  // sampled value. The formula is not drawn on the card (owner, 2026-12-03), so it is not measured.
+  const labels = {}, widest = id => r3(Math.max(...rows.map(row => textWidth(String(row[id]), DRAWN_TEXT_SIZES.value))));
   for (const part of blueprint.pictures.main.parts) {
-    if (part.type === 'label' && part.text) labels[part.id] = px(part.text);
+    if (part.type === 'label') labels[part.id] = part.textFrom !== undefined ? widest(part.textFrom) : px(part.text);
     if (part.type === 'arrow' && part.label) labels[part.id] = px(part.label);
   }
   out.widths.labels = labels;
   out.widths.values = blueprint.values.map(entry => r3(Math.max(...rows.map(row => textWidth(valueText(entry, row[entry.value]), DRAWN_TEXT_SIZES.value)))));
   const { always, cases, otherwise } = blueprint.explanation;
-  out.widths.explanation = { always: always.map(px), cases: cases.map(entry => px(entry.text)), ...(otherwise === undefined ? {} : { otherwise: px(otherwise) }) };
-  if (blueprint.relationship.formula) out.widths.formula = px(`$${blueprint.relationship.formula}$`);
+  out.widths.explanation = { always: always.map(px), cases: cases.map(entry => (entry.textFrom !== undefined ? widest(entry.textFrom) : px(entry.text))), ...(otherwise === undefined ? {} : { otherwise: px(otherwise) }) };
   const panel = blueprint.pictures.panel;
   if (panel?.type === 'kind') out.widths.kind = { title: [shownLength(panel.title), px(panel.title)], lines: (panel.series ?? []).map(series => [shownLength(series.label), px(series.label)]) };
 

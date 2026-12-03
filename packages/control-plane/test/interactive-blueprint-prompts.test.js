@@ -34,7 +34,8 @@ test('schema.js agrees with the schema: every number it states is a limit of LIM
   take(quantitiesProviderSchema());
   for (const name of quantityNames) assert.ok(new RegExp(`\\b${name}\\b`).test(QUANTITIES), `the quantities schema has the field "${name}" and quantities.js never names it`);
   // a named option is not told
-  for (const named of ['textList', 'sweeps', 'bar-chart', 'heatmap', 'token-links', 'sumsTo', 'textFrom', 'atTime', 'type: "rect"', 'type: "curve"', 'type: "holds"', 'type: "between"', 'mode: "steps"', 'mode: "none"', 'type: "index"']) assert.equal(SCHEMA.includes(named), false, `${named} is only named, not built, so the prompt must not tell it`);
+  // owner, 2026-12-03: textFrom and rect are built now, so the prompt tells them
+  for (const named of ['textList', 'sweeps', 'bar-chart', 'heatmap', 'token-links', 'sumsTo', 'atTime', 'type: "curve"', 'type: "holds"', 'type: "between"', 'mode: "steps"', 'mode: "none"', 'type: "index"']) assert.equal(SCHEMA.includes(named), false, `${named} is only named, not built, so the prompt must not tell it`);
 });
 
 test('no subject in any prompt file: the joined system texts name none of the subjects of the examples', () => {

@@ -1,7 +1,7 @@
 // Brief 46 (spec section 11): the Program for a blueprint and its build-schema is written (interact-blueprint-build.js programFromBuild), validated against the card contract, run headless in the pinned QuickJS engine at the sampled settings and times,
 // and its frames are tested against the frame rules (explain-program/frame-overlap.js). A safety net: if the Build model placed well, nothing fires. No repair. This is check 10 of the checker made independent of how the Program is written
 // (the loop is the one that check ran, brief 38). Every collision comes out as a sentence naming the two things, the setting and the time; what the Program leaves out of a frame (a label with no clear spot, a short arrow) is counted.
-import { programFromBuild } from './interact-blueprint-build.js';
+import { programFromBuild, stepSeries } from './interact-blueprint-build.js';
 import { sample, sampleGraph } from './interact-blueprint-check.js';
 import { getEngine } from './interact-blueprint-run.js';
 import { runProgram } from './explain-program/runtime.js';
@@ -12,6 +12,22 @@ import { FRAME_MS } from './interact-blueprint-constants.js';
 const num = value => (Number.isInteger(value) ? String(value) : String(Math.round(value * 1000) / 1000));
 const describe = (setting, time) => `${setting.name}, t = ${num(time)}`;
 
+// 'step' or 'line' for each series of the graph: a series is a step line when it is piecewise constant on every curve sampled at the default settings (stepSeries; the halving runs the function in the pinned engine).
+// shortcut: only the default settings' curves are halved (one curve against time, or one per checked time against a control), so a series that is constant in steps only there is drawn as steps everywhere; halve every setting's curves if a card shows it.
+async function seriesKindsOf(blueprint, sampled, graph) {
+  const panel = blueprint.pictures.panel, over = panel.x.over, defaults = graph.curves.filter(entry => entry.setting.name === 'the defaults'), kinds = [];
+  for (const [k, series] of panel.series.entries()) {
+    let step = defaults.length > 0;
+    for (const entry of defaults) {
+      if (!step) break;
+      const evaluate = async xs => { const run = over === 'time' ? await sampled.runner.run(entry.setting.inputs, xs) : await sampled.runner.sweep(entry.setting.inputs, over, xs, entry.time); return run.rows.map(row => row[series.value]); };
+      step = await stepSeries(graph.xs, entry.ys[k], evaluate);
+    }
+    kinds.push(step ? 'step' : 'line');
+  }
+  return kinds;
+}
+
 // -> { written, source?, bytes?, validate: { ok, problems }, frames: { ok, firstSentence, list: [{ setting, time, ok, objects, ms, dropped: { labels, arrows }, sentence? }] }, dropped: { labels: n, arrows: n }, error? }
 // sourceBytes: the Program's size limit, the contract's 16,384 unless INTERACT_BLUEPRINT_LIMITS=off raises it (interact-blueprint-limits.js); the headless runs below take the same.
 export async function checkBuilt({ blueprint, buildSchema, sourceBytes = CONTRACT_LIMITS.sourceBytes }) {
@@ -21,9 +37,12 @@ export async function checkBuilt({ blueprint, buildSchema, sourceBytes = CONTRAC
     // a graph with no range in the build-schema is drawn over the range measured from the function (the writer takes it as given)
     const needsRange = !!blueprint.pictures.panel && buildSchema.pictures.panel?.ranges?.y === undefined;
     const sampled = await sample(blueprint); if (sampled.problems.length) { result.error = `the function does not run: ${sampled.problems[0].message}`; return result; }
-    const yRange = needsRange ? (await sampleGraph(blueprint, sampled)).yRange : null;
+    const graph = blueprint.pictures.panel ? await sampleGraph(blueprint, sampled) : null, yRange = needsRange ? graph.yRange : null;
     result.yRange = yRange;
-    program = programFromBuild({ blueprint, buildSchema, yRange });
+    // owner, 2026-12-03: a graph series that is piecewise constant is drawn as a step line, decided here once (the card carries it, interact-templates/blueprint-schema.js seriesKinds), never per frame
+    const seriesKinds = graph ? await seriesKindsOf(blueprint, sampled, graph) : null;
+    if (seriesKinds?.includes('step')) result.seriesKinds = seriesKinds;
+    program = programFromBuild({ blueprint, buildSchema, yRange, seriesKinds: result.seriesKinds ?? null });
     result.sampled = sampled;
   } catch (error) { result.error = `the Program could not be written: ${error.message}`; return result; }
   result.written = true; result.source = program.source; result.placed = program.placed;

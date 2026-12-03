@@ -161,7 +161,8 @@
             "id": {"$ref": "#/$defs/id"},
             "from": {"$ref": "#/$defs/point"},
             "to": {"$ref": "#/$defs/point"},
-            "of": {"$ref": "#/$defs/id"}
+            "of": {"$ref": "#/$defs/id"},
+            "when": {"$ref": "#/$defs/id"}
           },
           "required": ["type", "id", "from", "to"]
         },
@@ -173,7 +174,9 @@
             "id": {"$ref": "#/$defs/id"},
             "at": {"$ref": "#/$defs/point"},
             "size": {"anyOf": [{"enum": ["small", "medium", "large"]}, {"$ref": "#/$defs/id"}]},
-            "of": {"$ref": "#/$defs/id"}
+            "mark": {"type": "string", "minLength": 1, "maxLength": 2},
+            "of": {"$ref": "#/$defs/id"},
+            "when": {"$ref": "#/$defs/id"}
           },
           "required": ["type", "id", "at", "size"]
         },
@@ -186,7 +189,8 @@
             "from": {"$ref": "#/$defs/point"},
             "to": {"$ref": "#/$defs/point"},
             "label": {"type": "string", "minLength": 1, "maxLength": 4},
-            "of": {"$ref": "#/$defs/id"}
+            "of": {"$ref": "#/$defs/id"},
+            "when": {"$ref": "#/$defs/id"}
           },
           "required": ["type", "id", "from", "to"]
         },
@@ -197,7 +201,8 @@
             "type": {"const": "trace"},
             "id": {"$ref": "#/$defs/id"},
             "at": {"type": "array", "prefixItems": [{"$ref": "#/$defs/id"}, {"$ref": "#/$defs/id"}], "items": false, "minItems": 2, "maxItems": 2},
-            "of": {"$ref": "#/$defs/id"}
+            "of": {"$ref": "#/$defs/id"},
+            "when": {"$ref": "#/$defs/id"}
           },
           "required": ["type", "id", "at"]
         },
@@ -209,7 +214,8 @@
             "id": {"$ref": "#/$defs/id"},
             "near": {"$ref": "#/$defs/id"},
             "text": {"type": "string", "minLength": 1, "maxLength": 24},
-            "of": {"$ref": "#/$defs/id"}
+            "of": {"$ref": "#/$defs/id"},
+            "when": {"$ref": "#/$defs/id"}
           },
           "required": ["type", "id", "near", "text"]
         },
@@ -221,7 +227,8 @@
             "id": {"$ref": "#/$defs/id"},
             "near": {"$ref": "#/$defs/id"},
             "textFrom": {"$ref": "#/$defs/id"},
-            "of": {"$ref": "#/$defs/id"}
+            "of": {"$ref": "#/$defs/id"},
+            "when": {"$ref": "#/$defs/id"}
           },
           "required": ["type", "id", "near", "textFrom"]
         },
@@ -233,7 +240,8 @@
             "id": {"$ref": "#/$defs/id"},
             "at": {"$ref": "#/$defs/point"},
             "size": {"$ref": "#/$defs/point"},
-            "of": {"$ref": "#/$defs/id"}
+            "of": {"$ref": "#/$defs/id"},
+            "when": {"$ref": "#/$defs/id"}
           },
           "required": ["type", "id", "at", "size"]
         },
@@ -246,7 +254,8 @@
             "at": {"$ref": "#/$defs/point"},
             "value": {"$ref": "#/$defs/id"},
             "decimals": {"type": "integer", "minimum": 0, "maximum": 3},
-            "of": {"$ref": "#/$defs/id"}
+            "of": {"$ref": "#/$defs/id"},
+            "when": {"$ref": "#/$defs/id"}
           },
           "required": ["type", "id", "at", "value", "decimals"]
         },
@@ -258,7 +267,8 @@
             "id": {"$ref": "#/$defs/id"},
             "over": {"$ref": "#/$defs/id"},
             "y": {"$ref": "#/$defs/id"},
-            "of": {"$ref": "#/$defs/id"}
+            "of": {"$ref": "#/$defs/id"},
+            "when": {"$ref": "#/$defs/id"}
           },
           "required": ["type", "id", "over", "y"]
         }
@@ -284,7 +294,8 @@
                       "id": {"$ref": "#/$defs/id"},
                       "from": {"$ref": "#/$defs/point"},
                       "to": {"$ref": "#/$defs/point"},
-                      "of": {"$ref": "#/$defs/id"}
+                      "of": {"$ref": "#/$defs/id"},
+                      "when": {"$ref": "#/$defs/id"}
                     },
                     "required": ["type", "id", "from", "to"]
                   },
@@ -296,7 +307,9 @@
                       "id": {"$ref": "#/$defs/id"},
                       "at": {"$ref": "#/$defs/point"},
                       "size": {"anyOf": [{"enum": ["small", "medium", "large"]}, {"$ref": "#/$defs/id"}]},
-                      "of": {"$ref": "#/$defs/id"}
+                      "mark": {"type": "string", "minLength": 1, "maxLength": 2},
+                      "of": {"$ref": "#/$defs/id"},
+                      "when": {"$ref": "#/$defs/id"}
                     },
                     "required": ["type", "id", "at", "size"]
                   },
@@ -309,7 +322,8 @@
                       "from": {"$ref": "#/$defs/point"},
                       "to": {"$ref": "#/$defs/point"},
                       "label": {"type": "string", "minLength": 1, "maxLength": 4},
-                      "of": {"$ref": "#/$defs/id"}
+                      "of": {"$ref": "#/$defs/id"},
+                      "when": {"$ref": "#/$defs/id"}
                     },
                     "required": ["type", "id", "from", "to"]
                   },
@@ -320,7 +334,8 @@
                       "type": {"const": "trace"},
                       "id": {"$ref": "#/$defs/id"},
                       "at": {"type": "array", "prefixItems": [{"$ref": "#/$defs/id"}, {"$ref": "#/$defs/id"}], "items": false, "minItems": 2, "maxItems": 2},
-                      "of": {"$ref": "#/$defs/id"}
+                      "of": {"$ref": "#/$defs/id"},
+                      "when": {"$ref": "#/$defs/id"}
                     },
                     "required": ["type", "id", "at"]
                   },
@@ -332,7 +347,8 @@
                       "id": {"$ref": "#/$defs/id"},
                       "near": {"$ref": "#/$defs/id"},
                       "text": {"type": "string", "minLength": 1, "maxLength": 24},
-                      "of": {"$ref": "#/$defs/id"}
+                      "of": {"$ref": "#/$defs/id"},
+                      "when": {"$ref": "#/$defs/id"}
                     },
                     "required": ["type", "id", "near", "text"]
                   },
@@ -344,7 +360,8 @@
                       "id": {"$ref": "#/$defs/id"},
                       "near": {"$ref": "#/$defs/id"},
                       "textFrom": {"$ref": "#/$defs/id"},
-                      "of": {"$ref": "#/$defs/id"}
+                      "of": {"$ref": "#/$defs/id"},
+                      "when": {"$ref": "#/$defs/id"}
                     },
                     "required": ["type", "id", "near", "textFrom"]
                   },
@@ -356,7 +373,8 @@
                       "id": {"$ref": "#/$defs/id"},
                       "at": {"$ref": "#/$defs/point"},
                       "size": {"$ref": "#/$defs/point"},
-                      "of": {"$ref": "#/$defs/id"}
+                      "of": {"$ref": "#/$defs/id"},
+                      "when": {"$ref": "#/$defs/id"}
                     },
                     "required": ["type", "id", "at", "size"]
                   },
@@ -369,7 +387,8 @@
                       "at": {"$ref": "#/$defs/point"},
                       "value": {"$ref": "#/$defs/id"},
                       "decimals": {"type": "integer", "minimum": 0, "maximum": 3},
-                      "of": {"$ref": "#/$defs/id"}
+                      "of": {"$ref": "#/$defs/id"},
+                      "when": {"$ref": "#/$defs/id"}
                     },
                     "required": ["type", "id", "at", "value", "decimals"]
                   },
@@ -381,7 +400,8 @@
                       "id": {"$ref": "#/$defs/id"},
                       "over": {"$ref": "#/$defs/id"},
                       "y": {"$ref": "#/$defs/id"},
-                      "of": {"$ref": "#/$defs/id"}
+                      "of": {"$ref": "#/$defs/id"},
+                      "when": {"$ref": "#/$defs/id"}
                     },
                     "required": ["type", "id", "over", "y"]
                   }
@@ -389,6 +409,15 @@
               },
               "minItems": 1,
               "maxItems": 12
+            },
+            "axes": {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "x": {"type": "object", "additionalProperties": false, "properties": {"label": {"type": "string", "minLength": 1, "maxLength": 20}}, "required": ["label"]},
+                "y": {"type": "object", "additionalProperties": false, "properties": {"label": {"type": "string", "minLength": 1, "maxLength": 20}}, "required": ["label"]}
+              },
+              "required": ["x", "y"]
             }
           },
           "required": ["type", "unit", "parts"]
@@ -715,10 +744,10 @@
         "cases": {
           "type": "array",
           "items": {
-            "type": "object",
-            "additionalProperties": false,
-            "properties": {"when": {"$ref": "#/$defs/id"}, "text": {"type": "string", "minLength": 1, "maxLength": 36}},
-            "required": ["when", "text"]
+            "oneOf": [
+              {"type": "object", "additionalProperties": false, "properties": {"when": {"$ref": "#/$defs/id"}, "text": {"type": "string", "minLength": 1, "maxLength": 36}}, "required": ["when", "text"]},
+              {"type": "object", "additionalProperties": false, "properties": {"when": {"$ref": "#/$defs/id"}, "textFrom": {"$ref": "#/$defs/id"}}, "required": ["when", "textFrom"]}
+            ]
           },
           "minItems": 0,
           "maxItems": 4

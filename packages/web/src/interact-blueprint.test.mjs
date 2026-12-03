@@ -78,11 +78,11 @@ test('the provider schema is the form restricted to BUILT, its fields in the for
   assert.deepEqual(Object.keys(json.properties), order); assert.deepEqual(json.required, order); assert.equal(json.additionalProperties, false);
   assert.deepEqual(Object.keys(json.properties.relationship.properties), ['statement', 'formula', 'assumptions']);
   const text = JSON.stringify(json);
-  for (const named of ['"index"', '"steps"', '"textList"', '"grid"', '"sweeps"', '"textFrom"', '"rect"', '"curve"', '"sumsTo"', '"between"', '"holds"', '"atTime"', '"scatter"', '"bar-chart"', '"heatmap"', '"token-links"', '"range"'])
+  for (const named of ['"index"', '"steps"', '"textList"', '"grid"', '"sweeps"', '"curve"', '"sumsTo"', '"between"', '"holds"', '"atTime"', '"scatter"', '"bar-chart"', '"heatmap"', '"token-links"', '"range"'])
     assert.equal(text.includes(named), false, `${named} is in the provider schema`);
-  for (const built of ['"number"', '"select"', '"boolean"', '"continuous"', '"flag"', '"line"', '"dot"', '"arrow"', '"trace"', '"label"', '"coordinate-plot"', '"unchanged"', '"increases"', '"decreases"', '"equal"'])
+  for (const built of ['"number"', '"select"', '"boolean"', '"continuous"', '"flag"', '"text"', '"line"', '"dot"', '"arrow"', '"trace"', '"label"', '"rect"', '"textFrom"', '"coordinate-plot"', '"unchanged"', '"increases"', '"decreases"', '"equal"'])
     assert.equal(text.includes(built), true, `${built} is missing from the provider schema`);
   assert.equal(JSON.stringify(json.properties.time).includes('"none"'), false); // "none" is also a layout answer, so the time mode is looked at alone
-  assert.deepEqual(BUILT.parts, ['line', 'dot', 'arrow', 'trace', 'label']);
+  assert.deepEqual(BUILT.parts, ['line', 'dot', 'arrow', 'trace', 'label', 'rect']); // owner, 2026-12-03: rect, text outputs and textFrom are built
   assert.deepEqual(Object.keys(quantitiesProviderSchema().properties), ['relationship', 'quantities']);
 });

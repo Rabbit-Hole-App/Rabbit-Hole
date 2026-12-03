@@ -14,7 +14,7 @@ export const LIMITS = Object.freeze({
   inputs: [1, 3], inputLabel: 24, inputUnit: 16, options: [2, 8], optionLabel: 24, optionValue: 32, items: [2, 12], itemLabel: 24,
   duration: [2, 20], timeLabel: 20, timeUnit: 6, steps: [2, 40],
   code: [20, 3000], outputs: [1, 24], outputUnit: 16, listLength: [2, 12], gridSide: [1, 8], sweeps: [0, 2],
-  parts: [1, 12], pictureUnit: 16, partText: 24, arrowLabel: 4, decimals: [0, 3],
+  parts: [1, 12], pictureUnit: 16, partText: 24, arrowLabel: 4, mark: 2, decimals: [0, 3],
   title: 30, axisLabel: 20, axisUnit: 6, series: [1, 3], seriesLabel: 12, kindLabel: 42, kindLabels: [2, 12],
   values: [1, 4], valueLabel: 12, valueUnit: 6,
   always: [0, 3], cases: [0, 4], line: 36,
@@ -41,12 +41,12 @@ export const FULL = Object.freeze({
 export const BUILT = Object.freeze({
   inputs: ['number', 'select', 'boolean'],
   time: ['continuous'],
-  outputs: ['number', 'flag'],
+  outputs: ['number', 'flag', 'text'],
   sweeps: false,
   main: ['parts'],
   panel: ['coordinate-plot'],
-  parts: ['line', 'dot', 'arrow', 'trace', 'label'],
-  labelFrom: false,
+  parts: ['line', 'dot', 'arrow', 'trace', 'label', 'rect'],
+  labelFrom: true, // owner, 2026-12-03: text outputs, a label's textFrom and a case's textFrom are built
   plotStyles: ['line'], plotRange: false,
   claims: ['unchanged', 'increases', 'decreases', 'equal'], claimTime: false,
 });
@@ -97,10 +97,11 @@ function outputs(o) {
 }
 
 function parts(o) {
-  const of = { of: idRule.optional() };
+  // when (owner, 2026-12-03): the id of a flag output; the part is drawn only while that flag is true
+  const of = { of: idRule.optional(), when: idRule.optional() };
   const all = {
     line: object({ type: lit('line'), id: idRule, from: point, to: point, ...of }),
-    dot: object({ type: lit('dot'), id: idRule, at: point, size: z.union([z.enum(['small', 'medium', 'large']), idRule]), ...of }),
+    dot: object({ type: lit('dot'), id: idRule, at: point, size: z.union([z.enum(['small', 'medium', 'large']), idRule]), mark: str(1, L.mark).optional(), ...of }), // mark: 1 or 2 characters drawn centred in the dot
     arrow: object({ type: lit('arrow'), id: idRule, from: point, to: point, label: str(1, L.arrowLabel).optional(), ...of }),
     trace: object({ type: lit('trace'), id: idRule, at: ids2, ...of }),
     label: o.labelFrom
@@ -116,7 +117,8 @@ function parts(o) {
 function picture(o, where) {
   const title = str(1, L.title), members = [];
   const kinds = {
-    'parts': () => object({ type: lit('parts'), unit: str(0, L.pictureUnit), parts: z.array(parts(o)).min(L.parts[0]).max(L.parts[1]) }),
+    // axes (owner, 2026-12-03): code draws an x and a y axis with tick numbers from the picture's own coordinate range and these two titles
+    'parts': () => object({ type: lit('parts'), unit: str(0, L.pictureUnit), parts: z.array(parts(o)).min(L.parts[0]).max(L.parts[1]), axes: object({ x: object({ label: str(1, L.axisLabel) }), y: object({ label: str(1, L.axisLabel) }) }).optional() }),
     'coordinate-plot': () => object({ type: lit('kind'), kind: lit('coordinate-plot'), title,
       x: object({ over: z.union([lit('time'), idRule]), label: str(1, L.axisLabel), unit: str(0, L.axisUnit) }),
       y: object({ label: str(1, L.axisLabel), unit: str(0, L.axisUnit), ...(o.plotRange ? { range: z.tuple([z.number(), z.number()]).optional() } : {}) }),
@@ -146,6 +148,11 @@ function claims(o) {
   return choice('type', some(o.claims, Object.keys(all)).map(kind => all[kind]));
 }
 
+// A case of the explanation: its flag and its line, fixed (text) or from a text output (textFrom), one of the two, as a label's (owner, 2026-12-03).
+const caseOf = o => (o.labelFrom
+  ? object({ when: idRule, text: str(1, L.line).optional(), textFrom: idRule.optional() }).refine(entry => (entry.text === undefined) !== (entry.textFrom === undefined), 'a case has text (fixed) or textFrom (a text output), one of the two')
+  : object({ when: idRule, text: str(1, L.line) }));
+
 // The relationship and the quantities: the first two fields, also the whole answer of the seeded arm's first call (section 7.8).
 const relationship = object({ statement: str(1, L.statement), formula: z.union([str(1, L.formula), z.null()]), assumptions: z.array(str(1, L.assumption)).min(L.assumptions[0]).max(L.assumptions[1]) });
 const quantities = z.array(object({ id: idRule, label: str(1, L.quantityLabel), unit: str(0, L.quantityUnit), role: z.enum(['control', 'fixed', 'result']), meaning: str(1, L.meaning) })).min(L.quantities[0]).max(L.quantities[1]);
@@ -168,7 +175,7 @@ export function blueprintSchema(options = BUILT, limits = LIMITS) {
     }),
     pictures: object({ main: picture(o, 'main'), panel: z.union([picture(o, 'panel'), z.null()]) }),
     values: z.array(object({ value: idRule, label: str(1, L.valueLabel), unit: str(0, L.valueUnit).optional(), decimals: z.number().int().min(L.decimals[0]).max(L.decimals[1]).optional(), of: idRule })).min(L.values[0]).max(L.values[1]),
-    explanation: object({ always: z.array(str(1, L.line)).min(L.always[0]).max(L.always[1]), cases: z.array(object({ when: idRule, text: str(1, L.line) })).min(L.cases[0]).max(L.cases[1]), otherwise: str(1, L.line).optional() }),
+    explanation: object({ always: z.array(str(1, L.line)).min(L.always[0]).max(L.always[1]), cases: z.array(caseOf(o)).min(L.cases[0]).max(L.cases[1]), otherwise: str(1, L.line).optional() }),
     layout: object({ pictureCount: z.enum(['one', 'two']), runs: z.enum(['left-to-right', 'top-to-bottom', 'compact']), panelRole: z.enum(['none', 'records-main', 'equal', 'aligned']) }),
     claims: z.array(claims(o)).min(L.claims[0]).max(L.claims[1]),
     lesson: object({ title: str(1, L.lessonTitle), description: str(L.description[0], L.description[1]), instructions: str(1, L.instructions), goal: str(1, L.goal) }),

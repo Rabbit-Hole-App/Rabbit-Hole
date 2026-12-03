@@ -24,7 +24,8 @@ const BROKEN = [
   [2, 'names: a part names an output that is not declared', b => { b.pictures.main.parts[2].at[0] = 'bobX'; }, /`pictures\.main\.parts\[2\]\.at\[0\]` names `bobX`, which is not a declared output\./],
   [3, 'the function runs: it returns no periodB', b => codeEdit(b, 'periodA: a.period, periodB: b.period,', 'periodA: a.period,'), /`compute` returns no `periodB` at /],
   [4, 'something moves: the pendulums do not swing', b => codeEdit(b, 'Math.cos(2 * Math.PI * t / period)', '1'), /No part moves during the run/],
-  [5, 'every control matters: the mass shows nowhere', b => codeEdit(b, 'sizeB: (inputs.massB - 0.5) / 2.5,', 'sizeB: 0.5,'), /`massB` changes nothing the learner can see/],
+  // owner, 2026-12-03: an explanation line the learner reads counts too (the active case is the card's headline), so the mass leaves the sameLength flag as well
+  [5, 'every control matters: the mass shows nowhere', b => codeEdit(codeEdit(b, 'sizeB: (inputs.massB - 0.5) / 2.5,', 'sizeB: 0.5,'), ' && Math.abs(inputs.massB - 1) > 1e-9', ''), /`massB` changes nothing the learner can see/],
   [6, 'the parts are drawable: a far part makes the swing too small to see', b => b.pictures.main.parts.push({ type: 'line', id: 'far', from: [0, 0], to: [1000, 0] }), /The parts move \d+ px at the scale needed to show all of them/],
   [7, 'the graph is drawable: a line turns more than 11 times', b => { b.time.duration = 20; }, /`angle[AB]` turns \d+ times in 20 s at (the defaults|lengthB = 0\.5); at most 11 can be drawn\. Shorten the run\./],
   [8, 'the claims hold: the period is said not to change with the length', b => { b.claims[0] = { type: 'unchanged', value: 'periodB', when: 'lengthB' }; }, /Claim 1 fails: `periodB` is not unchanged when `lengthB` goes from 0\.5 to 2 /],

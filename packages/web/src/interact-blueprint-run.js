@@ -4,6 +4,7 @@
 // One call runs many times at once (BATCH_TIMES) inside the engine's 50 ms; a call that runs out of time is split.
 import { loadEngine, runProgram } from './explain-program/runtime.js';
 import { BATCH_TIMES } from './interact-blueprint-constants.js';
+import { LIMITS } from './interact-blueprint.js';
 
 let engine, engineWasm;
 export const provideBlueprintEngineWasm = wasmModule => { engineWasm = wasmModule; }; // a Worker bundles the wasm and hands it over once (dev-worker.js); Node loads the engine itself
@@ -16,7 +17,7 @@ ${code}
 ;
 return compute;
 })(undefined, undefined, undefined, undefined);
-const DECLARED = ${JSON.stringify(outputs.map(({ id, kind }) => ({ id, kind })))};
+const DECLARED = ${JSON.stringify(outputs.map(({ id, kind }) => ({ id, kind })))}, LINE = ${LIMITS.line};
 export function evaluate({ inputs, state }) {
   const rows = [], problems = [];
   const sweep = typeof state.over === 'string' && Array.isArray(state.values), count = sweep ? state.values.length : state.times.length;
@@ -32,6 +33,8 @@ export function evaluate({ inputs, state }) {
       if (value === undefined) { problems.push({ id: entry.id, why: 'missing', at: time }); continue; }
       if (entry.kind === 'number') { if (typeof value !== 'number' || !Number.isFinite(value)) { problems.push({ id: entry.id, why: 'not_finite', at: time, got: typeof value === 'number' ? String(value) : typeof value }); continue; } }
       else if (entry.kind === 'flag') { if (typeof value !== 'boolean') { problems.push({ id: entry.id, why: 'not_flag', at: time, got: typeof value }); continue; } }
+      // a text output is shown as one line of the card: a non-empty string within the explanation line limit (owner, 2026-12-03)
+      else if (entry.kind === 'text') { if (typeof value !== 'string' || !value.trim() || value.length > LINE) { problems.push({ id: entry.id, why: 'not_text', at: time, got: typeof value === 'string' ? value.length + ' characters' : typeof value }); continue; } }
       row[entry.id] = value;
     }
     rows.push(row);

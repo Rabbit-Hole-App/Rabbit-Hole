@@ -8,7 +8,7 @@ import { blueprintRunner } from './interact-blueprint-run.js';
 import {
   FRAME_MS, MAX_PROBLEMS, MIN_MOVE_PX, REL_TOLERANCE, SAMPLE_POSITIONS, SAMPLE_TIMES, SELECT_BUTTON_PAD_PX, SELECT_GAP_PX, SELECT_ROW_PX, STAGE_MIN_HEIGHT, TURN_LIMIT, WINDOW_PAD_PX, WINDOW_TIMES, GRAPH_SAMPLES, KEPT_SAMPLES,
 } from './interact-blueprint-constants.js';
-import { curveOf, defaultsOf, fitWindow, linesAt, outputsOfPart, pointsOf, reachOf, resolve, rolesOf, settingsGrid, specOf, timesOf, turnsOf, valueText, yRangeOf } from './interact-blueprint-build.js';
+import { curveOf, defaultsOf, fitWindow, linesAt, outputsOfPart, pointsAt, reachOf, rolesOf, settingsGrid, shownAt, specOf, timesOf, turnsOf, valueText, yRangeOf } from './interact-blueprint-build.js';
 import { place } from './interact-templates/blueprint.js';
 import { DRAWN_TEXT_SIZES, LayoutError, figureOptions, layoutById, pickLayout } from './interact-layout.js';
 import { renderTutorDiagram } from './tutor-diagrams/TutorDiagram.js';
@@ -18,6 +18,8 @@ import { textWidth } from './tutor-diagrams/primitives.js';
 const code = text => `\`${text}\``;
 const num = value => (Number.isInteger(value) ? String(value) : String(Math.round(value * 1000) / 1000));
 const near = (a, b) => Math.abs(a - b) <= REL_TOLERANCE * Math.max(1, Math.abs(a), Math.abs(b));
+// two outputs differ: numbers by more than the tolerance, a flag or a text by value
+const differs = (a, b) => (typeof a === 'number' && typeof b === 'number' ? !near(a, b) : a !== b);
 const grid = (a, b, n) => Array.from({ length: n }, (_, k) => a + (b - a) * k / (n - 1));
 const describe = (setting, time) => (time === null || time === undefined ? setting.name : `${setting.name}, t = ${num(time)}`);
 
@@ -31,14 +33,19 @@ export function checkNames(blueprint, seeded = null) {
   controlsAndOutputs.forEach(([id, path], k) => { if (controlsAndOutputs.findIndex(([other]) => other === id) !== k) bad(path, `${code(path)} repeats ${code(id)}; an id is unique among the controls and the outputs together.`); });
   dups(blueprint.pictures.main.parts.map(entry => entry.id), k => `pictures.main.parts[${k}].id`, 'the parts');
   const outputs = new Map(blueprint.math.outputs.map(entry => [entry.id, entry.kind])), inputs = new Map(blueprint.inputs.map(entry => [entry.id, entry])), things = new Set(blueprint.things.map(entry => entry.id));
-  const number = (id, path) => { if (!outputs.has(id)) bad(path, `${code(path)} names ${code(id)}, which is not a declared output.`); else if (outputs.get(id) !== 'number') bad(path, `${code(path)} names ${code(id)}, a ${outputs.get(id)} output; a number output is needed here.`); };
+  const ofKind = kind => (id, path) => { if (!outputs.has(id)) bad(path, `${code(path)} names ${code(id)}, which is not a declared output.`); else if (outputs.get(id) !== kind) bad(path, `${code(path)} names ${code(id)}, a ${outputs.get(id)} output; a ${kind} output is needed here.`); };
+  const number = ofKind('number'), flag = ofKind('flag'), text = ofKind('text');
   const thing = (id, path) => { if (!things.has(id)) bad(path, `${code(path)} names ${code(id)}, which is not one of the things.`); };
   const coordinate = (entry, path) => { if (typeof entry === 'string') number(entry, path); };
   blueprint.pictures.main.parts.forEach((part, k) => {
     const base = `pictures.main.parts[${k}]`;
-    for (const key of ['from', 'to', 'at']) if (part[key] && part.type !== 'rect') part[key].forEach((entry, i) => (part.type === 'trace' ? number(entry, `${base}.${key}[${i}]`) : coordinate(entry, `${base}.${key}[${i}]`)));
+    for (const key of ['from', 'to', 'at']) if (part[key]) part[key].forEach((entry, i) => (part.type === 'trace' ? number(entry, `${base}.${key}[${i}]`) : coordinate(entry, `${base}.${key}[${i}]`)));
     if (part.type === 'dot' && !['small', 'medium', 'large'].includes(part.size)) number(part.size, `${base}.size`);
+    if (part.type === 'rect') part.size.forEach((entry, i) => coordinate(entry, `${base}.size[${i}]`));
     if (part.of !== undefined) thing(part.of, `${base}.of`);
+    // owner, 2026-12-03: a part's when names a flag output (as a case's does); a label's textFrom names a text output
+    if (part.when !== undefined) flag(part.when, `${base}.when`);
+    if (part.textFrom !== undefined) text(part.textFrom, `${base}.textFrom`);
     // brief 43: a label names the part it is near; that part exists and is not a label (a stored label that still has `at` names none)
     if (part.type === 'label' && part.near !== undefined) {
       const target = blueprint.pictures.main.parts.find(other => other.id === part.near);
@@ -53,7 +60,7 @@ export function checkNames(blueprint, seeded = null) {
     panel.series.forEach((series, k) => { number(series.value, `pictures.panel.series[${k}].value`); thing(series.of, `pictures.panel.series[${k}].of`); });
   }
   blueprint.values.forEach((entry, k) => { number(entry.value, `values[${k}].value`); thing(entry.of, `values[${k}].of`); });
-  blueprint.explanation.cases.forEach((entry, k) => { if (!outputs.has(entry.when)) bad(`explanation.cases[${k}].when`, `${code(`explanation.cases[${k}].when`)} names ${code(entry.when)}, which is not a declared output.`); else if (outputs.get(entry.when) !== 'flag') bad(`explanation.cases[${k}].when`, `${code(`explanation.cases[${k}].when`)} names ${code(entry.when)}, a ${outputs.get(entry.when)} output; a flag output is needed here.`); });
+  blueprint.explanation.cases.forEach((entry, k) => { flag(entry.when, `explanation.cases[${k}].when`); if (entry.textFrom !== undefined) text(entry.textFrom, `explanation.cases[${k}].textFrom`); });
   let namesAnInput = false;
   blueprint.claims.forEach((claim, k) => {
     const base = `claims[${k}]`, control = (id, key, numberOnly) => {
@@ -113,7 +120,8 @@ export async function sample(blueprint) {
     const run = await runner.run(setting.inputs, all);
     if (run.error) { add(`engine:${run.error.code}`, run.error.code === 'runtime_limit' ? `${code('compute')} runs longer than ${FRAME_MS} ms for one call at ${describe(setting, 0)}; make it cheaper.` : `${code('compute')} does not load or run: ${run.error.detail}.`); break; }
     if (run.thrown) { add(`thrown:${run.thrown}`, `${code('compute')} throws at ${describe(setting, run.at)}: ${run.thrown}.`); break; }
-    for (const problem of run.problems) add(`${problem.why}:${problem.id}`, problem.why === 'missing' ? `${code('compute')} returns no ${code(problem.id)} at ${describe(setting, problem.at)}.` : problem.why === 'not_finite' ? `${code(problem.id)} is not a finite number (it is ${problem.got}) at ${describe(setting, problem.at)}.` : `${code(problem.id)} is declared a flag but is ${problem.got} at ${describe(setting, problem.at)}; a flag is true or false.`);
+    for (const problem of run.problems) add(`${problem.why}:${problem.id}`, problem.why === 'missing' ? `${code('compute')} returns no ${code(problem.id)} at ${describe(setting, problem.at)}.` : problem.why === 'not_finite' ? `${code(problem.id)} is not a finite number (it is ${problem.got}) at ${describe(setting, problem.at)}.`
+      : problem.why === 'not_text' ? `${code(problem.id)} is declared a text but is ${problem.got} at ${describe(setting, problem.at)}; a text is a line of 1 to ${LIMITS.line} characters.` : `${code(problem.id)} is declared a flag but is ${problem.got} at ${describe(setting, problem.at)}; a flag is true or false.`);
     points.push({ ...setting, ms: run.ms, check: run.rows.slice(0, checkTimes.length), fine: run.rows.slice(checkTimes.length, checkTimes.length + fineTimes.length), graph: run.rows.slice(checkTimes.length + fineTimes.length) });
   }
   if (!problems.length) {
@@ -126,31 +134,35 @@ export async function sample(blueprint) {
 // ---- checks 4 to 6: the parts -----------------------------------------------------------------------------------------------------------------------------------------------------------------
 function checkParts(blueprint, sampled) {
   const out = [], bad = (check, path, message) => out.push({ code: check, path, message }), parts = blueprint.pictures.main.parts, base = sampled.points[0], first = base.check[0];
-  // a part moves when its position at ANY checked time differs from its position at the first (the first and last alone read a motion that comes back to its start, one full loop, as no motion; job ej_318bdf4291f94c7a8a9cb1109471e36f)
-  const moved = parts.some(part => pointsOf(part).some(point => { const a = resolve(point, first); return base.check.some(row => { const b = resolve(point, row); return !near(a[0], b[0]) || !near(a[1], b[1]); }); }));
+  // a part moves when its position at ANY checked time differs from its position at the first (the first and last alone read a motion that comes back to its start, one full loop, as no motion; job ej_318bdf4291f94c7a8a9cb1109471e36f).
+  // A part hidden by its when flag is not drawn at that moment, so only the moments it is drawn count (owner, 2026-12-03).
+  const moved = parts.some(part => { const at = base.check.filter(row => shownAt(part, row)).map(row => pointsAt(part, row)); return at.some(points => points.some((p, i) => !near(p[0], at[0][i][0]) || !near(p[1], at[0][i][1]))); });
   if (!moved) return [{ code: 'moves', path: 'pictures.main', message: 'No part moves during the run at the default settings; make something move over time (a dot, a line end, an arrow).' }];
   // every control matters: it changes a part, a graph line or a shown value
-  const used = new Set([...parts.flatMap(outputsOfPart), ...(blueprint.pictures.panel?.series.map(series => series.value) ?? []), ...blueprint.values.map(entry => entry.value)]);
+  const used = new Set([...parts.flatMap(outputsOfPart), ...(blueprint.pictures.panel?.series.map(series => series.value) ?? []), ...blueprint.values.map(entry => entry.value), ...blueprint.explanation.cases.flatMap(entry => [entry.when, ...(entry.textFrom !== undefined ? [entry.textFrom] : [])])]);
   for (const input of blueprint.inputs) {
     if (blueprint.pictures.panel?.x.over === input.id) continue;
     const changed = sampled.points.filter(setting => setting.changed.length === 1 && setting.changed[0] === input.id);
-    const matters = changed.some(setting => setting.check.some((row, k) => [...used].some(id => !near(row[id], base.check[k][id]))));
-    if (!matters) bad('inputs_matter', `inputs.${input.id}`, `${code(input.id)} changes nothing the learner can see: no part, graph line or shown value depends on it.`);
+    const matters = changed.some(setting => setting.check.some((row, k) => [...used].some(id => differs(row[id], base.check[k][id]))));
+    if (!matters) bad('inputs_matter', `inputs.${input.id}`, `${code(input.id)} changes nothing the learner can see: no part, graph line, shown value or explanation line depends on it.`);
   }
   if (out.length) return out;
   // drawable
   const rows = sampled.points.flatMap(setting => [...setting.check, ...setting.fine]), reach = reachOf(blueprint, rows);
-  parts.forEach((part, k) => { if (part.type === 'dot' && !['small', 'medium', 'large'].includes(part.size)) { const values = rows.map(row => row[part.size]), low = Math.min(...values), high = Math.max(...values); if (low < -REL_TOLERANCE || high > 1 + REL_TOLERANCE) bad('parts_drawable', `pictures.main.parts[${k}].size`, `${code(`pictures.main.parts[${k}].size`)} names ${code(part.size)}, which must stay between 0 and 1; it reaches ${num(low)} to ${num(high)}.`); } });
+  parts.forEach((part, k) => { if (part.type === 'dot' && !['small', 'medium', 'large'].includes(part.size) && rows.some(row => shownAt(part, row))) { const values = rows.filter(row => shownAt(part, row)).map(row => row[part.size]), low = Math.min(...values), high = Math.max(...values); if (low < -REL_TOLERANCE || high > 1 + REL_TOLERANCE) bad('parts_drawable', `pictures.main.parts[${k}].size`, `${code(`pictures.main.parts[${k}].size`)} names ${code(part.size)}, which must stay between 0 and 1; it reaches ${num(low)} to ${num(high)}.`); } });
   let box = null;
   try { box = layoutById(pickLayout(blueprint.layout, { hasPanel: blueprint.pictures.panel !== null })).slots.stage.box; } catch { /* check 9 reports a layout the module does not take */ }
   if (box) {
     const window = fitWindow(reach, box, WINDOW_PAD_PX);
     if (!window) return [...out, { code: 'parts_drawable', path: 'pictures.main', message: 'The parts reach a single point at every setting and time, so there is nothing to draw at a scale; spread the parts out.' }];
     let best = { px: 0, id: null };
-    parts.forEach(part => pointsOf(part).forEach(point => {
-      const at = rows.map(row => resolve(point, row)), spanX = Math.max(...at.map(p => p[0])) - Math.min(...at.map(p => p[0])), spanY = Math.max(...at.map(p => p[1])) - Math.min(...at.map(p => p[1])), px = Math.hypot(spanX, spanY) * window.s;
-      if (px > best.px) best = { px, id: part.id };
-    }));
+    parts.forEach(part => {
+      const drawn = rows.filter(row => shownAt(part, row)).map(row => pointsAt(part, row));
+      (drawn[0] ?? []).forEach((_, i) => {
+        const at = drawn.map(points => points[i]), spanX = Math.max(...at.map(p => p[0])) - Math.min(...at.map(p => p[0])), spanY = Math.max(...at.map(p => p[1])) - Math.min(...at.map(p => p[1])), px = Math.hypot(spanX, spanY) * window.s;
+        if (px > best.px) best = { px, id: part.id };
+      });
+    });
     if (best.px < MIN_MOVE_PX) bad('parts_drawable', 'pictures.main', `The parts move ${Math.round(best.px)} px at the scale needed to show all of them (${num(window.s)} px per unit); bring the parts closer together or make the motion larger. The part that moves most is ${code(best.id)}.`);
   }
   return out;
@@ -161,16 +173,26 @@ export async function sampleGraph(blueprint, sampled) {
   const panel = blueprint.pictures.panel;
   if (!panel) return { out: [], plot: null };
   const over = panel.x.over, input = blueprint.inputs.find(entry => entry.id === over), xs = over === 'time' ? grid(0, blueprint.time.duration, GRAPH_SAMPLES) : grid(input.min, input.max, GRAPH_SAMPLES), values = panel.series.map(series => series.value);
-  const curves = []; // { setting, time, ys: [per series] }
+  const curves = [], states = []; // curves: { setting, time, ys: [per series] }; states: every row the sweeps returned (the densest grid sampled, read by the coverage rules)
   for (const setting of sampled.points) {
     if (over === 'time') curves.push({ setting, time: null, ys: values.map(id => setting.graph.map(row => row[id])) });
     else for (const time of sampled.checkTimes) {
       const run = await sampled.runner.sweep(setting.inputs, over, xs, time);
-      curves.push({ setting, time, ys: values.map(id => run.rows.map(row => row[id])) });
+      curves.push({ setting, time, ys: values.map(id => run.rows.map(row => row[id])) }); states.push(...run.rows);
     }
   }
   const yRange = yRangeOf(curves.flatMap(entry => entry.ys.flat())), plot = { title: panel.title, over, x: { label: panel.x.label, unit: panel.x.unit }, xRange: [xs[0], xs.at(-1)], y: { label: panel.y.label, unit: panel.y.unit }, yRange, series: rolesOf(blueprint).series };
-  return { out: [], plot, curves, xs, yRange, values };
+  return { out: [], plot, curves, xs, yRange, values, states };
+}
+
+// ---- the coverage rules (owner, 2026-12-03; content rules, reported with checks 4 to 9 under check 8, on with the limits off too) ----------------------------------------------------------------------
+// Every case's flag, and every part's when flag, is true at one or more of the states the program tried: every setting at every checked, fine and graph time, and every row of the graph's sweep across a control (the densest grid
+// already sampled, so a narrow case is not missed).
+function checkCoverage(blueprint, sampled, graph) {
+  const states = [...sampled.points.flatMap(setting => [...setting.check, ...setting.fine, ...setting.graph]), ...(graph.states ?? [])], ever = id => states.some(row => row[id] === true), out = [];
+  blueprint.explanation.cases.forEach((entry, k) => { if (!ever(entry.when)) out.push({ code: 'coverage', path: `explanation.cases[${k}].when`, message: `${code(`explanation.cases[${k}].when`)} is ${code(entry.when)}, which is false at every setting and time the program tried, so this case never shows; make the flag true where the case applies, or remove the case.` }); });
+  blueprint.pictures.main.parts.forEach((part, k) => { if (part.when !== undefined && !ever(part.when)) out.push({ code: 'coverage', path: `pictures.main.parts[${k}].when`, message: `${code(`pictures.main.parts[${k}].when`)} is ${code(part.when)}, which is false at every setting and time the program tried, so ${code(part.id)} is never drawn; make the flag true where the part applies, or remove the part.` }); });
+  return out;
 }
 function checkGraph(blueprint, graph) {
   const out = [], bad = (path, message) => out.push({ code: 'graph', path, message });
@@ -279,7 +301,7 @@ export async function checkBlueprint(value, { seeded = null, light = false, lega
   const CHECK_OF = { moves: 4, inputs_matter: 5, parts_drawable: 6 };
   const parts = checkParts(blueprint, sampled).map(problem => ({ ...problem, check: CHECK_OF[problem.code] ?? 6 }));
   const graph = await sampleGraph(blueprint, sampled), graphProblems = checkGraph(blueprint, graph).map(problem => ({ ...problem, check: 7 }));
-  const claims = (await checkClaims(blueprint, sampled)).map(problem => ({ ...problem, check: 8 }));
+  const claims = [...await checkClaims(blueprint, sampled), ...checkCoverage(blueprint, sampled, graph)].map(problem => ({ ...problem, check: 8 }));
   const layout = graphProblems.length && graph.plot ? null : checkLayout(blueprint, sampled, graph), layoutProblems = (layout?.problems ?? []).map(problem => ({ ...problem, check: 9 }));
   // limitsOff (INTERACT_BLUEPRINT_LIMITS=off, owner 2026-12-02, interact-blueprint-limits.js): check 9 never fails a design; what it would have said is kept as notes, never sent to the model
   if (limitsOff) notes.push(...layoutProblems.map(problem => ({ ...problem, limitsOff: true })));

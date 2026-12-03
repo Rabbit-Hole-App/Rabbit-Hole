@@ -91,32 +91,37 @@ function fourAndFour(arrangement) {
   buildSchema.texts.explanation.always = [...buildSchema.texts.explanation.always, 'Period grows with L'];
   return { blueprint, buildSchema };
 }
-test('columns: a design with 4 values and 4 explanation lines draws all of them, the frame is taller by what the text area grew, and checkBuilt passes 9 of 9', async () => {
+// owner, 2026-12-03: the active case line is one headline row under the pictures (the frame one grid row taller), the always lines stay in the text area, and the formula is not drawn on the card
+const ROW = CONFIG.scene.grid.rowHeight;
+test('columns: a design with 4 values and 4 explanation lines draws all of them, the frame is taller by what the text area grew and the headline row, and checkBuilt passes 9 of 9', async () => {
   const card = fourAndFour('columns'), placed = placeFromBuild(card.blueprint, card.buildSchema);
-  assert.deepEqual([placed.valueBoxes.length, placed.explanation.ys.length], [4, 4], 'every value and every line');
+  assert.deepEqual([placed.valueBoxes.length, placed.explanation.ys.length, !!placed.answer], [4, 3, true], 'every value, the three always lines, and the case line as the headline');
   const capSlot = (CONFIG.boxes.columns.heights['3'].h - 2 * CONFIG.boxes.valueGap) / 3, grown = 4 * capSlot + 3 * CONFIG.boxes.valueGap - CONFIG.boxes.columns.heights['3'].h;
-  assert.deepEqual([placed.textGrow, placed.frame], [Math.round(grown * 100) / 100, { width: 640, height: Math.round((400 + grown) * 100) / 100 }]);
+  assert.deepEqual([placed.textGrow, placed.frame], [Math.round(grown * 100) / 100, { width: 640, height: Math.round((400 + grown + ROW) * 100) / 100 }]);
   assert.deepEqual([placed.stage, placed.panel], [placeFromBuild(savedCard().blueprint, savedCard().buildSchema).stage, placeFromBuild(savedCard().blueprint, savedCard().buildSchema).panel], 'the pictures keep their boxes');
   const result = await checkBuilt(card);
   assert.equal(passes(result), '9 of 9', result.frames.firstSentence ?? '');
-  assert.match(result.source, /width: 640, height: 438\.4/);
+  assert.match(result.source, /width: 640, height: 476\.8/);
 });
 
-test('rows: the same design draws all four values and all four lines (the first in the note box, three under the card)', async () => {
+test('rows: the same design draws all four values and all four lines (the case line as the headline, the first always line in the note box, two under the card)', async () => {
   const card = fourAndFour('rows'), placed = placeFromBuild(card.blueprint, card.buildSchema);
   assert.equal(placed.valueBoxes.length, 4);
-  assert.equal(placed.explanation.more.ys.length, 3);
-  assert.deepEqual([placed.textGrow, placed.frame.height], [3 * CONFIG.text.lineHeight, 400 + 3 * CONFIG.text.lineHeight]);
+  assert.equal(placed.explanation.more.ys.length, 2);
+  assert.deepEqual([placed.textGrow, placed.frame.height], [2 * CONFIG.text.lineHeight, Math.round((400 + 2 * CONFIG.text.lineHeight + ROW) * 100) / 100]);
   const result = await checkBuilt(card);
   assert.match(result.source, /sdk\.text\('line\.' \+ \(k \+ 1\)/, 'the further lines are drawn');
+  assert.match(result.source, /sdk\.text\('answer'/, 'the headline is drawn');
   assert.equal(passes(result), '9 of 9', result.frames.firstSentence ?? '');
 });
 
-test('a design whose values and lines fit today is unchanged (the saved card, byte for byte, at 640 x 400)', async () => {
-  const stored = readFileSync(new URL('program.js', runDir), 'utf8').replace(/\r\n/g, '\n').replace(/\n$/, '');
+test('a design whose values and lines fit today keeps its pictures, values and lines; its formula leaves the card and its case line is the headline row (640 x 438.4)', async () => {
+  const stored = readFileSync(new URL('program.js', runDir), 'utf8');
   const result = await checkBuilt(savedCard());
-  assert.equal(result.source, stored);
-  assert.deepEqual([result.placed.textGrow, result.placed.frame], [0, { width: 640, height: 400 }]);
+  assert.equal(/sdk\.math\('formula'/.test(stored), true, 'the saved Program drew the formula');
+  assert.equal(/sdk\.math\(/.test(result.source), false, 'the formula is not drawn any more');
+  assert.deepEqual([result.placed.textGrow, result.placed.frame], [0, { width: 640, height: 400 + ROW }]);
+  assert.equal(passes(result), '9 of 9', result.frames.firstSentence ?? '');
 });
 
 // ---- owner, 2026-12-02, later: the math function's limits behind the same switch (8,000 characters, 48 outputs) -------------------------------------------------------------------------------

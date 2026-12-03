@@ -10,11 +10,11 @@ import { measureBlueprint } from '../../../../../web/src/interact-build-measure.
 const join = parts => parts.filter(Boolean).join('\n\n');
 export const buildSystemText = kinds => join([BUILD_GENERAL, cardFacts(), kinds?.text, BUILD_SCHEMA_PROMPT, BUILD_EXAMPLES]);
 
-// 5.2: what is sent of the blueprint. Not sent: math.code, relationship.statement and assumptions, quantities, claims, lesson. math.outputs: id, kind, unit, meaning.
+// 5.2: what is sent of the blueprint. Not sent: math.code, the relationship (statement, formula, assumptions), quantities, claims, lesson. math.outputs: id, kind, unit, meaning.
 export const trimBlueprint = blueprint => ({
   things: blueprint.things, inputs: blueprint.inputs, time: blueprint.time,
   math: { outputs: blueprint.math.outputs.map(({ id, kind, unit, meaning }) => ({ id, kind, unit, meaning })) },
-  pictures: blueprint.pictures, values: blueprint.values, explanation: blueprint.explanation, relationship: { formula: blueprint.relationship.formula ?? null }, layout: blueprint.layout,
+  pictures: blueprint.pictures, values: blueprint.values, explanation: blueprint.explanation, layout: blueprint.layout, // the formula is not on the card (owner, 2026-12-03), so Build is not sent it
 });
 export const buildUserMessage = (trimmed, measurements) => `The lesson:\n${JSON.stringify(trimmed)}\n\nThe measurements:\n${JSON.stringify(measurements)}`;
 

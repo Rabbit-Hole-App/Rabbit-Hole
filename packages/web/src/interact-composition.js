@@ -379,6 +379,8 @@ const timelineRecord = z.object({
 }).strict();
 export const CardCompositionSchema = z.object({
   version: z.literal(COMPOSITION_VERSION), planHash: hex, depth: z.enum(['brief', 'balanced', 'detailed', 'overview', 'standard', 'deep']), title: planText(PLAN_LIMITS.title), cardDescription: planText(PLAN_LIMITS.cardDescription), instructions: planText(PLAN_LIMITS.instructions).optional(),
+  // the card's "Formula and assumptions" row (owner, 2026-12-03); absent on every card composed before it, which draws no such row
+  foldOut: z.object({ formula: z.string().min(1).max(200).optional(), assumptions: z.array(planText(300)).max(8) }).strict().optional(),
   order: z.array(z.enum(CARD_ORDER)).max(CARD_ORDER.length),
   supporting: z.array(z.object({ id: stable, title: planText(PLAN_LIMITS.title), artifact: artifactRef, runtime, readoutIds: z.array(stable).max(16),
     parameterBindings: z.array(z.object({ fromInputId: stable, toInputId: stable }).strict()).max(8), readOnly: z.literal(true), snapshotTime: z.literal(SNAPSHOT_TIME) }).strict()).max(PLAN_LIMITS.supports),
@@ -390,6 +392,9 @@ export const CardCompositionSchema = z.object({
 
 // Reject an artifact the plan's controls cannot back before hashing: a corrupt envelope never gets a hash.
 const artifactHash = async artifact => (artifact.kind === 'program' ? artifact.program.bundleHash : contentHash(artifact.spec));
+
+// The formula and the assumptions of a plan written from an interactive-blueprint (interact-blueprint-plan.js: scene.data.blueprint), moved off the card face into one collapsed row under the controls (owner, 2026-12-03). Any other plan: none.
+const foldOutOf = plan => { const relationship = plan.scene?.data?.blueprint?.relationship; return relationship ? { ...(relationship.formula ? { formula: relationship.formula } : {}), assumptions: plan.assumptions ?? [] } : null; };
 
 // compileCardComposition(plan, artifacts) -> CardComposition (async: the plan hash and artifact hashes are SHA-256). Throws CompositionError
 // with the problems when the envelope does not match the approved plan, or a sealed program's hashes do not match its content. The
@@ -412,6 +417,7 @@ export async function compileCardComposition(plan, artifacts) {
   });
   const body = {
     version: COMPOSITION_VERSION, planHash: await planHash(plan), depth: plan.depth, title: plan.title, cardDescription: plan.cardDescription, ...(plan.instructions ? { instructions: plan.instructions } : {}),
+    ...(foldOutOf(plan) ? { foldOut: foldOutOf(plan) } : {}),
     order: CARD_ORDER.filter(row => row === 'title' || row === 'description' || row === 'main' || (row === 'supporting' && plan.supportingVisuals.length) || (row === 'transport' && tl) || (row === 'controls' && controls.some(c => c.row === 'controls'))),
     supporting: plan.supportingVisuals.map(s => ({ id: s.id, title: s.title, artifact: hashes[s.id], runtime: s.runtime, readoutIds: s.readoutIds, parameterBindings: s.parameterBindings, readOnly: true, snapshotTime: SNAPSHOT_TIME })),
     main: { artifact: hashes.main, runtime: plan.scene.runtime, mode: plan.mode.kind, readoutIds: plan.scene.readoutIds,

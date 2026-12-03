@@ -50,7 +50,7 @@ export function notBuilt(blueprint) {
     if (!allowed.includes(name)) out.push(notYet(path, name === 'parts' ? 'a parts picture here' : `a picture of kind "${name}"`));
     if (entry.type === 'parts') entry.parts.forEach((part, k) => {
       if (!BUILT.parts.includes(part.type)) out.push(notYet(`${path}.parts[${k}]`, `a part of type "${part.type}"`));
-      if (part.type === 'label' && part.textFrom !== undefined) out.push(notYet(`${path}.parts[${k}].textFrom`, 'a label whose text comes from an output'));
+      if (!BUILT.labelFrom && part.type === 'label' && part.textFrom !== undefined) out.push(notYet(`${path}.parts[${k}].textFrom`, 'a label whose text comes from an output'));
     });
     if (entry.kind === 'coordinate-plot') {
       entry.series.forEach((series, k) => { if (!BUILT.plotStyles.includes(series.style)) out.push(notYet(`${path}.series[${k}].style`, `a line style "${series.style}"`)); });

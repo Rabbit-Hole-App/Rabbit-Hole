@@ -23,7 +23,7 @@ const figurePartsOf = buildSchema => { const picture = [buildSchema.pictures.pan
 
 // limitsOff: the design was checked with INTERACT_BLUEPRINT_LIMITS=off; the card's data says so (limits: 'off', interact-templates/blueprint-schema.js), so its function's raised limits are admitted. Unset, the data is as before.
 export function planFromBlueprint(blueprint, buildSchema, depth, { limitsOff = false } = {}) {
-  const sceneFrame = placeFromBuild(blueprint, buildSchema).frame; // 640 x 400, or larger when the card grew to fit its formula (owner, 2026-12-02)
+  const sceneFrame = placeFromBuild(blueprint, buildSchema).frame; // 640 x 400, or larger when the card grew to fit its texts and its answer line
   const things = blueprint.things, panel = blueprint.pictures.panel, entities = [...things.map(thing => ({ id: thing.id, label: thing.label, purpose: `${thing.label}: the parts, the graph line and the values drawn in its colour.` })), ...(panel ? [{ id: GRAPH, label: panel.title, purpose: `${panel.title}: ${panel.series.map(series => series.label).join(', ')} against ${panel.x.label}.` }] : []), { id: VALUES, label: 'Values', purpose: `${blueprint.values.map(value => value.label).join(', ')}.` }];
   const affects = entities.map(entity => entityRef(entity.id)), quantityOf = id => blueprint.quantities.find(quantity => quantity.id === id);
   const plan = structuredClone(STEPPER_PLANS['stepper-merge-sort-brief']);
@@ -35,7 +35,7 @@ export function planFromBlueprint(blueprint, buildSchema, depth, { limitsOff = f
     return { ...base, type: 'boolean', nativeControlId: 'program.boolean', default: input.default };
   };
   const time = blueprint.time, start = blueprint.inputs.map(input => `${input.label} ${input.type === 'boolean' ? (input.default ? 'on' : 'off') : input.type === 'select' ? input.options.find(option => option.value === input.default).label : input.default}`).join(', ');
-  const capabilities = ['time_playback', ...(blueprint.inputs.some(input => input.type === 'number') ? ['number_inputs'] : []), ...(blueprint.inputs.some(input => input.type === 'select') ? ['select_inputs'] : []), ...(blueprint.inputs.some(input => input.type === 'boolean') ? ['inputs_v2'] : []), ...(blueprint.pictures.main.parts.some(part => part.type === 'trace') ? ['polyline'] : []), ...(panel ? [FIGURES_CAPABILITY] : [])];
+  const capabilities = ['time_playback', ...(blueprint.inputs.some(input => input.type === 'number') ? ['number_inputs'] : []), ...(blueprint.inputs.some(input => input.type === 'select') ? ['select_inputs'] : []), ...(blueprint.inputs.some(input => input.type === 'boolean') ? ['inputs_v2'] : []), ...(blueprint.pictures.main.parts.some(part => part.type === 'trace') ? ['polyline'] : []), ...(panel || blueprint.pictures.main.axes ? [FIGURES_CAPABILITY] : [])]; // axes are figure objects (sdk.axis)
   Object.assign(plan, {
     depth, title: blueprint.lesson.title, story: `${blueprint.relationship.statement} ${blueprint.lesson.goal}`, cardDescription: blueprint.lesson.description, instructions: blueprint.lesson.instructions, learningGoal: blueprint.lesson.goal,
     controls: [
@@ -50,7 +50,7 @@ export function planFromBlueprint(blueprint, buildSchema, depth, { limitsOff = f
   });
   Object.assign(plan.scene, {
     layout: { ...answersFor(buildSchema.layout), ...(figurePartsOf(buildSchema) ? { figureParts: figurePartsOf(buildSchema) } : {}) },
-    description: `Family stepper-states. ${blueprint.pictures.main.parts.length} parts drawn from the math function${panel ? `, a graph of ${panel.series.length} ${panel.series.length === 1 ? 'line' : 'lines'} drawn by the plot renderer` : ''}, ${blueprint.values.length} values, ${blueprint.relationship.formula ? 'a formula and ' : ''}the explanation.\nA ${sceneFrame.width} x ${sceneFrame.height} px scene with a ${time.duration} ${time.unit} timeline and ${blueprint.inputs.length} ${blueprint.inputs.length === 1 ? 'control' : 'controls'}.`,
+    description: `Family stepper-states. ${blueprint.pictures.main.parts.length} parts drawn from the math function${panel ? `, a graph of ${panel.series.length} ${panel.series.length === 1 ? 'line' : 'lines'} drawn by the plot renderer` : ''}, ${blueprint.values.length} values and the explanation.\nA ${sceneFrame.width} x ${sceneFrame.height} px scene with a ${time.duration} ${time.unit} timeline and ${blueprint.inputs.length} ${blueprint.inputs.length === 1 ? 'control' : 'controls'}.`,
     template: 'stepper-blueprint', words: {}, slots: {}, readoutIds: [], data: { blueprint, buildSchema, ...(limitsOff ? { limits: 'off' } : {}) }, entities,
     quantities: blueprint.inputs.map(input => ({ id: input.id, label: quantityOf(input.id)?.label ?? input.label, unit: input.type === 'number' ? input.unit : '', meaning: quantityOf(input.id)?.meaning ?? input.label, reference: referenceOf(input), formula: input.id })),
     observations: [{ id: 'observation', text: blueprint.relationship.statement, quantityIds: [], readoutIds: [] }],

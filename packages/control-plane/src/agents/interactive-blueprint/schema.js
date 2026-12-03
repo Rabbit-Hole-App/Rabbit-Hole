@@ -11,7 +11,7 @@ Return one JSON object, the interactive-blueprint, in the shape of the response 
 
 relationship: what answers the question.
 - statement: the rule, law or procedure, in one or two sentences (at most ${L.statement} characters)
-- formula: its central equation as one line of TeX of at most ${L.formula} characters, shown on the card; null when there is none
+- formula: its central equation as one line of TeX of at most ${L.formula} characters, shown with the assumptions in a row the learner can open under the card, not on the card itself; null when there is none
 - assumptions: ${range(L.assumptions)} short sentences naming what is idealised or held fixed (at most ${L.assumption} characters each)
 
 quantities: every quantity that plays a part in the question, ${range(L.quantities)}, each { id, label, unit, role, meaning }. role is "control" (the learner changes it), "fixed" (held constant in this scene) or "result" (computed, then shown or drawn). label is at most ${L.quantityLabel} characters, meaning at most ${L.meaning}. Each control quantity is one of the inputs below, under the same id. Each result quantity is one of the math function's outputs, under the same id.
@@ -30,7 +30,7 @@ math
 - code: the source of one JavaScript function, at most ${L.code[1]} characters:
     function compute(inputs, t) { return { name: value }; }
   inputs holds each control's current value under its id: a number, an option's value string, or true or false. t is the time in seconds.
-- outputs: one entry { id, kind, unit, meaning } for every name the function returns. kind is "number" (a finite number) or "flag" (true or false).
+- outputs: one entry { id, kind, unit, meaning } for every name the function returns. kind is "number" (a finite number), "flag" (true or false) or "text" (a line of 1 to ${L.line} characters the card shows, built from the numbers).
 
 Rules for the function:
 - It reads only inputs and t, and uses only Math and its own inner functions.
@@ -42,24 +42,36 @@ Rules for the function:
 - Keep it cheap: it is called many times for each frame.
 
 pictures
-- main: { type: "parts", unit, parts }. unit names the picture's unit. parts is ${range(L.parts)} parts, drawn in order. A coordinate is a number, or the id of a number output. A part may name the thing it belongs to with "of"; a part without it is drawn in a neutral colour.
-  - line: { type, id, from: [x, y], to: [x, y], of }
-  - dot: { type, id, at: [x, y], size, of }. size is "small", "medium" or "large", or the id of an output between 0 and 1.
-  - arrow: { type, id, from: [x, y], to: [x, y], label, of }, for a quantity that has a direction. label is at most ${L.arrowLabel} characters.
-  - trace: { type, id, at: [xOutput, yOutput], of }, the path that point has drawn since time 0.
-  - label: { type, id, near, text, of }, fixed text of at most ${L.partText} characters beside another part. near is that part's id; the program picks the side of it that is clear. A label has no position of its own.
+- main: { type: "parts", unit, parts, axes }. unit names the picture's unit. parts is ${range(L.parts)} parts, drawn in order. A coordinate is a number, or the id of a number output. A part may name the thing it belongs to with "of"; a part without it is drawn in a neutral colour. Any part may add when, the id of a flag output: the part is drawn only while that flag is true.
+  - line: { type, id, from: [x, y], to: [x, y], of, when }
+  - dot: { type, id, at: [x, y], size, mark, of, when }. size is "small", "medium" or "large", or the id of an output between 0 and 1. mark (optional) is 1 or 2 characters drawn inside the dot.
+  - arrow: { type, id, from: [x, y], to: [x, y], label, of, when }, for a quantity that has a direction. label is at most ${L.arrowLabel} characters.
+  - trace: { type, id, at: [xOutput, yOutput], of, when }, the path that point has drawn since time 0.
+  - label: { type, id, near, text, of, when }, fixed text of at most ${L.partText} characters beside another part; or { type, id, near, textFrom, of, when }, where textFrom is a text output whose value is shown. near is that part's id; the program picks the side of it that is clear. A label has no position of its own.
+  - rect: { type, id, at: [x, y], size: [width, height], of, when }, a filled region: at is its corner with the smallest x and y, size its width and height, each a number or the id of a number output. It is drawn pale in its thing's colour, behind the lines and dots, and no label is placed on it.
+  - axes (optional): { x: { label }, y: { label } }, each label at most ${L.axisLabel} characters. The program draws an x axis and a y axis along the picture with tick numbers in the picture's own units, and these two titles.
   Everything is drawn at one scale, so keep the parts within a region whose width and height are of similar size.
+  What the new parts are for:
+  - rect with when: a region of the plane where one outcome holds, shown only in the states where it applies.
+  - when on any part: something that exists only in some states, such as a boundary that appears once a condition is met.
+  - mark: telling apart dots of one colour, or showing which group a point belongs to, by a letter or digit; use it on medium or large dots.
+  - axes: a picture whose positions are themselves values the learner reads, a plane of two measured quantities; not a picture of an object.
+  - textFrom: a line or a label that must state something that changes with the controls, such as a count or the outcome chosen; the function returns that text.
 - panel: a graph, or null for a scene with one picture.
   { type: "kind", kind: "coordinate-plot", title, x: { over, label, unit }, y: { label, unit }, series: ${range(L.series)} of { value, label, of, style: "line" } }
-  x.over is "time" (each line is drawn against time) or the id of a number control (each line is drawn against that control, across its range). value is a number output. The title is at most ${L.title} characters, an axis label ${L.axisLabel}, a line's label ${L.seriesLabel}. A line can turn at most 11 times across the graph.
+  x.over is "time" (each line is drawn against time) or the id of a number control (each line is drawn against that control, across its range). value is a number output. The title is at most ${L.title} characters, an axis label ${L.axisLabel}, a line's label ${L.seriesLabel}. A line can turn at most 11 times across the graph. A line that only jumps between levels is drawn as steps.
+  Draw one line unless comparing lines is the point of the graph.
 
 values: ${range(L.values)} live numbers shown in the scene, most important first: { value, label, unit, decimals, of }. value is a number output. label is at most ${L.valueLabel} characters, unit at most ${L.valueUnit}, decimals ${range(L.decimals)}. Each is shown as one short box, "label: number unit"; when the boxes do not all fit, the last ones are left out, so put the most important first and keep labels short.
 
 explanation: what the scene says in words. Each line is at most ${L.line} characters, which is one line of the card.
 - always: ${range(L.always)} lines shown in every state
-- cases: ${range(L.cases)} of { when, text }. when is a flag output. The first case whose flag is true shows its text.
+- cases: ${range(L.cases)} of { when, text } or { when, textFrom }. when is a flag output; textFrom is a text output whose value is the line. The first case whose flag is true shows its line.
 - otherwise: one line shown when no case is true (optional)
-At least one line must show in every state. Use cases to say what the current settings show.
+The case or otherwise line that shows is the card's answer line, drawn as a headline under the pictures; the always lines are drawn under it. At least one line must show in every state.
+Each case states the outcome at the current settings and why. A state where a comparison comes out equal, or where a group is empty, gets a case of its own. Every case's flag must be true at some setting and time.
+
+Words on the card: the card uses the learner's everyday words. Symbols and technical names belong to the formula.
 
 layout: three answers about the scene's shape. A program maps them to a layout.
 - pictureCount: "two" when there is a panel, "one" when panel is null
@@ -84,12 +96,12 @@ Ids are letters, digits and underscores and start with a letter. An id is unique
 
 1. The blueprint matches the schema and every limit above.
 2. Every name used is a declared output of the right kind; every "of" names a thing; every control quantity is an input and every result quantity is an output.
-3. The function runs at every setting and time and returns every output.
+3. The function runs at every setting and time and returns every output; every text output is a line of 1 to ${L.line} characters.
 4. Something moves during the run.
 5. Every control changes something the learner can see.
 6. The parts' movement is large enough to see at the scale needed to show all of them.
 7. No graph line is flat, and none turns more than 11 times.
-8. Every claim holds.
+8. Every claim holds; every case's flag, and every part's when flag, is true at one or more settings and times.
 9. The texts fit their boxes and the graph fits its panel.
 10. One frame computes quickly.
 
