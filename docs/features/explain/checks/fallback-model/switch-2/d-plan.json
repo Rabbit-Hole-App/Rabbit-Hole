@@ -1,0 +1,207 @@
+{
+ "meta": {
+  "note": "Task 2d: 20 planned asks of the gate list (task2a/plan.json, evenly spread), profile fireworks-low, arm after = release 173 tip 8cb5b165b"
+ },
+ "items": [
+  {
+   "idx": 1,
+   "set": "regression",
+   "tag": "water-cycle",
+   "refId": null,
+   "rep": 1,
+   "prompt": "how does the water cycle work?",
+   "depth": "balanced",
+   "profile": "fireworks-low"
+  },
+  {
+   "idx": 7,
+   "set": "baseline",
+   "tag": "water-cycle",
+   "refId": null,
+   "rep": 1,
+   "prompt": "how does the water cycle work?",
+   "depth": "balanced",
+   "profile": "fireworks-low"
+  },
+  {
+   "idx": 14,
+   "set": "baseline",
+   "tag": "virus-vs-bacterium",
+   "refId": null,
+   "rep": 1,
+   "prompt": "how is a virus different from a bacterium?",
+   "depth": "balanced",
+   "profile": "fireworks-low"
+  },
+  {
+   "idx": 21,
+   "set": "baseline",
+   "tag": "osi-model",
+   "refId": null,
+   "rep": 1,
+   "prompt": "explain the OSI model of networking",
+   "depth": "balanced",
+   "profile": "fireworks-low"
+  },
+  {
+   "idx": 28,
+   "set": "baseline",
+   "tag": "dfs-vs-bfs",
+   "refId": null,
+   "rep": 1,
+   "prompt": "what is the difference between depth-first and breadth-first search?",
+   "depth": "balanced",
+   "profile": "fireworks-low"
+  },
+  {
+   "idx": 34,
+   "set": "aiml",
+   "tag": "tokenization",
+   "refId": null,
+   "rep": 1,
+   "prompt": "how does tokenization work?",
+   "depth": "balanced",
+   "profile": "fireworks-low"
+  },
+  {
+   "idx": 41,
+   "set": "aiml",
+   "tag": "cpu-vs-gpu",
+   "refId": null,
+   "rep": 1,
+   "prompt": "what is the difference between a CPU and a GPU?",
+   "depth": "balanced",
+   "profile": "fireworks-low"
+  },
+  {
+   "idx": 48,
+   "set": "aiml",
+   "tag": "decision-tree",
+   "refId": null,
+   "rep": 1,
+   "prompt": "how does a decision tree make a prediction?",
+   "depth": "balanced",
+   "profile": "fireworks-low"
+  },
+  {
+   "idx": 55,
+   "set": "sequence",
+   "tag": "dns-lookup",
+   "refId": null,
+   "rep": 1,
+   "prompt": "how does a DNS lookup work?",
+   "depth": "balanced",
+   "profile": "fireworks-low"
+  },
+  {
+   "idx": 61,
+   "set": "content",
+   "tag": "lr-schedule",
+   "refId": null,
+   "rep": 1,
+   "prompt": "what is a learning rate schedule?",
+   "depth": "balanced",
+   "profile": "fireworks-low"
+  },
+  {
+   "idx": 68,
+   "set": "content",
+   "tag": "gan",
+   "refId": null,
+   "rep": 1,
+   "prompt": "how do the generator and discriminator in a GAN work together?",
+   "depth": "balanced",
+   "profile": "fireworks-low"
+  },
+  {
+   "idx": 75,
+   "set": "content",
+   "tag": "tokenization",
+   "refId": null,
+   "rep": 1,
+   "prompt": "how does tokenization work?",
+   "depth": "balanced",
+   "profile": "fireworks-low"
+  },
+  {
+   "idx": 82,
+   "set": "correct-svg",
+   "tag": "tcp-handshake",
+   "refId": null,
+   "rep": 1,
+   "prompt": "how does the TCP handshake work?",
+   "depth": "detailed",
+   "profile": "fireworks-low"
+  },
+  {
+   "idx": 88,
+   "set": "correct-svg",
+   "tag": "bst",
+   "refId": null,
+   "rep": 1,
+   "prompt": "how does a binary search tree work?",
+   "depth": "detailed",
+   "profile": "fireworks-low"
+  },
+  {
+   "idx": 95,
+   "set": "correct-svg",
+   "tag": "gini",
+   "refId": null,
+   "rep": 1,
+   "prompt": "what is gini impurity",
+   "depth": "brief",
+   "profile": "fireworks-low"
+  },
+  {
+   "idx": 102,
+   "set": "correct-svg",
+   "tag": "softmax",
+   "refId": null,
+   "rep": 1,
+   "prompt": "what does softmax do?",
+   "depth": "balanced",
+   "profile": "fireworks-low"
+  },
+  {
+   "idx": 109,
+   "set": "correct-svg",
+   "tag": "lr-schedule",
+   "refId": null,
+   "rep": 1,
+   "prompt": "what is a learning rate schedule?",
+   "depth": "detailed",
+   "profile": "fireworks-low"
+  },
+  {
+   "idx": 115,
+   "set": "correct-svg",
+   "tag": "attention-weights",
+   "refId": null,
+   "rep": 1,
+   "prompt": "how are attention weights computed?",
+   "depth": "detailed",
+   "profile": "fireworks-low"
+  },
+  {
+   "idx": 122,
+   "set": "illustrations",
+   "tag": "ml-llama-decoder-block",
+   "refId": null,
+   "rep": 1,
+   "prompt": "What happens inside one Llama-style decoder block?",
+   "depth": "balanced",
+   "profile": "fireworks-low"
+  },
+  {
+   "idx": 129,
+   "set": "illustrations",
+   "tag": "ml-transformer-scaled-attention-scores",
+   "refId": null,
+   "rep": 1,
+   "prompt": "How does a transformer get a match score between words?",
+   "depth": "balanced",
+   "profile": "fireworks-low"
+  }
+ ]
+}

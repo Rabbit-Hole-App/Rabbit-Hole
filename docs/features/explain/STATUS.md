@@ -81,7 +81,7 @@ Decisions: the card summary runs google-low (Gemini first) with SUMMARY_MAX_TOKE
 | Task | State (2026-12-02) | Evidence |
 |---|---|---|
 | 1. The provider smoke in the release check | **Done.** release-mvp.sh: 19 lines after line 55 (the provider smoke, CHECK=1 only, from the candidate's worktree, keys by name; MVP_SKIP_PROVIDER_SMOKE=1 in the .cmd skips it and prints a line); the old script kept as release-mvp.pre-smoke-20261202.sh; release-108.test.sh 51 passed, 0 failed (+5: smoke pass, smoke fail with nothing pushed, smoke skip, keys missing, the release run does not repeat it) | checks/launcher-smoke/ |
-| 2. Release 173: the fallback switch | | in progress | |
+| 2. Release 173: the fallback switch | **Done: prepared and WITHHELD.** feat/fallback-inkling-173 8cb5b165b (pushed): inkling-2-mini as the Fireworks step; the card summary on google-low with SUMMARY_MAX_TOKENS 1,000; the production config comment names inkling-2-mini (keeps never Opus, never Cerebras). Re-measured (about US$0.055 of US$0.50): a. summary written by Gemini 20 of 20, none missing, 0 cut off (line met); b. Gemini failed locally: inkling-2-mini wrote 19 of 20 (median 482 completion tokens, 93% reasoning; one cut off at 1,000); c. audio fallback 5 of 5 (line met); d. fireworks-low author 20 of 20 delivered, 17 valid first. Guard PASS (Gemini 1,484 of 1,484 byte-identical, Fireworks differs in the model id only); suites as main. Preview OK (record c0277dbf21d1355c); recovery/fallback-inkling-173 3e4e57ae9; provider smoke dry-run PASS on both steps; launcher C:\s\spec\release-queue\release-173-fallback-inkling.cmd (not run) | checks/fallback-model/SWITCH-2.md, switch-2/ |
 | 3. Release 174: M3a for planned requests only | | in progress | |
 
 ## On hold

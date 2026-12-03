@@ -1,0 +1,4 @@
+cp exit 1
+web exit 0
+suite-cp.log: ℹ tests 5089 ℹ pass 5076 ℹ fail 5 
+suite-web.log: ℹ tests 7704 ℹ pass 7676 ℹ fail 0 
