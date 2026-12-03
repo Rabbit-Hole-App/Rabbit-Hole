@@ -55,7 +55,7 @@ pictures
   - rect: { type, id, at: [x, y], size: [width, height], of, when }, a filled region: at is its corner with the smallest x and y, size its width and height, each a number or the id of a number output. It is drawn pale in its thing's colour, behind the lines and dots.
   - axes (optional): { x: { label }, y: { label } }, each label at most ${L.axisLabel} characters. The program draws an x axis and a y axis along the picture with tick numbers in the picture's own units, and these two titles.
   Everything is drawn at one scale (a picture with axes: one scale for each axis, set by the program from where the parts reach), so keep the parts within a region whose width and height are of similar size.
-  Every fixed item the function counts or compares is drawn as a part of its own, its coordinates typed in the part as the same numbers the function holds; a coordinate that does not change is a number, not an output.
+  Every fixed item the function counts or compares is a part of its own, drawn from typed numbers (the same numbers the function holds), its thing and its mark; it has no output and no flag of its own. What changes with the controls is shown by regions, lines, the answer line and the values, not by moving or hiding the items.
   What the new parts are for:
   - rect with when: a region of the plane where one outcome holds, shown only in the states where it applies.
   - when on any part: something that exists only in some states, such as a boundary that appears once a condition is met.

@@ -24,6 +24,10 @@ export const LIMITS = Object.freeze({
 // Owner, 2026-12-02: with INTERACT_BLUEPRINT_LIMITS=off (8879 only, interact-blueprint-limits.js) the math function may be up to 8,000 characters with up to 48 outputs; check 1, the schema sent to the model and the
 // prompt are all made from this table then. Unset, LIMITS everywhere. Owner, 2026-12-03: the parts picture may hold up to 48 parts then (12 left a 20-point table undrawn).
 export const FORM_LIMITS_OFF = Object.freeze({ ...LIMITS, code: Object.freeze([LIMITS.code[0], 8000]), outputs: Object.freeze([LIMITS.outputs[0], 48]), parts: Object.freeze([LIMITS.parts[0], 48]) });
+// Owner, 2026-12-03 (later): with the switch off a size limit never fails a card. An answer over the function's length, the outputs or the parts is checked and built with these counts, the overflow written to the job
+// record as a note (interact-blueprint-check.js), and a card made so is admitted with them (interact-templates/blueprint-schema.js). The only hard stops are the engine's own: the Program's bytes and the 50 ms run.
+export const countsLifted = limits => Object.freeze({ ...limits, code: Object.freeze([limits.code[0], 60000]), outputs: Object.freeze([limits.outputs[0], 200]), parts: Object.freeze([limits.parts[0], 200]) });
+export const FORM_LIMITS_LIFTED = countsLifted(FORM_LIMITS_OFF);
 
 // The full set of options, and the subset this test builds (section 4.13). Every list names what a field may take.
 export const FULL = Object.freeze({

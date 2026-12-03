@@ -77,7 +77,10 @@ export async function checkBuilt({ blueprint, buildSchema, sourceBytes = CONTRAC
   // what no sampled frame drew: a part (its own object, or an arrow's shaft) or a label
   const ran = result.frames.list.filter(entry => entry.objects !== null).length;
   if (ran === result.frames.list.length) {
-    const undrawnParts = bpParts.filter(part => part.type !== 'label' && !dropped.has(part.id) && !seen.has(`part.${part.id}`)).map(part => part.id), undrawnLabels = labelEntries.filter(item => !seen.has(item.object));
+    // a part whose when flag is true at no sampled state is Design's (a coverage note in the job record, owner 2026-12-03, later), not Build's: it and a label near it are listed as never shown, not sent back
+    const rows = sampled.points.flatMap(setting => [...setting.check, ...setting.fine]), never = new Set(bpParts.filter(part => part.when !== undefined && !rows.some(row => shownAt(part, row))).map(part => part.id));
+    result.neverShown = [...never];
+    const undrawnParts = bpParts.filter(part => part.type !== 'label' && !dropped.has(part.id) && !never.has(part.id) && !seen.has(`part.${part.id}`)).map(part => part.id), undrawnLabels = labelEntries.filter(item => !never.has(item.id) && !never.has(item.near) && !seen.has(item.object));
     for (const id of undrawnParts) validate(`\`${id}\` is drawn in none of the ${ran} sampled frames; every part of the lesson is drawn where its lesson places it.`);
     for (const item of undrawnLabels) validate(`The label \`${item.id}\` finds no clear spot beside \`${item.near}\` in any of the ${ran} sampled frames; give it another side, or move what is in its way.`);
     result.undrawn = [...undrawnParts, ...undrawnLabels.map(item => item.id)];

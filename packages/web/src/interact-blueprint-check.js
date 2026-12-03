@@ -3,7 +3,7 @@
 // only when the earlier ones pass. The model's function runs only in the pinned QuickJS engine (interact-blueprint-run.js). Texts that go into an /explain spec are counted by /explain's own parser
 // (parseTutorDiagram, which applies its shownLength inside); a picture's room is measured with the renderer (renderTutorDiagram with figureOptions) and the card's own texts with the layout module (arrangeText).
 import { checkForm } from './interact-blueprint-form.js';
-import { FORM_LIMITS_OFF, LIMITS } from './interact-blueprint.js';
+import { FORM_LIMITS_OFF, LIMITS, countsLifted } from './interact-blueprint.js';
 import { blueprintRunner } from './interact-blueprint-run.js';
 import {
   FRAME_MS, MAX_PROBLEMS, MIN_MOVE_PX, REL_TOLERANCE, SAMPLE_POSITIONS, SAMPLE_TIMES, SELECT_BUTTON_PAD_PX, SELECT_GAP_PX, SELECT_ROW_PX, STAGE_MIN_HEIGHT, TURN_LIMIT, WINDOW_PAD_PX, WINDOW_TIMES, GRAPH_SAMPLES, KEPT_SAMPLES,
@@ -167,7 +167,8 @@ function checkParts(blueprint, sampled) {
         if (px > best.px) best = { px, id: part.id };
       });
     });
-    if (best.px < MIN_MOVE_PX) bad('parts_drawable', 'pictures.main', `The parts move ${Math.round(best.px)} px at the scale needed to show all of them (${num(window.s)} px per unit); bring the parts closer together or make the motion larger. The part that moves most is ${code(best.id)}.`);
+    // a scene with no timeline need not move a part (owner, 2026-12-03: what changes is shown by regions, lines, the answer line and the values; check 5 holds every control to a visible change), so the motion size is a timed scene's only
+    if (blueprint.time.mode !== 'none' && best.px < MIN_MOVE_PX) bad('parts_drawable', 'pictures.main', `The parts move ${Math.round(best.px)} px at the scale needed to show all of them (${num(window.s)} px per unit); bring the parts closer together or make the motion larger. The part that moves most is ${code(best.id)}.`);
   }
   return out;
 }
@@ -189,7 +190,7 @@ export async function sampleGraph(blueprint, sampled) {
   return { out: [], plot, curves, xs, yRange, values, states };
 }
 
-// ---- the coverage rules (owner, 2026-12-03; content rules, reported with checks 4 to 9 under check 8, on with the limits off too) ----------------------------------------------------------------------
+// ---- the coverage rules (owner, 2026-12-03; notes in the job record since the same day, later: never a failure, never a correction) ----------------------------------------------------------------------
 // Every case's flag, and every part's when flag, is true at one or more of the states the program tried: every setting at every checked, fine and graph time, and every row of the graph's sweep across a control (the densest grid
 // already sampled, so a narrow case is not missed).
 function checkCoverage(blueprint, sampled, graph) {
@@ -307,18 +308,19 @@ function checkLayout(blueprint, sampled, graph) {
 // The design checks are 1 to 9 (brief 46): check 10, building the Program and testing its frames, is Build's and runs on the build-schema (interact-build-frames.js).
 const withStandIn = value => { const copy = structuredClone(value), first = copy.pictures?.main?.parts?.find(part => part.type !== 'label'); for (const part of copy.pictures?.main?.parts ?? []) if (part.type === 'label' && part.at && first) { delete part.at; part.near = first.id; } return copy; };
 const withAtBack = (parsed, original) => { for (const part of parsed.pictures.main.parts) { const was = original.pictures.main.parts.find(other => other.id === part.id); if (part.type === 'label' && was?.at) { part.at = was.at; delete part.near; } } return parsed; };
-// An answer that check 1 refuses only for a count (too many outputs or parts, or a function too long) is still checked 2 to 9 with those counts lifted, and every problem comes back together, so the one correction hears
-// them all (owner, 2026-12-03: job ej_aed845d68d764a039788506a0d39ae84's first answer had 85 outputs; its later problems surfaced only in the corrected answer, with no correction left). The answer still fails check 1.
+// An answer that check 1 refuses only for a count (too many outputs or parts, or a function too long) is still checked 2 to 9 with those counts lifted (job ej_aed845d68d764a039788506a0d39ae84: 85 outputs). With the limits switch
+// off (owner, 2026-12-03, later) a size limit never fails a card: the overflow is a note in the job record, as check 9's are, and the answer passes or fails on checks 2 to 9. Unset, it still fails check 1, every problem
+// reported together so the one correction hears them all.
 const COUNTED = new Set(['math.outputs', 'pictures.main.parts', 'math.code']);
-const countsLifted = limits => ({ ...limits, code: [limits.code[0], 20000], outputs: [limits.outputs[0], 200], parts: [limits.parts[0], 200] });
 export async function checkBlueprint(value, { seeded = null, light = false, legacyLabels = false, limitsOff = false, formLimits = null } = {}) {
   const notes = [], done = (failed, problems, measured = null) => ({ ok: !failed, failed, problems: problems.slice(0, MAX_PROBLEMS).map(problem => ({ ...problem, check: failed })), notes, measured });
   const limits = formLimits ?? (limitsOff ? FORM_LIMITS_OFF : LIMITS); // limitsOff: the math function's raised limits too (owner, 2026-12-02)
   const form = checkForm(legacyLabels ? withStandIn(value) : value, limits);
   if (!form.ok) {
     if (light || formLimits || !form.problems.every(problem => COUNTED.has(problem.path) && /at most/.test(problem.message))) return done(1, form.problems);
-    const later = await checkBlueprint(value, { seeded, legacyLabels, limitsOff, formLimits: countsLifted(limits) });
-    return { ok: false, failed: 1, problems: [...form.problems.map(problem => ({ ...problem, check: 1 })), ...later.problems].slice(0, MAX_PROBLEMS), notes: [...notes, ...later.notes], measured: null };
+    const later = await checkBlueprint(value, { seeded, legacyLabels, limitsOff, formLimits: countsLifted(limits) }), overflow = form.problems.map(problem => ({ ...problem, check: 1, overflow: true }));
+    if (limitsOff) return { ...later, notes: [...overflow, ...later.notes] };
+    return { ok: false, failed: 1, problems: [...overflow, ...later.problems].slice(0, MAX_PROBLEMS), notes: [...notes, ...later.notes], measured: null };
   }
   const blueprint = legacyLabels ? withAtBack(form.value, value) : form.value;
   const names = checkNames(blueprint, seeded);
@@ -331,7 +333,9 @@ export async function checkBlueprint(value, { seeded = null, light = false, lega
   const CHECK_OF = { moves: 4, inputs_matter: 5, parts_drawable: 6 };
   const parts = checkParts(blueprint, sampled).map(problem => ({ ...problem, check: CHECK_OF[problem.code] ?? 6 }));
   const graph = await sampleGraph(blueprint, sampled), kinds = graph.plot ? await seriesKindsOf(blueprint, sampled, graph) : [], graphProblems = checkGraph(blueprint, graph, kinds).map(problem => ({ ...problem, check: 7 }));
-  const claims = [...await checkClaims(blueprint, sampled), ...checkCoverage(blueprint, sampled, graph)].map(problem => ({ ...problem, check: 8 }));
+  const claims = (await checkClaims(blueprint, sampled)).map(problem => ({ ...problem, check: 8 }));
+  // the coverage rules are notes in the job record, never a failure and never sent as a correction (owner, 2026-12-03, later: the reviewer's rule withdrawn as a failure)
+  notes.push(...checkCoverage(blueprint, sampled, graph).map(problem => ({ ...problem, check: 8, note: 'coverage' })));
   const layout = graphProblems.length && graph.plot ? null : checkLayout(blueprint, sampled, graph), layoutProblems = (layout?.problems ?? []).map(problem => ({ ...problem, check: 9 }));
   // limitsOff (INTERACT_BLUEPRINT_LIMITS=off, owner 2026-12-02, interact-blueprint-limits.js): check 9 never fails a design; what it would have said is kept as notes, never sent to the model
   if (limitsOff) notes.push(...layoutProblems.map(problem => ({ ...problem, limitsOff: true })));

@@ -340,6 +340,9 @@ export function programFromBuild({ blueprint, buildSchema: build, yRange: sample
   // the drawn parts: the blueprint's non-label parts, a fixed part with the build-schema's coordinates; an arrow's label is the label entry that carries its id. Rects first: they are drawn behind the lines and dots.
   const labelOf = Object.fromEntries(main.labels.map(entry => [entry.id, entry]));
   const drawn = bpParts.filter(part => part.type !== 'label' && !dropped.has(part.id)), shown = [...drawn.filter(part => part.type === 'rect'), ...drawn.filter(part => part.type !== 'rect')];
+  // a coordinate Build gives a fixed part is a number or the id of a number output of the lesson; any other id would draw nothing a frame can hold, so it is refused here with a sentence Build's repair can act on
+  const numbers = new Set(blueprint.math.outputs.filter(output => output.kind === 'number').map(output => output.id));
+  for (const own of main.fixedParts) for (const key of ['from', 'to', 'at']) for (const entry of own[key] ?? []) if (typeof entry === 'string' && !numbers.has(entry)) throw Object.assign(new Error(`fixedParts gives \`${own.id}\` the coordinate \`${entry}\`, which is not a number output of the lesson; use a number or one of its number outputs`), { code: 'fixed_coordinate' });
   const parts = shown.map(part => {
     const own = fixed[part.id] ?? {}, out = { type: part.type, id: part.id, role: roleOf(part) };
     for (const key of ['from', 'to', 'at', 'size']) if (part[key] !== undefined) out[key] = own[key] ?? part[key];

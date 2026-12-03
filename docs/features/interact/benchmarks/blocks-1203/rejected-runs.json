@@ -1,0 +1,68 @@
+{
+ "what": "every run after the owner rejected the run-6 card (2026-12-03), with spend; records hold the first answer, the correction and the Build answers",
+ "rows": [
+  {
+   "run": 1,
+   "jobId": "ej_0147918e680b4d4883829faddd360610",
+   "stage": "failed",
+   "usd": 0.269,
+   "record": "record",
+   "firstAnswer": {
+    "ok": false,
+    "failed": 1
+   },
+   "corrected": {
+    "ok": false,
+    "failed": 7
+   },
+   "build": null
+  },
+  {
+   "run": 2,
+   "jobId": "ej_6e46ea786d6549279fbae9a21a4a83a6",
+   "stage": "failed",
+   "usd": 0.544,
+   "record": "record",
+   "firstAnswer": {
+    "ok": false,
+    "failed": 6
+   },
+   "corrected": {
+    "ok": true,
+    "failed": 0
+   },
+   "build": {
+    "repair": "failed",
+    "problems": [
+     "The label `lbl_root` finds no clear spot beside `split_root` in any of the 4 sampled frames; give it another side, or move what is in its way."
+    ]
+   }
+  },
+  {
+   "run": 3,
+   "jobId": "ej_aed845d68d764a039788506a0d39ae84",
+   "stage": "failed",
+   "usd": 0.36,
+   "record": "record",
+   "firstAnswer": {
+    "ok": false,
+    "failed": 1
+   },
+   "corrected": {
+    "ok": false,
+    "failed": 8
+   },
+   "build": null
+  },
+  {
+   "run": 4,
+   "jobId": "ej_6784f9779ca649b1ab0440019ef6aff9",
+   "stage": "failed",
+   "usd": 0.071,
+   "record": "job only (interrupted, no design record)",
+   "firstAnswer": null,
+   "corrected": null,
+   "build": null
+  }
+ ]
+}

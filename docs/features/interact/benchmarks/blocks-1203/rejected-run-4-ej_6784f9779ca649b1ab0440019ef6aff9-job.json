@@ -1,0 +1,80 @@
+{
+ "job": {
+  "id": "ej_6784f9779ca649b1ab0440019ef6aff9",
+  "version": 1,
+  "boardId": "04f812ce-afba-41ac-872a-67cd53efdcb7",
+  "cardId": "8b9b8b9d-818b-4bf4-be93-34d6d0ff30c6",
+  "requestClass": "simple",
+  "stage": "failed",
+  "attempt": 1,
+  "terminal": true,
+  "round": 0,
+  "stopReason": "error",
+  "failure": {
+   "stage": "design_authoring",
+   "category": "transport",
+   "message": "An AI step was interrupted. You are not charged for it.",
+   "retryable": true
+  },
+  "recovery": [
+   "new_attempt",
+   "edit_request"
+  ],
+  "usage": {
+   "credits": 8,
+   "unknown": true
+  },
+  "result": null,
+  "timing": {
+   "requestClass": "simple",
+   "cache": null,
+   "firstFeedbackMs": 86,
+   "proposalMs": null,
+   "generateToResultMs": null,
+   "processingMs": 93037,
+   "approvalWaitMs": 0,
+   "calls": 2,
+   "repairs": 0,
+   "stages": [
+    {
+     "stage": "design_authoring",
+     "ms": 93037,
+     "calls": 2,
+     "inputTokens": 13832,
+     "outputTokens": 15281,
+     "images": 0,
+     "captures": 0,
+     "outcome": "interrupted"
+    }
+   ]
+  },
+  "createdAt": 1796333964693,
+  "updatedAt": 1796334057834,
+  "flow": {
+   "version": 1
+  },
+  "designState": null,
+  "designRevision": 1,
+  "designStep": {
+   "step": "check",
+   "correcting": false
+  }
+ },
+ "calls": [
+  {
+   "role": "blueprint_quantities",
+   "status": "settled",
+   "usd": 0.007791
+  },
+  {
+   "role": "blueprint_design",
+   "status": "settled",
+   "usd": 0.063545
+  },
+  {
+   "role": "blueprint_build",
+   "status": "unknown",
+   "usd": null
+  }
+ ]
+}

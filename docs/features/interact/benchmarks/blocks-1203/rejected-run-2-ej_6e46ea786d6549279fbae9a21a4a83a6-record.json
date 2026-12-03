@@ -1,0 +1,2162 @@
+{
+ "event": "interact_blueprint",
+ "jobId": "ej_6e46ea786d6549279fbae9a21a4a83a6",
+ "record": {
+  "kind": "blueprint",
+  "version": 1,
+  "jobId": "ej_6e46ea786d6549279fbae9a21a4a83a6",
+  "prompt": "how does a decision tree works?",
+  "depth": "detailed",
+  "seed": 3850125575,
+  "model": "gemini-4-hydrogen",
+  "effort": "high",
+  "designEffort": "medium",
+  "limits": "off",
+  "quantities": {
+   "raw": "{\n  \"relationship\": {\n    \"statement\": \"A decision tree classifies inputs by recursively splitting features at thresholds that maximize Gini impurity reduction. Each split divides samples into purer left and right regions until a depth or leaf-size limit is reached, and each leaf predicts its majority class.\",\n    \"formula\": \"\\\\Delta G = G_{\\\\text{parent}} - \\\\frac{n_L}{n}G_L - \\\\frac{n_R}{n}G_R, \\\\quad G = 1 - p_A^2 - p_B^2\",\n    \"assumptions\": [\n      \"Each split tests a single feature threshold (axis-aligned boundary) on a fixed 2D dataset of 20 samples.\",\n      \"Binary classification uses classes A and B with equal misclassification cost.\",\n      \"Deeper nodes after the root automatically choose the greedy threshold maximizing Gini reduction.\"\n    ]\n  },\n  \"quantities\": [\n    {\n      \"id\": \"split_t\",\n      \"label\": \"Root split threshold\",\n      \"unit\": \"\",\n      \"role\": \"control\",\n      \"meaning\": \"Threshold on feature x1 that partitions all root samples into Left (x1 <= t) and Right (x1 > t).\"\n    },\n    {\n      \"id\": \"max_depth\",\n      \"label\": \"Max tree depth\",\n      \"unit\": \"levels\",\n      \"role\": \"control\",\n      \"meaning\": \"Maximum number of sequential threshold tests allowed from the root node to any leaf.\"\n    },\n    {\n      \"id\": \"min_leaf\",\n      \"label\": \"Min samples per leaf\",\n      \"unit\": \"samples\",\n      \"role\": \"control\",\n      \"meaning\": \"Minimum number of samples required in each resulting child node for a split to be allowed.\"\n    },\n    {\n      \"id\": \"n_total\",\n      \"label\": \"Total samples\",\n      \"unit\": \"samples\",\n      \"role\": \"fixed\",\n      \"meaning\": \"Total number of labeled training points (10 Class A, 10 Class B) in the 2D feature space.\"\n    },\n    {\n      \"id\": \"gini_root\",\n      \"label\": \"Root Gini impurity\",\n      \"unit\": \"\",\n      \"role\": \"fixed\",\n      \"meaning\": \"Initial Gini impurity of the unsplit dataset (0.50 for an equal 50/50 split of classes A and B).\"\n    },\n    {\n      \"id\": \"gini_weighted\",\n      \"label\": \"Weighted child Gini\",\n      \"unit\": \"\",\n      \"role\": \"result\",\n      \"meaning\": \"Sample-weighted average Gini impurity of the Left and Right child nodes after the root split.\"\n    },\n    {\n      \"id\": \"impurity_gain\",\n      \"label\": \"Impurity reduction\",\n      \"unit\": \"\",\n      \"role\": \"result\",\n      \"meaning\": \"Decrease in Gini impurity achieved by the root split (Root Gini minus Weighted child Gini).\"\n    },\n    {\n      \"id\": \"optimal_t\",\n      \"label\": \"Optimal root threshold\",\n      \"unit\": \"\",\n      \"role\": \"result\",\n      \"meaning\": \"Feature x1 threshold that yields the largest Gini impurity reduction on the root dataset.\"\n    },\n    {\n      \"id\": \"accuracy\",\n      \"label\": \"Training accuracy\",\n      \"unit\": \"%\",\n      \"role\": \"result\",\n      \"meaning\": \"Percentage of the 20 samples correctly classified by the full tree's leaf majority votes.\"\n    },\n    {\n      \"id\": \"leaf_count\",\n      \"label\": \"Active leaf nodes\",\n      \"unit\": \"leaves\",\n      \"role\": \"result\",\n      \"meaning\": \"Total number of terminal regions created in the feature space under current depth and leaf limits.\"\n    }\n  ]\n}",
+   "first": {
+    "raw": "{\n  \"relationship\": {\n    \"statement\": \"A decision tree classifies inputs by recursively splitting features at thresholds that maximize Gini impurity reduction. Each split divides samples into purer left and right regions until a depth or leaf-size limit is reached, and each leaf predicts its majority class.\",\n    \"formula\": \"\\\\Delta G = G_{\\\\text{parent}} - \\\\frac{n_L}{n}G_L - \\\\frac{n_R}{n}G_R, \\\\quad G = 1 - p_A^2 - p_B^2\",\n    \"assumptions\": [\n      \"Each split tests a single feature threshold (axis-aligned boundary) on a fixed 2D dataset of 20 samples.\",\n      \"Binary classification uses classes A and B with equal misclassification cost.\",\n      \"Deeper nodes after the root automatically choose the greedy threshold maximizing Gini reduction.\"\n    ]\n  },\n  \"quantities\": [\n    {\n      \"id\": \"split_t\",\n      \"label\": \"Root split threshold\",\n      \"unit\": \"\",\n      \"role\": \"control\",\n      \"meaning\": \"Threshold on feature x1 that partitions all root samples into Left (x1 <= t) and Right (x1 > t).\"\n    },\n    {\n      \"id\": \"max_depth\",\n      \"label\": \"Max tree depth\",\n      \"unit\": \"levels\",\n      \"role\": \"control\",\n      \"meaning\": \"Maximum number of sequential threshold tests allowed from the root node to any leaf.\"\n    },\n    {\n      \"id\": \"min_leaf\",\n      \"label\": \"Min samples per leaf\",\n      \"unit\": \"samples\",\n      \"role\": \"control\",\n      \"meaning\": \"Minimum number of samples required in each resulting child node for a split to be allowed.\"\n    },\n    {\n      \"id\": \"n_total\",\n      \"label\": \"Total samples\",\n      \"unit\": \"samples\",\n      \"role\": \"fixed\",\n      \"meaning\": \"Total number of labeled training points (10 Class A, 10 Class B) in the 2D feature space.\"\n    },\n    {\n      \"id\": \"gini_root\",\n      \"label\": \"Root Gini impurity\",\n      \"unit\": \"\",\n      \"role\": \"fixed\",\n      \"meaning\": \"Initial Gini impurity of the unsplit dataset (0.50 for an equal 50/50 split of classes A and B).\"\n    },\n    {\n      \"id\": \"gini_weighted\",\n      \"label\": \"Weighted child Gini\",\n      \"unit\": \"\",\n      \"role\": \"result\",\n      \"meaning\": \"Sample-weighted average Gini impurity of the Left and Right child nodes after the root split.\"\n    },\n    {\n      \"id\": \"impurity_gain\",\n      \"label\": \"Impurity reduction\",\n      \"unit\": \"\",\n      \"role\": \"result\",\n      \"meaning\": \"Decrease in Gini impurity achieved by the root split (Root Gini minus Weighted child Gini).\"\n    },\n    {\n      \"id\": \"optimal_t\",\n      \"label\": \"Optimal root threshold\",\n      \"unit\": \"\",\n      \"role\": \"result\",\n      \"meaning\": \"Feature x1 threshold that yields the largest Gini impurity reduction on the root dataset.\"\n    },\n    {\n      \"id\": \"accuracy\",\n      \"label\": \"Training accuracy\",\n      \"unit\": \"%\",\n      \"role\": \"result\",\n      \"meaning\": \"Percentage of the 20 samples correctly classified by the full tree's leaf majority votes.\"\n    },\n    {\n      \"id\": \"leaf_count\",\n      \"label\": \"Active leaf nodes\",\n      \"unit\": \"leaves\",\n      \"role\": \"result\",\n      \"meaning\": \"Total number of terminal regions created in the feature space under current depth and leaf limits.\"\n    }\n  ]\n}"
+   },
+   "corrected": null,
+   "final": "first"
+  },
+  "dice": {
+   "controlQuantities": [
+    "split_t",
+    "max_depth",
+    "min_leaf"
+   ],
+   "n": 3,
+   "k": 1,
+   "ids": [
+    "max_depth"
+   ]
+  },
+  "settled": {
+   "relationship": {
+    "statement": "A decision tree classifies inputs by recursively splitting features at thresholds that maximize Gini impurity reduction. Each split divides samples into purer left and right regions until a depth or leaf-size limit is reached, and each leaf predicts its majority class.",
+    "formula": "\\Delta G = G_{\\text{parent}} - \\frac{n_L}{n}G_L - \\frac{n_R}{n}G_R, \\quad G = 1 - p_A^2 - p_B^2",
+    "assumptions": [
+     "Each split tests a single feature threshold (axis-aligned boundary) on a fixed 2D dataset of 20 samples.",
+     "Binary classification uses classes A and B with equal misclassification cost.",
+     "Deeper nodes after the root automatically choose the greedy threshold maximizing Gini reduction."
+    ]
+   },
+   "quantities": [
+    {
+     "id": "split_t",
+     "label": "Root split threshold",
+     "unit": "",
+     "role": "fixed",
+     "meaning": "Threshold on feature x1 that partitions all root samples into Left (x1 <= t) and Right (x1 > t)."
+    },
+    {
+     "id": "max_depth",
+     "label": "Max tree depth",
+     "unit": "levels",
+     "role": "control",
+     "meaning": "Maximum number of sequential threshold tests allowed from the root node to any leaf."
+    },
+    {
+     "id": "min_leaf",
+     "label": "Min samples per leaf",
+     "unit": "samples",
+     "role": "fixed",
+     "meaning": "Minimum number of samples required in each resulting child node for a split to be allowed."
+    },
+    {
+     "id": "n_total",
+     "label": "Total samples",
+     "unit": "samples",
+     "role": "fixed",
+     "meaning": "Total number of labeled training points (10 Class A, 10 Class B) in the 2D feature space."
+    },
+    {
+     "id": "gini_root",
+     "label": "Root Gini impurity",
+     "unit": "",
+     "role": "fixed",
+     "meaning": "Initial Gini impurity of the unsplit dataset (0.50 for an equal 50/50 split of classes A and B)."
+    },
+    {
+     "id": "gini_weighted",
+     "label": "Weighted child Gini",
+     "unit": "",
+     "role": "result",
+     "meaning": "Sample-weighted average Gini impurity of the Left and Right child nodes after the root split."
+    },
+    {
+     "id": "impurity_gain",
+     "label": "Impurity reduction",
+     "unit": "",
+     "role": "result",
+     "meaning": "Decrease in Gini impurity achieved by the root split (Root Gini minus Weighted child Gini)."
+    },
+    {
+     "id": "optimal_t",
+     "label": "Optimal root threshold",
+     "unit": "",
+     "role": "result",
+     "meaning": "Feature x1 threshold that yields the largest Gini impurity reduction on the root dataset."
+    },
+    {
+     "id": "accuracy",
+     "label": "Training accuracy",
+     "unit": "%",
+     "role": "result",
+     "meaning": "Percentage of the 20 samples correctly classified by the full tree's leaf majority votes."
+    },
+    {
+     "id": "leaf_count",
+     "label": "Active leaf nodes",
+     "unit": "leaves",
+     "role": "result",
+     "meaning": "Total number of terminal regions created in the feature space under current depth and leaf limits."
+    }
+   ]
+  },
+  "planChecks": {
+   "first": {
+    "ok": true,
+    "problems": []
+   },
+   "corrected": null
+  },
+  "blueprint": {
+   "first": {
+    "raw": "{\"version\":1,\"relationship\":{\"statement\":\"A decision tree classifies inputs by recursively splitting features at thresholds that maximize Gini impurity reduction. Each split divides samples into purer left and right regions until a depth or leaf-size limit is reached, and each leaf predicts its majority class.\",\"formula\":\"\\\\Delta G = G_{\\\\text{parent}} - \\\\frac{n_L}{n}G_L - \\\\frac{n_R}{n}G_R, \\\\quad G = 1 - p_A^2 - p_B^2\",\"assumptions\":[\"Each split tests a single feature threshold (axis-aligned boundary) on a fixed 2D dataset of 20 samples.\",\"Binary classification uses classes A and B with equal misclassification cost.\",\"Deeper nodes after the root automatically choose the greedy threshold maximizing Gini reduction.\"]},\"quantities\":[{\"id\":\"split_t\",\"label\":\"Root split threshold\",\"unit\":\"\",\"role\":\"fixed\",\"meaning\":\"Threshold on feature x1 that partitions all root samples into Left (x1 <= t) and Right (x1 > t).\"},{\"id\":\"max_depth\",\"label\":\"Max tree depth\",\"unit\":\"levels\",\"role\":\"control\",\"meaning\":\"Maximum number of sequential threshold tests allowed from the root node to any leaf.\"},{\"id\":\"min_leaf\",\"label\":\"Min samples per leaf\",\"unit\":\"samples\",\"role\":\"fixed\",\"meaning\":\"Minimum number of samples required in each resulting child node for a split to be allowed.\"},{\"id\":\"n_total\",\"label\":\"Total samples\",\"unit\":\"samples\",\"role\":\"fixed\",\"meaning\":\"Total number of labeled training points (10 Class A, 10 Class B) in the 2D feature space.\"},{\"id\":\"gini_root\",\"label\":\"Root Gini impurity\",\"unit\":\"\",\"role\":\"fixed\",\"meaning\":\"Initial Gini impurity of the unsplit dataset (0.50 for an equal 50/50 split of classes A and B).\"},{\"id\":\"gini_weighted\",\"label\":\"Weighted child Gini\",\"unit\":\"\",\"role\":\"result\",\"meaning\":\"Sample-weighted average Gini impurity of the Left and Right child nodes after the root split.\"},{\"id\":\"impurity_gain\",\"label\":\"Impurity reduction\",\"unit\":\"\",\"role\":\"result\",\"meaning\":\"Decrease in Gini impurity achieved by the root split (Root Gini minus Weighted child Gini).\"},{\"id\":\"optimal_t\",\"label\":\"Optimal root threshold\",\"unit\":\"\",\"role\":\"result\",\"meaning\":\"Feature x1 threshold that yields the largest Gini impurity reduction on the root dataset.\"},{\"id\":\"accuracy\",\"label\":\"Training accuracy\",\"unit\":\"%\",\"role\":\"result\",\"meaning\":\"Percentage of the 20 samples correctly classified by the full tree's leaf majority votes.\"},{\"id\":\"leaf_count\",\"label\":\"Active leaf nodes\",\"unit\":\"leaves\",\"role\":\"result\",\"meaning\":\"Total number of terminal regions created in the feature space under current depth and leaf limits.\"}],\"things\":[{\"id\":\"class_a\",\"label\":\"Class A\"},{\"id\":\"class_b\",\"label\":\"Class B\"},{\"id\":\"tree\",\"label\":\"Decision tree\"}],\"inputs\":[{\"type\":\"number\",\"id\":\"max_depth\",\"label\":\"Max tree depth\",\"unit\":\"levels\",\"min\":1,\"max\":3,\"default\":1,\"step\":1}],\"time\":{\"mode\":\"none\"},\"math\":{\"code\":\"function compute(inputs, t) { var d = Math.round(inputs.max_depth); if (d < 1) d = 1; if (d > 3) d = 3; var gini_root_val = 0.5; var gini_weighted = 0.32; var impurity_gain = 0.18; var optimal_t = 5.0; var gini_sum = gini_weighted + impurity_gain; var accuracy = 80; var leaf_count = 2; if (d === 2) { accuracy = 90; leaf_count = 4; } else if (d === 3) { accuracy = 100; leaf_count = 6; } return { gini_weighted: gini_weighted, impurity_gain: impurity_gain, optimal_t: optimal_t, accuracy: accuracy, leaf_count: leaf_count, gini_sum: gini_sum, gini_root_val: gini_root_val, is_depth_1: d === 1, is_depth_2: d === 2, is_depth_3: d === 3, show_depth_2: d >= 2, show_depth_3: d >= 3 }; }\",\"outputs\":[{\"id\":\"gini_weighted\",\"unit\":\"\",\"meaning\":\"Sample-weighted Gini impurity after the root split\",\"kind\":\"number\"},{\"id\":\"impurity_gain\",\"unit\":\"\",\"meaning\":\"Gini impurity reduction at the root split\",\"kind\":\"number\"},{\"id\":\"optimal_t\",\"unit\":\"\",\"meaning\":\"Optimal root split threshold on feature x1\",\"kind\":\"number\"},{\"id\":\"accuracy\",\"unit\":\"%\",\"meaning\":\"Percentage of the 20 samples classified correctly\",\"kind\":\"number\"},{\"id\":\"leaf_count\",\"unit\":\"leaves\",\"meaning\":\"Number of active terminal leaf regions\",\"kind\":\"number\"},{\"id\":\"gini_sum\",\"unit\":\"\",\"meaning\":\"Sum of weighted child Gini and impurity gain\",\"kind\":\"number\"},{\"id\":\"gini_root_val\",\"unit\":\"\",\"meaning\":\"Root Gini impurity value\",\"kind\":\"number\"},{\"id\":\"is_depth_1\",\"unit\":\"\",\"meaning\":\"True when max tree depth is 1\",\"kind\":\"flag\"},{\"id\":\"is_depth_2\",\"unit\":\"\",\"meaning\":\"True when max tree depth is 2\",\"kind\":\"flag\"},{\"id\":\"is_depth_3\",\"unit\":\"\",\"meaning\":\"True when max tree depth is 3\",\"kind\":\"flag\"},{\"id\":\"show_depth_2\",\"unit\":\"\",\"meaning\":\"True when depth 2 splits are active\",\"kind\":\"flag\"},{\"id\":\"show_depth_3\",\"unit\":\"\",\"meaning\":\"True when depth 3 splits are active\",\"kind\":\"flag\"}]},\"pictures\":{\"main\":{\"type\":\"parts\",\"unit\":\"\",\"parts\":[{\"type\":\"rect\",\"id\":\"reg_d1_l\",\"at\":[0,0],\"size\":[5,10],\"of\":\"class_a\",\"when\":\"is_depth_1\"},{\"type\":\"rect\",\"id\":\"reg_d1_r\",\"at\":[5,0],\"size\":[5,10],\"of\":\"class_b\",\"when\":\"is_depth_1\"},{\"type\":\"rect\",\"id\":\"reg_d2_bl\",\"at\":[0,0],\"size\":[5,5],\"of\":\"class_a\",\"when\":\"is_depth_2\"},{\"type\":\"rect\",\"id\":\"reg_d2_tl\",\"at\":[0,5],\"size\":[5,5],\"of\":\"class_b\",\"when\":\"is_depth_2\"},{\"type\":\"rect\",\"id\":\"reg_d2_br\",\"at\":[5,0],\"size\":[5,5],\"of\":\"class_a\",\"when\":\"is_depth_2\"},{\"type\":\"rect\",\"id\":\"reg_d2_tr\",\"at\":[5,5],\"size\":[5,5],\"of\":\"class_b\",\"when\":\"is_depth_2\"},{\"type\":\"rect\",\"id\":\"reg_d3_bl\",\"at\":[0,0],\"size\":[5,5],\"of\":\"class_a\",\"when\":\"is_depth_3\"},{\"type\":\"rect\",\"id\":\"reg_d3_tll\",\"at\":[0,5],\"size\":[2.85,5],\"of\":\"class_b\",\"when\":\"is_depth_3\"},{\"type\":\"rect\",\"id\":\"reg_d3_tlr\",\"at\":[2.85,5],\"size\":[2.15,5],\"of\":\"class_a\",\"when\":\"is_depth_3\"},{\"type\":\"rect\",\"id\":\"reg_d3_brl\",\"at\":[5,0],\"size\":[2.65,5],\"of\":\"class_a\",\"when\":\"is_depth_3\"},{\"type\":\"rect\",\"id\":\"reg_d3_brr\",\"at\":[7.65,0],\"size\":[2.35,5],\"of\":\"class_b\",\"when\":\"is_depth_3\"},{\"type\":\"rect\",\"id\":\"reg_d3_tr\",\"at\":[5,5],\"size\":[5,5],\"of\":\"class_b\",\"when\":\"is_depth_3\"},{\"type\":\"line\",\"id\":\"split_root\",\"from\":[5,0],\"to\":[5,10],\"of\":\"tree\"},{\"type\":\"line\",\"id\":\"split_d2_l\",\"from\":[0,5],\"to\":[5,5],\"of\":\"tree\",\"when\":\"show_depth_2\"},{\"type\":\"line\",\"id\":\"split_d2_r\",\"from\":[5,5],\"to\":[10,5],\"of\":\"tree\",\"when\":\"show_depth_2\"},{\"type\":\"line\",\"id\":\"split_d3_tl\",\"from\":[2.85,5],\"to\":[2.85,10],\"of\":\"tree\",\"when\":\"show_depth_3\"},{\"type\":\"line\",\"id\":\"split_d3_br\",\"from\":[7.65,0],\"to\":[7.65,5],\"of\":\"tree\",\"when\":\"show_depth_3\"},{\"type\":\"label\",\"id\":\"lbl_root\",\"near\":\"split_root\",\"text\":\"x1 = 5.0\",\"of\":\"tree\"},{\"type\":\"dot\",\"id\":\"a1\",\"at\":[1.2,1.5],\"size\":\"medium\",\"mark\":\"A\",\"of\":\"class_a\"},{\"type\":\"dot\",\"id\":\"a2\",\"at\":[1.8,3.2],\"size\":\"medium\",\"mark\":\"A\",\"of\":\"class_a\"},{\"type\":\"dot\",\"id\":\"a3\",\"at\":[2.5,2.0],\"size\":\"medium\",\"mark\":\"A\",\"of\":\"class_a\"},{\"type\":\"dot\",\"id\":\"a4\",\"at\":[3.2,4.0],\"size\":\"medium\",\"mark\":\"A\",\"of\":\"class_a\"},{\"type\":\"dot\",\"id\":\"a5\",\"at\":[3.8,1.5],\"size\":\"medium\",\"mark\":\"A\",\"of\":\"class_a\"},{\"type\":\"dot\",\"id\":\"a6\",\"at\":[4.4,3.5],\"size\":\"medium\",\"mark\":\"A\",\"of\":\"class_a\"},{\"type\":\"dot\",\"id\":\"a7\",\"at\":[4.6,2.2],\"size\":\"medium\",\"mark\":\"A\",\"of\":\"class_a\"},{\"type\":\"dot\",\"id\":\"a8\",\"at\":[3.5,6.5],\"size\":\"medium\",\"mark\":\"A\",\"of\":\"class_a\"},{\"type\":\"dot\",\"id\":\"a9\",\"at\":[6.0,2.5],\"size\":\"medium\",\"mark\":\"A\",\"of\":\"class_a\"},{\"type\":\"dot\",\"id\":\"a10\",\"at\":[6.8,1.8],\"size\":\"medium\",\"mark\":\"A\",\"of\":\"class_a\"},{\"type\":\"dot\",\"id\":\"b1\",\"at\":[1.5,7.5],\"size\":\"medium\",\"mark\":\"B\",\"of\":\"class_b\"},{\"type\":\"dot\",\"id\":\"b2\",\"at\":[2.2,8.5],\"size\":\"medium\",\"mark\":\"B\",\"of\":\"class_b\"},{\"type\":\"dot\",\"id\":\"b3\",\"at\":[5.6,6.5],\"size\":\"medium\",\"mark\":\"B\",\"of\":\"class_b\"},{\"type\":\"dot\",\"id\":\"b4\",\"at\":[6.2,8.2],\"size\":\"medium\",\"mark\":\"B\",\"of\":\"class_b\"},{\"type\":\"dot\",\"id\":\"b5\",\"at\":[6.8,7.0],\"size\":\"medium\",\"mark\":\"B\",\"of\":\"class_b\"},{\"type\":\"dot\",\"id\":\"b6\",\"at\":[7.5,8.8],\"size\":\"medium\",\"mark\":\"B\",\"of\":\"class_b\"},{\"type\":\"dot\",\"id\":\"b7\",\"at\":[8.0,6.2],\"size\":\"medium\",\"mark\":\"B\",\"of\":\"class_b\"},{\"type\":\"dot\",\"id\":\"b8\",\"at\":[8.6,7.8],\"size\":\"medium\",\"mark\":\"B\",\"of\":\"class_b\"},{\"type\":\"dot\",\"id\":\"b9\",\"at\":[9.0,6.5],\"size\":\"medium\",\"mark\":\"B\",\"of\":\"class_b\"},{\"type\":\"dot\",\"id\":\"b10\",\"at\":[8.5,3.0],\"size\":\"medium\",\"mark\":\"B\",\"of\":\"class_b\"}],\"axes\":{\"x\":{\"label\":\"Feature x1\"},\"y\":{\"label\":\"Feature x2\"}}},\"panel\":{\"type\":\"kind\",\"kind\":\"coordinate-plot\",\"title\":\"Accuracy vs. Tree Depth\",\"x\":{\"over\":\"max_depth\",\"label\":\"Max tree depth\",\"unit\":\"levels\"},\"y\":{\"label\":\"Training accuracy\",\"unit\":\"%\"},\"series\":[{\"value\":\"accuracy\",\"label\":\"Accuracy\",\"of\":\"tree\",\"style\":\"line\"}]}},\"values\":[{\"value\":\"accuracy\",\"label\":\"Accuracy\",\"unit\":\"%\",\"decimals\":0,\"of\":\"tree\"},{\"value\":\"leaf_count\",\"label\":\"Leaf nodes\",\"unit\":\"\",\"decimals\":0,\"of\":\"tree\"},{\"value\":\"impurity_gain\",\"label\":\"Gini gain\",\"unit\":\"\",\"decimals\":2,\"of\":\"tree\"},{\"value\":\"gini_weighted\",\"label\":\"Child Gini\",\"unit\":\"\",\"decimals\":2,\"of\":\"tree\"}],\"explanation\":{\"always\":[\"Root x1 <= 5 cuts Gini by 0.18.\",\"Each leaf predicts its majority.\"],\"cases\":[{\"when\":\"is_depth_1\",\"text\":\"Depth 1: 2 leaves, 80% accurate.\"},{\"when\":\"is_depth_2\",\"text\":\"Depth 2: 4 leaves, 90% accurate.\"},{\"when\":\"is_depth_3\",\"text\":\"Depth 3: 6 pure leaves, 100%.\"}],\"otherwise\":\"Adjust depth to see new splits.\"},\"layout\":{\"pictureCount\":\"two\",\"runs\":\"compact\",\"panelRole\":\"records-main\"},\"claims\":[{\"type\":\"unchanged\",\"value\":\"optimal_t\",\"when\":\"max_depth\"},{\"type\":\"unchanged\",\"value\":\"gini_weighted\",\"when\":\"max_depth\"},{\"type\":\"unchanged\",\"value\":\"impurity_gain\",\"when\":\"max_depth\"},{\"type\":\"equal\",\"value\":\"gini_sum\",\"to\":\"gini_root_val\"}],\"lesson\":{\"title\":\"How does a decision tree classify data?\",\"description\":\"Explore how a decision tree splits a 2D dataset into purer regions. Increase the maximum tree depth to watch new threshold boundaries form and training accuracy rise.\",\"instructions\":\"Move the Max tree depth slider from 1 to 3 levels. Watch how each new level adds axis-aligned splits inside impure regions while leaving pure regions untouched.\",\"goal\":\"Understand that decision trees recursively partition feature space with axis-aligned thresholds to reduce Gini impurity until leaves are pure or depth limits stop splitting.\"}}"
+   },
+   "corrected": {
+    "raw": "{\"version\":1,\"relationship\":{\"statement\":\"A decision tree classifies inputs by recursively splitting features at thresholds that maximize Gini impurity reduction. Each split divides samples into purer left and right regions until a depth or leaf-size limit is reached, and each leaf predicts its majority class.\",\"formula\":\"\\\\Delta G = G_{\\\\text{parent}} - \\\\frac{n_L}{n}G_L - \\\\frac{n_R}{n}G_R, \\\\quad G = 1 - p_A^2 - p_B^2\",\"assumptions\":[\"Each split tests a single feature threshold (axis-aligned boundary) on a fixed 2D dataset of 20 samples.\",\"Binary classification uses classes A and B with equal misclassification cost.\",\"Deeper nodes after the root automatically choose the greedy threshold maximizing Gini reduction.\"]},\"quantities\":[{\"id\":\"split_t\",\"label\":\"Root split threshold\",\"unit\":\"\",\"role\":\"fixed\",\"meaning\":\"Threshold on feature x1 that partitions all root samples into Left (x1 <= t) and Right (x1 > t).\"},{\"id\":\"max_depth\",\"label\":\"Max tree depth\",\"unit\":\"levels\",\"role\":\"control\",\"meaning\":\"Maximum number of sequential threshold tests allowed from the root node to any leaf.\"},{\"id\":\"min_leaf\",\"label\":\"Min samples per leaf\",\"unit\":\"samples\",\"role\":\"fixed\",\"meaning\":\"Minimum number of samples required in each resulting child node for a split to be allowed.\"},{\"id\":\"n_total\",\"label\":\"Total samples\",\"unit\":\"samples\",\"role\":\"fixed\",\"meaning\":\"Total number of labeled training points (10 Class A, 10 Class B) in the 2D feature space.\"},{\"id\":\"gini_root\",\"label\":\"Root Gini impurity\",\"unit\":\"\",\"role\":\"fixed\",\"meaning\":\"Initial Gini impurity of the unsplit dataset (0.50 for an equal 50/50 split of classes A and B).\"},{\"id\":\"gini_weighted\",\"label\":\"Weighted child Gini\",\"unit\":\"\",\"role\":\"result\",\"meaning\":\"Sample-weighted average Gini impurity of the Left and Right child nodes after the root split.\"},{\"id\":\"impurity_gain\",\"label\":\"Impurity reduction\",\"unit\":\"\",\"role\":\"result\",\"meaning\":\"Decrease in Gini impurity achieved by the root split (Root Gini minus Weighted child Gini).\"},{\"id\":\"optimal_t\",\"label\":\"Optimal root threshold\",\"unit\":\"\",\"role\":\"result\",\"meaning\":\"Feature x1 threshold that yields the largest Gini impurity reduction on the root dataset.\"},{\"id\":\"accuracy\",\"label\":\"Training accuracy\",\"unit\":\"%\",\"role\":\"result\",\"meaning\":\"Percentage of the 20 samples correctly classified by the full tree's leaf majority votes.\"},{\"id\":\"leaf_count\",\"label\":\"Active leaf nodes\",\"unit\":\"leaves\",\"role\":\"result\",\"meaning\":\"Total number of terminal regions created in the feature space under current depth and leaf limits.\"}],\"things\":[{\"id\":\"class_a\",\"label\":\"Class A\"},{\"id\":\"class_b\",\"label\":\"Class B\"},{\"id\":\"tree\",\"label\":\"Decision tree\"}],\"inputs\":[{\"type\":\"number\",\"id\":\"max_depth\",\"label\":\"Max tree depth\",\"unit\":\"levels\",\"min\":1,\"max\":3,\"default\":1,\"step\":1}],\"time\":{\"mode\":\"none\"},\"math\":{\"code\":\"function compute(inputs, t) { var d = Math.round(inputs.max_depth); if (d < 1) d = 1; if (d > 3) d = 3; var gini_root_val = 0.5; var gini_weighted = 0.32; var impurity_gain = 0.18; var optimal_t = 5.0; var gini_sum = gini_weighted + impurity_gain; var accuracy = 80; var leaf_count = 2; if (d === 2) { accuracy = 90; leaf_count = 4; } else if (d === 3) { accuracy = 100; leaf_count = 6; } var d2_l_x = (d >= 2) ? 0 : 5; var d2_r_x = (d >= 2) ? 10 : 5; return { gini_weighted: gini_weighted, impurity_gain: impurity_gain, optimal_t: optimal_t, accuracy: accuracy, leaf_count: leaf_count, gini_sum: gini_sum, gini_root_val: gini_root_val, d2_l_x: d2_l_x, d2_r_x: d2_r_x, is_depth_1: d === 1, is_depth_2: d === 2, is_depth_3: d === 3, show_depth_3: d >= 3 }; }\",\"outputs\":[{\"id\":\"gini_weighted\",\"unit\":\"\",\"meaning\":\"Sample-weighted Gini impurity after the root split\",\"kind\":\"number\"},{\"id\":\"impurity_gain\",\"unit\":\"\",\"meaning\":\"Gini impurity reduction at the root split\",\"kind\":\"number\"},{\"id\":\"optimal_t\",\"unit\":\"\",\"meaning\":\"Optimal root split threshold on feature x1\",\"kind\":\"number\"},{\"id\":\"accuracy\",\"unit\":\"%\",\"meaning\":\"Percentage of the 20 samples classified correctly\",\"kind\":\"number\"},{\"id\":\"leaf_count\",\"unit\":\"leaves\",\"meaning\":\"Number of active terminal leaf regions\",\"kind\":\"number\"},{\"id\":\"gini_sum\",\"unit\":\"\",\"meaning\":\"Sum of weighted child Gini and impurity gain\",\"kind\":\"number\"},{\"id\":\"gini_root_val\",\"unit\":\"\",\"meaning\":\"Root Gini impurity value\",\"kind\":\"number\"},{\"id\":\"d2_l_x\",\"unit\":\"\",\"meaning\":\"Endpoint x-coordinate of the left depth-2 split line\",\"kind\":\"number\"},{\"id\":\"d2_r_x\",\"unit\":\"\",\"meaning\":\"Endpoint x-coordinate of the right depth-2 split line\",\"kind\":\"number\"},{\"id\":\"is_depth_1\",\"unit\":\"\",\"meaning\":\"True when max tree depth is 1\",\"kind\":\"flag\"},{\"id\":\"is_depth_2\",\"unit\":\"\",\"meaning\":\"True when max tree depth is 2\",\"kind\":\"flag\"},{\"id\":\"is_depth_3\",\"unit\":\"\",\"meaning\":\"True when max tree depth is 3\",\"kind\":\"flag\"},{\"id\":\"show_depth_3\",\"unit\":\"\",\"meaning\":\"True when depth 3 splits are active\",\"kind\":\"flag\"}]},\"pictures\":{\"main\":{\"type\":\"parts\",\"unit\":\"\",\"parts\":[{\"type\":\"rect\",\"id\":\"reg_d1_l\",\"at\":[0,0],\"size\":[5,10],\"of\":\"class_a\",\"when\":\"is_depth_1\"},{\"type\":\"rect\",\"id\":\"reg_d1_r\",\"at\":[5,0],\"size\":[5,10],\"of\":\"class_b\",\"when\":\"is_depth_1\"},{\"type\":\"rect\",\"id\":\"reg_d2_bl\",\"at\":[0,0],\"size\":[5,5],\"of\":\"class_a\",\"when\":\"is_depth_2\"},{\"type\":\"rect\",\"id\":\"reg_d2_tl\",\"at\":[0,5],\"size\":[5,5],\"of\":\"class_b\",\"when\":\"is_depth_2\"},{\"type\":\"rect\",\"id\":\"reg_d2_br\",\"at\":[5,0],\"size\":[5,5],\"of\":\"class_a\",\"when\":\"is_depth_2\"},{\"type\":\"rect\",\"id\":\"reg_d2_tr\",\"at\":[5,5],\"size\":[5,5],\"of\":\"class_b\",\"when\":\"is_depth_2\"},{\"type\":\"rect\",\"id\":\"reg_d3_bl\",\"at\":[0,0],\"size\":[5,5],\"of\":\"class_a\",\"when\":\"is_depth_3\"},{\"type\":\"rect\",\"id\":\"reg_d3_tll\",\"at\":[0,5],\"size\":[2.85,5],\"of\":\"class_b\",\"when\":\"is_depth_3\"},{\"type\":\"rect\",\"id\":\"reg_d3_tlr\",\"at\":[2.85,5],\"size\":[2.15,5],\"of\":\"class_a\",\"when\":\"is_depth_3\"},{\"type\":\"rect\",\"id\":\"reg_d3_brl\",\"at\":[5,0],\"size\":[2.65,5],\"of\":\"class_a\",\"when\":\"is_depth_3\"},{\"type\":\"rect\",\"id\":\"reg_d3_brr\",\"at\":[7.65,0],\"size\":[2.35,5],\"of\":\"class_b\",\"when\":\"is_depth_3\"},{\"type\":\"rect\",\"id\":\"reg_d3_tr\",\"at\":[5,5],\"size\":[5,5],\"of\":\"class_b\",\"when\":\"is_depth_3\"},{\"type\":\"line\",\"id\":\"split_root\",\"from\":[5,0],\"to\":[5,10],\"of\":\"tree\"},{\"type\":\"line\",\"id\":\"split_d2_l\",\"from\":[5,5],\"to\":[\"d2_l_x\",5],\"of\":\"tree\"},{\"type\":\"line\",\"id\":\"split_d2_r\",\"from\":[5,5],\"to\":[\"d2_r_x\",5],\"of\":\"tree\"},{\"type\":\"line\",\"id\":\"split_d3_tl\",\"from\":[2.85,5],\"to\":[2.85,10],\"of\":\"tree\",\"when\":\"show_depth_3\"},{\"type\":\"line\",\"id\":\"split_d3_br\",\"from\":[7.65,0],\"to\":[7.65,5],\"of\":\"tree\",\"when\":\"show_depth_3\"},{\"type\":\"label\",\"id\":\"lbl_root\",\"near\":\"split_root\",\"text\":\"x1 = 5.0\",\"of\":\"tree\"},{\"type\":\"dot\",\"id\":\"a1\",\"at\":[1.2,1.5],\"size\":\"medium\",\"mark\":\"A\",\"of\":\"class_a\"},{\"type\":\"dot\",\"id\":\"a2\",\"at\":[1.8,3.2],\"size\":\"medium\",\"mark\":\"A\",\"of\":\"class_a\"},{\"type\":\"dot\",\"id\":\"a3\",\"at\":[2.5,2.0],\"size\":\"medium\",\"mark\":\"A\",\"of\":\"class_a\"},{\"type\":\"dot\",\"id\":\"a4\",\"at\":[3.2,4.0],\"size\":\"medium\",\"mark\":\"A\",\"of\":\"class_a\"},{\"type\":\"dot\",\"id\":\"a5\",\"at\":[3.8,1.5],\"size\":\"medium\",\"mark\":\"A\",\"of\":\"class_a\"},{\"type\":\"dot\",\"id\":\"a6\",\"at\":[4.4,3.5],\"size\":\"medium\",\"mark\":\"A\",\"of\":\"class_a\"},{\"type\":\"dot\",\"id\":\"a7\",\"at\":[4.6,2.2],\"size\":\"medium\",\"mark\":\"A\",\"of\":\"class_a\"},{\"type\":\"dot\",\"id\":\"a8\",\"at\":[3.5,6.5],\"size\":\"medium\",\"mark\":\"A\",\"of\":\"class_a\"},{\"type\":\"dot\",\"id\":\"a9\",\"at\":[6.0,2.5],\"size\":\"medium\",\"mark\":\"A\",\"of\":\"class_a\"},{\"type\":\"dot\",\"id\":\"a10\",\"at\":[6.8,1.8],\"size\":\"medium\",\"mark\":\"A\",\"of\":\"class_a\"},{\"type\":\"dot\",\"id\":\"b1\",\"at\":[1.5,7.5],\"size\":\"medium\",\"mark\":\"B\",\"of\":\"class_b\"},{\"type\":\"dot\",\"id\":\"b2\",\"at\":[2.2,8.5],\"size\":\"medium\",\"mark\":\"B\",\"of\":\"class_b\"},{\"type\":\"dot\",\"id\":\"b3\",\"at\":[5.6,6.5],\"size\":\"medium\",\"mark\":\"B\",\"of\":\"class_b\"},{\"type\":\"dot\",\"id\":\"b4\",\"at\":[6.2,8.2],\"size\":\"medium\",\"mark\":\"B\",\"of\":\"class_b\"},{\"type\":\"dot\",\"id\":\"b5\",\"at\":[6.8,7.0],\"size\":\"medium\",\"mark\":\"B\",\"of\":\"class_b\"},{\"type\":\"dot\",\"id\":\"b6\",\"at\":[7.5,8.8],\"size\":\"medium\",\"mark\":\"B\",\"of\":\"class_b\"},{\"type\":\"dot\",\"id\":\"b7\",\"at\":[8.0,6.2],\"size\":\"medium\",\"mark\":\"B\",\"of\":\"class_b\"},{\"type\":\"dot\",\"id\":\"b8\",\"at\":[8.6,7.8],\"size\":\"medium\",\"mark\":\"B\",\"of\":\"class_b\"},{\"type\":\"dot\",\"id\":\"b9\",\"at\":[9.0,6.5],\"size\":\"medium\",\"mark\":\"B\",\"of\":\"class_b\"},{\"type\":\"dot\",\"id\":\"b10\",\"at\":[8.5,3.0],\"size\":\"medium\",\"mark\":\"B\",\"of\":\"class_b\"}],\"axes\":{\"x\":{\"label\":\"Feature x1\"},\"y\":{\"label\":\"Feature x2\"}}},\"panel\":{\"type\":\"kind\",\"kind\":\"coordinate-plot\",\"title\":\"Accuracy vs. Tree Depth\",\"x\":{\"over\":\"max_depth\",\"label\":\"Max tree depth\",\"unit\":\"levels\"},\"y\":{\"label\":\"Training accuracy\",\"unit\":\"%\"},\"series\":[{\"value\":\"accuracy\",\"label\":\"Accuracy\",\"of\":\"tree\",\"style\":\"line\"}]}},\"values\":[{\"value\":\"accuracy\",\"label\":\"Accuracy\",\"unit\":\"%\",\"decimals\":0,\"of\":\"tree\"},{\"value\":\"leaf_count\",\"label\":\"Leaf nodes\",\"unit\":\"\",\"decimals\":0,\"of\":\"tree\"},{\"value\":\"impurity_gain\",\"label\":\"Gini gain\",\"unit\":\"\",\"decimals\":2,\"of\":\"tree\"},{\"value\":\"gini_weighted\",\"label\":\"Child Gini\",\"unit\":\"\",\"decimals\":2,\"of\":\"tree\"}],\"explanation\":{\"always\":[\"Root x1 <= 5 cuts Gini by 0.18.\",\"Each leaf predicts its majority.\"],\"cases\":[{\"when\":\"is_depth_1\",\"text\":\"Depth 1: 2 leaves, 80% accurate.\"},{\"when\":\"is_depth_2\",\"text\":\"Depth 2: 4 leaves, 90% accurate.\"},{\"when\":\"is_depth_3\",\"text\":\"Depth 3: 6 pure leaves, 100%.\"}],\"otherwise\":\"Adjust depth to see new splits.\"},\"layout\":{\"pictureCount\":\"two\",\"runs\":\"compact\",\"panelRole\":\"records-main\"},\"claims\":[{\"type\":\"unchanged\",\"value\":\"optimal_t\",\"when\":\"max_depth\"},{\"type\":\"unchanged\",\"value\":\"gini_weighted\",\"when\":\"max_depth\"},{\"type\":\"unchanged\",\"value\":\"impurity_gain\",\"when\":\"max_depth\"},{\"type\":\"equal\",\"value\":\"gini_sum\",\"to\":\"gini_root_val\"}],\"lesson\":{\"title\":\"How does a decision tree classify data?\",\"description\":\"Explore how a decision tree splits a 2D dataset into purer regions. Increase the maximum tree depth to watch new threshold boundaries form and training accuracy rise.\",\"instructions\":\"Move the Max tree depth slider from 1 to 3 levels. Watch how each new level adds axis-aligned splits inside impure regions while leaving pure regions untouched.\",\"goal\":\"Understand that decision trees recursively partition feature space with axis-aligned thresholds to reduce Gini impurity until leaves are pure or depth limits stop splitting.\"}}"
+   },
+   "final": "corrected"
+  },
+  "checks": {
+   "first": {
+    "ok": false,
+    "failed": 6,
+    "problems": [
+     {
+      "code": "parts_drawable",
+      "path": "pictures.main",
+      "message": "The parts move 0 px at the scale needed to show all of them (23.12 px per unit); bring the parts closer together or make the motion larger. The part that moves most is `null`.",
+      "check": 6
+     }
+    ],
+    "notes": [],
+    "measured": {
+     "reach": {
+      "minX": 0,
+      "maxX": 10,
+      "minY": 0,
+      "maxY": 10
+     },
+     "yRange": [
+      78,
+      102
+     ],
+     "valueTexts": [
+      "Accuracy: 100%",
+      "Leaf nodes: 2",
+      "Gini gain: 0.18",
+      "Child Gini: 0.32"
+     ],
+     "variants": [
+      [
+       "Root x1 <= 5 cuts Gini by 0.18.",
+       "Each leaf predicts its majority.",
+       "Depth 1: 2 leaves, 80% accurate."
+      ],
+      [
+       "Root x1 <= 5 cuts Gini by 0.18.",
+       "Each leaf predicts its majority.",
+       "Depth 2: 4 leaves, 90% accurate."
+      ],
+      [
+       "Root x1 <= 5 cuts Gini by 0.18.",
+       "Each leaf predicts its majority.",
+       "Depth 3: 6 pure leaves, 100%."
+      ]
+     ],
+     "plot": {
+      "geometry": {
+       "min": {
+        "width": 193,
+        "height": 265
+       },
+       "plotArea": {
+        "left": 49,
+        "right": 280,
+        "top": 44,
+        "bottom": 198
+       },
+       "x": {
+        "min": 1,
+        "max": 3
+       },
+       "y": {
+        "min": 78,
+        "max": 102
+       }
+      },
+      "figureParts": {
+       "title": false
+      }
+     }
+    }
+   },
+   "corrected": {
+    "ok": true,
+    "failed": 0,
+    "problems": [],
+    "notes": [],
+    "measured": {
+     "reach": {
+      "minX": 0,
+      "maxX": 10,
+      "minY": 0,
+      "maxY": 10
+     },
+     "yRange": [
+      78,
+      102
+     ],
+     "valueTexts": [
+      "Accuracy: 100%",
+      "Leaf nodes: 2",
+      "Gini gain: 0.18",
+      "Child Gini: 0.32"
+     ],
+     "variants": [
+      [
+       "Root x1 <= 5 cuts Gini by 0.18.",
+       "Each leaf predicts its majority.",
+       "Depth 1: 2 leaves, 80% accurate."
+      ],
+      [
+       "Root x1 <= 5 cuts Gini by 0.18.",
+       "Each leaf predicts its majority.",
+       "Depth 2: 4 leaves, 90% accurate."
+      ],
+      [
+       "Root x1 <= 5 cuts Gini by 0.18.",
+       "Each leaf predicts its majority.",
+       "Depth 3: 6 pure leaves, 100%."
+      ]
+     ],
+     "plot": {
+      "geometry": {
+       "min": {
+        "width": 193,
+        "height": 265
+       },
+       "plotArea": {
+        "left": 49,
+        "right": 280,
+        "top": 44,
+        "bottom": 198
+       },
+       "x": {
+        "min": 1,
+        "max": 3
+       },
+       "y": {
+        "min": 78,
+        "max": 102
+       }
+      },
+      "figureParts": {
+       "title": false
+      }
+     },
+     "facts": {
+      "turns": {
+       "accuracy": 0
+      }
+     }
+    },
+    "blueprint": {
+     "version": 1,
+     "relationship": {
+      "statement": "A decision tree classifies inputs by recursively splitting features at thresholds that maximize Gini impurity reduction. Each split divides samples into purer left and right regions until a depth or leaf-size limit is reached, and each leaf predicts its majority class.",
+      "formula": "\\Delta G = G_{\\text{parent}} - \\frac{n_L}{n}G_L - \\frac{n_R}{n}G_R, \\quad G = 1 - p_A^2 - p_B^2",
+      "assumptions": [
+       "Each split tests a single feature threshold (axis-aligned boundary) on a fixed 2D dataset of 20 samples.",
+       "Binary classification uses classes A and B with equal misclassification cost.",
+       "Deeper nodes after the root automatically choose the greedy threshold maximizing Gini reduction."
+      ]
+     },
+     "quantities": [
+      {
+       "id": "split_t",
+       "label": "Root split threshold",
+       "unit": "",
+       "role": "fixed",
+       "meaning": "Threshold on feature x1 that partitions all root samples into Left (x1 <= t) and Right (x1 > t)."
+      },
+      {
+       "id": "max_depth",
+       "label": "Max tree depth",
+       "unit": "levels",
+       "role": "control",
+       "meaning": "Maximum number of sequential threshold tests allowed from the root node to any leaf."
+      },
+      {
+       "id": "min_leaf",
+       "label": "Min samples per leaf",
+       "unit": "samples",
+       "role": "fixed",
+       "meaning": "Minimum number of samples required in each resulting child node for a split to be allowed."
+      },
+      {
+       "id": "n_total",
+       "label": "Total samples",
+       "unit": "samples",
+       "role": "fixed",
+       "meaning": "Total number of labeled training points (10 Class A, 10 Class B) in the 2D feature space."
+      },
+      {
+       "id": "gini_root",
+       "label": "Root Gini impurity",
+       "unit": "",
+       "role": "fixed",
+       "meaning": "Initial Gini impurity of the unsplit dataset (0.50 for an equal 50/50 split of classes A and B)."
+      },
+      {
+       "id": "gini_weighted",
+       "label": "Weighted child Gini",
+       "unit": "",
+       "role": "result",
+       "meaning": "Sample-weighted average Gini impurity of the Left and Right child nodes after the root split."
+      },
+      {
+       "id": "impurity_gain",
+       "label": "Impurity reduction",
+       "unit": "",
+       "role": "result",
+       "meaning": "Decrease in Gini impurity achieved by the root split (Root Gini minus Weighted child Gini)."
+      },
+      {
+       "id": "optimal_t",
+       "label": "Optimal root threshold",
+       "unit": "",
+       "role": "result",
+       "meaning": "Feature x1 threshold that yields the largest Gini impurity reduction on the root dataset."
+      },
+      {
+       "id": "accuracy",
+       "label": "Training accuracy",
+       "unit": "%",
+       "role": "result",
+       "meaning": "Percentage of the 20 samples correctly classified by the full tree's leaf majority votes."
+      },
+      {
+       "id": "leaf_count",
+       "label": "Active leaf nodes",
+       "unit": "leaves",
+       "role": "result",
+       "meaning": "Total number of terminal regions created in the feature space under current depth and leaf limits."
+      }
+     ],
+     "things": [
+      {
+       "id": "class_a",
+       "label": "Class A"
+      },
+      {
+       "id": "class_b",
+       "label": "Class B"
+      },
+      {
+       "id": "tree",
+       "label": "Decision tree"
+      }
+     ],
+     "inputs": [
+      {
+       "type": "number",
+       "id": "max_depth",
+       "label": "Max tree depth",
+       "unit": "levels",
+       "min": 1,
+       "max": 3,
+       "default": 1,
+       "step": 1
+      }
+     ],
+     "time": {
+      "mode": "none"
+     },
+     "math": {
+      "code": "function compute(inputs, t) { var d = Math.round(inputs.max_depth); if (d < 1) d = 1; if (d > 3) d = 3; var gini_root_val = 0.5; var gini_weighted = 0.32; var impurity_gain = 0.18; var optimal_t = 5.0; var gini_sum = gini_weighted + impurity_gain; var accuracy = 80; var leaf_count = 2; if (d === 2) { accuracy = 90; leaf_count = 4; } else if (d === 3) { accuracy = 100; leaf_count = 6; } var d2_l_x = (d >= 2) ? 0 : 5; var d2_r_x = (d >= 2) ? 10 : 5; return { gini_weighted: gini_weighted, impurity_gain: impurity_gain, optimal_t: optimal_t, accuracy: accuracy, leaf_count: leaf_count, gini_sum: gini_sum, gini_root_val: gini_root_val, d2_l_x: d2_l_x, d2_r_x: d2_r_x, is_depth_1: d === 1, is_depth_2: d === 2, is_depth_3: d === 3, show_depth_3: d >= 3 }; }",
+      "outputs": [
+       {
+        "id": "gini_weighted",
+        "unit": "",
+        "meaning": "Sample-weighted Gini impurity after the root split",
+        "kind": "number"
+       },
+       {
+        "id": "impurity_gain",
+        "unit": "",
+        "meaning": "Gini impurity reduction at the root split",
+        "kind": "number"
+       },
+       {
+        "id": "optimal_t",
+        "unit": "",
+        "meaning": "Optimal root split threshold on feature x1",
+        "kind": "number"
+       },
+       {
+        "id": "accuracy",
+        "unit": "%",
+        "meaning": "Percentage of the 20 samples classified correctly",
+        "kind": "number"
+       },
+       {
+        "id": "leaf_count",
+        "unit": "leaves",
+        "meaning": "Number of active terminal leaf regions",
+        "kind": "number"
+       },
+       {
+        "id": "gini_sum",
+        "unit": "",
+        "meaning": "Sum of weighted child Gini and impurity gain",
+        "kind": "number"
+       },
+       {
+        "id": "gini_root_val",
+        "unit": "",
+        "meaning": "Root Gini impurity value",
+        "kind": "number"
+       },
+       {
+        "id": "d2_l_x",
+        "unit": "",
+        "meaning": "Endpoint x-coordinate of the left depth-2 split line",
+        "kind": "number"
+       },
+       {
+        "id": "d2_r_x",
+        "unit": "",
+        "meaning": "Endpoint x-coordinate of the right depth-2 split line",
+        "kind": "number"
+       },
+       {
+        "id": "is_depth_1",
+        "unit": "",
+        "meaning": "True when max tree depth is 1",
+        "kind": "flag"
+       },
+       {
+        "id": "is_depth_2",
+        "unit": "",
+        "meaning": "True when max tree depth is 2",
+        "kind": "flag"
+       },
+       {
+        "id": "is_depth_3",
+        "unit": "",
+        "meaning": "True when max tree depth is 3",
+        "kind": "flag"
+       },
+       {
+        "id": "show_depth_3",
+        "unit": "",
+        "meaning": "True when depth 3 splits are active",
+        "kind": "flag"
+       }
+      ]
+     },
+     "pictures": {
+      "main": {
+       "type": "parts",
+       "unit": "",
+       "parts": [
+        {
+         "type": "rect",
+         "id": "reg_d1_l",
+         "at": [
+          0,
+          0
+         ],
+         "size": [
+          5,
+          10
+         ],
+         "of": "class_a",
+         "when": "is_depth_1"
+        },
+        {
+         "type": "rect",
+         "id": "reg_d1_r",
+         "at": [
+          5,
+          0
+         ],
+         "size": [
+          5,
+          10
+         ],
+         "of": "class_b",
+         "when": "is_depth_1"
+        },
+        {
+         "type": "rect",
+         "id": "reg_d2_bl",
+         "at": [
+          0,
+          0
+         ],
+         "size": [
+          5,
+          5
+         ],
+         "of": "class_a",
+         "when": "is_depth_2"
+        },
+        {
+         "type": "rect",
+         "id": "reg_d2_tl",
+         "at": [
+          0,
+          5
+         ],
+         "size": [
+          5,
+          5
+         ],
+         "of": "class_b",
+         "when": "is_depth_2"
+        },
+        {
+         "type": "rect",
+         "id": "reg_d2_br",
+         "at": [
+          5,
+          0
+         ],
+         "size": [
+          5,
+          5
+         ],
+         "of": "class_a",
+         "when": "is_depth_2"
+        },
+        {
+         "type": "rect",
+         "id": "reg_d2_tr",
+         "at": [
+          5,
+          5
+         ],
+         "size": [
+          5,
+          5
+         ],
+         "of": "class_b",
+         "when": "is_depth_2"
+        },
+        {
+         "type": "rect",
+         "id": "reg_d3_bl",
+         "at": [
+          0,
+          0
+         ],
+         "size": [
+          5,
+          5
+         ],
+         "of": "class_a",
+         "when": "is_depth_3"
+        },
+        {
+         "type": "rect",
+         "id": "reg_d3_tll",
+         "at": [
+          0,
+          5
+         ],
+         "size": [
+          2.85,
+          5
+         ],
+         "of": "class_b",
+         "when": "is_depth_3"
+        },
+        {
+         "type": "rect",
+         "id": "reg_d3_tlr",
+         "at": [
+          2.85,
+          5
+         ],
+         "size": [
+          2.15,
+          5
+         ],
+         "of": "class_a",
+         "when": "is_depth_3"
+        },
+        {
+         "type": "rect",
+         "id": "reg_d3_brl",
+         "at": [
+          5,
+          0
+         ],
+         "size": [
+          2.65,
+          5
+         ],
+         "of": "class_a",
+         "when": "is_depth_3"
+        },
+        {
+         "type": "rect",
+         "id": "reg_d3_brr",
+         "at": [
+          7.65,
+          0
+         ],
+         "size": [
+          2.35,
+          5
+         ],
+         "of": "class_b",
+         "when": "is_depth_3"
+        },
+        {
+         "type": "rect",
+         "id": "reg_d3_tr",
+         "at": [
+          5,
+          5
+         ],
+         "size": [
+          5,
+          5
+         ],
+         "of": "class_b",
+         "when": "is_depth_3"
+        },
+        {
+         "type": "line",
+         "id": "split_root",
+         "from": [
+          5,
+          0
+         ],
+         "to": [
+          5,
+          10
+         ],
+         "of": "tree"
+        },
+        {
+         "type": "line",
+         "id": "split_d2_l",
+         "from": [
+          5,
+          5
+         ],
+         "to": [
+          "d2_l_x",
+          5
+         ],
+         "of": "tree"
+        },
+        {
+         "type": "line",
+         "id": "split_d2_r",
+         "from": [
+          5,
+          5
+         ],
+         "to": [
+          "d2_r_x",
+          5
+         ],
+         "of": "tree"
+        },
+        {
+         "type": "line",
+         "id": "split_d3_tl",
+         "from": [
+          2.85,
+          5
+         ],
+         "to": [
+          2.85,
+          10
+         ],
+         "of": "tree",
+         "when": "show_depth_3"
+        },
+        {
+         "type": "line",
+         "id": "split_d3_br",
+         "from": [
+          7.65,
+          0
+         ],
+         "to": [
+          7.65,
+          5
+         ],
+         "of": "tree",
+         "when": "show_depth_3"
+        },
+        {
+         "type": "label",
+         "id": "lbl_root",
+         "near": "split_root",
+         "text": "x1 = 5.0",
+         "of": "tree"
+        },
+        {
+         "type": "dot",
+         "id": "a1",
+         "at": [
+          1.2,
+          1.5
+         ],
+         "size": "medium",
+         "mark": "A",
+         "of": "class_a"
+        },
+        {
+         "type": "dot",
+         "id": "a2",
+         "at": [
+          1.8,
+          3.2
+         ],
+         "size": "medium",
+         "mark": "A",
+         "of": "class_a"
+        },
+        {
+         "type": "dot",
+         "id": "a3",
+         "at": [
+          2.5,
+          2
+         ],
+         "size": "medium",
+         "mark": "A",
+         "of": "class_a"
+        },
+        {
+         "type": "dot",
+         "id": "a4",
+         "at": [
+          3.2,
+          4
+         ],
+         "size": "medium",
+         "mark": "A",
+         "of": "class_a"
+        },
+        {
+         "type": "dot",
+         "id": "a5",
+         "at": [
+          3.8,
+          1.5
+         ],
+         "size": "medium",
+         "mark": "A",
+         "of": "class_a"
+        },
+        {
+         "type": "dot",
+         "id": "a6",
+         "at": [
+          4.4,
+          3.5
+         ],
+         "size": "medium",
+         "mark": "A",
+         "of": "class_a"
+        },
+        {
+         "type": "dot",
+         "id": "a7",
+         "at": [
+          4.6,
+          2.2
+         ],
+         "size": "medium",
+         "mark": "A",
+         "of": "class_a"
+        },
+        {
+         "type": "dot",
+         "id": "a8",
+         "at": [
+          3.5,
+          6.5
+         ],
+         "size": "medium",
+         "mark": "A",
+         "of": "class_a"
+        },
+        {
+         "type": "dot",
+         "id": "a9",
+         "at": [
+          6,
+          2.5
+         ],
+         "size": "medium",
+         "mark": "A",
+         "of": "class_a"
+        },
+        {
+         "type": "dot",
+         "id": "a10",
+         "at": [
+          6.8,
+          1.8
+         ],
+         "size": "medium",
+         "mark": "A",
+         "of": "class_a"
+        },
+        {
+         "type": "dot",
+         "id": "b1",
+         "at": [
+          1.5,
+          7.5
+         ],
+         "size": "medium",
+         "mark": "B",
+         "of": "class_b"
+        },
+        {
+         "type": "dot",
+         "id": "b2",
+         "at": [
+          2.2,
+          8.5
+         ],
+         "size": "medium",
+         "mark": "B",
+         "of": "class_b"
+        },
+        {
+         "type": "dot",
+         "id": "b3",
+         "at": [
+          5.6,
+          6.5
+         ],
+         "size": "medium",
+         "mark": "B",
+         "of": "class_b"
+        },
+        {
+         "type": "dot",
+         "id": "b4",
+         "at": [
+          6.2,
+          8.2
+         ],
+         "size": "medium",
+         "mark": "B",
+         "of": "class_b"
+        },
+        {
+         "type": "dot",
+         "id": "b5",
+         "at": [
+          6.8,
+          7
+         ],
+         "size": "medium",
+         "mark": "B",
+         "of": "class_b"
+        },
+        {
+         "type": "dot",
+         "id": "b6",
+         "at": [
+          7.5,
+          8.8
+         ],
+         "size": "medium",
+         "mark": "B",
+         "of": "class_b"
+        },
+        {
+         "type": "dot",
+         "id": "b7",
+         "at": [
+          8,
+          6.2
+         ],
+         "size": "medium",
+         "mark": "B",
+         "of": "class_b"
+        },
+        {
+         "type": "dot",
+         "id": "b8",
+         "at": [
+          8.6,
+          7.8
+         ],
+         "size": "medium",
+         "mark": "B",
+         "of": "class_b"
+        },
+        {
+         "type": "dot",
+         "id": "b9",
+         "at": [
+          9,
+          6.5
+         ],
+         "size": "medium",
+         "mark": "B",
+         "of": "class_b"
+        },
+        {
+         "type": "dot",
+         "id": "b10",
+         "at": [
+          8.5,
+          3
+         ],
+         "size": "medium",
+         "mark": "B",
+         "of": "class_b"
+        }
+       ],
+       "axes": {
+        "x": {
+         "label": "Feature x1"
+        },
+        "y": {
+         "label": "Feature x2"
+        }
+       }
+      },
+      "panel": {
+       "type": "kind",
+       "kind": "coordinate-plot",
+       "title": "Accuracy vs. Tree Depth",
+       "x": {
+        "over": "max_depth",
+        "label": "Max tree depth",
+        "unit": "levels"
+       },
+       "y": {
+        "label": "Training accuracy",
+        "unit": "%"
+       },
+       "series": [
+        {
+         "value": "accuracy",
+         "label": "Accuracy",
+         "of": "tree",
+         "style": "line"
+        }
+       ]
+      }
+     },
+     "values": [
+      {
+       "value": "accuracy",
+       "label": "Accuracy",
+       "unit": "%",
+       "decimals": 0,
+       "of": "tree"
+      },
+      {
+       "value": "leaf_count",
+       "label": "Leaf nodes",
+       "unit": "",
+       "decimals": 0,
+       "of": "tree"
+      },
+      {
+       "value": "impurity_gain",
+       "label": "Gini gain",
+       "unit": "",
+       "decimals": 2,
+       "of": "tree"
+      },
+      {
+       "value": "gini_weighted",
+       "label": "Child Gini",
+       "unit": "",
+       "decimals": 2,
+       "of": "tree"
+      }
+     ],
+     "explanation": {
+      "always": [
+       "Root x1 <= 5 cuts Gini by 0.18.",
+       "Each leaf predicts its majority."
+      ],
+      "cases": [
+       {
+        "when": "is_depth_1",
+        "text": "Depth 1: 2 leaves, 80% accurate."
+       },
+       {
+        "when": "is_depth_2",
+        "text": "Depth 2: 4 leaves, 90% accurate."
+       },
+       {
+        "when": "is_depth_3",
+        "text": "Depth 3: 6 pure leaves, 100%."
+       }
+      ],
+      "otherwise": "Adjust depth to see new splits."
+     },
+     "layout": {
+      "pictureCount": "two",
+      "runs": "compact",
+      "panelRole": "records-main"
+     },
+     "claims": [
+      {
+       "type": "unchanged",
+       "value": "optimal_t",
+       "when": "max_depth"
+      },
+      {
+       "type": "unchanged",
+       "value": "gini_weighted",
+       "when": "max_depth"
+      },
+      {
+       "type": "unchanged",
+       "value": "impurity_gain",
+       "when": "max_depth"
+      },
+      {
+       "type": "equal",
+       "value": "gini_sum",
+       "to": "gini_root_val"
+      }
+     ],
+     "lesson": {
+      "title": "How does a decision tree classify data?",
+      "description": "Explore how a decision tree splits a 2D dataset into purer regions. Increase the maximum tree depth to watch new threshold boundaries form and training accuracy rise.",
+      "instructions": "Move the Max tree depth slider from 1 to 3 levels. Watch how each new level adds axis-aligned splits inside impure regions while leaving pure regions untouched.",
+      "goal": "Understand that decision trees recursively partition feature space with axis-aligned thresholds to reduce Gini impurity until leaves are pure or depth limits stop splitting."
+     }
+    }
+   }
+  },
+  "passed": true,
+  "problems": [],
+  "calls": [
+   {
+    "kind": "quantities",
+    "role": "blueprint_quantities",
+    "effort": "high",
+    "ok": true,
+    "seconds": 27.75,
+    "finish": "complete",
+    "served": "gemini-4-hydrogen",
+    "tokens": {
+     "input": 1234,
+     "thinking": 4762,
+     "output": 887,
+     "billed": 5649
+    },
+    "costUsd": 0.044219
+   },
+   {
+    "kind": "blueprint",
+    "role": "blueprint_design",
+    "effort": "medium",
+    "ok": true,
+    "seconds": 56.132,
+    "finish": "complete",
+    "served": "gemini-4-hydrogen",
+    "tokens": {
+     "input": 12693,
+     "thinking": 12237,
+     "output": 3124,
+     "billed": 15361
+    },
+    "costUsd": 0.134247
+   },
+   {
+    "kind": "blueprint",
+    "role": "blueprint_design",
+    "effort": "medium",
+    "ok": true,
+    "seconds": 21.42,
+    "finish": "complete",
+    "served": "gemini-4-hydrogen",
+    "tokens": {
+     "input": 15886,
+     "thinking": 2410,
+     "output": 3212,
+     "billed": 5622
+    },
+    "costUsd": 0.065994
+   }
+  ],
+  "seconds": 106.555,
+  "costUsd": 0.24446,
+  "build": {
+   "calls": [
+    {
+     "kind": "build",
+     "role": "blueprint_build",
+     "effort": "high",
+     "ok": true,
+     "seconds": 47.932,
+     "finish": "complete",
+     "served": "gemini-4-hydrogen",
+     "tokens": {
+      "input": 11142,
+      "thinking": 10881,
+      "output": 1084,
+      "billed": 11965
+     },
+     "costUsd": 0.106451
+    },
+    {
+     "kind": "repair",
+     "role": "blueprint_build",
+     "effort": "high",
+     "ok": true,
+     "seconds": 97.912,
+     "finish": "complete",
+     "served": "gemini-4-hydrogen",
+     "tokens": {
+      "input": 12296,
+      "thinking": 22247,
+      "output": 1100,
+      "billed": 23347
+     },
+     "costUsd": 0.193547
+    }
+   ],
+   "repair": "failed",
+   "first": {
+    "raw": "{\"version\":1,\"layout\":\"side-by-side\",\"pictures\":{\"main\":{\"type\":\"parts\",\"fixedParts\":[{\"id\":\"reg_d1_l\",\"at\":[0,0]},{\"id\":\"reg_d1_r\",\"at\":[5,0]},{\"id\":\"reg_d2_bl\",\"at\":[0,0]},{\"id\":\"reg_d2_tl\",\"at\":[0,5]},{\"id\":\"reg_d2_br\",\"at\":[5,0]},{\"id\":\"reg_d2_tr\",\"at\":[5,5]},{\"id\":\"reg_d3_bl\",\"at\":[0,0]},{\"id\":\"reg_d3_tll\",\"at\":[0,5]},{\"id\":\"reg_d3_tlr\",\"at\":[2.85,5]},{\"id\":\"reg_d3_brl\",\"at\":[5,0]},{\"id\":\"reg_d3_brr\",\"at\":[7.65,0]},{\"id\":\"reg_d3_tr\",\"at\":[5,5]},{\"id\":\"split_root\",\"from\":[5,0],\"to\":[5,10]},{\"id\":\"split_d2_l\",\"from\":[5,5],\"to\":[\"d2_l_x\",5]},{\"id\":\"split_d2_r\",\"from\":[5,5],\"to\":[\"d2_r_x\",5]},{\"id\":\"split_d3_tl\",\"from\":[2.85,5],\"to\":[2.85,10]},{\"id\":\"split_d3_br\",\"from\":[7.65,0],\"to\":[7.65,5]},{\"id\":\"a1\",\"at\":[1.2,1.5],\"size\":\"medium\"},{\"id\":\"a2\",\"at\":[1.8,3.2],\"size\":\"medium\"},{\"id\":\"a3\",\"at\":[2.5,2],\"size\":\"medium\"},{\"id\":\"a4\",\"at\":[3.2,4],\"size\":\"medium\"},{\"id\":\"a5\",\"at\":[3.8,1.5],\"size\":\"medium\"},{\"id\":\"a6\",\"at\":[4.4,3.5],\"size\":\"medium\"},{\"id\":\"a7\",\"at\":[4.6,2.2],\"size\":\"medium\"},{\"id\":\"a8\",\"at\":[3.5,6.5],\"size\":\"medium\"},{\"id\":\"a9\",\"at\":[6,2.5],\"size\":\"medium\"},{\"id\":\"a10\",\"at\":[6.8,1.8],\"size\":\"medium\"},{\"id\":\"b1\",\"at\":[1.5,7.5],\"size\":\"medium\"},{\"id\":\"b2\",\"at\":[2.2,8.5],\"size\":\"medium\"},{\"id\":\"b3\",\"at\":[5.6,6.5],\"size\":\"medium\"},{\"id\":\"b4\",\"at\":[6.2,8.2],\"size\":\"medium\"},{\"id\":\"b5\",\"at\":[6.8,7],\"size\":\"medium\"},{\"id\":\"b6\",\"at\":[7.5,8.8],\"size\":\"medium\"},{\"id\":\"b7\",\"at\":[8,6.2],\"size\":\"medium\"},{\"id\":\"b8\",\"at\":[8.6,7.8],\"size\":\"medium\"},{\"id\":\"b9\",\"at\":[9,6.5],\"size\":\"medium\"},{\"id\":\"b10\",\"at\":[8.5,3],\"size\":\"medium\"}],\"labels\":[{\"id\":\"lbl_root\",\"near\":\"split_root\",\"side\":\"above\",\"text\":\"x1 = 5.0\"}],\"arrows\":[],\"dropped\":[]},\"panel\":{\"type\":\"kind\",\"kind\":\"coordinate-plot\",\"parts\":{\"title\":true,\"legend\":\"none\"},\"texts\":{\"title\":\"Accuracy vs. Tree Depth\",\"labels\":[\"Accuracy\"]}}},\"texts\":{\"arrangement\":\"columns\",\"values\":[{\"id\":\"accuracy\",\"label\":\"Accuracy\",\"decimals\":0},{\"id\":\"leaf_count\",\"label\":\"Leaf nodes\",\"decimals\":0},{\"id\":\"impurity_gain\",\"label\":\"Gini gain\",\"decimals\":2},{\"id\":\"gini_weighted\",\"label\":\"Child Gini\",\"decimals\":2}],\"explanation\":{\"always\":[\"Root x1 <= 5 cuts Gini by 0.18.\",\"Each leaf predicts its majority.\"],\"cases\":[{\"when\":\"is_depth_1\",\"text\":\"Depth 1: 2 leaves, 80% accurate.\"},{\"when\":\"is_depth_2\",\"text\":\"Depth 2: 4 leaves, 90% accurate.\"},{\"when\":\"is_depth_3\",\"text\":\"Depth 3: 6 pure leaves, 100%.\"}],\"otherwise\":\"Adjust depth to see new splits.\"}},\"time\":{},\"changes\":[\"Used side-by-side layout to display the 2D feature space and accuracy plot together.\",\"Set legend to none on the single-series panel plot so it fits within the 299.2 px slot height with its title.\",\"Used columns text arrangement so all four value labels and both explanation lines fit without shortening.\",\"Placed lbl_root above split_root to keep it clear of horizontal depth-2 split lines and sample dots.\"]}",
+    "problems": [
+     "The label `lbl_root` finds no clear spot beside `split_root` in any of the 4 sampled frames; give it another side, or move what is in its way."
+    ],
+    "checks": {
+     "written": true,
+     "bytes": 21125,
+     "seriesKinds": [
+      "step"
+     ],
+     "undrawn": [
+      "lbl_root"
+     ],
+     "axes": [
+      {
+       "min": -0.68627451,
+       "max": 10.68627451,
+       "ticks": [
+        0,
+        2,
+        4,
+        6,
+        8,
+        10
+       ]
+      },
+      {
+       "min": -1.335877863,
+       "max": 11.335877863,
+       "ticks": [
+        0,
+        2,
+        4,
+        6,
+        8,
+        10
+       ]
+      }
+     ],
+     "validate": {
+      "ok": false,
+      "problems": [
+       "The label `lbl_root` finds no clear spot beside `split_root` in any of the 4 sampled frames; give it another side, or move what is in its way."
+      ]
+     },
+     "frames": {
+      "ok": false,
+      "firstSentence": null,
+      "passed": 4,
+      "total": 4
+     },
+     "dropped": {
+      "labels": 4,
+      "arrows": 0
+     },
+     "error": null
+    }
+   },
+   "repairAttempt": {
+    "raw": "{\"version\":1,\"layout\":\"side-by-side\",\"pictures\":{\"main\":{\"type\":\"parts\",\"fixedParts\":[{\"id\":\"reg_d1_l\",\"at\":[0,0]},{\"id\":\"reg_d1_r\",\"at\":[5,0]},{\"id\":\"reg_d2_bl\",\"at\":[0,0]},{\"id\":\"reg_d2_tl\",\"at\":[0,5]},{\"id\":\"reg_d2_br\",\"at\":[5,0]},{\"id\":\"reg_d2_tr\",\"at\":[5,5]},{\"id\":\"reg_d3_bl\",\"at\":[0,0]},{\"id\":\"reg_d3_tll\",\"at\":[0,5]},{\"id\":\"reg_d3_tlr\",\"at\":[2.85,5]},{\"id\":\"reg_d3_brl\",\"at\":[5,0]},{\"id\":\"reg_d3_brr\",\"at\":[7.65,0]},{\"id\":\"reg_d3_tr\",\"at\":[5,5]},{\"id\":\"split_root\",\"from\":[5,0],\"to\":[5,10]},{\"id\":\"split_d2_l\",\"from\":[5,5],\"to\":[\"d2_l_x\",5]},{\"id\":\"split_d2_r\",\"from\":[5,5],\"to\":[\"d2_r_x\",5]},{\"id\":\"split_d3_tl\",\"from\":[2.85,5],\"to\":[2.85,10]},{\"id\":\"split_d3_br\",\"from\":[7.65,0],\"to\":[7.65,5]},{\"id\":\"a1\",\"at\":[1.2,1.5],\"size\":\"medium\"},{\"id\":\"a2\",\"at\":[1.8,3.2],\"size\":\"medium\"},{\"id\":\"a3\",\"at\":[2.5,2],\"size\":\"medium\"},{\"id\":\"a4\",\"at\":[3.2,4],\"size\":\"medium\"},{\"id\":\"a5\",\"at\":[3.8,1.5],\"size\":\"medium\"},{\"id\":\"a6\",\"at\":[4.4,3.5],\"size\":\"medium\"},{\"id\":\"a7\",\"at\":[4.6,2.2],\"size\":\"medium\"},{\"id\":\"a8\",\"at\":[3.5,6.5],\"size\":\"medium\"},{\"id\":\"a9\",\"at\":[6,2.5],\"size\":\"medium\"},{\"id\":\"a10\",\"at\":[6.8,1.8],\"size\":\"medium\"},{\"id\":\"b1\",\"at\":[1.5,7.5],\"size\":\"medium\"},{\"id\":\"b2\",\"at\":[2.2,8.5],\"size\":\"medium\"},{\"id\":\"b3\",\"at\":[5.6,6.5],\"size\":\"medium\"},{\"id\":\"b4\",\"at\":[6.2,8.2],\"size\":\"medium\"},{\"id\":\"b5\",\"at\":[6.8,7],\"size\":\"medium\"},{\"id\":\"b6\",\"at\":[7.5,8.8],\"size\":\"medium\"},{\"id\":\"b7\",\"at\":[8,6.2],\"size\":\"medium\"},{\"id\":\"b8\",\"at\":[8.6,7.8],\"size\":\"medium\"},{\"id\":\"b9\",\"at\":[9,6.5],\"size\":\"medium\"},{\"id\":\"b10\",\"at\":[8.5,3],\"size\":\"medium\"}],\"labels\":[{\"id\":\"lbl_root\",\"near\":\"split_root\",\"side\":\"right\",\"text\":\"x1=5\"}],\"arrows\":[],\"dropped\":[]},\"panel\":{\"type\":\"kind\",\"kind\":\"coordinate-plot\",\"parts\":{\"title\":true,\"legend\":\"none\"},\"texts\":{\"title\":\"Accuracy vs. Tree Depth\",\"labels\":[\"Accuracy\"]}}},\"texts\":{\"arrangement\":\"columns\",\"values\":[{\"id\":\"accuracy\",\"label\":\"Accuracy\",\"decimals\":0},{\"id\":\"leaf_count\",\"label\":\"Leaf nodes\",\"decimals\":0},{\"id\":\"impurity_gain\",\"label\":\"Gini gain\",\"decimals\":2},{\"id\":\"gini_weighted\",\"label\":\"Child Gini\",\"decimals\":2}],\"explanation\":{\"always\":[\"Root x1 <= 5 cuts Gini by 0.18.\",\"Each leaf predicts its majority.\"],\"cases\":[{\"when\":\"is_depth_1\",\"text\":\"Depth 1: 2 leaves, 80% accurate.\"},{\"when\":\"is_depth_2\",\"text\":\"Depth 2: 4 leaves, 90% accurate.\"},{\"when\":\"is_depth_3\",\"text\":\"Depth 3: 6 pure leaves, 100%.\"}],\"otherwise\":\"Adjust depth to see new splits.\"}},\"time\":{},\"changes\":[\"Used side-by-side layout to display the 2D feature space and accuracy plot together.\",\"Set legend to none on the single-series panel plot so it fits within the 299.2 px slot height with its title.\",\"Used columns text arrangement so all four value labels and both explanation lines fit without shortening.\",\"Placed lbl_root right of split_root and shortened its text to x1=5 so it fits cleanly between split_d2_r, split_d3_br, and sample a9.\"]}",
+    "problems": [
+     "The label `lbl_root` finds no clear spot beside `split_root` in any of the 4 sampled frames; give it another side, or move what is in its way."
+    ],
+    "checks": {
+     "written": true,
+     "bytes": 21121,
+     "seriesKinds": [
+      "step"
+     ],
+     "undrawn": [
+      "lbl_root"
+     ],
+     "axes": [
+      {
+       "min": -0.68627451,
+       "max": 10.68627451,
+       "ticks": [
+        0,
+        2,
+        4,
+        6,
+        8,
+        10
+       ]
+      },
+      {
+       "min": -1.335877863,
+       "max": 11.335877863,
+       "ticks": [
+        0,
+        2,
+        4,
+        6,
+        8,
+        10
+       ]
+      }
+     ],
+     "validate": {
+      "ok": false,
+      "problems": [
+       "The label `lbl_root` finds no clear spot beside `split_root` in any of the 4 sampled frames; give it another side, or move what is in its way."
+      ]
+     },
+     "frames": {
+      "ok": false,
+      "firstSentence": null,
+      "passed": 4,
+      "total": 4
+     },
+     "dropped": {
+      "labels": 4,
+      "arrows": 0
+     },
+     "error": null
+    }
+   },
+   "final": null,
+   "seconds": 147.129,
+   "costUsd": 0.299998,
+   "problems": [
+    "The label `lbl_root` finds no clear spot beside `split_root` in any of the 4 sampled frames; give it another side, or move what is in its way."
+   ],
+   "measurements": {
+    "outputs": {
+     "gini_weighted": [
+      0.32,
+      0.32
+     ],
+     "impurity_gain": [
+      0.18,
+      0.18
+     ],
+     "optimal_t": [
+      5,
+      5
+     ],
+     "accuracy": [
+      80,
+      100
+     ],
+     "leaf_count": [
+      2,
+      6
+     ],
+     "gini_sum": [
+      0.5,
+      0.5
+     ],
+     "gini_root_val": [
+      0.5,
+      0.5
+     ],
+     "d2_l_x": [
+      0,
+      5
+     ],
+     "d2_r_x": [
+      5,
+      10
+     ]
+    },
+    "flags": {
+     "is_depth_1": "both",
+     "is_depth_2": "both",
+     "is_depth_3": "both",
+     "show_depth_3": "both"
+    },
+    "reach": {
+     "split_d2_l": [
+      0,
+      5,
+      5,
+      5
+     ],
+     "split_d2_r": [
+      5,
+      10,
+      5,
+      5
+     ]
+    },
+    "widths": {
+     "labels": {
+      "lbl_root": 63.6
+     },
+     "values": [
+      129,
+      111,
+      113,
+      119
+     ],
+     "explanation": {
+      "always": [
+       249,
+       270
+      ],
+      "cases": [
+       270,
+       270,
+       242
+      ],
+      "otherwise": 265
+     },
+     "legend": {
+      "band": {
+       "304": 56,
+       "356": 30,
+       "616": 30
+      }
+     },
+     "kind": {
+      "title": [
+       23,
+       202
+      ],
+      "lines": [
+       [
+        8,
+        76.2
+       ]
+      ]
+     }
+    },
+    "turns": {
+     "accuracy": 0
+    },
+    "kinds": {}
+   }
+  }
+ },
+ "final": {
+  "version": 1,
+  "relationship": {
+   "statement": "A decision tree classifies inputs by recursively splitting features at thresholds that maximize Gini impurity reduction. Each split divides samples into purer left and right regions until a depth or leaf-size limit is reached, and each leaf predicts its majority class.",
+   "formula": "\\Delta G = G_{\\text{parent}} - \\frac{n_L}{n}G_L - \\frac{n_R}{n}G_R, \\quad G = 1 - p_A^2 - p_B^2",
+   "assumptions": [
+    "Each split tests a single feature threshold (axis-aligned boundary) on a fixed 2D dataset of 20 samples.",
+    "Binary classification uses classes A and B with equal misclassification cost.",
+    "Deeper nodes after the root automatically choose the greedy threshold maximizing Gini reduction."
+   ]
+  },
+  "quantities": [
+   {
+    "id": "split_t",
+    "label": "Root split threshold",
+    "unit": "",
+    "role": "fixed",
+    "meaning": "Threshold on feature x1 that partitions all root samples into Left (x1 <= t) and Right (x1 > t)."
+   },
+   {
+    "id": "max_depth",
+    "label": "Max tree depth",
+    "unit": "levels",
+    "role": "control",
+    "meaning": "Maximum number of sequential threshold tests allowed from the root node to any leaf."
+   },
+   {
+    "id": "min_leaf",
+    "label": "Min samples per leaf",
+    "unit": "samples",
+    "role": "fixed",
+    "meaning": "Minimum number of samples required in each resulting child node for a split to be allowed."
+   },
+   {
+    "id": "n_total",
+    "label": "Total samples",
+    "unit": "samples",
+    "role": "fixed",
+    "meaning": "Total number of labeled training points (10 Class A, 10 Class B) in the 2D feature space."
+   },
+   {
+    "id": "gini_root",
+    "label": "Root Gini impurity",
+    "unit": "",
+    "role": "fixed",
+    "meaning": "Initial Gini impurity of the unsplit dataset (0.50 for an equal 50/50 split of classes A and B)."
+   },
+   {
+    "id": "gini_weighted",
+    "label": "Weighted child Gini",
+    "unit": "",
+    "role": "result",
+    "meaning": "Sample-weighted average Gini impurity of the Left and Right child nodes after the root split."
+   },
+   {
+    "id": "impurity_gain",
+    "label": "Impurity reduction",
+    "unit": "",
+    "role": "result",
+    "meaning": "Decrease in Gini impurity achieved by the root split (Root Gini minus Weighted child Gini)."
+   },
+   {
+    "id": "optimal_t",
+    "label": "Optimal root threshold",
+    "unit": "",
+    "role": "result",
+    "meaning": "Feature x1 threshold that yields the largest Gini impurity reduction on the root dataset."
+   },
+   {
+    "id": "accuracy",
+    "label": "Training accuracy",
+    "unit": "%",
+    "role": "result",
+    "meaning": "Percentage of the 20 samples correctly classified by the full tree's leaf majority votes."
+   },
+   {
+    "id": "leaf_count",
+    "label": "Active leaf nodes",
+    "unit": "leaves",
+    "role": "result",
+    "meaning": "Total number of terminal regions created in the feature space under current depth and leaf limits."
+   }
+  ],
+  "things": [
+   {
+    "id": "class_a",
+    "label": "Class A"
+   },
+   {
+    "id": "class_b",
+    "label": "Class B"
+   },
+   {
+    "id": "tree",
+    "label": "Decision tree"
+   }
+  ],
+  "inputs": [
+   {
+    "type": "number",
+    "id": "max_depth",
+    "label": "Max tree depth",
+    "unit": "levels",
+    "min": 1,
+    "max": 3,
+    "default": 1,
+    "step": 1
+   }
+  ],
+  "time": {
+   "mode": "none"
+  },
+  "math": {
+   "code": "function compute(inputs, t) { var d = Math.round(inputs.max_depth); if (d < 1) d = 1; if (d > 3) d = 3; var gini_root_val = 0.5; var gini_weighted = 0.32; var impurity_gain = 0.18; var optimal_t = 5.0; var gini_sum = gini_weighted + impurity_gain; var accuracy = 80; var leaf_count = 2; if (d === 2) { accuracy = 90; leaf_count = 4; } else if (d === 3) { accuracy = 100; leaf_count = 6; } var d2_l_x = (d >= 2) ? 0 : 5; var d2_r_x = (d >= 2) ? 10 : 5; return { gini_weighted: gini_weighted, impurity_gain: impurity_gain, optimal_t: optimal_t, accuracy: accuracy, leaf_count: leaf_count, gini_sum: gini_sum, gini_root_val: gini_root_val, d2_l_x: d2_l_x, d2_r_x: d2_r_x, is_depth_1: d === 1, is_depth_2: d === 2, is_depth_3: d === 3, show_depth_3: d >= 3 }; }",
+   "outputs": [
+    {
+     "id": "gini_weighted",
+     "unit": "",
+     "meaning": "Sample-weighted Gini impurity after the root split",
+     "kind": "number"
+    },
+    {
+     "id": "impurity_gain",
+     "unit": "",
+     "meaning": "Gini impurity reduction at the root split",
+     "kind": "number"
+    },
+    {
+     "id": "optimal_t",
+     "unit": "",
+     "meaning": "Optimal root split threshold on feature x1",
+     "kind": "number"
+    },
+    {
+     "id": "accuracy",
+     "unit": "%",
+     "meaning": "Percentage of the 20 samples classified correctly",
+     "kind": "number"
+    },
+    {
+     "id": "leaf_count",
+     "unit": "leaves",
+     "meaning": "Number of active terminal leaf regions",
+     "kind": "number"
+    },
+    {
+     "id": "gini_sum",
+     "unit": "",
+     "meaning": "Sum of weighted child Gini and impurity gain",
+     "kind": "number"
+    },
+    {
+     "id": "gini_root_val",
+     "unit": "",
+     "meaning": "Root Gini impurity value",
+     "kind": "number"
+    },
+    {
+     "id": "d2_l_x",
+     "unit": "",
+     "meaning": "Endpoint x-coordinate of the left depth-2 split line",
+     "kind": "number"
+    },
+    {
+     "id": "d2_r_x",
+     "unit": "",
+     "meaning": "Endpoint x-coordinate of the right depth-2 split line",
+     "kind": "number"
+    },
+    {
+     "id": "is_depth_1",
+     "unit": "",
+     "meaning": "True when max tree depth is 1",
+     "kind": "flag"
+    },
+    {
+     "id": "is_depth_2",
+     "unit": "",
+     "meaning": "True when max tree depth is 2",
+     "kind": "flag"
+    },
+    {
+     "id": "is_depth_3",
+     "unit": "",
+     "meaning": "True when max tree depth is 3",
+     "kind": "flag"
+    },
+    {
+     "id": "show_depth_3",
+     "unit": "",
+     "meaning": "True when depth 3 splits are active",
+     "kind": "flag"
+    }
+   ]
+  },
+  "pictures": {
+   "main": {
+    "type": "parts",
+    "unit": "",
+    "parts": [
+     {
+      "type": "rect",
+      "id": "reg_d1_l",
+      "at": [
+       0,
+       0
+      ],
+      "size": [
+       5,
+       10
+      ],
+      "of": "class_a",
+      "when": "is_depth_1"
+     },
+     {
+      "type": "rect",
+      "id": "reg_d1_r",
+      "at": [
+       5,
+       0
+      ],
+      "size": [
+       5,
+       10
+      ],
+      "of": "class_b",
+      "when": "is_depth_1"
+     },
+     {
+      "type": "rect",
+      "id": "reg_d2_bl",
+      "at": [
+       0,
+       0
+      ],
+      "size": [
+       5,
+       5
+      ],
+      "of": "class_a",
+      "when": "is_depth_2"
+     },
+     {
+      "type": "rect",
+      "id": "reg_d2_tl",
+      "at": [
+       0,
+       5
+      ],
+      "size": [
+       5,
+       5
+      ],
+      "of": "class_b",
+      "when": "is_depth_2"
+     },
+     {
+      "type": "rect",
+      "id": "reg_d2_br",
+      "at": [
+       5,
+       0
+      ],
+      "size": [
+       5,
+       5
+      ],
+      "of": "class_a",
+      "when": "is_depth_2"
+     },
+     {
+      "type": "rect",
+      "id": "reg_d2_tr",
+      "at": [
+       5,
+       5
+      ],
+      "size": [
+       5,
+       5
+      ],
+      "of": "class_b",
+      "when": "is_depth_2"
+     },
+     {
+      "type": "rect",
+      "id": "reg_d3_bl",
+      "at": [
+       0,
+       0
+      ],
+      "size": [
+       5,
+       5
+      ],
+      "of": "class_a",
+      "when": "is_depth_3"
+     },
+     {
+      "type": "rect",
+      "id": "reg_d3_tll",
+      "at": [
+       0,
+       5
+      ],
+      "size": [
+       2.85,
+       5
+      ],
+      "of": "class_b",
+      "when": "is_depth_3"
+     },
+     {
+      "type": "rect",
+      "id": "reg_d3_tlr",
+      "at": [
+       2.85,
+       5
+      ],
+      "size": [
+       2.15,
+       5
+      ],
+      "of": "class_a",
+      "when": "is_depth_3"
+     },
+     {
+      "type": "rect",
+      "id": "reg_d3_brl",
+      "at": [
+       5,
+       0
+      ],
+      "size": [
+       2.65,
+       5
+      ],
+      "of": "class_a",
+      "when": "is_depth_3"
+     },
+     {
+      "type": "rect",
+      "id": "reg_d3_brr",
+      "at": [
+       7.65,
+       0
+      ],
+      "size": [
+       2.35,
+       5
+      ],
+      "of": "class_b",
+      "when": "is_depth_3"
+     },
+     {
+      "type": "rect",
+      "id": "reg_d3_tr",
+      "at": [
+       5,
+       5
+      ],
+      "size": [
+       5,
+       5
+      ],
+      "of": "class_b",
+      "when": "is_depth_3"
+     },
+     {
+      "type": "line",
+      "id": "split_root",
+      "from": [
+       5,
+       0
+      ],
+      "to": [
+       5,
+       10
+      ],
+      "of": "tree"
+     },
+     {
+      "type": "line",
+      "id": "split_d2_l",
+      "from": [
+       5,
+       5
+      ],
+      "to": [
+       "d2_l_x",
+       5
+      ],
+      "of": "tree"
+     },
+     {
+      "type": "line",
+      "id": "split_d2_r",
+      "from": [
+       5,
+       5
+      ],
+      "to": [
+       "d2_r_x",
+       5
+      ],
+      "of": "tree"
+     },
+     {
+      "type": "line",
+      "id": "split_d3_tl",
+      "from": [
+       2.85,
+       5
+      ],
+      "to": [
+       2.85,
+       10
+      ],
+      "of": "tree",
+      "when": "show_depth_3"
+     },
+     {
+      "type": "line",
+      "id": "split_d3_br",
+      "from": [
+       7.65,
+       0
+      ],
+      "to": [
+       7.65,
+       5
+      ],
+      "of": "tree",
+      "when": "show_depth_3"
+     },
+     {
+      "type": "label",
+      "id": "lbl_root",
+      "near": "split_root",
+      "text": "x1 = 5.0",
+      "of": "tree"
+     },
+     {
+      "type": "dot",
+      "id": "a1",
+      "at": [
+       1.2,
+       1.5
+      ],
+      "size": "medium",
+      "mark": "A",
+      "of": "class_a"
+     },
+     {
+      "type": "dot",
+      "id": "a2",
+      "at": [
+       1.8,
+       3.2
+      ],
+      "size": "medium",
+      "mark": "A",
+      "of": "class_a"
+     },
+     {
+      "type": "dot",
+      "id": "a3",
+      "at": [
+       2.5,
+       2
+      ],
+      "size": "medium",
+      "mark": "A",
+      "of": "class_a"
+     },
+     {
+      "type": "dot",
+      "id": "a4",
+      "at": [
+       3.2,
+       4
+      ],
+      "size": "medium",
+      "mark": "A",
+      "of": "class_a"
+     },
+     {
+      "type": "dot",
+      "id": "a5",
+      "at": [
+       3.8,
+       1.5
+      ],
+      "size": "medium",
+      "mark": "A",
+      "of": "class_a"
+     },
+     {
+      "type": "dot",
+      "id": "a6",
+      "at": [
+       4.4,
+       3.5
+      ],
+      "size": "medium",
+      "mark": "A",
+      "of": "class_a"
+     },
+     {
+      "type": "dot",
+      "id": "a7",
+      "at": [
+       4.6,
+       2.2
+      ],
+      "size": "medium",
+      "mark": "A",
+      "of": "class_a"
+     },
+     {
+      "type": "dot",
+      "id": "a8",
+      "at": [
+       3.5,
+       6.5
+      ],
+      "size": "medium",
+      "mark": "A",
+      "of": "class_a"
+     },
+     {
+      "type": "dot",
+      "id": "a9",
+      "at": [
+       6,
+       2.5
+      ],
+      "size": "medium",
+      "mark": "A",
+      "of": "class_a"
+     },
+     {
+      "type": "dot",
+      "id": "a10",
+      "at": [
+       6.8,
+       1.8
+      ],
+      "size": "medium",
+      "mark": "A",
+      "of": "class_a"
+     },
+     {
+      "type": "dot",
+      "id": "b1",
+      "at": [
+       1.5,
+       7.5
+      ],
+      "size": "medium",
+      "mark": "B",
+      "of": "class_b"
+     },
+     {
+      "type": "dot",
+      "id": "b2",
+      "at": [
+       2.2,
+       8.5
+      ],
+      "size": "medium",
+      "mark": "B",
+      "of": "class_b"
+     },
+     {
+      "type": "dot",
+      "id": "b3",
+      "at": [
+       5.6,
+       6.5
+      ],
+      "size": "medium",
+      "mark": "B",
+      "of": "class_b"
+     },
+     {
+      "type": "dot",
+      "id": "b4",
+      "at": [
+       6.2,
+       8.2
+      ],
+      "size": "medium",
+      "mark": "B",
+      "of": "class_b"
+     },
+     {
+      "type": "dot",
+      "id": "b5",
+      "at": [
+       6.8,
+       7
+      ],
+      "size": "medium",
+      "mark": "B",
+      "of": "class_b"
+     },
+     {
+      "type": "dot",
+      "id": "b6",
+      "at": [
+       7.5,
+       8.8
+      ],
+      "size": "medium",
+      "mark": "B",
+      "of": "class_b"
+     },
+     {
+      "type": "dot",
+      "id": "b7",
+      "at": [
+       8,
+       6.2
+      ],
+      "size": "medium",
+      "mark": "B",
+      "of": "class_b"
+     },
+     {
+      "type": "dot",
+      "id": "b8",
+      "at": [
+       8.6,
+       7.8
+      ],
+      "size": "medium",
+      "mark": "B",
+      "of": "class_b"
+     },
+     {
+      "type": "dot",
+      "id": "b9",
+      "at": [
+       9,
+       6.5
+      ],
+      "size": "medium",
+      "mark": "B",
+      "of": "class_b"
+     },
+     {
+      "type": "dot",
+      "id": "b10",
+      "at": [
+       8.5,
+       3
+      ],
+      "size": "medium",
+      "mark": "B",
+      "of": "class_b"
+     }
+    ],
+    "axes": {
+     "x": {
+      "label": "Feature x1"
+     },
+     "y": {
+      "label": "Feature x2"
+     }
+    }
+   },
+   "panel": {
+    "type": "kind",
+    "kind": "coordinate-plot",
+    "title": "Accuracy vs. Tree Depth",
+    "x": {
+     "over": "max_depth",
+     "label": "Max tree depth",
+     "unit": "levels"
+    },
+    "y": {
+     "label": "Training accuracy",
+     "unit": "%"
+    },
+    "series": [
+     {
+      "value": "accuracy",
+      "label": "Accuracy",
+      "of": "tree",
+      "style": "line"
+     }
+    ]
+   }
+  },
+  "values": [
+   {
+    "value": "accuracy",
+    "label": "Accuracy",
+    "unit": "%",
+    "decimals": 0,
+    "of": "tree"
+   },
+   {
+    "value": "leaf_count",
+    "label": "Leaf nodes",
+    "unit": "",
+    "decimals": 0,
+    "of": "tree"
+   },
+   {
+    "value": "impurity_gain",
+    "label": "Gini gain",
+    "unit": "",
+    "decimals": 2,
+    "of": "tree"
+   },
+   {
+    "value": "gini_weighted",
+    "label": "Child Gini",
+    "unit": "",
+    "decimals": 2,
+    "of": "tree"
+   }
+  ],
+  "explanation": {
+   "always": [
+    "Root x1 <= 5 cuts Gini by 0.18.",
+    "Each leaf predicts its majority."
+   ],
+   "cases": [
+    {
+     "when": "is_depth_1",
+     "text": "Depth 1: 2 leaves, 80% accurate."
+    },
+    {
+     "when": "is_depth_2",
+     "text": "Depth 2: 4 leaves, 90% accurate."
+    },
+    {
+     "when": "is_depth_3",
+     "text": "Depth 3: 6 pure leaves, 100%."
+    }
+   ],
+   "otherwise": "Adjust depth to see new splits."
+  },
+  "layout": {
+   "pictureCount": "two",
+   "runs": "compact",
+   "panelRole": "records-main"
+  },
+  "claims": [
+   {
+    "type": "unchanged",
+    "value": "optimal_t",
+    "when": "max_depth"
+   },
+   {
+    "type": "unchanged",
+    "value": "gini_weighted",
+    "when": "max_depth"
+   },
+   {
+    "type": "unchanged",
+    "value": "impurity_gain",
+    "when": "max_depth"
+   },
+   {
+    "type": "equal",
+    "value": "gini_sum",
+    "to": "gini_root_val"
+   }
+  ],
+  "lesson": {
+   "title": "How does a decision tree classify data?",
+   "description": "Explore how a decision tree splits a 2D dataset into purer regions. Increase the maximum tree depth to watch new threshold boundaries form and training accuracy rise.",
+   "instructions": "Move the Max tree depth slider from 1 to 3 levels. Watch how each new level adds axis-aligned splits inside impure regions while leaving pure regions untouched.",
+   "goal": "Understand that decision trees recursively partition feature space with axis-aligned thresholds to reduce Gini impurity until leaves are pure or depth limits stop splitting."
+  }
+ }
+}
