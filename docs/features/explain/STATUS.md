@@ -2,14 +2,14 @@
 
 Written by the lead session at 2026-11-24 11:40 PT (same-JSON section rewritten 14:40 PT) from what the session did and verified; updated 13:17 PT after the reviewer's ruling on release 170, and again 13:29 PT after the owner ran release 170 (receipt and clean-up); updated 2026-12-02 for the owner's order "close the open loops" (Tasks 1 to 3 done; the section of that name). Updated again 2026-12-02 after release 172 (its receipt) and for the reviewer's order of that afternoon (its section below). Updated again on 2026-12-03 to close the same-JSON sprint (the section of that name). The last release event it knows is release 175 live (2026-12-03, 11:31 AM PT); anything after that is not here. Every line gives its branch and SHA so it can be checked on the remote. Nothing below is merged or released unless it says so.
 
-Main on the remote: **e270bc62669ffe9c28259f88119060178c4cdd89** (release 176, Ctrl+K /explain makes the written card, 2026-12-03 02:03 PM PT; a fast-forward from release 175 f9d50be5e).
+Main on the remote: **e9765904ac8230129ccc103ff843bec81c3beeb9** (release 177, Motion: every /motion makes its card directly, another lane, 2026-12-03 02:54 PM PT; release 176 e270bc626 before it).
 
 ## Ctrl+K fixes (owner decisions of 2026-12-03)
 
 | Item | State (2026-12-03) | Evidence |
 |---|---|---|
 | Ctrl+K /explain makes the written card (release 176) | **RELEASED** (2026-12-03 02:03 PM PT): main e270bc626, run 47212831822 success, build dc7ce90518131aab, 200 200; provider smoke passed in the check; banner confirmed. Branch CI: verify render-freshness only (on main too); fast-e2e still running at the receipt. Browser checks for the owner are listed in the receipt | checks/ctrlk/RECEIPT-176.md |
-| Ctrl+K router follows the on/off flags | **Built and measured; not released, not previewed.** feat/ctrlk-router-flags 33ea70498 (pushed; on main e270bc626): one list from Chat's declarations and SLASH_FLAGS, /interactive added by the server only; ROUTES, NOT_INLINE, EXPLICIT_ROUTES deleted; no preview for note, diagram, equation in Explain. 165 JEV calls of 400: commands 76 of 117 right (27 misses are `unsupported` from the unchanged validation half, which lists browsing the web); native main 21 vs branch 20 of 24 (line (b) met at the line); line (a) for the reviewer (no Chat eval on record). About 25 inline-ai e2e scenarios need rework (they click the removed preview) | checks/ctrlk-router/REPORT.md |
+| Ctrl+K router follows the on/off flags | **Prepared as release 178 and WITHHELD.** feat/ctrlk-router-flags-2 9159f9798 (pushed; rebased on e9765904a; one handover path with /motion in it; settle rule on it). Round 3, 56 JEV calls (370 of 400): motion 5/6, youtube 6/6, interactive 6/6, 3d 5/6, native 24/24, must-not-proceed 8/8: all four lines met. Suites: no new failure against main. Preview OK record 48df396767600ae3; recovery/ctrlk-router-flags-178 5d3b9b90e; launcher C:sspecelease-queueelease-178-ctrlk-router-flags.cmd (not run). Browser checks that click the removed preview are known and expected to fail (named in RELEASE-178.md) | checks/ctrlk-router/RELEASE-178.md, round-2/, round-3/ |
 
 ## The line "numbers that differ on every ask" closed (2026-12-03)
 
