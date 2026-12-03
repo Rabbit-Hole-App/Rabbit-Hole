@@ -31,8 +31,9 @@ test('route: one Choice request through askJev on the keyed transport; timeout, 
   const env = { VERCEL_TYPESAFE_API_KEY: 'k' };
   const seen = [];
   const ask = answer => async (e, request, options) => { seen.push({ request, options }); return answer(); };
-  const ok = await (await inlineRouteFetch(post('/api/learn/inline/route', { app: who.name, request_id: RID, prompt: 'Explain this with a diagram', selection: 'shape "23"' }), env, { authorize, ask: ask(() => choice('diagram', 0.9, { diagram: 0.9, note: 0.1 })) })).json();
-  assert.deepEqual([ok.choice, ok.transport, ok.ranked], ['diagram', 'gateway', ['diagram', 'note']]);
+  // Owner 2026-12-03: this route question lists Ctrl+K's routes (inline-ai-route.js INLINE_ROUTES), where a diagram is the native one.
+  const ok = await (await inlineRouteFetch(post('/api/learn/inline/route', { app: who.name, request_id: RID, prompt: 'Explain this with a diagram', selection: 'shape "23"' }), env, { authorize, ask: ask(() => choice('shapes', 0.9, { shapes: 0.9, note: 0.1 })) })).json();
+  assert.deepEqual([ok.choice, ok.transport, ok.ranked], ['shapes', 'gateway', ['shapes', 'note']]);
   assert.equal(seen[0].options.transport, 'gateway');
   assert.equal(seen[0].request.model, 'typesafe-ai/jev');
   assert.equal(seen[0].request.questions.route.type, 'choice');
