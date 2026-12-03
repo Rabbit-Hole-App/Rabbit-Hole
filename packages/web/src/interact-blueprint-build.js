@@ -175,6 +175,7 @@ import CONFIG from './interact-card.config.json' with { type: 'json' };
 import { VALUE_DOT, valueBoxes } from './interact-layout.js';
 import { textWidthPx } from './interact-description-fit.js';
 import { renderTutorDiagram } from './tutor-diagrams/TutorDiagram.js';
+import { CONTRACT_LIMITS } from './explain-program/contract.js';
 
 const r2 = value => Math.round(value * 100) / 100;
 const FRAME = [0, 0, CONFIG.scene.width, CONFIG.scene.height];
@@ -306,6 +307,14 @@ function pictureFrame(blueprint, main, parts, roles, stage) {
   return { legend, axes, keepOff, axesBox: [left, high, right, base] }; // axesBox: the region the axes enclose, where every part is drawn (interact-build-frames.js checks it)
 }
 
+// The number and flag outputs the Program reports as its frame's quantities (the job's headless run reads them). The contract takes at most CONTRACT_LIMITS.quantities (32) and a function may have 48 outputs with the limits
+// off (job ej_5debac4c77ea43f39d2e681345352756: 34, every frame refused), so the outputs the card draws or reads come first: the parts', the values', the graph's and the cases' flags.
+export function quantityIdsOf(blueprint) {
+  const read = new Set([...blueprint.pictures.main.parts.flatMap(outputsOfPart), ...blueprint.values.map(entry => entry.value), ...(blueprint.pictures.panel?.series.map(series => series.value) ?? []), ...blueprint.explanation.cases.map(entry => entry.when)]);
+  const ids = blueprint.math.outputs.filter(output => output.kind === 'number' || output.kind === 'flag').map(output => output.id);
+  return [...ids.filter(id => read.has(id)), ...ids.filter(id => !read.has(id))].slice(0, CONTRACT_LIMITS.quantities);
+}
+
 // the guest part of the Program: the model's function embedded as written inside a wrapper that hides everything of ours, then our own evaluate
 // seriesKinds: 'line' or 'step' for each graph series (stepSeries, decided when the card is built, interact-build-frames.js); a card without it draws lines, as before.
 export function programFromBuild({ blueprint, buildSchema: build, yRange: sampledRange = null, seriesKinds = null }) {
@@ -360,7 +369,7 @@ export function programFromBuild({ blueprint, buildSchema: build, yRange: sample
   const cases = blueprint.explanation.cases.map((entry, k) => ({ when: entry.when, ...(entry.textFrom !== undefined ? { from: entry.textFrom } : { text: ex.cases[k]?.when === entry.when ? ex.cases[k].text : entry.text }) }));
   const P = {
     duration: build.time.duration ?? blueprint.time.duration, defaults: Object.fromEntries(blueprint.inputs.map(entry => [entry.id, entry.default])), mapping, parts, labels, plot,
-    always: ex.always, cases, otherwise: ex.otherwise, quantityIds: blueprint.math.outputs.filter(output => output.kind === 'number' || output.kind === 'flag').map(output => output.id),
+    always: ex.always, cases, otherwise: ex.otherwise, quantityIds: quantityIdsOf(blueprint),
   };
   const L = { stageBounds: [placed.stage[0], placed.stage[1], placed.stage[0] + placed.stage[2], placed.stage[1] + placed.stage[3]], figure, plotGeometry, values, explanation: placed.explanation, bullet: CONFIG.boxes.columns.bullet,
     answer: placed.answer ?? null, legend: around.legend, axes: around.axes, keepOff: around.keepOff };
