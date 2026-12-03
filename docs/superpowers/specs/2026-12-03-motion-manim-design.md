@@ -236,29 +236,45 @@ data on the Motion job record. A small script compares the `timings.json` of sev
 
 ### 5.9 MVP2: inside `/motion`
 
-- **Router:** deterministic rules, no model call. Style words such as "manim", "3blue1brown", "3b1b" or "manim style"
-  select `manim`; everything else selects the current default renderer (D6). It runs where the `/motion` request is
-  received, before the Director. It removes the style phrase from what the Director sees (the brief rejects renderer
-  names, `motion/director.js:186`) and records the choice. The proposal card shows the choice ("Style: Manim"), so a
-  wrong guess is visible in one line.
-- **Renderer registry:** add `manim` to `RENDERERS` (`motion/contracts.js:17`) and to `motion/renderers.mjs`. The
-  approved proposal pins its renderer; today only a deployment-wide `MOTION_RENDERER_CONFIG` is checked
-  (`motion/orchestrator.mjs:566`), so the check must cover the per-request renderer.
-- **Review:** the existing reviewers on Hydrogen see the 480p preview. Whether Gemini can take the MP4 with its audio
-  through the OpenAI-compatible endpoint, or only keyframes, is unverified; the builder checks it.
-- **Proposal card:** for Manim, Audio is on and locked (the field exists today, default off, "Narration coming soon",
-  `generation-confirmation-schema.js:107`), and only 16:9 is offered; other ratios are refused with a visible line.
-- **Billing and spend:** the existing rule, unchanged numbers: the learner is charged the measured cost in credits,
-  capped at the existing maximum, with the existing hold. Manim's own costs (Gemini, ElevenLabs, render) flow into the
-  same measured cost. No new price numbers.
-- **Readiness:** the readiness allowlist (`motion-ready-policy.js`, `MOTION_RENDERER_CONFIG`) gets its own measured
-  entries for `manim`. Measuring them needs paid runs, each batch with the owner's GO.
-- **Order inside MVP2:** Manim in `/motion` first; then moving the existing Remotion and HyperFrames roles to Hydrogen
-  (D2) as its own step, because their readiness evidence and the per-job route estimate (`spend-bound.mjs` `routeBudget`)
-  were measured on Claude Opus and need paid re-validation runs.
-- **Card:** the existing video block; the card label shows the style.
-- **Production:** the production Fly app, its secrets and the orchestrator configuration that names it.
-- MVP2's detailed design is updated after MVP1, with MVP1's measured timings and costs.
+Rewritten 2026-12-03 after MVP1, with D10 (no proposal card) and MVP1's measured timings. The Manim style does not go
+through the Motion orchestrator: it is its own durable job, built on the `/whiteboard` job's shape, so Motion's measured
+renderer, its readiness evidence and its route budget stay untouched.
+
+- **Router:** `control-plane/src/motion-style.js` `motionStyle(text)`, deterministic, no model call. "manim",
+  "3blue1brown", "3b1b", optionally with "in (a/the)" before and "style(d)" after, select `manim` and are removed from
+  the request; anything else keeps the current `/motion` pipeline unchanged (D6). The browser runs it when `/motion` is
+  typed (`web/src/learn-slash.js`).
+- **Job:** `control-plane/src/manim-job.js`, Durable Object `ManimJobs`, one per canvas, on the shape of
+  `whiteboard-job.js` (request fence per card, locked mutations, alarm-driven stages, call ledger with leases, refund by
+  action key). Stages: `queued`, `planning`, `narrating` (one narrator call per beat, each MP3 checkpointed to R2 and
+  measured), `revising` (one storyline revision when the narration is too long, then narrating again), `authoring`,
+  `rendering`, `repairing` (one Author repair for a failure the scene caused, then rendering again), `ready` or
+  `failed`. Every stage's wall time is recorded (D8) and returned in the result's `timings`.
+- **Routes:** `control-plane/src/manim-routes.js`, owner-only, mounted in `web/dev-worker.js` (the production app Worker
+  reuses it). `GET /api/learn/manim/jobs` answers `{ available }`; the rest answers 404 unless `MANIM_ENABLED` is
+  `true`. `POST /api/learn/manim/jobs` `{ boardId, requestId, cardId, prompt, threadId? }` answers 202 `{ job }`;
+  `GET /api/learn/manim/jobs/<id>?board=` polls; `GET /api/learn/manim/assets` serves the MP4, poster and captions
+  through `whiteboard-assets.js` `assetsRoute` (its binding and artifact id are parameters now). `MANIM_EXECUTION_KILL`
+  stops new dispatch.
+- **Renderer:** the Fly app's `/manim/*` routes (`learn-render/motion/service/manim-routes.mjs`), mounted through the
+  whiteboard seam (`whiteboard-routes.mjs`, `whiteboard/render.mjs`) so Motion's hashed renderer files stay byte-identical
+  to main. The Worker reads `MANIM_RENDERER_URL` and the bearer `MANIM_RENDERER_TOKEN`.
+- **Card (D10):** no proposal card. `/motion` with the Manim style places a pending card at once; its progress bar is
+  `StageProgress` with the steps Plan, Voice, Code, Render (the job's `step`, and `correcting` during a repair or
+  revision). When the job is ready the same card becomes the existing whiteboard video card (`WhiteboardVideoCard`, block
+  `whiteboardVideo` with `style: 'manim'`), with captions. A failure shows its one-line reason on the card.
+- **Billing and spend:** every Gemini call is admitted on its own by `spendTransport` (provider `google`, category
+  `motion`, `max_tokens` bounding it: plan 8192, scene 32768) and settled from its usage at the registry's Hydrogen
+  rates; every narrator call goes through the narrator's own transport; all under the job's action key. A failed job is
+  refunded by key; a ready video is charged. The render is platform-funded, as the whiteboard's. No new price numbers.
+- **Not in MVP2's first slice:** the review stage (5.1 steps 8 and 9), moving the existing Remotion and HyperFrames roles
+  to Hydrogen (D2, needs paid re-validation of their readiness evidence), and a render idempotency key (an eviction
+  between the render POST and saving its id renders once more, platform-funded).
+- **Configuration:** the local stack config (`scripts/ci/config/integ-local.jsonc`) binds `MANIM_JOBS`. The dev and
+  production configs get the binding, its migration tag and the variables together in the production step, because the
+  config tests hold dev and production to the same Durable Object list.
+- **Production:** the production Fly app `rabbit-hole-manim-renderer`, its secrets, the `MANIM_JOBS` binding and
+  migration, and `MANIM_ENABLED`, each with the owner's GO.
 
 ### 5.10 Calls made in this design (not owner decisions; the owner can reverse them)
 
