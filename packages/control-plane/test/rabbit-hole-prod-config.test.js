@@ -90,9 +90,9 @@ test('the app Worker owns digrabbithole.com and binds its own control plane, wit
   // placed before an applied one would never run.
   // ImageJobs (IMG-01) likewise: bound everywhere, its image-jobs-1 tag last in prod, after the applied explain-jobs-1.
   // AnimationJobs (AN-05, owner production GO 2026-11-02): the dev binding and dev tag, its animation-jobs-1 last in prod, after the applied file-jobs-1.
-  const devOnly = { bindings: [...dev.durable_objects.bindings.filter(b => !['FileJobs','CadJobs','ExplainJobs','ImageJobs','AnimationJobs','WhiteboardJobs','RoadmapJobs','RepositoryRehearsals'].includes(b.class_name)), {name:'CAD_JOBS',class_name:'CadJobs'}, {name:'EXPLAIN_JOBS',class_name:'ExplainJobs'}, {name:'IMAGE_JOBS',class_name:'ImageJobs'}, {name:'FILE_JOBS',class_name:'FileJobs'}, {name:'ANIMATION_JOBS',class_name:'AnimationJobs'}, {name:'WHITEBOARD_JOBS',class_name:'WhiteboardJobs'}, {name:'ROADMAP_JOBS',class_name:'RoadmapJobs'}, {name:'REPOSITORY_REHEARSALS',class_name:'RepositoryRehearsals'}] }; // REPOSITORY_REHEARSALS: production only (owner decision (a), 6ff495fa7)
+  const devOnly = { bindings: [...dev.durable_objects.bindings.filter(b => !['FileJobs','CadJobs','ExplainJobs','ImageJobs','AnimationJobs','WhiteboardJobs','RoadmapJobs','RepositoryRehearsals','ManimJobs'].includes(b.class_name)), {name:'CAD_JOBS',class_name:'CadJobs'}, {name:'EXPLAIN_JOBS',class_name:'ExplainJobs'}, {name:'IMAGE_JOBS',class_name:'ImageJobs'}, {name:'FILE_JOBS',class_name:'FileJobs'}, {name:'ANIMATION_JOBS',class_name:'AnimationJobs'}, {name:'WHITEBOARD_JOBS',class_name:'WhiteboardJobs'}, {name:'ROADMAP_JOBS',class_name:'RoadmapJobs'}, {name:'REPOSITORY_REHEARSALS',class_name:'RepositoryRehearsals'}, {name:'MANIM_JOBS',class_name:'ManimJobs'}] }; // REPOSITORY_REHEARSALS: production only (owner decision (a), 6ff495fa7)
   assert.deepEqual(app.durable_objects, devOnly);
-  assert.deepEqual(app.migrations, [...dev.migrations.filter(m => !['file-jobs-1','cad-jobs-1','explain-jobs-1','image-jobs-1','animation-jobs-1','whiteboard-jobs-1','roadmap-jobs-1','repository-rehearsals-1'].includes(m.tag)), {tag:'cad-jobs-1',new_sqlite_classes:['CadJobs']}, {tag:'explain-jobs-1',new_sqlite_classes:['ExplainJobs']}, {tag:'image-jobs-1',new_sqlite_classes:['ImageJobs']}, {tag:'file-jobs-1',new_sqlite_classes:['FileJobs']}, {tag:'animation-jobs-1',new_sqlite_classes:['AnimationJobs']}, {tag:'whiteboard-jobs-1',new_sqlite_classes:['WhiteboardJobs']}, {tag:'roadmap-jobs-1',new_sqlite_classes:['RoadmapJobs']}, {tag:'repository-rehearsals-1',new_sqlite_classes:['RepositoryRehearsals']}]);
+  assert.deepEqual(app.migrations, [...dev.migrations.filter(m => !['file-jobs-1','cad-jobs-1','explain-jobs-1','image-jobs-1','animation-jobs-1','whiteboard-jobs-1','roadmap-jobs-1','repository-rehearsals-1','manim-jobs-1'].includes(m.tag)), {tag:'cad-jobs-1',new_sqlite_classes:['CadJobs']}, {tag:'explain-jobs-1',new_sqlite_classes:['ExplainJobs']}, {tag:'image-jobs-1',new_sqlite_classes:['ImageJobs']}, {tag:'file-jobs-1',new_sqlite_classes:['FileJobs']}, {tag:'animation-jobs-1',new_sqlite_classes:['AnimationJobs']}, {tag:'whiteboard-jobs-1',new_sqlite_classes:['WhiteboardJobs']}, {tag:'roadmap-jobs-1',new_sqlite_classes:['RoadmapJobs']}, {tag:'repository-rehearsals-1',new_sqlite_classes:['RepositoryRehearsals']}, {tag:'manim-jobs-1',new_sqlite_classes:['ManimJobs']}]);
   assert.deepEqual(dev.migrations.find(m => m.tag === 'animation-jobs-1'), { tag: 'animation-jobs-1', new_sqlite_classes: ['AnimationJobs'] }, 'the same tag as dev');
   // A migration tag is applied once per worker: every config's tags are unique, and image-jobs-1 adds only ImageJobs.
   for (const c of [app, dev]) assert.equal(new Set(c.migrations.map(m => m.tag)).size, c.migrations.length);
@@ -149,7 +149,7 @@ test('the app Worker owns digrabbithole.com and binds its own control plane, wit
 test('production binds FILE_JOBS and enables file conversion and Ctrl+K image edit, not JavaScript runs', () => {
   const app = config(APP);
   assert.deepEqual(app.durable_objects.bindings.filter(b => b.name === 'FILE_JOBS'), [{ name: 'FILE_JOBS', class_name: 'FileJobs' }]);
-  assert.deepEqual(app.migrations.at(-5), { tag: 'file-jobs-1', new_sqlite_classes: ['FileJobs'] }, 'a new tag goes after every applied one');
+  assert.deepEqual(app.migrations.at(-6), { tag: 'file-jobs-1', new_sqlite_classes: ['FileJobs'] }, 'a new tag goes after every applied one');
   for (const name of ['FILE_JOB_CONCURRENCY',
     'INLINE_CODE_ENABLED', 'INLINE_CODE_MAX_RUNS', 'INLINE_CODE_MAX_MICROS', 'INLINE_CODE_RESERVE_MICROS']) assert.equal(app.vars[name], undefined, name);
   // Ctrl+K image edit is the one feature activated here (ctrlk-completion.md): its flag and hold are set; its OPENAI_API_KEY secret is never in the config.
@@ -182,7 +182,7 @@ test('production /animation: bound, on, kill switch off, no diagnostics; each ro
   const { animationEnabled, animationExecution, animationRoute, ANIMATION_PROBE_PATH, ANIMATION_SEED_FIXTURE_PATH } = await import('../src/animation-job.js');
   const app = config(APP), cp = config(CP);
   assert.deepEqual(app.durable_objects.bindings.filter(b => b.class_name === 'AnimationJobs'), [{ name: 'ANIMATION_JOBS', class_name: 'AnimationJobs' }]);
-  assert.deepEqual(app.migrations.at(-4), { tag: 'animation-jobs-1', new_sqlite_classes: ['AnimationJobs'] }, 'animation-jobs-1 is followed only by whiteboard-jobs-1, roadmap-jobs-1 and repository-rehearsals-1');
+  assert.deepEqual(app.migrations.at(-5), { tag: 'animation-jobs-1', new_sqlite_classes: ['AnimationJobs'] }, 'animation-jobs-1 is followed only by whiteboard-jobs-1, roadmap-jobs-1, repository-rehearsals-1 and manim-jobs-1');
   assert.equal(app.vars.ANIMATION_ENABLED, 'true');
   assert.equal(app.vars.ANIMATION_EXECUTION_KILL, 'false');
   assert.deepEqual(Object.keys(app.vars).filter(k => k.startsWith('ANIMATION_')).sort(), ['ANIMATION_ENABLED', 'ANIMATION_EXECUTION_KILL'], 'no ANIMATION_DIAGNOSTICS or other Animation var');
@@ -278,8 +278,8 @@ test('production email (sign-in, invitations, feedback) goes out as Rabbit Hole 
 test('production /whiteboard: bound, on (W1), its own renderer, no secret in the file; dev points at the same renderer', () => {
   const app = config(APP), dev = config('../../web/wrangler.dev.jsonc'), cp = config(CP);
   assert.deepEqual(app.durable_objects.bindings.filter(b => b.class_name === 'WhiteboardJobs'), [{ name: 'WHITEBOARD_JOBS', class_name: 'WhiteboardJobs' }]);
-  assert.deepEqual(app.migrations.at(-3), { tag: 'whiteboard-jobs-1', new_sqlite_classes: ['WhiteboardJobs'] });
-  assert.deepEqual(dev.migrations.at(-2), { tag: 'whiteboard-jobs-1', new_sqlite_classes: ['WhiteboardJobs'] }, 'the same tag as dev');
+  assert.deepEqual(app.migrations.at(-4), { tag: 'whiteboard-jobs-1', new_sqlite_classes: ['WhiteboardJobs'] });
+  assert.deepEqual(dev.migrations.at(-3), { tag: 'whiteboard-jobs-1', new_sqlite_classes: ['WhiteboardJobs'] }, 'the same tag as dev');
   assert.deepEqual(Object.keys(app.vars).filter(k => k.startsWith('WHITEBOARD_')).sort(), ['WHITEBOARD_ENABLED', 'WHITEBOARD_RENDERER_URL'], 'no WHITEBOARD_ESTIMATE_USD and no token');
   assert.equal(app.vars.WHITEBOARD_ENABLED, 'true');
   assert.equal(dev.vars.WHITEBOARD_ENABLED, 'true');
@@ -290,13 +290,14 @@ test('production /whiteboard: bound, on (W1), its own renderer, no secret in the
 });
 
 // Tutor R4 roadmap (docs/features/explain-on-canvas): ROADMAP_JOBS and roadmap-jobs-1 are bound last on the app Worker, dev and the parallel clone configs, and the feature is
+// (since the /motion Manim production GO, owner 2026-12-03, manim-jobs-1 follows roadmap-jobs-1 on the app Worker and dev; the parallel config has no Manim job)
 // ON in production only (owner's production GO, candidate 65; ROADMAP_AUTO_ENABLED, candidate 76): ROADMAP_ENABLED and ROADMAP_AUTO_ENABLED are exactly 'true' on the app Worker; dev, the parallel clone config and the control plane leave it unset (a dev clone qualifies separately).
 test('production roadmap: ROADMAP_JOBS bound last with roadmap-jobs-1, ROADMAP_ENABLED and ROADMAP_AUTO_ENABLED exactly true in production and unset in dev, parallel and the control plane', () => {
   const app = config(APP), dev = config('../../web/wrangler.dev.jsonc'), parallel = config('../../web/wrangler.parallel.jsonc'), cp = config(CP);
   for (const [name, c] of [['app', app], ['dev', dev], ['parallel', parallel]]) {
     assert.deepEqual(c.durable_objects.bindings.filter(b => b.class_name === 'RoadmapJobs'), [{ name: 'ROADMAP_JOBS', class_name: 'RoadmapJobs' }], name);
     // production's last tag is repository-rehearsals-1 (owner decision (a), 6ff495fa7), applied after roadmap-jobs-1
-    assert.deepEqual(c.migrations.at(name === 'app' ? -2 : -1), { tag: 'roadmap-jobs-1', new_sqlite_classes: ['RoadmapJobs'] }, `${name}: a new tag goes after every applied one`);
+    assert.deepEqual(c.migrations.at({ app: -3, dev: -2, parallel: -1 }[name]), { tag: 'roadmap-jobs-1', new_sqlite_classes: ['RoadmapJobs'] }, `${name}: a new tag goes after every applied one`);
   }
   assert.equal(app.vars?.ROADMAP_ENABLED, 'true', 'production: the owner GO turns the roadmap on, as the exact string true');
   for (const [name, c] of [['dev', dev], ['parallel', parallel]]) assert.equal(c.vars?.ROADMAP_ENABLED, undefined, `${name}: stays unset, a dev clone qualifies separately`);
@@ -309,6 +310,22 @@ test('production roadmap: ROADMAP_JOBS bound last with roadmap-jobs-1, ROADMAP_E
     for (const [name, c] of [['dev', dev], ['parallel', parallel], ['control plane', cp]]) assert.equal(c.vars?.[flag], undefined, `${name}: ${flag} stays unset`);
   }
   assert.equal(new Set(app.migrations.map(m => m.tag)).size, app.migrations.length, 'every tag is unique');
+});
+
+// /motion Manim style (owner production GO 2026-12-03; control-plane/src/manim-job.js): MANIM_JOBS and manim-jobs-1 last on the app Worker and dev, the renderer
+// its own Fly app (never Motion's or the whiteboard's), no token in the file, the control plane runs none of it.
+test('production /motion Manim: MANIM_JOBS bound last with manim-jobs-1, its own renderer, no secret in the file; dev on the dev renderer', () => {
+  const app = config(APP), dev = config('../../web/wrangler.dev.jsonc'), cp = config(CP);
+  for (const [name, c] of [['app', app], ['dev', dev]]) {
+    assert.deepEqual(c.durable_objects.bindings.at(-1), { name: 'MANIM_JOBS', class_name: 'ManimJobs' }, name);
+    assert.deepEqual(c.migrations.at(-1), { tag: 'manim-jobs-1', new_sqlite_classes: ['ManimJobs'] }, `${name}: a new tag goes after every applied one`);
+    assert.equal(c.vars.MANIM_RENDERER_TOKEN, undefined, `${name}: the bearer is a secret`);
+  }
+  assert.equal(app.vars.MANIM_RENDERER_URL, 'https://rabbit-hole-manim-renderer.fly.dev');
+  assert.equal(dev.vars.MANIM_RENDERER_URL, 'https://rabbit-hole-manim-renderer-dev.fly.dev');
+  assert.equal(dev.vars.MANIM_ENABLED, 'true');
+  assert.ok(![app.vars.MOTION_ORCHESTRATOR_URL, app.vars.WHITEBOARD_RENDERER_URL].includes(app.vars.MANIM_RENDERER_URL));
+  assert.deepEqual(Object.keys(cp.vars).filter(k => k.startsWith('MANIM_')), [], 'the control plane Worker runs no Manim job');
 });
 
 // /interactive on the blueprint path (owner production GO 2026-12-02 15:02, docs/features/interact.md "Production settings"): exactly the INTERACT_* settings the owner's

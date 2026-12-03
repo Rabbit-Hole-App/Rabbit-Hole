@@ -55,6 +55,11 @@
       {
         "name": "ROADMAP_JOBS",
         "class_name": "RoadmapJobs"
+      },
+      // /motion Manim style jobs, one object per canvas (control-plane/src/manim-job.js; owner 2026-12-03); same binding and tag as production.
+      {
+        "name": "MANIM_JOBS",
+        "class_name": "ManimJobs"
       }
     ]
   },
@@ -111,6 +116,12 @@
       "tag": "roadmap-jobs-1",
       "new_sqlite_classes": [
         "RoadmapJobs"
+      ]
+    },
+    {
+      "tag": "manim-jobs-1",
+      "new_sqlite_classes": [
+        "ManimJobs"
       ]
     }
   ],
@@ -182,6 +193,10 @@
     // is a secret and does not clone: a clone that needs it has it installed. The routes arrive in W1.
     "WHITEBOARD_ENABLED": "true",
     "WHITEBOARD_RENDERER_URL": "https://rabbit-hole-whiteboard-renderer.fly.dev",
+    // /motion Manim style (control-plane/src/manim-job.js; owner 2026-12-03): the dev Manim renderer. Its bearer MANIM_RENDERER_TOKEN is a secret
+    // (small-deploy/.env MANIM_RENDERER_DEV_TOKEN) and does not clone; GEMINI_API_KEY and ELEVENLABS_API_KEY are needed too.
+    "MANIM_ENABLED": "true",
+    "MANIM_RENDERER_URL": "https://rabbit-hole-manim-renderer-dev.fly.dev",
     // /interact description-fit gate (owner 2026-11-13, release 130; 8878 and clones behave like prod): the gate fails closed when this is unset, so /interactive stopped at design_verifying; "estimate" selects the pure line estimate the clone has run on since 2026-11-13.
     "INTERACT_DESCRIPTION_FIT": "estimate",
     // /interact fast design and template build (release 131, owner 2026-11-14): DEV ONLY, so the owner's local stack (8878) and clones run the fast path: a pick names the family, one Flash Lite call fills a plan brief that code expands, the card is built from the plan with no model call, headless, and a shadow judge scores it afterwards. A fill that fails twice goes to one Opus brief, never to the old full design. Since 2026-12-02 (owner production GO for /interactive) the design kind is the blueprint one with its two settings, as in wrangler.rabbit-hole-prod.jsonc, so dev and clones run what production runs.
