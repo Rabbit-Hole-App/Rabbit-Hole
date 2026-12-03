@@ -56,11 +56,11 @@ export const WHITEBOARD_REFUSALS = Object.freeze({
 });
 export const whiteboardRefusal = error => WHITEBOARD_REFUSALS[error?.data?.code] ?? null;
 // The Manim job's refusals (control-plane manim-job.js codes), in the whiteboard's words for the same cases.
-const INVALID_MANIM = 'Invalid Manim video request.';
+const INVALID_MANIM = 'Invalid explainer video request.';
 export const MANIM_REFUSALS = Object.freeze({
   invalid_request: INVALID_MANIM, prompt_too_long: INVALID_MANIM, prompt_required: 'Say what to explain.',
-  card_busy: 'This card already has a Manim video in progress.', canvas_busy: 'Another Manim video is being made on this canvas.',
-  manim_killed: 'AI is paused.', not_configured: "Manim videos aren't available here.",
+  card_busy: 'This card already has an explainer video in progress.', canvas_busy: 'Another explainer video is being made on this canvas.',
+  manim_killed: 'AI is paused.', not_configured: "Explainer videos aren't available here.",
 });
 export const manimRefusal = error => MANIM_REFUSALS[error?.data?.code] ?? null;
 
