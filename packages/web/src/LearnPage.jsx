@@ -1281,7 +1281,7 @@ function LearnSurface({ app, onBack, repository = null, repositoryContext = null
   // whiteboard video card, style 'manim') placed at once under the job's card id, but no plan to review: the card shows the job's steps
   // until its video lands. -> { blockId } or { failed, refused? } (refused: whiteboard/client.js MANIM_REFUSALS).
   const manimRequests = useRef(new Map());
-  const startManim = async (prompt, { promptUsed = prompt, thread = null } = {}) => {
+  const startManim = async (prompt, { context = null, promptUsed = prompt, thread = null } = {}) => {
     const words = String(prompt || '').trim();
     if (!words) return null;
     let board = commentBoardRef.current;
@@ -1289,7 +1289,7 @@ function LearnSurface({ app, onBack, repository = null, repositoryContext = null
     if (!board) { saveError.current = null; await pushBoard(null, { now: true }); board = commentBoardRef.current; }
     if (!board) return { failed: 'unsaved' };
     const threadId = (await Promise.race([Promise.resolve(thread).catch(() => null), new Promise(done => setTimeout(done, 5000, null))])) || chat?.thread?.id || null;
-    const payload = { prompt: words, ...(threadId ? { threadId } : {}) };
+    const payload = { prompt: words, ...(context ? { context } : {}), ...(threadId ? { threadId } : {}) };
     let result;
     try { result = await submitCadOnce(manimRequests.current, JSON.stringify({ board, ...payload }), async body => ({ ...(await manimClient(api, board).create(body)), body }), payload); }
     catch (error) { return { failed: error?.status ? String(error.status) : 'refused', refused: manimRefusal(error) }; }

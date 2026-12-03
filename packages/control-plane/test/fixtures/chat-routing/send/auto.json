@@ -8,11 +8,11 @@
       "prompt": "Make this binary-search lesson into a 30-second silent clip with moving markers.",
       "setup": "Auto-suggest is off and Motion is ready.",
       "expected": {
-        "route": "review",
+        "route": "tool-handoff",
         "commandIds": [
           "motion"
         ],
-        "detail": "Motion review intent with the requested settings. Auto-suggest off pauses unsolicited work."
+        "detail": "Motion made directly, no approval card (owner 2026-12-03). Auto-suggest off pauses unsolicited work."
       }
     },
     {

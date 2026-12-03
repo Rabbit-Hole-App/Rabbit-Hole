@@ -240,10 +240,14 @@ Rewritten 2026-12-03 after MVP1, with D10 (no proposal card) and MVP1's measured
 through the Motion orchestrator: it is its own durable job, built on the `/whiteboard` job's shape, so Motion's measured
 renderer, its readiness evidence and its route budget stay untouched.
 
-- **Router:** `control-plane/src/motion-style.js` `motionStyle(text)`, deterministic, no model call. "manim",
-  "3blue1brown", "3b1b", optionally with "in (a/the)" before and "style(d)" after, select `manim` and are removed from
-  the request; anything else keeps the current `/motion` pipeline unchanged (D6). The browser runs it when `/motion` is
-  typed (`web/src/learn-slash.js`).
+- **Router:** superseded by the owner's later decision (2026-12-03, "we no longer have ANY approval card.. we create
+  card directly"): **every** `/motion` is this job, whatever its wording; D6's split is retired for new requests.
+  `control-plane/src/motion-style.js` `motionStyle(text)` still removes a style phrase ("manim", "3blue1brown", "3b1b",
+  with "in (a/the)" before and "style(d)" after) from the request (`web/src/learn-slash.js`). Plain words Chat's router
+  reads as a video run the `/motion` line directly (`web/src/generation-proposal-chat.js` `routeOutcome`), and Ctrl+K
+  hands its `/motion` line to Chat (`web/src/inline-ai-session.js`, notice "Making the explainer video on the canvas.").
+  The selected card's words go with the request as `context` and reach the plan prompt. The server's Motion proposal
+  machinery is unchanged, so saved proposal cards still open and generate.
 - **Job:** `control-plane/src/manim-job.js`, Durable Object `ManimJobs`, one per canvas, on the shape of
   `whiteboard-job.js` (request fence per card, locked mutations, alarm-driven stages, call ledger with leases, refund by
   action key). Stages: `queued`, `planning`, `narrating` (one narrator call per beat, each MP3 checkpointed to R2 and
@@ -252,14 +256,14 @@ renderer, its readiness evidence and its route budget stay untouched.
   `failed`. Every stage's wall time is recorded (D8) and returned in the result's `timings`.
 - **Routes:** `control-plane/src/manim-routes.js`, owner-only, mounted in `web/dev-worker.js` (the production app Worker
   reuses it). `GET /api/learn/manim/jobs` answers `{ available }`; the rest answers 404 unless `MANIM_ENABLED` is
-  `true`. `POST /api/learn/manim/jobs` `{ boardId, requestId, cardId, prompt, threadId? }` answers 202 `{ job }`;
+  `true`. `POST /api/learn/manim/jobs` `{ boardId, requestId, cardId, prompt, context?, threadId? }` answers 202 `{ job }`;
   `GET /api/learn/manim/jobs/<id>?board=` polls; `GET /api/learn/manim/assets` serves the MP4, poster and captions
   through `whiteboard-assets.js` `assetsRoute` (its binding and artifact id are parameters now). `MANIM_EXECUTION_KILL`
   stops new dispatch.
 - **Renderer:** the Fly app's `/manim/*` routes (`learn-render/motion/service/manim-routes.mjs`), mounted through the
   whiteboard seam (`whiteboard-routes.mjs`, `whiteboard/render.mjs`) so Motion's hashed renderer files stay byte-identical
   to main. The Worker reads `MANIM_RENDERER_URL` and the bearer `MANIM_RENDERER_TOKEN`.
-- **Card (D10):** no proposal card. `/motion` with the Manim style places a pending card at once; its progress bar is
+- **Card (D10):** no proposal card. `/motion` places a pending card at once; its progress bar is
   `StageProgress` with the steps Plan, Voice, Code, Render (the job's `step`, and `correcting` during a repair or
   revision). When the job is ready the same card becomes the existing whiteboard video card (`WhiteboardVideoCard`, block
   `whiteboardVideo` with `style: 'manim'`), with captions. A failure shows its one-line reason on the card.
@@ -270,7 +274,7 @@ renderer, its readiness evidence and its route budget stay untouched.
 - **Not in MVP2's first slice:** the review stage (5.1 steps 8 and 9), moving the existing Remotion and HyperFrames roles
   to Hydrogen (D2, needs paid re-validation of their readiness evidence), and a render idempotency key (an eviction
   between the render POST and saving its id renders once more, platform-funded).
-- **Configuration:** the local stack config (`scripts/ci/config/integ-local.jsonc`) binds `MANIM_JOBS`. The dev and
+- **Configuration:** done 2026-12-03 (owner production GO): `MANIM_JOBS` and `manim-jobs-1` last on the app Worker and dev, `MANIM_ENABLED` true in both (production in its own revertable commit), production renderer `rabbit-hole-manim-renderer` (`fly.manim.toml`). Before that, the local stack config (`scripts/ci/config/integ-local.jsonc`) bound `MANIM_JOBS`. The dev and
   production configs get the binding, its migration tag and the variables together in the production step, because the
   config tests hold dev and production to the same Durable Object list.
 - **Production:** the production Fly app `rabbit-hole-manim-renderer`, its secrets, the `MANIM_JOBS` binding and

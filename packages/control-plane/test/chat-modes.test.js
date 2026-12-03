@@ -1008,24 +1008,22 @@ test('CHAT.01 table: conversation and questions about a tool stay replies; a ful
       assert.equal(events.find(e => e.event === 'answer_meta').data.proposal ?? null, null);
     }
   }
-  // "Hi, make a short video of the tree split": the full request gets one signed Motion review, and the proposal is the only artifact.
+  // "Hi, make a short video of the tree split": the full request runs /motion with the words, which makes the explainer video card directly
+  // (owner 2026-12-03: no approval card); no chat turn, no proposal.
   const words = 'Hi, make a short video of the tree split';
   const motion = counted(choice('motion'));
   const decision = await routeChat(fetcher(motion, 'auto'), payload(words, 'auto', { generation: { motion: { concept: 'Trees' } } }));
   const outcome = routeOutcome(decision, { plain: true });
   assert.equal(motion.calls, 1);
-  assert.equal(typeof outcome.token, 'string');
-  f.replies.push(proposeCall('tu-tree'), 'Here is a proposal.\n<answer_meta>{}</answer_meta>');
-  const proposed = await f.ask({ message: words, mode: 'auto', generation: { motion: { concept: 'Trees' } }, route_token: outcome.token });
-  assert.equal(proposed.events.find(e => e.event === 'answer_meta').data.proposal.command, 'motion', 'one signed review, a job only on Generate');
+  assert.deepEqual([outcome.send, outcome.direct], [undefined, { command: 'motion', args: words }], 'the /motion line, made directly');
   // "find me a video": the existing search handler (a direct command), not a Motion review.
   const search = routeOutcome(await routeChat(fetcher(counted(choice('youtube')), 'auto'), payload('find me a video', 'auto')), { plain: true });
   assert.deepEqual(search.direct && search.direct.command, 'youtube');
-  // Typed /motion: the named route, no classification at all, and the signed review.
+  // Typed /motion: the named route, no classification at all, made directly (owner 2026-12-03).
   const classifier = counted(choice('answer'));
   const typed = routeOutcome(await routeChat(fetcher(classifier, 'auto'), payload('/motion tree split', 'auto', { generation: { motion: { concept: 'Trees' } } }), { capability: null }), { plain: false });
   assert.equal(classifier.calls, 0, 'a typed command is not classified');
-  assert.equal(typeof typed.token, 'string');
+  assert.deepEqual(typed.direct, { command: 'motion', args: 'tree split' });
 });
 
 // ---------- CHAT.02: the answer model gets the eligible tools (CHAT_ANSWER_TOOLS; chat-tools.js) ----------

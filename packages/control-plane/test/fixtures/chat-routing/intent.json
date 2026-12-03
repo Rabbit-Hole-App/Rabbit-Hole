@@ -40,12 +40,12 @@
       "prompt": "Can you make an animated video for softmax?",
       "setup": "Motion, Whiteboard and Animation are ready.",
       "expected": {
-        "route": "review",
+        "route": "tool-handoff",
         "commandIds": [
           "motion",
           "whiteboard-video"
         ],
-        "detail": "One playable video review intent. Motion fits a visual sequence and Whiteboard fits a narrated drawing treatment. The selected output must be a video."
+        "detail": "One playable video, made directly (owner 2026-12-03: no approval card). Motion fits a visual sequence and Whiteboard fits a narrated drawing treatment. The selected output must be a video."
       }
     },
     {
@@ -54,11 +54,11 @@
       "prompt": "Make a 20-second silent clip showing why the Moon has phases. Label the Sun, Earth, and Moon.",
       "setup": "Motion supports the requested settings.",
       "expected": {
-        "route": "review",
+        "route": "tool-handoff",
         "commandIds": [
           "motion"
         ],
-        "detail": "`/motion` review intent with a 20-second visual plan and audio off."
+        "detail": "`/motion` made directly, no approval card (owner 2026-12-03)."
       }
     },
     {

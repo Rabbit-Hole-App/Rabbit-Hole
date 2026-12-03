@@ -1,6 +1,6 @@
 # Chat routing run results (40 shared cases)
 
-**Candidate:** 84f1c2d9a6c736f25cf2c355e2ced079ff15b13c
+**Candidate:** d959af0d170200229c708dc19e77f8dc9bef0c23 (dirty)
 
 Source: `packages/control-plane/test/chat-routing-fixtures.test.js` over `packages/control-plane/test/fixtures/chat-routing/` (checklist 4.5, Sets A and B). Each case starts at its real entry point and stops at the validated decision; execution spies assert zero downstream effects. The JEV classifier and the answer model are **doubles scripted from each case's own label**, so a pass here proves wiring and guards, never model quality.
 
@@ -25,8 +25,8 @@ Source: `packages/control-plane/test/chat-routing-fixtures.test.js` over `packag
 | INT-01 | auto | message | reply | reply | JEV answer | none | pass |
 | INT-02 | auto | message | reply | reply | JEV answer | none | pass |
 | INT-03 | auto | message | reply | reply | JEV answer | none | pass |
-| INT-04 | auto | message | review [motion, whiteboard-video] | review [motion] | JEV motion | motion, whiteboard-video (not in CHAT_ROUTES) | pass |
-| INT-05 | auto | message | review [motion] | review [motion] | JEV motion | motion | pass |
+| INT-04 | auto | message | tool-handoff [motion, whiteboard-video] | tool-handoff [motion] | JEV motion | motion, whiteboard-video (not in CHAT_ROUTES) | pass |
+| INT-05 | auto | message | tool-handoff [motion] | tool-handoff [motion] | JEV motion | motion | pass |
 | INT-06 | auto | message | review [whiteboard-video] | reply | JEV answer (whiteboard-video is not in the chat catalogue (CHAT_ROUTES)) | whiteboard-video (not in CHAT_ROUTES) | miss |
 | INT-07 | auto | message | review [animation] | reply | JEV answer (animation is not in the chat catalogue (CHAT_ROUTES)) | animation (not in CHAT_ROUTES) | miss |
 | INT-08 | auto | message | review [explain] | review [explain] | JEV explain | explain | pass |
@@ -49,7 +49,7 @@ Source: `packages/control-plane/test/chat-routing-fixtures.test.js` over `packag
 | SEND-05 | ask | message | review [whiteboard-video] | reply | JEV answer (whiteboard-video is not in the chat catalogue (CHAT_ROUTES)) | whiteboard-video (not in CHAT_ROUTES) | miss |
 | SEND-05-NARRATION-UNAVAILABLE | ask | message | reply-with-recovery | reply | JEV answer | none | miss |
 | SEND-06 | ask | message | answer-only | answer-only | JEV timeout | none | pass |
-| SEND-07 | auto | message | review [motion] | review [motion] | JEV motion | motion | pass |
+| SEND-07 | auto | message | tool-handoff [motion] | tool-handoff [motion] | JEV motion | motion | pass |
 | SEND-08 | auto | message | review [animation] | reply | JEV answer (animation is not in the chat catalogue (CHAT_ROUTES)) | animation (not in CHAT_ROUTES) | miss |
 | SEND-09 | auto | message | reply | reply | JEV answer | none | pass |
 | SEND-10 | auto | slash-command | named-command [motion] | named-command [motion] | none (explicit command) | motion | pass |

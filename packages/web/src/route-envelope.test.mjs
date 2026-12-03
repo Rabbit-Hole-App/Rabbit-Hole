@@ -24,5 +24,6 @@ test('well-formed decisions are unchanged: answer, clarify, direct capability, s
   assert.deepEqual(routeOutcome({ route: 'answer' }), { send: true, token: null });
   assert.equal(routeOutcome({ route: 'clarify', clarification: { question: 'Which?', options: ['answer', 'graph'] } }).show.kind, 'clarify');
   assert.deepEqual(routeOutcome({ route: 'capability:graph', capability: 'graph', flow: 'direct', args: 'x' }), { direct: { command: 'graph', args: 'x' } });
-  assert.deepEqual(routeOutcome({ route: 'capability:motion', capability: 'motion', flow: 'proposal', token: 't' }), { send: true, token: 't' });
+  assert.deepEqual(routeOutcome({ route: 'capability:graph', capability: 'graph', flow: 'proposal', token: 't' }), { send: true, token: 't' });
+  assert.deepEqual(routeOutcome({ route: 'capability:motion', capability: 'motion', flow: 'proposal', token: 't', args: 'x' }), { direct: { command: 'motion', args: 'x' } }, 'owner 2026-12-03: /motion is made directly');
 });

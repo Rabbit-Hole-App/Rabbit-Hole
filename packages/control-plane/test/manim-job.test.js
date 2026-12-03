@@ -127,6 +127,18 @@ test('a narration far over its target is rewritten once and narrated again', asy
   assert.equal(done.revised, true);
 });
 
+// Owner 2026-12-03: /motion from a selected card (Chat or Ctrl+K) makes the video directly; the card's words are the material it explains.
+test('the selected material goes to the plan, bounded; a context that is not text is refused', async t => {
+  const s = stack(t);
+  const created = await s.send('create', { requestId: 'req-00000002', cardId: 'card-0002', prompt: 'make this into a video', context: `softmax turns scores into probabilities ${'x'.repeat(9000)}` });
+  assert.equal(created.status, 202, JSON.stringify(created.body));
+  await s.run(created.body.job.id);
+  const plan = JSON.stringify(s.calls.gemini.find(c => c.plan).body.messages.at(-1));
+  assert.match(plan, /make this into a video[\s\S]*selected this material[\s\S]*softmax turns scores into probabilities/);
+  assert.ok(s.stored(created.body.job.id).context.length === 8000, 'bounded to 8000 characters');
+  assert.equal((await s.send('create', { requestId: 'req-00000003', cardId: 'card-0003', prompt: 'x', context: 42 })).status, 400);
+});
+
 test('create refuses a second video on the canvas, and the routes are off unless MANIM_ENABLED', async t => {
   const s = stack(t);
   await s.send('create', { requestId: 'req-00000001', cardId: 'card-0001', prompt: 'light' });
