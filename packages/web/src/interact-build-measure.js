@@ -4,6 +4,7 @@
 // The blueprint may be a stored one whose label still has `at`: the form check is not run, the function is run directly (interact-blueprint-check.js sample, as the checker samples it).
 import { sample, sampleGraph } from './interact-blueprint-check.js';
 import { pointsOf, reachOf, turnsOf, valueText } from './interact-blueprint-build.js';
+import { plotTurns } from './interact-plot-samples.js';
 import { DRAWN_TEXT_SIZES } from './interact-layout.js';
 import { textWidth } from './tutor-diagrams/primitives.js';
 import { shownLength } from './tutor-diagrams/kind-limits.js';
@@ -48,7 +49,8 @@ export async function measureBlueprint(blueprint, { kinds = {} } = {}) {
   // (c) how many times each graph line turns, the most over the sampled settings (the checker's own graph sampling)
   if (panel?.type === 'kind' && panel.kind === 'coordinate-plot') {
     const graph = await sampleGraph(blueprint, sampled);
-    panel.series.forEach((series, k) => { out.turns[series.value] = Math.max(...graph.curves.map(entry => turnsOf(entry.ys[k]))); });
+    if (graph.out.length) throw new Error(graph.out[0].message);
+    panel.series.forEach((series, k) => { out.turns[series.value] = Math.max(...graph.curves.map(entry => plotTurns(entry.ys[k], graph.anchored?.breaks ?? [], turnsOf))); });
   }
   return out;
 }

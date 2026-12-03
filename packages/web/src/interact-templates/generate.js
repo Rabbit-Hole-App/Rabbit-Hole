@@ -66,7 +66,8 @@ export function generateProgram(plan, buildInput, registry = { templates: TEMPLA
   const wordProblems = (TEMPLATE_WORDS[name] ?? []).filter(({ key, max }) => typeof scene.words?.[key] !== 'string' || !scene.words[key].trim() || scene.words[key].length > max).map(({ key }) => key);
   if (wordProblems.length) throw new TemplateError('words_missing', `template ${name} needs scene.words for ${wordProblems.join(', ')}`);
   const ctx = { words: nestWords(name, scene.words), slots, q: js, end: endExpr && exprToJs(endExpr), inputIds, readoutIds, units, geometry, timeline: timeline ? { label: timeline.label, unit: timeline.unit ?? 's' } : null, ...(timeline ? {} : { independent: family.independent }) };
-  const source = template.source(ctx);
+  const built = template.source(ctx);
+  const { source, pointerControls } = typeof built === 'string' ? { source: built } : built;
 
   // The manifest: every value the plan or buildInput holds, copied; the state readouts' definitions are the template's (the plan names only their ids).
   const states = template.states(ctx.words), velocities = bodies.map(b => b.velocity), accelerations = bodies.map(b => b.acceleration);
@@ -83,6 +84,7 @@ export function generateProgram(plan, buildInput, registry = { templates: TEMPLA
     inputs: declarations, ...(timeline ? { duration: buildInput.timeline.durationSeconds } : {}),
     ...(timeline ? { timeline: { label: buildInput.timeline.label, displayOffset: atDefault.displayOffset, playbackRate: buildInput.timeline.playbackRate, markers: atDefault.markers.map(({ id, label, time }) => ({ id, label, time })) } } : {}),
     readouts, capabilities: scene.runtime.requiredCapabilities,
+    ...(pointerControls ? { pointerControls } : {}),
     ...(template.figureHeight ? { figureHeight: template.figureHeight(ctx) } : {}), // brief 37: a card with a scene layout carries the picture box height its layout module chose
     ...(scene.runtime.frameObjects ? { frameObjects: scene.runtime.frameObjects } : {}), // the approved per-frame object budget travels in the sealed manifest
   };

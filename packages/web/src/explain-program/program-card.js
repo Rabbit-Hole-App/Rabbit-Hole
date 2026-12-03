@@ -128,6 +128,15 @@ export function inputChange(block, manifest, name, value, composition = null, ti
   const next = setProgramInputUnder(block, manifest, name, value, composition);
   return next === block ? null : { block: next, time: resetsOnInput(composition, name) ? 0 : time, playing: false };
 }
+// A two-axis drag sets both sliders in a single revision and only saves the combined position.
+export function inputChanges(block, manifest, values, composition = null, time = 0) {
+  let next = block, nextTime = time;
+  for (const [name, value] of Object.entries(values)) {
+    const change = inputChange(next, manifest, name, value, composition, nextTime);
+    if (change) ({ block: next, time: nextTime } = change);
+  }
+  return next === block ? null : { block: { ...next, inputRevision: (block.inputRevision || 0) + 1 }, time: nextTime, playing: false };
+}
 // The one transport button (Play, Pause, Replay): where it seeks first (null: stays) and whether it then toggles playing. At the endpoint of the CURRENT
 // inputs it is Replay: back to zero and play, the inputs untouched. Reduced motion shows the end instead of travelling to it.
 export function pressPlay({ time, duration, playing, reduced }) {

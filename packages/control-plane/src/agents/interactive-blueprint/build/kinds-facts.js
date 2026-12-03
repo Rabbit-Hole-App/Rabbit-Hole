@@ -5,9 +5,7 @@
 import { kindLimits } from '../../../../../web/src/tutor-diagrams/kind-limits.js';
 import { renderTutorDiagram } from '../../../../../web/src/tutor-diagrams/TutorDiagram.js';
 import { LAYOUTS, DRAWN_TEXT_SIZES } from '../../../../../web/src/interact-layout.js';
-import { sample, sampleGraph } from '../../../../../web/src/interact-blueprint-check.js';
-import { curveOf, specOf } from '../../../../../web/src/interact-blueprint-build.js';
-import { KEPT_SAMPLES } from '../../../../../web/src/interact-blueprint-constants.js';
+import { sample, sampleGraph, sampledPlotSpec } from '../../../../../web/src/interact-blueprint-check.js';
 
 const SIZE = DRAWN_TEXT_SIZES.value; // the body size every text of the card is drawn at (14)
 // The optional parts the renderer takes: the title on or off, the legend always or none. Each combination is one entry of the least size.
@@ -22,8 +20,9 @@ async function plotSpecs(blueprint) {
   const sampled = await sample(blueprint);
   if (sampled.problems.length) throw new Error(`the function does not run: ${sampled.problems[0].message}`);
   const graph = await sampleGraph(blueprint, sampled);
+  if (graph.out.length) throw new Error(graph.out[0].message);
   return [graph.curves.find(entry => entry.setting.name === 'the defaults'), graph.curves.at(-1), graph.curves.at(-2)].filter(Boolean)
-    .map(entry => specOf(graph.plot, entry.ys.map(ys => curveOf(graph.xs, ys, graph.plot.yRange, KEPT_SAMPLES))));
+    .map(entry => sampledPlotSpec(graph, entry));
 }
 
 // The options of figureOptions in interact-layout.js (box of the slot, every text size at the body size, the parts), built from a slot box directly because figureOptions takes the card's answers, not a layout id.

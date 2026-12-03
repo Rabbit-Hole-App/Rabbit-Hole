@@ -62,5 +62,5 @@ export const figureHeight = ctx => { const data = ctx.geometry.blueprint; return
 export function source(ctx) {
   const data = ctx.geometry?.blueprint;
   if (!data) { const e = new Error('blueprint requires its validated data'); e.code = 'part_binding'; e.path = 'geometry.blueprint'; throw e; }
-  try { return programFromBuild(data).source; } catch (error) { const e = new Error(error.message); e.code = error.code ?? 'part_binding'; e.path = 'geometry.buildSchema'; throw e; }
+  try { return programFromBuild(data); } catch (error) { const e = new Error(error.message); e.code = error.code ?? 'part_binding'; e.path = 'geometry.buildSchema'; throw e; }
 }

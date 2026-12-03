@@ -1,7 +1,8 @@
 // Brief 46 (spec section 11): the Program for a blueprint and its build-schema is written (interact-blueprint-build.js programFromBuild), validated against the card contract, run headless in the pinned QuickJS engine at the sampled settings and times,
 // and its frames are tested against the frame rules (explain-program/frame-overlap.js). A safety net: if the Build model placed well, nothing fires. No repair. This is check 10 of the checker made independent of how the Program is written
 // (the loop is the one that check ran, brief 38). Every collision comes out as a sentence naming the two things, the setting and the time; what the Program leaves out of a frame (a label with no clear spot, a short arrow) is counted.
-import { programFromBuild } from './interact-blueprint-build.js';
+import { blueprintDuration, programFromBuild, timesOf } from './interact-blueprint-build.js';
+import { checkLearningEvidence, showsLearningEvidence } from './interact-blueprint-evidence.js';
 import { sample, sampleGraph } from './interact-blueprint-check.js';
 import { getEngine } from './interact-blueprint-run.js';
 import { runProgram } from './explain-program/runtime.js';
@@ -16,15 +17,25 @@ const describe = (setting, time) => `${setting.name}, t = ${num(time)}`;
 // sourceBytes: the Program's size limit, the contract's 16,384 unless INTERACT_BLUEPRINT_LIMITS=off raises it (interact-blueprint-limits.js); the headless runs below take the same.
 export async function checkBuilt({ blueprint, buildSchema, sourceBytes = CONTRACT_LIMITS.sourceBytes }) {
   const result = { written: false, validate: { ok: false, problems: [] }, frames: { ok: false, firstSentence: null, list: [] }, dropped: { labels: 0, arrows: 0 } };
-  let program;
+  let program, learning, sampled;
+  const duration = blueprintDuration(blueprint, buildSchema);
+  if (blueprint.time.mode === 'none' && Object.keys(buildSchema.time).length) {
+    result.error = 'Return an empty time object for a lesson without playback.';
+    return result;
+  }
+  if (blueprint.time.mode === 'continuous' && duration > blueprint.time.duration) {
+    result.error = 'Keep playback within the duration of the lesson.';
+    return result;
+  }
   try {
     // a graph with no range in the build-schema is drawn over the range measured from the function (the writer takes it as given)
     const needsRange = !!blueprint.pictures.panel && buildSchema.pictures.panel?.ranges?.y === undefined;
-    const sampled = await sample(blueprint); if (sampled.problems.length) { result.error = `the function does not run: ${sampled.problems[0].message}`; return result; }
+    sampled = await sample(blueprint); if (sampled.problems.length) { result.error = `the function does not run: ${sampled.problems[0].message}`; return result; }
     const yRange = needsRange ? (await sampleGraph(blueprint, sampled)).yRange : null;
     result.yRange = yRange;
     program = programFromBuild({ blueprint, buildSchema, yRange });
-    result.sampled = sampled;
+    learning = await checkLearningEvidence(blueprint, sampled.runner, { duration });
+    if (learning.problems.length) { result.error = learning.problems[0].message; return result; }
   } catch (error) { result.error = `the Program could not be written: ${error.message}`; return result; }
   result.written = true; result.source = program.source; result.placed = program.placed;
   const bytes = new TextEncoder().encode(program.source).length; result.bytes = bytes;
@@ -32,10 +43,26 @@ export async function checkBuilt({ blueprint, buildSchema, sourceBytes = CONTRAC
   if (bytes > sourceBytes) validate(`The Program is ${bytes} bytes; at most ${sourceBytes}.`);
   const limits = sourceBytes === CONTRACT_LIMITS.sourceBytes ? LIMITS : { ...LIMITS, sourceBytes };
   const { parseFrame } = await import('./explain-program/contract.js'), { normalizeFrame } = await import('./explain-program/frame.js'), { frameOverlaps, layoutProblems } = await import('./explain-program/frame-overlap.js');
-  const engine = await getEngine(), sampled = result.sampled, settings = [sampled.points[0], sampled.points.at(-1), sampled.points.at(-2)].filter(Boolean), times = [0, blueprint.time.duration / 2, blueprint.time.duration];
+  const engine = await getEngine();
+  const settings = [...new Set([sampled.points[0], sampled.points.at(-1), sampled.points.at(-2)].filter(Boolean))];
+  const cases = new Map(), frames = new Map();
+  const addCase = (inputs, time, name) => {
+    const key = JSON.stringify([inputs, time]);
+    if (!cases.has(key)) cases.set(key, { inputs, time, name });
+    return key;
+  };
+  for (const setting of settings) for (const time of timesOf(blueprint, 3, buildSchema)) {
+    addCase(setting.inputs, time, setting.name);
+  }
+  const comparisons = learning.comparisons.map(comparison => ({
+    comparison,
+    keys: comparison.cases.map((state, i) => addCase(state.inputs, state.time,
+      comparison.control + ' = ' + (i === 0 ? comparison.from : comparison.to))),
+  }));
   const main = buildSchema.pictures.main, dropped = new Set(main.dropped.map(entry => entry.id)), byId = Object.fromEntries(blueprint.pictures.main.parts.map(part => [part.id, part]));
   const labelEntries = main.labels.filter(entry => ['label', 'arrow'].includes(byId[entry.id]?.type) && !dropped.has(entry.id)).map(entry => ({ id: entry.id, object: byId[entry.id].type === 'label' ? `part.${entry.id}` : `part.${entry.id}.label` })), labelIds = labelEntries.map(entry => entry.id), arrowIds = blueprint.pictures.main.parts.filter(part => part.type === 'arrow' && !dropped.has(part.id)).map(part => part.id);
-  for (const setting of settings) for (const time of times) {
+  for (const [key, setting] of cases) {
+    const { time } = setting;
     const entry = { setting: setting.name, time, ok: false, objects: null, ms: null, dropped: { labels: [], arrows: [] } };
     result.frames.list.push(entry);
     // the engine's limit is wall-clock (50 ms a frame), so a busy machine can fail a frame the Program would pass: a frame that hits the limit is run again, up to three times, and the best run counts
@@ -52,10 +79,15 @@ export async function checkBuilt({ blueprint, buildSchema, sourceBytes = CONTRAC
     const found = [...frameOverlaps({ ...frame, bodySize: 14 }), ...layoutProblems({ ...frame, bodySize: 14 })];
     if (found.length) { entry.sentence = `Things overlap in the frame at ${describe(setting, time)}: ${JSON.stringify(found[0]).slice(0, 200)}.`; continue; }
     entry.ok = true;
+    if (comparisons.length) frames.set(key, frame);
+  }
+  for (const { comparison, keys } of comparisons) {
+    if (!showsLearningEvidence(comparison, blueprint, buildSchema, keys.map(key => frames.get(key)))) {
+      validate(`Keep ${comparison.output} visibly readable at both settings of ${comparison.control}. Its ${comparison.expect} comparison must survive placement and rounding.`);
+    }
   }
   result.validate = { ok: problems.length === 0, problems };
   const firstBad = result.frames.list.find(entry => !entry.ok && entry.sentence);
   result.frames.ok = result.validate.ok && !firstBad; result.frames.firstSentence = firstBad?.sentence ?? null;
-  delete result.sampled;
   return result;
 }

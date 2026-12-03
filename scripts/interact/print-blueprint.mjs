@@ -3,7 +3,7 @@
 //   node scripts/interact/print-blueprint.mjs <run id | latest> [--full | --blueprint] [--log <app.log>]
 // --blueprint prints only the final blueprint: the parsed JSON that passed all ten checks, saved beside the record (design:<job>:<rev>:blueprint-final). A run that did not pass has none.
 // The job also writes its record as one `interact_blueprint` line to the stack's app.log; this reads that log (default: the 8879 stack's), so it needs no sign-in. The same record is in the job's diagnostics
-// (GET /api/learn/explain/jobs/<id>?board=<board>&detail=1 with the job owner's session; EXPLAIN_DIAGNOSTICS=true). Default output: the summary, the dice, the calls, the checker's problems and the final blueprint.
+// (GET /api/learn/explain/jobs/<id>?board=<board>&detail=1 with the job owner's session; EXPLAIN_DIAGNOSTICS=true). The summary includes the selected controls, calls, problems and final Blueprint.
 // --full adds the quantities answer, every blueprint answer exactly as returned and the checker outputs.
 import { readFileSync } from 'node:fs';
 
@@ -27,8 +27,11 @@ if (flag('blueprint')) {
 const parse = text => { try { return JSON.parse(text); } catch { return null; } };
 const out = (title, value) => console.log(`\n== ${title}\n${typeof value === 'string' ? value : JSON.stringify(value, null, 2)}`);
 console.log(`run ${record.jobId}: ${record.passed ? 'PASSED the checks' : 'did NOT pass the checks'}`);
-console.log(`prompt: ${record.prompt}\ndepth: ${record.depth}   model: ${record.model} (${record.effort})   seed: ${record.seed}   seconds: ${record.seconds}   cost: $${record.costUsd.toFixed(4)}`);
-out('dice', record.dice ?? 'not reached');
+const seed = record.seed == null ? '' : `   seed: ${record.seed}`;
+console.log(`prompt: ${record.prompt}\ndepth: ${record.depth}   model: ${record.model} (${record.effort})${seed}   seconds: ${record.seconds}   cost: $${record.costUsd.toFixed(4)}`);
+out('control selection', record.controlSelection ?? record.dice ?? 'not reached');
+if (record.learningGoal) out('learning goal', record.learningGoal);
+if (record.learningEvidence) out('checked comparisons', record.learningEvidence);
 out('calls', record.calls.map(c => `${c.kind}: ${c.ok ? 'answered' : `FAILED ${c.error}`}, ${c.seconds} s, ${c.tokens ? `${c.tokens.input} in + ${c.tokens.thinking} thinking + ${c.tokens.output} out` : 'no usage'}, ${c.costUsd == null ? 'cost unknown' : `$${c.costUsd.toFixed(4)}`}`).join('\n'));
 out('problems', record.problems.length ? record.problems.map((p, k) => `${k + 1}. ${p}`).join('\n') : 'none');
 const finalRaw = record.blueprint.final === 'first' ? record.blueprint.first?.raw : record.blueprint.corrected?.raw ?? record.blueprint.first?.raw; // a pass gives its answer; a run that did not pass shows the last answer

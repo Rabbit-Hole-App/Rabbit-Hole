@@ -19,7 +19,17 @@ export const trimBlueprint = blueprint => ({
 export const buildUserMessage = (trimmed, measurements) => `The lesson:\n${JSON.stringify(trimmed)}\n\nThe measurements:\n${JSON.stringify(measurements)}`;
 
 // -> { system, user, kinds, measurements } for one blueprint (a legacy one whose labels still have `at` is accepted as it is).
-export async function buildInputs(blueprint) {
+export async function buildInputs(blueprint, teaching = null) {
   const kinds = await kindsFacts(blueprint), measurements = await measureBlueprint(blueprint); // the kinds' least sizes are in the system text (kinds-facts), not repeated here
-  return { system: buildSystemText(kinds), user: buildUserMessage(trimBlueprint(blueprint), measurements), kinds, measurements };
+  const user = buildUserMessage(trimBlueprint(blueprint), measurements);
+  const review = teaching ? { ...teaching, lesson: blueprint.lesson } : null;
+  return {
+    system: buildSystemText(kinds),
+    user: review ? `${user}
+
+Teaching review context:
+${JSON.stringify(review)}` : user,
+    kinds,
+    measurements,
+  };
 }

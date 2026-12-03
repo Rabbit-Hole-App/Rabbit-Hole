@@ -492,7 +492,7 @@ function wrapped(text, width, size, x) {
   return lines.length < 2 ? text : lines.map((line, index) => <tspan key={index} x={x} dy={index ? lineHeight(size) : 0}>{line}</tspan>);
 }
 
-export function Frame({ scene, state, selecting, marked, onRegion, onPick, picked, pop, onInputPick = null, lockedInputs = [], fixedView = false, interact = false, bodySize = null, figureFit = null }) {
+export function Frame({ scene, state, selecting, marked, onRegion, onPick, picked, pop, onInputPick = null, lockedInputs = [], fixedView = false, interact = false, bodySize = null, figureFit = null, dragCursors = null }) {
   const sceneShapeStyle = interact ? interactShapeStyle : shapeStyle;
   const radius = interact ? INTERACT_BOX_RADIUS : 12;
   const shadow = interact ? undefined : 'url(#animation-shadow)';
@@ -671,7 +671,7 @@ export function Frame({ scene, state, selecting, marked, onRegion, onPick, picke
           return (
             <g key={object.id} data-animation-object={object.semanticId} opacity={object.opacity}
               transform={`rotate(${object.rotation} ${centre.x} ${centre.y})`}
-              onClick={() => onPick(object.semanticId)} className="cursor-pointer">
+              onClick={() => onPick(object.semanticId)} className={dragCursors?.[object.semanticId] ?? 'cursor-pointer'}>
               {/* ponytail: the halo assumes a box - a highlighted stroke draws a
                   stray 10x10 outline at its x/y; give strokes their own halo when
                   a lesson actually highlights one */}

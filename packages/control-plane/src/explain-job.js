@@ -501,7 +501,7 @@ export class ExplainJobs {
       if (gap !== null && gap !== 'message' && gap !== 'opus') throw fail('Scene design is not configured here yet.', 503, 'flow_misconfigured');
       const priced = interactReservation(profile, designKind);
       if (priced.preparationMicros == null || priced.generationMicros == null) throw fail('Scene design is not priced for this model profile yet.', 503, 'flow_unpriced'); // an unknown price is never zero
-      Object.assign(job, { flow: { version: 1, switch: 'INTERACT_SCENE_PLAN_ENABLED', ...(designKind ? { designKind } : {}), ...(designKind === 'blueprint' ? { seed: crypto.getRandomValues(new Uint32Array(1))[0] } : {}), ...(gap ? { gap } : {}), profile: { id: profile.id, version: profile.version, hash: await interactProfileHash(profile) }, prompts: await designPromptContracts() },
+      Object.assign(job, { flow: { version: 1, switch: 'INTERACT_SCENE_PLAN_ENABLED', ...(designKind ? { designKind } : {}), ...(gap ? { gap } : {}), profile: { id: profile.id, version: profile.version, hash: await interactProfileHash(profile) }, prompts: await designPromptContracts() },
         design: freshDesign(), prepare: true, reservation: { version: INTERACT_POLICY_VERSION, preparationMicros: priced.preparationMicros, generationMicros: priced.generationMicros } });
     }
     // Generation is admitted up front on the direct path; a prepared request is admitted at approve. Refused: nothing is
@@ -1175,7 +1175,17 @@ export class ExplainJobs {
     const d = job.design, now = Date.now();
     const next = to => { endStage(job.timing, 'done'); job.stage = to; beginStage(job.timing, to); };
     const keep = (name, value) => this.state.storage.put(`design:${job.id}:${d.rev}:${name}`, value);
-    if (out.blueprint) { await keep('blueprint', out.blueprint); if (out.final) await keep('blueprint-final', out.final); if (out.blueprint.build?.final) await keep('build-schema', out.blueprint.build.final); d.blueprint = { passed: out.blueprint.passed, repair: out.blueprint.build?.repair ?? null, seed: out.blueprint.seed, seconds: out.blueprint.seconds, costUsd: out.blueprint.costUsd, problems: out.blueprint.problems.slice(0, 3) }; console.log(JSON.stringify({ event: 'interact_blueprint', jobId: job.id, record: out.blueprint, final: out.final ?? null })); } // brief 41: the final blueprint (parsed, passed the full checker) is its own key beside the record // brief 39: the interactive-blueprint design phase, then the stop below
+    if (out.blueprint) {
+      const record = out.blueprint;
+      await keep('blueprint', record);
+      if (out.final) await keep('blueprint-final', out.final);
+      if (record.build?.final) await keep('build-schema', record.build.final);
+      d.blueprint = {
+        passed: record.passed, repair: record.build?.repair ?? null,
+        seconds: record.seconds, costUsd: record.costUsd, problems: record.problems.slice(0, 3),
+      };
+      console.log(JSON.stringify({ event: 'interact_blueprint', jobId: job.id, record, final: out.final ?? null }));
+    }
     if (out.fast) d.fast = out.fast; // the fast path's record (kind, model, calls, fallback, first problem, cost): kept on a pass, a fallback, a gap and a refused Opus brief alike
     if (out.stop) return this.stopWith(job, out.stop.reason, out.stop.category, out.stop.message, !['design_unresolved', 'design_gap'].includes(out.stop.reason));
     if (out.problems) {

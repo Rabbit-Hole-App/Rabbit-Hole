@@ -35,7 +35,10 @@ const rows = []; let total = 0, p1 = 0, p2 = 0;
 for (const id of IDS) {
   const result = results.get(id), got = result?.jobId ? logged.get(result.jobId) : null;
   if (!got) { rows.push(`| ${id} | - | - | - | no blueprint record: ${cell(result ? `${result.stage}, ${result.failure}` : 'no job was made')} | - | - | - |`); continue; }
-  const { record, final } = got, pick = record.dice?.ids?.join(', ') ?? '-', of = record.dice?.controlQuantities?.join(', ') ?? '-';
+  const { record, final } = got;
+  const selected = record.controlSelection?.selected.map(control => control.id) ?? record.dice?.ids;
+  const candidates = record.controlSelection?.candidates.map(control => control.id) ?? record.dice?.controlQuantities;
+  const pick = selected ? selected.join(', ') || 'none' : '-', of = candidates ? candidates.join(', ') || 'none' : '-';
   writeFileSync(join(OUT, 'records', `${id}.txt`), spawnSync(process.execPath, [join(HERE, 'print-blueprint.mjs'), result.jobId, '--full', '--log', LOG], { encoding: 'utf8', maxBuffer: 64 * 1024 * 1024 }).stdout);
   if (final) writeFileSync(join(OUT, 'design', `${id}.json`), `${JSON.stringify(final, null, 2)}\n`);
   total += record.costUsd;
@@ -43,7 +46,7 @@ for (const id of IDS) {
   const verdict = record.passed ? (record.blueprint.final === 'first' ? 'P1' : 'P2') : `F${last?.failed ?? 0}`;
   if (verdict === 'P1') p1++; if (verdict === 'P2') p2++;
   const sentence = record.passed ? '-' : `check ${last?.failed ?? '?'}: ${(last?.problems ?? []).slice(0, 2).map(problem => problem.message).join(' / ') || record.problems[0] || '?'}`;
-  rows.push(`| ${id} | ${record.seed} | ${cell(`${pick} (of ${of})`)} | ${verdict} | ${cell(sentence)} | ${record.seconds} | $${record.costUsd.toFixed(4)} | ${final ? `design/${id}.json` : '-'} |`);
+  rows.push(`| ${id} | ${record.seed ?? '-'} | ${cell(`${pick} (of ${of})`)} | ${verdict} | ${cell(sentence)} | ${record.seconds} | $${record.costUsd.toFixed(4)} | ${final ? `design/${id}.json` : '-'} |`);
 }
 
 // table 2 (brief 44): all ten checks OFFLINE ($0) on ten stored blueprints: the five of brief 41 (design-brief41/, a label still has `at`: Build places it around that point) and the last answers of the five live runs of brief 43

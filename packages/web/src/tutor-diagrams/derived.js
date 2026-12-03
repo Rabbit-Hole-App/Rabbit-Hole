@@ -9,7 +9,7 @@
 // Decimals (reviewer 2026-11-17): a value derived from box inputs keeps the most decimals among them (min 0); a statistic (mean, median, centroid, on-series y) keeps one
 // more than its inputs, capped at 3; a proportion (softmax output, normalised weight, histogram proportion) keeps 2. The tolerance for a WRITTEN value is half a unit of the
 // decimals written on it (the allowance release 154 already uses), plus 1e-9 of float slack.
-import { plotSeriesPoints } from './ml-plot-spec.js';
+import { plotSeriesPoints, plotSeriesSegments } from './ml-plot-spec.js';
 import { limitedTangent } from './plot-lines.js';
 
 export const decimalsOf = value => (String(value).split('.')[1] ?? '').length;
@@ -230,8 +230,12 @@ const DERIVE = /^series\.(\d+):(on|mean|median|min|max|centroid)$/;
 const ALLOWED = { point: ['on', 'centroid'], segment: ['on'], vector: ['on'], 'reference-line': ['mean', 'median', 'min', 'max'] };
 export function seriesAt(series, x) {
   if (series.closed) return { error: `"${series.label}" is a closed line, not a function of x` };
-  const points = plotSeriesPoints(series), hit = points.find(point => point.x === x);
+  const all = plotSeriesPoints(series), hit = all.find(point => point.x === x);
   if (hit) return { y: hit.y };
+  const points = series.samples?.breaks && all[0].x <= x && x <= all.at(-1).x
+    ? plotSeriesSegments(series, all).find(segment => segment.length >= 2 && segment[0].x <= x && x <= segment.at(-1).x)
+    : all;
+  if (!points) return { error: `x = ${x} lies in a break in "${series.label}"` };
   if (!['line', 'step'].includes(series.kind)) return { error: `"${series.label}" is a ${series.kind} series: x must be one of its own x values (${list(points.map(point => point.x))})` };
   const i = points.findIndex((point, j) => j && Math.min(points[j - 1].x, point.x) <= x && x <= Math.max(points[j - 1].x, point.x));
   if (i < 0) return { error: `x = ${x} is outside the x range of "${series.label}" (${Math.min(...points.map(point => point.x))} to ${Math.max(...points.map(point => point.x))})` };

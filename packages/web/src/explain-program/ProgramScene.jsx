@@ -14,13 +14,14 @@ import { createProgramHost, programStamps } from './host.js';
 import { browserLimitsOff, runtimeLimits } from '../interact-blueprint-limits.js';
 import { createFrameScheduler, frameKey, watchSeen } from './playback.js';
 import { useProgramState } from './use-program-state.js';
+import { pointerControl, pointerSetting } from './pointer-controls.js';
 import ProgramNotes from './ProgramNotes.jsx';
 import SourcesDisclosure from '../SourcesDisclosure.jsx';
 import { InteractIntro } from '../InteractSupportPanels.jsx';
 import { focusFixed, focusRoom, rowReadoutIds } from '../interact-card-layout.js';
 import {
   clampTime, evaluateRequestFor, fixturesAdmitted, keptProgram, programChanged, programErrorMessage, programActivity, programInputs, programPlayback, programTime, rememberProgram, resetProgram, resolveProgram,
-  autopauseMarker, advanceClock, inputChange, pressPlay, seekTime, shownProgram, playbackRate, savedTime, scrubStep, snapToMarker, timeLabel, programDuration, programInputWidget,
+  autopauseMarker, advanceClock, inputChange, inputChanges, pressPlay, seekTime, shownProgram, playbackRate, savedTime, scrubStep, snapToMarker, timeLabel, programDuration, programInputWidget,
 } from './program-card.js';
 
 // The interactive program card (plan sections 5.2 and 8): the existing Explanation card shell around the shared Frame. This file
@@ -31,20 +32,29 @@ import {
 const NOOP = () => {};
 const STILL = { duration: 0 };
 
-// One scalar control: the labelled range slider the scene cards' sliders use, with a readout that keeps its unit.
-// fill (brief 35, a card with a scene layout): the slider takes the room its cell gives it instead of a fixed 11 rem.
-// The slider titles and values and the time label are 14 px on a card with a scene layout (they are text-xs, 12 px, on every other card).
+// The transport and numeric controls on a composed card share the same columns, including at narrow widths.
+const ALIGNED_SLIDER_ROW = 'grid min-w-0 grid-cols-[min(34%,9rem)_min(26%,6rem)_minmax(0,1fr)] items-center gap-1.5';
+const TRACK = 'h-8 w-full min-w-0 accent-accent';
+// The slider titles, values and time label use the scene layout's body size when the card declares a layout.
 const LAYOUT_CONTROL_SIZE = 14;
-function NumberInput({ input, value, onInput, fill = false }) {
+function NumberInput({ input, value, onInput, aligned = false, laid = false }) {
   const decimals = input.step && input.step < 1 ? String(input.step).split('.')[1]?.length ?? 0 : 0;
   const shown = Number(value).toFixed(decimals);
+  const number = aligned && Number(shown) !== value ? String(value) : shown;
+  const reading = input.unit ? `${number} ${input.unit}` : number;
+  const textStyle = laid ? { fontSize: LAYOUT_CONTROL_SIZE } : undefined;
+  const readout = (
+    <span data-input-readout={input.id} aria-hidden={aligned || undefined}
+      className={`text-xs tabular-nums text-ink-2${aligned ? ' text-right [overflow-wrap:anywhere]' : ''}`} style={textStyle}>{reading}</span>
+  );
   return (
-    <div role="group" aria-label={input.label} className={fill ? 'flex min-w-0 items-center gap-1.5' : 'flex flex-wrap items-center gap-1.5'}>
-      <span className="text-xs font-medium text-ink-2" style={fill ? { fontSize: LAYOUT_CONTROL_SIZE } : undefined}>{input.label}:</span>
+    <div role="group" aria-label={input.label} className={aligned ? `${ALIGNED_SLIDER_ROW} col-span-full w-full` : 'flex flex-wrap items-center gap-1.5'}>
+      <span className="text-xs font-medium text-ink-2 [overflow-wrap:anywhere]" style={textStyle}>{input.label}{!aligned && ':'}</span>
+      {aligned && readout}
       <input type="range" data-input-control={input.id} min={input.min} max={input.max} step={input.step ?? (input.max - input.min) / 100} value={value}
-        aria-label={input.label} aria-valuetext={`${shown}${input.unit ? ` ${input.unit}` : ''}`}
-        onChange={event => onInput(input.id, Number(event.target.value), { live: true })} className={fill ? 'h-8 min-w-0 flex-1 accent-accent' : 'h-8 w-44 accent-accent'} />
-      <span data-input-readout={input.id} className="text-xs tabular-nums text-ink-2" style={fill ? { fontSize: LAYOUT_CONTROL_SIZE } : undefined}>{shown}{input.unit ? ` ${input.unit}` : ''}</span>
+        aria-label={input.label} aria-valuetext={reading}
+        onChange={event => onInput(input.id, Number(event.target.value), { live: true })} className={aligned ? TRACK : 'h-8 w-44 accent-accent'} />
+      {!aligned && readout}
     </div>
   );
 }
@@ -254,11 +264,19 @@ export default function ProgramScene({ block: saved, onChange: save, onChangeQui
   // The drawing changes only when a new frame is drawn, not on every clock tick.
   const pick = useRef(NOOP); // a click on a declared target (set below with the current state); any other object is not interactive
   const dragTo = useRef(NOOP), dragging = useRef(null); // a drag of a declared drag target (set below), and the one in progress
+  const applyPointer = useRef(NOOP);
   const pointer = useRef(null), dragged = useRef(false); // the captured pointer of that drag; a click right after a moved drag is not a pick
   const dragIds = useMemo(() => (manifest?.targets ?? []).filter(target => target.drag).map(target => target.id), [manifest]);
+  const pointerControls = composed ? manifest?.pointerControls : null;
+  const dragCursors = useMemo(() => {
+    if (!pointerControls) return undefined;
+    const cursors = Object.fromEntries(pointerControls.dots.map(dot => [dot.id, dot.y ? (dot.x ? 'cursor-grab' : 'cursor-ns-resize') : 'cursor-ew-resize']));
+    if (pointerControls.plot) for (const id of ['diagram', 'now', 'dot.0', 'dot.1', 'dot.2']) cursors[id] = 'cursor-ew-resize';
+    return cursors;
+  }, [pointerControls]);
   // Brief 36: a card with a scene layout has its picture drawn in the layout's picture box (interact-layout.js figureOptions); a card without one draws exactly as before.
   const figureFit = useMemo(() => { try { return composition?.main?.layout ? figureOptions(composition.main.layout, { height: manifest?.figureHeight }).options : null; } catch { return null; } }, [composition, manifest?.figureHeight]);
-  const picture = useMemo(() => view && <Frame interact scene={view.scene} bodySize={composition?.main?.layout ? LAYOUT_BODY_SIZE : null} figureFit={figureFit} state={view.state} selecting={false} marked={null} picked={null} pop={STILL} fixedView onPick={id => pick.current(id)} onRegion={NOOP} />, [view, figureFit]);
+  const picture = useMemo(() => view && <Frame interact scene={view.scene} bodySize={composition?.main?.layout ? LAYOUT_BODY_SIZE : null} figureFit={figureFit} state={view.state} selecting={false} marked={null} picked={null} pop={STILL} fixedView dragCursors={dragCursors} onPick={id => pick.current(id)} onRegion={NOOP} />, [view, figureFit, dragCursors]);
   // A new artifact or host, or leaving the card, ends any drag in progress without sending anything more.
   useEffect(() => () => { dragging.current = null; pointer.current = null; }, [artifact, hostReady]);
   // The pointer side of a drag (Task 8.4), on the drawing's own container, so the shared Frame is unchanged: a press on a declared drag
@@ -268,22 +286,49 @@ export default function ProgramScene({ block: saved, onChange: save, onChangeQui
     const matrix = event.currentTarget.querySelector('[data-animation-frame] svg')?.getScreenCTM();
     if (!matrix) return null;
     const point = new DOMPoint(event.clientX, event.clientY).matrixTransform(matrix.inverse());
-    return { x: point.x, y: point.y };
+    return Number.isFinite(point.x) && Number.isFinite(point.y) ? { x: point.x, y: point.y } : null;
+  };
+  const finishPointer = (event, cancelled) => {
+    const active = pointer.current;
+    if (active?.pointerId !== event.pointerId) return;
+    pointer.current = null;
+    dragged.current = active.moved;
+    const point = cancelled ? null : framePoint(event);
+    if (active.binding) {
+      if (point && active.moved) applyPointer.current(active, point);
+    } else dragTo.current('end', active.id, point);
   };
   const pointerDrag = {
     onPointerDown: event => {
+      if (event.button !== 0 || pointer.current || !event.target.closest?.('[data-animation-frame] > svg')) return;
       dragged.current = false;
-      const id = event.button === 0 && event.target.closest?.('[data-animation-object]')?.getAttribute('data-animation-object');
-      if (!id || !dragIds.includes(id)) return;
+      const id = event.target.closest?.('[data-animation-object]')?.getAttribute('data-animation-object');
+      const point = framePoint(event), binding = pointerControl(pointerControls, id, point);
+      if (!binding && !dragIds.includes(id)) return;
       event.currentTarget.setPointerCapture(event.pointerId);
-      pointer.current = { id, pointerId: event.pointerId, moved: false };
-      dragTo.current('start', id, framePoint(event));
+      const active = { id, pointerId: event.pointerId, moved: false, binding };
+      pointer.current = active;
+      if (!binding) dragTo.current('start', id, point);
+      else if ('over' in binding) applyPointer.current(active, point); // a click on the plot selects that x
+      else {
+        // Picking up a dot by its edge keeps the grab offset as it moves.
+        const dot = view.scene.objects.find(item => item.semanticId === id)?.initialState;
+        if (dot) active.offset = { x: point.x - dot.x, y: point.y - dot.y };
+        setPlaying(false);
+      }
     },
-    onPointerMove: event => { const active = pointer.current; if (active?.pointerId !== event.pointerId) return; active.moved = true; dragTo.current('move', active.id, framePoint(event)); },
-    onPointerUp: event => { const active = pointer.current; if (active?.pointerId !== event.pointerId) return; pointer.current = null; dragged.current = active.moved; dragTo.current('end', active.id, framePoint(event)); },
-    // A cancelled or lost pointer ends the drag at its last point (no point given).
-    onPointerCancel: event => { const active = pointer.current; if (active?.pointerId !== event.pointerId) return; pointer.current = null; dragTo.current('end', active.id, null); },
-    onLostPointerCapture: event => { const active = pointer.current; if (active?.pointerId !== event.pointerId) return; pointer.current = null; dragTo.current('end', active.id, null); },
+    onPointerMove: event => {
+      const active = pointer.current;
+      if (active?.pointerId !== event.pointerId) return;
+      active.moved = true;
+      const point = framePoint(event);
+      if (active.binding) {
+        if (point) applyPointer.current(active, point);
+      } else dragTo.current('move', active.id, point);
+    },
+    onPointerUp: event => finishPointer(event, false),
+    onPointerCancel: event => finishPointer(event, true),
+    onLostPointerCapture: event => finishPointer(event, true),
   };
 
   if (failure) {
@@ -310,6 +355,10 @@ export default function ProgramScene({ block: saved, onChange: save, onChangeQui
       setPendingInputs(change.block.inputs);
       return;
     }
+    commitInputs(change, live);
+  };
+  const commitInputs = (change, live) => {
+    if (!change) return;
     setPlaying(false);
     if (change.time !== time) seek(change.time);
     (live && onChangeQuiet ? onChangeQuiet : onChange)(change.block);
@@ -351,6 +400,20 @@ export default function ProgramScene({ block: saved, onChange: save, onChangeQui
   const atEnd = time >= duration - 0.001;
   // A jump in time (not the clock running): answers asked for before it are never drawn after it.
   const seek = next => { setTime(next); setEpoch(count => count + 1); };
+  const scrub = value => {
+    setPlaying(false);
+    const next = clampTime(manifest, snapToMarker(manifest, value, composition, inputs), composition, inputs);
+    if (next !== time) seek(next);
+  };
+  applyPointer.current = ({ binding, offset }, point) => {
+    const at = offset ? { x: point.x - offset.x, y: point.y - offset.y } : point;
+    const setting = pointerSetting(binding, at, manifest.inputs);
+    if ('time' in setting) {
+      const step = scrubStep(manifest, composition);
+      scrub(Math.round(setting.time / step) * step);
+    } else commitInputs(inputChanges(latest.current, manifest, setting.values, composition, time), true);
+  };
+  const touchAction = dragIds.length || pointerControls?.dots.some(dot => dot.y) ? 'none' : pointerControls ? 'pan-y' : undefined;
   const play = () => {
     const press = pressPlay({ time, duration, playing, reduced: still }); // at the endpoint of the current inputs the button is Replay: the inputs stay
     if (press.seek !== null) seek(press.seek);
@@ -371,7 +434,11 @@ export default function ProgramScene({ block: saved, onChange: save, onChangeQui
   // A card that declares a scene layout (composition.main.layout, brief 35) draws its values inside the scene, its Reset over the scene's top-right cell and its control rows at the full width; every other card is unchanged.
   const laid = Boolean(composed && composition.main.layout);
   const readoutRows = composed && !laid ? (view.readouts || []).filter(r => rowReadoutIds(composition).includes(r.id)) : [];
-  const controlCells = rows.length + (seeks.length > 0 ? 1 : 0) + (actions.length > 0 ? 1 : 0) + (targets.length > 0 ? 1 : 0);
+  const controlCells = rows.filter(input => input.type !== 'number').length + (seeks.length > 0 ? 1 : 0) + (actions.length > 0 ? 1 : 0) + (targets.length > 0 ? 1 : 0);
+  const timeText = timeLabel(manifest, shownTime, composition, inputs);
+  const timeReadout = <span data-program-time aria-hidden={composed || undefined}
+    className={`${composed ? '' : 'w-16 shrink-0 '}text-right text-xs tabular-nums text-ink-2`}
+    style={laid ? { fontSize: LAYOUT_CONTROL_SIZE } : undefined}>{timeText}</span>;
   return (
     <div ref={root} data-program-card data-program-focus={focusBox ? (focusBox.scroll ? 'scroll' : 'fit') : undefined} data-program-settling={(!playing && view.time !== clampTime(manifest, time, composition, inputs)) || undefined} className="flex min-h-0 flex-1 flex-col gap-2"
       onPointerDown={event => event.stopPropagation()}>
@@ -386,8 +453,8 @@ export default function ProgramScene({ block: saved, onChange: save, onChangeQui
       {composed && !laid && (<div data-interact-heading className="flex shrink-0 items-center"><ResetButton onReset={reset} disabled={!changed} /></div>)}
       <div data-program-viewport {...(composed ? { 'data-interact-scene': '' } : {})} className="flex min-h-0 flex-1 overflow-auto rounded-lg border border-line bg-white"
         style={focusBox ? { flex: 'none', width: focusBox.w + 2, height: focusBox.h + 2, overflow: 'hidden', alignSelf: 'safe center' } : undefined}>
-        <div data-program-frame role="group" aria-label={manifest.description} className={laid ? 'relative flex-1' : 'flex-1'} {...(dragIds.length ? pointerDrag : {})}
-          style={{ ...(focusBox ? { flex: 'none', width: focusBox.w, height: focusBox.h, margin: '0 auto' } : { minWidth: legible.w, minHeight: legible.h }), ...(dragIds.length ? { touchAction: 'none' } : {}) }}>
+        <div data-program-frame role="group" aria-label={manifest.description} className={laid ? 'relative flex-1' : 'flex-1'} {...(touchAction ? pointerDrag : {})}
+          style={{ ...(focusBox ? { flex: 'none', width: focusBox.w, height: focusBox.h, margin: '0 auto' } : { minWidth: legible.w, minHeight: legible.h }), touchAction }}>
           {picture}
           {/* The scene layout's reset button (layout.md section 1, amendment H): the card's own, 24 x 24 at x 604, y 12 of the scene, placed from the centre of the frame (the scene is drawn centred at its own size). */}
           {laid && <div data-interact-reset-cell className="absolute" style={{ left: `calc(50% + ${LAYOUT_RESET_BUTTON[0] - view.scene.width / 2}px)`, top: `calc(50% + ${LAYOUT_RESET_BUTTON[1] - view.scene.height / 2}px)`, width: LAYOUT_RESET_BUTTON[2], height: LAYOUT_RESET_BUTTON[3] }}><ResetButton compact onReset={reset} disabled={!changed} /></div>}
@@ -402,13 +469,15 @@ export default function ProgramScene({ block: saved, onChange: save, onChangeQui
         </ul>
       )}
       {duration > 0 && (
-        <div data-animation-transport className="flex items-center gap-1.5">
-          <button type="button" data-animation-play onClick={play} className="flex h-8 items-center gap-1.5 rounded-lg border border-line px-3 text-sm hover:bg-hover">
+        <div data-animation-transport className={composed ? `${ALIGNED_SLIDER_ROW} border border-transparent px-3` : 'flex items-center gap-1.5'}>
+          <button type="button" data-animation-play onClick={play} className={`flex h-8 items-center gap-1.5 rounded-lg border border-line hover:bg-hover ${composed ? 'min-w-0 justify-self-start px-2 text-xs' : 'px-3 text-sm'}`}>
             {playing ? <Pause size={14} /> : <Play size={14} />}{playing ? 'Pause' : atEnd ? 'Replay' : 'Play'}
           </button>
+          {composed && timeReadout}
           <input type="range" aria-label={manifest.timeline?.label ?? 'Explanation time'} min={0} max={duration} step={scrubStep(manifest, composition)} value={time}
-            onChange={event => { setPlaying(false); seek(clampTime(manifest, snapToMarker(manifest, Number(event.target.value), composition, inputs), composition, inputs)); }} className="h-8 min-w-0 flex-1 accent-accent" />
-          <span data-program-time className="w-16 shrink-0 text-right text-xs tabular-nums text-ink-2" style={laid ? { fontSize: LAYOUT_CONTROL_SIZE } : undefined}>{timeLabel(manifest, shownTime, composition, inputs)}</span>
+            aria-valuetext={composed ? timeText : undefined}
+            onChange={event => scrub(Number(event.target.value))} className={composed ? TRACK : 'h-8 min-w-0 flex-1 accent-accent'} />
+          {!composed && timeReadout}
         </div>
       )}
       {(composed ? rows.length > 0 || seeks.length > 0 || actions.length > 0 || targets.length > 0 : rows.length > 0 || actions.length > 0 || targets.length > 0) && (
@@ -416,7 +485,7 @@ export default function ProgramScene({ block: saved, onChange: save, onChangeQui
           {!composed && <p className="mb-1.5 text-xs font-semibold tracking-wide text-ink-2 uppercase">Interact</p>}
           <div className={laid ? 'grid items-center gap-x-4 gap-y-2' : 'flex flex-wrap items-center gap-x-4 gap-y-2'} style={laid ? { gridTemplateColumns: `repeat(${Math.min(3, Math.max(1, controlCells))}, minmax(0, 1fr))` } : undefined}>
             {rows.map(input => (input.type === 'number'
-              ? <NumberInput key={input.id} input={input} value={inputs[input.id]} onInput={setInput} fill={laid} />
+              ? <NumberInput key={input.id} input={input} value={inputs[input.id]} onInput={setInput} aligned={composed} laid={laid} />
               : <InputWidget key={input.id} {...programInputWidget(input, inputs)} value={inputs[input.id]} onInput={setInput} fill={laid} />))}
             {/* After a rule, the plan's seek buttons (At top): each jumps the timeline to its marker and pauses. */}
             {seeks.length > 0 && (

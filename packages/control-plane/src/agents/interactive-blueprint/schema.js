@@ -24,7 +24,7 @@ inputs: the controls, ${range(L.inputs)}, one for each control quantity. Labels 
 - boolean: { type, id, label, default }, a switch
 Choose the smallest set that lets the learner find the answer. A control earns its place only if moving it changes something the learner can see, or demonstrates that something stays the same. Give each a range in which the scene stays readable and a default that is a sensible place to start.
 
-time: { mode: "continuous", duration, label, unit }. The scene plays from 0 to duration seconds (${range(L.duration)}), and the learner can pause and scrub. If something repeats, choose a duration that shows a few repetitions.
+time: use { mode: "none" } for a direct exploration. It needs at least one control; compute receives t = 0. Use { mode: "continuous", duration, label, unit: "s" } only when watching a sequence teaches a distinct part of the lesson. The learner can pause or scrub from 0 to duration seconds (${range(L.duration)}). An animation may have zero controls. Use both controls and playback when the controls change conditions or inspect evidence independently of the run. Play and the scrubber share one clock; a separate input must never duplicate that progression.
 
 math
 - code: the source of one JavaScript function, at most ${L.code[1]} characters:
@@ -44,14 +44,15 @@ Rules for the function:
 pictures
 - main: { type: "parts", unit, parts }. unit names the picture's unit. parts is ${range(L.parts)} parts, drawn in order. A coordinate is a number, or the id of a number output. A part may name the thing it belongs to with "of"; a part without it is drawn in a neutral colour.
   - line: { type, id, from: [x, y], to: [x, y], of }
-  - dot: { type, id, at: [x, y], size, of }. size is "small", "medium" or "large", or the id of an output between 0 and 1.
+  - dot: { type, id, at: [x, y], size, of, drag? }. size is "small", "medium" or "large", or the id of an output between 0 and 1. Add drag when the learner can move the dot to set a number input. Set drag.x or drag.y (or both, using different inputs) to { input, from, to }. The matching at output must interpolate linearly between the world coordinates "from" (input minimum) and "to" (input maximum) independently of time and other inputs.
   - arrow: { type, id, from: [x, y], to: [x, y], label, of }, for a quantity that has a direction. label is at most ${L.arrowLabel} characters.
-  - trace: { type, id, at: [xOutput, yOutput], of }, the path that point has drawn since time 0.
+  - trace: { type, id, at: [xOutput, yOutput], of }, the path that point has drawn since time 0. Use a trace only with continuous time.
   - label: { type, id, near, text, of }, fixed text of at most ${L.partText} characters beside another part. near is that part's id; the program picks the side of it that is clear. A label has no position of its own.
   Everything is drawn at one scale, so keep the parts within a region whose width and height are of similar size.
 - panel: a graph, or null for a scene with one picture.
-  { type: "kind", kind: "coordinate-plot", title, x: { over, label, unit }, y: { label, unit }, series: ${range(L.series)} of { value, label, of, style: "line" } }
-  x.over is "time" (each line is drawn against time) or the id of a number control (each line is drawn against that control, across its range). value is a number output. The title is at most ${L.title} characters, an axis label ${L.axisLabel}, a line's label ${L.seriesLabel}. A line can turn at most 11 times across the graph.
+  { type: "kind", kind: "coordinate-plot", title, x: { over, label, unit, interactive?, landmarks? }, y: { label, unit }, series: ${range(L.series)} of { value, label, of, style: "line" } }
+  x.landmarks is optional. If the graph teaches a known root, stationary point or discontinuity, give its x position as { x, kind: "sample" } for an exact sample or { x, kind: "gap" } for a break between the branches. Give up to 10 distinct positions, including at most 4 gaps strictly inside the range. The program computes y at each sample for the current settings. A gap applies to every series and is not sampled by the graph. At the gap coordinate, compute must still handle the selected input or time safely for the rest of the scene. Use only positions you can justify from the math or supplied data.
+  x.over is "time" for a continuous lesson (each line is drawn against time) or the id of a number control (each line is drawn against that control, across its range). Set x.interactive to true when clicking or dragging the plot to select that coordinate helps answer the question. The same timeline or slider remains available. value is a number output. The title is at most ${L.title} characters, an axis label ${L.axisLabel}, a line's label ${L.seriesLabel}. A line can turn at most 11 times across the graph.
 
 values: ${range(L.values)} live numbers shown in the scene, most important first: { value, label, unit, decimals, of }. value is a number output. label is at most ${L.valueLabel} characters, unit at most ${L.valueUnit}, decimals ${range(L.decimals)}. Each is shown as one short box, "label: number unit"; when the boxes do not all fit, the last ones are left out, so put the most important first and keep labels short.
 
@@ -70,13 +71,14 @@ claims: ${range(L.claims)} statements about your math that must be true. The pro
 - { type: "unchanged", value, when }: the output stays the same while the control "when" goes across its whole range
 - { type: "increases", value, with } and { type: "decreases", value, with }: the output rises, or falls, as the control "with" rises
 - { type: "equal", value, to }: two outputs are equal
-Any claim may add at: a list of ${range(L.at)} of { input, value }, to hold those controls at those settings while it is tested. Controls not named stay at their defaults. At least one claim names a control.
+Any claim may add at: a list of ${range(L.at)} of { input, value }, to hold those controls at those settings while it is tested. Controls not named stay at their defaults. Use claims that test the relationship the learner should understand.
 
 lesson: the words around the scene, written last.
 - title: the card's title, a question or a statement (at most ${L.lessonTitle} characters)
 - description: what the learner sees and does, shown above the scene; two sentences, ${L.description[0]} to ${L.description[1]} characters in all
-- instructions: how to use the controls (at most ${L.instructions} characters)
+- instructions: tell the learner which action to try, what to compare, and where to look (at most ${L.instructions} characters). For playback alone, describe the moments to compare.
 - goal: the one thing the learner should leave knowing (at most ${L.goal} characters)
+- evidence: ${range(L.evidence)} comparisons, one for each input and one for playback if present. Each is { control, from, to, output, expect, time? }. Use the id of a control and two reachable settings, or "time" and two times in increasing order for playback. For a control, time is the same in both cases, zero by default. Other inputs stay at their defaults. Name an output visible in a part, graph, value or conditional explanation. expect is "increases", "decreases", "changes" or "same". Playback must visibly change the output. Pick comparisons that help answer the original question. The checks run both states. The comparisons guide the check and are not a new section on the card.
 
 Ids are letters, digits and underscores and start with a letter. An id is unique within its group: the quantities; the things; the controls and outputs together; the parts. A control quantity and its control share one id, and a result quantity and its output share one id.
 
@@ -85,11 +87,11 @@ Ids are letters, digits and underscores and start with a letter. An id is unique
 1. The blueprint matches the schema and every limit above.
 2. Every name used is a declared output of the right kind; every "of" names a thing; every control quantity is an input and every result quantity is an output.
 3. The function runs at every setting and time and returns every output.
-4. Something moves during the run.
-5. Every control changes something the learner can see.
-6. The parts' movement is large enough to see at the scale needed to show all of them.
+4. Playback, when present, changes a quantity the learner can observe.
+5. Every control changes something the learner can see and has its own purpose.
+6. The parts fit and any motion is legible at the scale of the picture.
 7. No graph line is flat, and none turns more than 11 times.
-8. Every claim holds.
+8. Every claim holds and the comparisons demonstrate the stated effects.
 9. The texts fit their boxes and the graph fits its panel.
 10. One frame computes quickly.
 

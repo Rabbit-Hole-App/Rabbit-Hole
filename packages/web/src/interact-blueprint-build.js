@@ -1,11 +1,18 @@
 // Build, the pure half (Brief 38 spec section 6): what code works out from a checked blueprint and what the Program is made of. No model, no renderer, no layout here: interact-templates/blueprint.js places
 // the card with the layout module, interact-blueprint-check.js measures. Nothing in this file names a subject or branches on an id, a label or a title of a blueprint.
 import { ARROW_DOT_GAP_PX, DEFAULT_DECIMALS, LABEL_GAPS_PX, DOT_MAX_PX, DOT_MIN_PX, DOT_NAMED_PX, GRAPH_SAMPLES, PROGRAM_GRAPH_SAMPLES, PROGRAM_TRACE_POINTS, KEPT_SAMPLES, SAMPLE_POSITIONS, SAMPLE_TIMES, THING_ROLES, TRACE_POINTS, Y_MARGIN } from './interact-blueprint-constants.js';
+import { landmarkCurve, landmarkGrid, landmarkSpec, landmarkValueAt } from './interact-plot-samples.js';
 
 export const defaultsOf = blueprint => Object.fromEntries(blueprint.inputs.map(input => [input.id, input.default]));
 const evenly = (min, max, count) => Array.from({ length: count }, (_, k) => (count === 1 ? min : min + (max - min) * k / (count - 1)));
 const clean = value => Math.round(value * 1e9) / 1e9; // 0.1 + 0.2 is shown and compared as 0.3
-export const timesOf = (blueprint, count) => evenly(0, blueprint.time.duration, count).map(clean);
+export const blueprintDuration = (blueprint, buildSchema = null) => (
+  blueprint.time.mode === 'none' ? 0 : buildSchema?.time.duration ?? blueprint.time.duration
+);
+export const timesOf = (blueprint, count, buildSchema = null) => {
+  const duration = blueprintDuration(blueprint, buildSchema);
+  return duration === 0 ? [0] : evenly(0, duration, count).map(clean);
+};
 
 // The settings the checks try (spec section 5): the defaults; each control in turn at every sampled position with the others at their defaults; every number control at its minimum together, then at its maximum together.
 export function settingsGrid(blueprint) {
@@ -288,6 +295,23 @@ export function programFromBuild({ blueprint, buildSchema: build, yRange: sample
     if (part.type === 'arrow') Object.assign(out, { factor: arrows[part.id]?.lengthFactor ?? 1, edge: arrows[part.id]?.startAtEdge === true });
     return out;
   });
+  const dots = bpParts.filter(part => part.drag).map(part => {
+    const drawn = parts.find(item => item.id === part.id);
+    const axes = Object.entries(part.drag);
+    if (!drawn || axes.some(([axis]) => {
+      const index = axis === 'x' ? 0 : 1;
+      return drawn.at[index] !== part.at[index];
+    })) throw new Error(`Keep the draggable dot "${part.id}" and its bound coordinates.`);
+    return { id: `part.${part.id}`, ...Object.fromEntries(axes.map(([axis, binding]) => {
+      const index = axis === 'x' ? 0 : 1, scale = axis === 'x' ? mapping.pxPerUnit : -mapping.pxPerUnit;
+      const at = [binding.from, binding.to].map(value => mapping.originPx[index] + scale * value);
+      const edge = index === 0 ? placed.frame.width : placed.frame.height;
+      if (at[0] === at[1] || at.some(value => !Number.isFinite(value) || value < 0 || value > edge)) {
+        throw new Error(`The draggable dot "${part.id}" needs room for its full ${axis} range inside the frame.`);
+      }
+      return [axis, { input: binding.input, at }];
+    })) };
+  });
   const labels = main.labels.filter(entry => ['label', 'arrow'].includes(byId[entry.id]?.type) && !dropped.has(entry.id)).map(entry => ({ id: entry.id, object: byId[entry.id].type === 'label' ? `part.${entry.id}` : `part.${entry.id}.label`, near: entry.near, side: entry.side, text: entry.text, role: roleOf(byId[entry.id]), width: labelWidth(entry.text) }));
   // the graph
   let plot = null, plotGeometry = null, figure = null;
@@ -295,11 +319,16 @@ export function programFromBuild({ blueprint, buildSchema: build, yRange: sample
   if (panel && panelBuild) {
     if (panelBuild.type !== 'kind' || panelBuild.kind !== 'coordinate-plot') throw Object.assign(new Error('the writer draws a coordinate-plot in the panel'), { code: 'panel_kind' });
     const over = panel.x.over, input = blueprint.inputs.find(entry => entry.id === over), ranges = panelBuild.ranges ?? {};
-    const xRange = ranges.x ?? (over === 'time' ? [0, build.time.duration ?? blueprint.time.duration] : [input.min, input.max]), yRange = ranges.y ?? sampledRange;
+    const landmarks = panel.x.landmarks;
+    if (landmarks && (ranges.x || ranges.y || (over === 'time' && build.time.duration !== undefined && build.time.duration !== blueprint.time.duration))) {
+      throw new Error('A graph with landmarks uses automatic axes and keeps the original duration of its time axis.');
+    }
+    const xRange = ranges.x ?? (over === 'time' ? [0, blueprintDuration(blueprint, build)] : [input.min, input.max]), yRange = ranges.y ?? sampledRange;
     if (!yRange) throw Object.assign(new Error('the build-schema gives no y range and none was measured'), { code: 'y_range' });
     const shown = panelBuild.parts?.title !== false, labelsShown = panelBuild.texts?.labels ?? [];
     plot = { title: panelBuild.texts?.title ?? panel.title, showTitle: shown, over, x: { label: panel.x.label, unit: panel.x.unit }, y: { label: panel.y.label, unit: panel.y.unit }, xRange, yRange,
-      series: panel.series.map((entry, k) => ({ value: entry.value, label: labelsShown[k] ?? entry.label, role: roles.series.find(item => item.value === entry.value)?.role ?? 'neutral' })) };
+      series: panel.series.map((entry, k) => ({ value: entry.value, label: labelsShown[k] ?? entry.label, role: roles.series.find(item => item.value === entry.value)?.role ?? 'neutral' })),
+      ...(landmarks ? { landmarkGrid: landmarkGrid(xRange, PROGRAM_GRAPH_SAMPLES, landmarks) } : {}) };
     figure = { at: [placed.panel[0], placed.panel[1]], w: placed.panel[2], h: placed.panel[3] };
     const rendered = renderTutorDiagram(specOf(plot, plot.series.map(() => ({ x: [xRange[0], xRange[1]], y: [yRange[0], yRange[1]] }))), figure.w, figureOptionsOf(placed.panel, panelBuild.parts));
     const g = rendered.geometry; plotGeometry = { plotArea: g.plotArea, x: g.x, y: g.y, min: rendered.min };
@@ -310,16 +339,32 @@ export function programFromBuild({ blueprint, buildSchema: build, yRange: sample
   });
   const ex = build.texts.explanation;
   const P = {
-    duration: build.time.duration ?? blueprint.time.duration, defaults: Object.fromEntries(blueprint.inputs.map(entry => [entry.id, entry.default])), mapping, parts, labels, plot,
+    duration: blueprintDuration(blueprint, build), defaults: Object.fromEntries(blueprint.inputs.map(entry => [entry.id, entry.default])), mapping, parts, labels, plot,
     formula: placed.formulaLines?.[0] ?? build.texts.formula, always: ex.always, cases: ex.cases, otherwise: ex.otherwise, quantityIds: blueprint.math.outputs.filter(output => output.kind === 'number' || output.kind === 'flag').map(output => output.id),
     ...(placed.formulaLines ? { formula2: placed.formulaLines[1] } : {}),
   };
   const L = { stageBounds: [placed.stage[0], placed.stage[1], placed.stage[0] + placed.stage[2], placed.stage[1] + placed.stage[3]], figure, plotGeometry, values, formula: build.texts.formula === null ? null : placed.formula, explanation: placed.explanation, bullet: CONFIG.boxes.columns.bullet,
     ...(placed.formula2 ? { formula2: placed.formula2 } : {}) };
-  return { source: programSource(blueprint.math.code, { P, L, frame: placed.frame }), placed: { ...placed, plotGeometry, dropped: [...dropped] } };
+  let plotControl;
+  if (panel?.x.interactive) {
+    if (!plot) throw new Error('Keep the interactive graph in the panel.');
+    const { left, top, right, bottom } = plotGeometry.plotArea;
+    const [x, y] = figure.at;
+    const area = [x + left, y + top, x + right, y + bottom];
+    if (!area.every(Number.isFinite) || area[0] < 0 || area[1] < 0 || area[2] > placed.frame.width || area[3] > placed.frame.height) {
+      throw new Error('Keep the interactive graph area inside the frame.');
+    }
+    plotControl = { over: plot.over, area, range: [plotGeometry.x.min, plotGeometry.x.max] };
+  }
+  const pointerControls = dots.length || plotControl ? { dots, ...(plotControl ? { plot: plotControl } : {}) } : null;
+  return { source: programSource(blueprint.math.code, { P, L, frame: placed.frame }),
+    placed: { ...placed, plotGeometry, dropped: [...dropped] }, ...(pointerControls ? { pointerControls } : {}) };
 }
 
 function programSource(code, data) {
+  const landmarked = !!data.P.plot?.landmarkGrid;
+  const graphHelpers = landmarked ? Object.entries({ landmarkCurve, landmarkSpec, landmarkValueAt }).map(([name, fn]) => `    const ${name} = ${fn.toString()};\n`).join('') : '';
+  const helpers = landmarked ? { specOf, splineAt, diameterOf, labelAt } : { keepIndices, curveOf, specOf, splineAt, diameterOf, labelAt };
   // A Worker bundle (esbuild keepNames) wraps the helper functions in __name(...) calls that toString() carries into the guest text; the guest gets the same no-op the bundler's own helper is.
   const text = `const __name = target => target;
 const compute = (function (sdk, P, L, evaluate, keepIndices, curveOf, specOf, splineAt, diameterOf, labelAt) {
@@ -328,7 +373,7 @@ ${code}
 return compute;
 })(undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined);
 const P = ${JSON.stringify(data.P)}, L = ${JSON.stringify(data.L)}, NAMED = ${JSON.stringify(DOT_NAMED_PX)};
-${Object.entries({ keepIndices, curveOf, specOf, splineAt, diameterOf, labelAt }).map(([name, fn]) => `const ${name} = ${fn.toString()};`).join('\n')}
+${Object.entries(helpers).map(([name, fn]) => `const ${name} = ${fn.toString()};`).join('\n')}
 const grid = (a, b, n) => { const out = []; for (let k = 0; k < n; k++) out.push(a + (b - a) * k / (n - 1)); return out; };
 const X = x => P.mapping.originPx[0] + x * P.mapping.pxPerUnit, Y = y => P.mapping.originPx[1] - y * P.mapping.pxPerUnit;
 export function evaluate({ inputs, time }) {
@@ -368,13 +413,16 @@ export function evaluate({ inputs, time }) {
     obstacles.push({ b: [spot.x - label.width / 2, spot.y - 5.9, spot.x + label.width / 2, spot.y + 10.8] });
   }
   if (P.plot) {
-    const plot = P.plot, over = plot.over, xs = over === 'time' ? grid(0, P.duration, ${PROGRAM_GRAPH_SAMPLES}) : grid(plot.xRange[0], plot.xRange[1], ${PROGRAM_GRAPH_SAMPLES}), nowX = over === 'time' ? t : set[over];
-    const rows = xs.map(x => (over === 'time' ? compute(set, x) : compute({ ...set, [over]: x }, t))), curves = plot.series.map(entry => curveOf(xs, rows.map(row => row[entry.value]), plot.yRange, ${KEPT_SAMPLES}));
-    objects.push(sdk.diagram(specOf(plot, curves), { x: L.figure.at[0], y: L.figure.at[1], w: L.figure.w }));
+${graphHelpers}    const plot = P.plot, over = plot.over, xs = ${landmarked ? 'plot.landmarkGrid.xs' : `over === 'time' ? grid(0, P.duration, ${PROGRAM_GRAPH_SAMPLES}) : grid(plot.xRange[0], plot.xRange[1], ${PROGRAM_GRAPH_SAMPLES})`}, nowX = over === 'time' ? t : set[over];
+    const rows = xs.map(x => (over === 'time' ? compute(set, x) : compute({ ...set, [over]: x }, t))), curves = plot.series.map(entry => ${landmarked ? `landmarkCurve(plot.landmarkGrid, rows.map(row => row[entry.value]), plot.yRange, ${KEPT_SAMPLES})` : `curveOf(xs, rows.map(row => row[entry.value]), plot.yRange, ${KEPT_SAMPLES})`});
+    objects.push(sdk.diagram(${landmarked ? 'landmarkSpec(plot, curves, specOf)' : 'specOf(plot, curves)'}, { x: L.figure.at[0], y: L.figure.at[1], w: L.figure.w }));
     const G = L.plotGeometry, A = G.plotArea, F = { left: L.figure.at[0] + A.left, right: L.figure.at[0] + A.right, top: L.figure.at[1] + A.top, bottom: L.figure.at[1] + A.bottom };
     const nowPx = F.left + (nowX - G.x.min) / (G.x.max - G.x.min) * (F.right - F.left), yPx = y => F.top + (G.y.max - y) / (G.y.max - G.y.min) * (F.bottom - F.top);
     objects.push(sdk.line('now', nowPx, F.top, nowPx, F.bottom, { role: 'neutral' }));
-    plot.series.forEach((entry, k) => objects.push(sdk.circle('dot.' + k, nowPx, yPx(splineAt(curves[k].x, curves[k].y, nowX)), ${DOT_MIN_PX}, { role: entry.role })));
+    ${landmarked ? `plot.series.forEach((entry, k) => {
+      const y = landmarkValueAt(curves[k], nowX, splineAt);
+      if (y !== null) objects.push(sdk.circle('dot.' + k, nowPx, yPx(y), ${DOT_MIN_PX}, { role: entry.role }));
+    });` : `plot.series.forEach((entry, k) => objects.push(sdk.circle('dot.' + k, nowPx, yPx(splineAt(curves[k].x, curves[k].y, nowX)), ${DOT_MIN_PX}, { role: entry.role })));`}
   }
   L.values.forEach((entry, k) => {
     const unit = !entry.unit ? '' : entry.unit === '°' || entry.unit === '%' ? entry.unit : ' ' + entry.unit;

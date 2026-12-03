@@ -39,7 +39,9 @@ for (const [index, dir] of RUNS.entries()) {
   const shot = ['page-t1.png', 'page-t2.png'].map(name => existsSync(join(dir, `${results?.id}-${name}`)) ? join(dir, `${results?.id}-${name}`) : null).find(Boolean);
   if (shot) copyFileSync(shot, join(runDir, 'viewport-t0.3s.png'));
   const designCost = record?.costUsd ?? 0, buildCost = build?.costUsd ?? 0; total += designCost + buildCost;
-  rows.push({ n, seed: record?.seed ?? '-', pick: record?.dice?.ids?.join(', ') ?? '-', of: record?.dice?.controlQuantities?.join(', ') ?? '-', designSeconds: record?.seconds ?? '-', designCost, buildSeconds: build?.seconds ?? '-', buildCost,
+  const selected = record?.controlSelection?.selected.map(control => control.id) ?? record?.dice?.ids;
+  const candidates = record?.controlSelection?.candidates.map(control => control.id) ?? record?.dice?.controlQuantities;
+  rows.push({ n, seed: record?.seed ?? '-', pick: selected ? selected.join(', ') || 'none' : '-', of: candidates ? candidates.join(', ') || 'none' : '-', designSeconds: record?.seconds ?? '-', designCost, buildSeconds: build?.seconds ?? '-', buildCost,
     repair: build ? build.repair : '-', stage: results?.stage ?? '-', failure: results?.failure ?? null, seconds: results?.promptToCardMs ? Math.round(results.promptToCardMs / 100) / 10 : '-', address, shot: shot ? `run-${n}/viewport-t0.3s.png` : '-', program: programNote, designProblems: record && !record.passed ? record.problems.slice(0, 1).join('') : null, buildProblems: build?.problems?.length ? build.problems[0] : null });
 }
 writeFileSync(join(OUT, 'table.md'), [

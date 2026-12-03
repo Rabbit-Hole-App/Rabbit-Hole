@@ -4,11 +4,14 @@
 // (parseTutorDiagram, which applies its shownLength inside); a picture's room is measured with the renderer (renderTutorDiagram with figureOptions) and the card's own texts with the layout module (arrangeText).
 import { checkForm } from './interact-blueprint-form.js';
 import { FORM_LIMITS_OFF, LIMITS } from './interact-blueprint.js';
+import { checkLearningEvidence } from './interact-blueprint-evidence.js';
 import { blueprintRunner } from './interact-blueprint-run.js';
+import { checkRedundantControls } from './interact-blueprint-controls-check.js';
 import {
-  FRAME_MS, MAX_PROBLEMS, MIN_MOVE_PX, REL_TOLERANCE, SAMPLE_POSITIONS, SAMPLE_TIMES, SELECT_BUTTON_PAD_PX, SELECT_GAP_PX, SELECT_ROW_PX, STAGE_MIN_HEIGHT, TURN_LIMIT, WINDOW_PAD_PX, WINDOW_TIMES, GRAPH_SAMPLES, KEPT_SAMPLES,
+  FRAME_MS, MAX_PROBLEMS, MIN_MOVE_PX, REL_TOLERANCE, SAMPLE_POSITIONS, SAMPLE_TIMES, SELECT_BUTTON_PAD_PX, SELECT_GAP_PX, SELECT_ROW_PX, STAGE_MIN_HEIGHT, TURN_LIMIT, WINDOW_PAD_PX, WINDOW_TIMES, GRAPH_SAMPLES, KEPT_SAMPLES, PROGRAM_GRAPH_SAMPLES,
 } from './interact-blueprint-constants.js';
 import { curveOf, defaultsOf, fitWindow, linesAt, outputsOfPart, pointsOf, reachOf, resolve, rolesOf, settingsGrid, specOf, timesOf, turnsOf, valueText, yRangeOf } from './interact-blueprint-build.js';
+import { landmarkCurve, landmarkGrid, landmarkSpec, plotTurns } from './interact-plot-samples.js';
 import { place } from './interact-templates/blueprint.js';
 import { DRAWN_TEXT_SIZES, LayoutError, figureOptions, layoutById, pickLayout } from './interact-layout.js';
 import { renderTutorDiagram } from './tutor-diagrams/TutorDiagram.js';
@@ -38,6 +41,17 @@ export function checkNames(blueprint, seeded = null) {
     const base = `pictures.main.parts[${k}]`;
     for (const key of ['from', 'to', 'at']) if (part[key] && part.type !== 'rect') part[key].forEach((entry, i) => (part.type === 'trace' ? number(entry, `${base}.${key}[${i}]`) : coordinate(entry, `${base}.${key}[${i}]`)));
     if (part.type === 'dot' && !['small', 'medium', 'large'].includes(part.size)) number(part.size, `${base}.size`);
+    if (part.drag) {
+      const axes = Object.entries(part.drag);
+      if (!axes.length) bad(`${base}.drag`, 'A draggable dot needs an x or y binding.');
+      if (axes.length === 2 && part.drag.x.input === part.drag.y.input) bad(`${base}.drag`, 'The x and y axes of a draggable dot need different number inputs.');
+      for (const [axis, binding] of axes) {
+        const path = `${base}.drag.${axis}`;
+        if (inputs.get(binding.input)?.type !== 'number') bad(path, `${code(binding.input)} must name a number input.`);
+        if (binding.from === binding.to) bad(path, 'A drag axis needs two distinct coordinate endpoints.');
+        if (typeof part.at[axis === 'x' ? 0 : 1] !== 'string') bad(path, 'A draggable coordinate has to be a number output.');
+      }
+    }
     if (part.of !== undefined) thing(part.of, `${base}.of`);
     // brief 43: a label names the part it is near; that part exists and is not a label (a stored label that still has `at` names none)
     if (part.type === 'label' && part.near !== undefined) {
@@ -46,9 +60,15 @@ export function checkNames(blueprint, seeded = null) {
       else if (target.type === 'label') bad(`${base}.near`, `${code(`${base}.near`)} names ${code(part.near)}, a label; a label is near a part that is not a label.`);
     }
   });
+  const timed = blueprint.time.mode === 'continuous';
+  if (!timed && !blueprint.inputs.length) bad('inputs', 'An exploration without playback needs at least one control.');
+  if (!timed && blueprint.pictures.main.parts.some(part => part.type === 'trace')) {
+    bad('pictures.main.parts', 'A time trace needs playback. Use a plot over a numeric control for a still exploration.');
+  }
   const panel = blueprint.pictures.panel;
   if (panel) {
     const over = panel.x.over;
+    if (!timed && over === 'time') bad('pictures.panel.x.over', 'A time-free exploration must plot over one of its numeric controls.');
     if (over !== 'time' && inputs.get(over)?.type !== 'number') bad('pictures.panel.x.over', `${code('pictures.panel.x.over')} is ${code(over)}; it must be "time" or the id of a number control.`);
     panel.series.forEach((series, k) => { number(series.value, `pictures.panel.series[${k}].value`); thing(series.of, `pictures.panel.series[${k}].of`); });
   }
@@ -74,7 +94,7 @@ export function checkNames(blueprint, seeded = null) {
       else if (input.type === 'boolean' && typeof held.value !== 'boolean') bad(`${path}.value`, `${code(`${path}.value`)} must be true or false for the switch ${code(held.input)}.`);
     });
   });
-  if (!namesAnInput) bad('claims', `${code('claims')}: at least one claim must name a control (unchanged "when", increases or decreases "with").`);
+  if (!namesAnInput && blueprint.inputs.length && !blueprint.lesson.evidence) bad('claims', `${code('claims')}: at least one claim must name a control (unchanged "when", increases or decreases "with").`);
   blueprint.inputs.forEach((input, k) => {
     const base = `inputs[${k}]`;
     if (input.type === 'number') {
@@ -128,18 +148,34 @@ function checkParts(blueprint, sampled) {
   const out = [], bad = (check, path, message) => out.push({ code: check, path, message }), parts = blueprint.pictures.main.parts, base = sampled.points[0], first = base.check[0];
   // a part moves when its position at ANY checked time differs from its position at the first (the first and last alone read a motion that comes back to its start, one full loop, as no motion; job ej_318bdf4291f94c7a8a9cb1109471e36f)
   const moved = parts.some(part => pointsOf(part).some(point => { const a = resolve(point, first); return base.check.some(row => { const b = resolve(point, row); return !near(a[0], b[0]) || !near(a[1], b[1]); }); }));
-  if (!moved) return [{ code: 'moves', path: 'pictures.main', message: 'No part moves during the run at the default settings; make something move over time (a dot, a line end, an arrow).' }];
+  if (blueprint.time.mode === 'continuous' && !moved && !blueprint.lesson.evidence) return [{ code: 'moves', path: 'pictures.main', message: 'No part moves during the run at the default settings; make something move over time (a dot, a line end, an arrow).' }];
   // every control matters: it changes a part, a graph line or a shown value
   const used = new Set([...parts.flatMap(outputsOfPart), ...(blueprint.pictures.panel?.series.map(series => series.value) ?? []), ...blueprint.values.map(entry => entry.value)]);
   for (const input of blueprint.inputs) {
     if (blueprint.pictures.panel?.x.over === input.id) continue;
     const changed = sampled.points.filter(setting => setting.changed.length === 1 && setting.changed[0] === input.id);
-    const matters = changed.some(setting => setting.check.some((row, k) => [...used].some(id => !near(row[id], base.check[k][id]))));
+    const matters = changed.some(setting => setting.check.some((row, k) => {
+      if ([...used].some(id => !near(row[id], base.check[k][id]))) return true;
+      return Boolean(blueprint.lesson.evidence) && JSON.stringify(linesAt(blueprint, row)) !== JSON.stringify(linesAt(blueprint, base.check[k]));
+    }));
     if (!matters) bad('inputs_matter', `inputs.${input.id}`, `${code(input.id)} changes nothing the learner can see: no part, graph line or shown value depends on it.`);
   }
   if (out.length) return out;
   // drawable
   const rows = sampled.points.flatMap(setting => [...setting.check, ...setting.fine]), reach = reachOf(blueprint, rows);
+  parts.forEach((part, k) => {
+    for (const [axis, binding] of Object.entries(part.drag ?? {})) {
+      const input = blueprint.inputs.find(input => input.id === binding.input);
+      const output = part.at[axis === 'x' ? 0 : 1];
+      const mismatch = sampled.points.some(setting => {
+        const fraction = (setting.inputs[input.id] - input.min) / (input.max - input.min);
+        const expected = binding.from + (binding.to - binding.from) * fraction;
+        return [...setting.check, ...setting.fine].some(row => Math.abs(row[output] - expected) > REL_TOLERANCE * Math.abs(binding.to - binding.from));
+      });
+      if (mismatch) bad('parts_drawable', `pictures.main.parts[${k}].drag.${axis}`,
+        `${code(output)} must follow only ${code(input.id)}, increasing or decreasing linearly from ${num(binding.from)} to ${num(binding.to)}.`);
+    }
+  });
   parts.forEach((part, k) => { if (part.type === 'dot' && !['small', 'medium', 'large'].includes(part.size)) { const values = rows.map(row => row[part.size]), low = Math.min(...values), high = Math.max(...values); if (low < -REL_TOLERANCE || high > 1 + REL_TOLERANCE) bad('parts_drawable', `pictures.main.parts[${k}].size`, `${code(`pictures.main.parts[${k}].size`)} names ${code(part.size)}, which must stay between 0 and 1; it reaches ${num(low)} to ${num(high)}.`); } });
   let box = null;
   try { box = layoutById(pickLayout(blueprint.layout, { hasPanel: blueprint.pictures.panel !== null })).slots.stage.box; } catch { /* check 9 reports a layout the module does not take */ }
@@ -151,43 +187,88 @@ function checkParts(blueprint, sampled) {
       const at = rows.map(row => resolve(point, row)), spanX = Math.max(...at.map(p => p[0])) - Math.min(...at.map(p => p[0])), spanY = Math.max(...at.map(p => p[1])) - Math.min(...at.map(p => p[1])), px = Math.hypot(spanX, spanY) * window.s;
       if (px > best.px) best = { px, id: part.id };
     }));
-    if (best.px < MIN_MOVE_PX) bad('parts_drawable', 'pictures.main', `The parts move ${Math.round(best.px)} px at the scale needed to show all of them (${num(window.s)} px per unit); bring the parts closer together or make the motion larger. The part that moves most is ${code(best.id)}.`);
+    if (blueprint.time.mode === 'continuous' && moved && best.px < MIN_MOVE_PX) bad('parts_drawable', 'pictures.main', `The parts move ${Math.round(best.px)} px at the scale needed to show all of them (${num(window.s)} px per unit); bring the parts closer together or make the motion larger. The part that moves most is ${code(best.id)}.`);
   }
   return out;
 }
 
 // ---- check 7: a kind picture is drawable ------------------------------------------------------------------------------------------------------------------------------------------------------
+function graphLandmarks(landmarks, [min, max]) {
+  const problems = [], seen = new Set();
+  const bad = (path, message) => problems.push({ code: 'graph', path: 'pictures.panel.x.landmarks' + path, message });
+  for (const [i, mark] of landmarks.entries()) {
+    if (seen.has(mark.x)) bad('[' + i + ']', 'Graph landmarks need distinct x positions.');
+    seen.add(mark.x);
+    if (mark.x < min || mark.x > max || (mark.kind === 'gap' && (mark.x === min || mark.x === max))) {
+      bad('[' + i + ']', 'A graph landmark must be in the axis range; a gap must be strictly inside it.');
+    }
+  }
+  if (landmarks.filter(mark => mark.kind === 'gap').length > 4) bad('', 'Use at most four gaps in one graph.');
+  return problems;
+}
+
 export async function sampleGraph(blueprint, sampled) {
   const panel = blueprint.pictures.panel;
   if (!panel) return { out: [], plot: null };
-  const over = panel.x.over, input = blueprint.inputs.find(entry => entry.id === over), xs = over === 'time' ? grid(0, blueprint.time.duration, GRAPH_SAMPLES) : grid(input.min, input.max, GRAPH_SAMPLES), values = panel.series.map(series => series.value);
+  const over = panel.x.over, input = blueprint.inputs.find(entry => entry.id === over);
+  const xRange = over === 'time' ? [0, blueprint.time.duration ?? 0] : [input.min, input.max];
+  const landmarks = panel.x.landmarks;
+  let anchored = null;
+  if (landmarks) {
+    const out = graphLandmarks(landmarks, xRange);
+    if (out.length) return { out, plot: null };
+    try { anchored = landmarkGrid(xRange, PROGRAM_GRAPH_SAMPLES, landmarks); }
+    catch (error) { return { out: [{ code: 'graph', path: 'pictures.panel.x.landmarks', message: error.message }], plot: null }; }
+  }
+  const xs = anchored?.xs ?? grid(...xRange, GRAPH_SAMPLES), values = panel.series.map(series => series.value);
   const curves = []; // { setting, time, ys: [per series] }
-  for (const setting of sampled.points) {
-    if (over === 'time') curves.push({ setting, time: null, ys: values.map(id => setting.graph.map(row => row[id])) });
-    else for (const time of sampled.checkTimes) {
-      const run = await sampled.runner.sweep(setting.inputs, over, xs, time);
+  const recordRun = (run, setting, time) => {
+    if (run.ok && !run.problems.length && run.rows.length === xs.length) {
       curves.push({ setting, time, ys: values.map(id => run.rows.map(row => row[id])) });
+      return null;
+    }
+    const detail = run.error?.detail ?? run.thrown ?? run.problems[0]?.id ?? 'incomplete samples';
+    return { out: [{ code: 'graph', path: 'pictures.panel', message: 'The graph could not be sampled at ' + describe(setting, time) + '. Check compute for ' + detail + '.' }], plot: null };
+  };
+  for (const setting of sampled.points) {
+    if (over === 'time') {
+      const run = anchored ? await sampled.runner.run(setting.inputs, xs) : { ok: true, problems: [], rows: setting.graph };
+      const failure = recordRun(run, setting, null);
+      if (failure) return failure;
+    } else for (const time of sampled.checkTimes) {
+      const failure = recordRun(await sampled.runner.sweep(setting.inputs, over, xs, time), setting, time);
+      if (failure) return failure;
     }
   }
-  const yRange = yRangeOf(curves.flatMap(entry => entry.ys.flat())), plot = { title: panel.title, over, x: { label: panel.x.label, unit: panel.x.unit }, xRange: [xs[0], xs.at(-1)], y: { label: panel.y.label, unit: panel.y.unit }, yRange, series: rolesOf(blueprint).series };
-  return { out: [], plot, curves, xs, yRange, values };
+  const yRange = yRangeOf(curves.flatMap(entry => entry.ys.flat()));
+  const plot = { title: panel.title, over, x: { label: panel.x.label, unit: panel.x.unit }, xRange: anchored ? xRange : [xs[0], xs.at(-1)],
+    y: { label: panel.y.label, unit: panel.y.unit }, yRange, series: anchored ? panel.series : rolesOf(blueprint).series };
+  return { out: [], plot, curves, xs, yRange, values, ...(anchored ? { anchored } : {}) };
 }
+
+export function sampledPlotSpec(graph, entry) {
+  const { anchored, plot, xs } = graph;
+  if (!anchored) return specOf(plot, entry.ys.map(ys => curveOf(xs, ys, plot.yRange, KEPT_SAMPLES)));
+  const curves = entry.ys.map(ys => landmarkCurve(anchored, ys, plot.yRange, KEPT_SAMPLES));
+  return landmarkSpec(plot, curves, specOf);
+}
+
 function checkGraph(blueprint, graph) {
   const out = [], bad = (path, message) => out.push({ code: 'graph', path, message });
-  if (!graph.plot) return out;
-  const panel = blueprint.pictures.panel, { curves, xs, plot } = graph, turnCount = new Map();
+  if (!graph.plot) return graph.out;
+  const panel = blueprint.pictures.panel, { curves, anchored } = graph, turnCount = new Map();
   panel.series.forEach((series, k) => {
     const defaults = curves.filter(entry => entry.setting.name === 'the defaults'), flat = defaults.every(entry => Math.max(...entry.ys[k]) - Math.min(...entry.ys[k]) <= REL_TOLERANCE * Math.max(1, Math.abs(entry.ys[k][0])));
     if (flat) bad(`pictures.panel.series[${k}]`, `${code(`pictures.panel.series[${k}]`)} (${code(series.value)}) is a flat line at the default settings; draw a quantity that changes.`);
     for (const entry of curves) {
-      const turns = turnsOf(entry.ys[k]);
+      const turns = plotTurns(entry.ys[k], anchored?.breaks ?? [], turnsOf);
       if (turns > (turnCount.get(series.value)?.turns ?? -1)) turnCount.set(series.value, { turns, at: entry });
     }
   });
   for (const [id, { turns, at }] of turnCount) if (turns > TURN_LIMIT) bad('pictures.panel', `${code(id)} turns ${turns} times ${panel.x.over === 'time' ? `in ${num(blueprint.time.duration)} s` : `across the range of ${code(panel.x.over)}`} at ${describe(at.setting, at.time)}; at most ${TURN_LIMIT} can be drawn. ${panel.x.over === 'time' ? 'Shorten the run.' : 'Narrow the range.'}`);
   if (out.length) return out;
   for (const entry of curves) {
-    const spec = specOf(plot, entry.ys.map(ys => curveOf(xs, ys, plot.yRange, KEPT_SAMPLES)));
+    const spec = sampledPlotSpec(graph, entry);
     try { parseTutorDiagram(spec); } catch (error) {
       let message = String(error.message);
       try { const issues = JSON.parse(message); message = issues.map(issue => `${issue.path.slice(1).join('.')}: ${issue.message}`).slice(0, 2).join('; '); } catch { /* not JSON */ }
@@ -234,7 +315,7 @@ function measure(blueprint, sampled, graph) {
 function renderPlot(blueprint, graph, height, figureParts = { legend: 'always' }) {
   const answers = { ...blueprint.layout, figureParts }, figure = figureOptions(answers, height ? { height } : undefined), { box } = figure.options;
   const entries = [graph.curves.find(entry => entry.setting.name === 'the defaults'), graph.curves.at(-1), graph.curves.at(-2)].filter(Boolean);
-  const rendered = entries.map(entry => renderTutorDiagram(specOf(graph.plot, entry.ys.map(ys => curveOf(graph.xs, ys, graph.plot.yRange, KEPT_SAMPLES))), box.width, figure.options));
+  const rendered = entries.map(entry => renderTutorDiagram(sampledPlotSpec(graph, entry), box.width, figure.options));
   const [first] = rendered, min = { width: Math.max(...rendered.map(r => r.min.width)), height: Math.max(...rendered.map(r => r.min.height)) };
   const result = { geometry: { min, plotArea: first.geometry.plotArea, x: { min: first.geometry.x.min, max: first.geometry.x.max }, y: { min: first.geometry.y.min, max: first.geometry.y.max } }, box };
   // brief 44: a graph that is too tall for its box by no more than its title's height is asked of the renderer again with parts.title false; if that fits, the graph is drawn without its title (figureParts is carried in the measured data for Build)
@@ -264,7 +345,7 @@ function checkLayout(blueprint, sampled, graph) {
 // The design checks are 1 to 9 (brief 46): check 10, building the Program and testing its frames, is Build's and runs on the build-schema (interact-build-frames.js).
 const withStandIn = value => { const copy = structuredClone(value), first = copy.pictures?.main?.parts?.find(part => part.type !== 'label'); for (const part of copy.pictures?.main?.parts ?? []) if (part.type === 'label' && part.at && first) { delete part.at; part.near = first.id; } return copy; };
 const withAtBack = (parsed, original) => { for (const part of parsed.pictures.main.parts) { const was = original.pictures.main.parts.find(other => other.id === part.id); if (part.type === 'label' && was?.at) { part.at = was.at; delete part.near; } } return parsed; };
-export async function checkBlueprint(value, { seeded = null, light = false, legacyLabels = false, limitsOff = false } = {}) {
+export async function checkBlueprint(value, { seeded = null, light = false, legacyLabels = false, limitsOff = false, requireLearningEvidence = false } = {}) {
   const notes = [], done = (failed, problems, measured = null) => ({ ok: !failed, failed, problems: problems.slice(0, MAX_PROBLEMS).map(problem => ({ ...problem, check: failed })), notes, measured });
   const form = checkForm(legacyLabels ? withStandIn(value) : value, limitsOff ? FORM_LIMITS_OFF : LIMITS); // limitsOff: the math function's raised limits too (owner, 2026-12-02)
   if (!form.ok) return done(1, form.problems);
@@ -278,14 +359,16 @@ export async function checkBlueprint(value, { seeded = null, light = false, lega
   // the correction fixed check 8, then check 9 failed with no correction left). `failed` is the lowest failing check. A check that needs what another failed to produce is skipped: the layout (9) needs a graph check 7 passed.
   const CHECK_OF = { moves: 4, inputs_matter: 5, parts_drawable: 6 };
   const parts = checkParts(blueprint, sampled).map(problem => ({ ...problem, check: CHECK_OF[problem.code] ?? 6 }));
+  const redundant = (await checkRedundantControls(blueprint, sampled)).map(problem => ({ ...problem, check: 5 }));
   const graph = await sampleGraph(blueprint, sampled), graphProblems = checkGraph(blueprint, graph).map(problem => ({ ...problem, check: 7 }));
-  const claims = (await checkClaims(blueprint, sampled)).map(problem => ({ ...problem, check: 8 }));
+  const learning = await checkLearningEvidence(blueprint, sampled.runner, { required: requireLearningEvidence });
+  const claims = [...await checkClaims(blueprint, sampled), ...learning.problems].map(problem => ({ ...problem, check: 8 }));
   const layout = graphProblems.length && graph.plot ? null : checkLayout(blueprint, sampled, graph), layoutProblems = (layout?.problems ?? []).map(problem => ({ ...problem, check: 9 }));
   // limitsOff (INTERACT_BLUEPRINT_LIMITS=off, owner 2026-12-02, interact-blueprint-limits.js): check 9 never fails a design; what it would have said is kept as notes, never sent to the model
   if (limitsOff) notes.push(...layoutProblems.map(problem => ({ ...problem, limitsOff: true })));
-  const all = [...parts, ...graphProblems, ...claims, ...(limitsOff ? [] : layoutProblems)];
+  const all = [...parts, ...redundant, ...graphProblems, ...claims, ...(limitsOff ? [] : layoutProblems)];
   if (all.length) { const failed = Math.min(...all.map(problem => problem.check)); return { ok: false, failed, problems: all.slice(0, MAX_PROBLEMS), notes, measured: layout?.measured ?? null }; }
   const turns = {};
-  if (graph.plot) graph.plot.series.forEach((series, k) => { turns[series.value] = Math.max(...graph.curves.map(entry => turnsOf(entry.ys[k]))); });
-  return { ok: true, failed: 0, problems: [], notes, measured: { ...layout.measured, facts: { turns } }, blueprint };
+  if (graph.plot) graph.plot.series.forEach((series, k) => { turns[series.value] = Math.max(...graph.curves.map(entry => plotTurns(entry.ys[k], graph.anchored?.breaks ?? [], turnsOf))); });
+  return { ok: true, failed: 0, problems: [], notes, measured: { ...layout.measured, facts: { turns }, ...(learning.comparisons.length ? { learningEvidence: learning.comparisons } : {}) }, blueprint };
 }

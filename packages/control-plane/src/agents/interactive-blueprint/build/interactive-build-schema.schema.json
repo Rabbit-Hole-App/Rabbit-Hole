@@ -330,7 +330,16 @@
       "properties": {"duration": {"type": "number", "minimum": 2, "maximum": 20}, "count": {"type": "integer", "minimum": 2, "maximum": 40}},
       "required": []
     },
-    "changes": {"type": "array", "items": {"type": "string", "minLength": 1, "maxLength": 160}, "minItems": 0, "maxItems": 16}
+    "changes": {"type": "array", "items": {"type": "string", "minLength": 1, "maxLength": 160}, "minItems": 0, "maxItems": 16},
+    "teachingReview": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "verdict": {"enum": ["pass", "revise_layout", "revise_design"]},
+        "reason": {"type": "string", "minLength": 1, "maxLength": 240}
+      },
+      "required": ["verdict", "reason"]
+    }
   },
   "required": ["version", "layout", "pictures", "texts", "time", "changes"]
 }

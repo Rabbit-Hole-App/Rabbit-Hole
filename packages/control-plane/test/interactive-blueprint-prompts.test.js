@@ -19,7 +19,7 @@ test('schema.js agrees with the schema: every number it states is a limit of LIM
     `at most ${L.code[1]} characters`, `parts is ${range(L.parts)} parts`, `label is at most ${L.arrowLabel} characters`, `text of at most ${L.partText} characters`, `series: ${range(L.series)} of`,
     `title is at most ${L.title} characters, an axis label ${L.axisLabel}, a line's label ${L.seriesLabel}`, `values: ${range(L.values)} live numbers`, `label is at most ${L.valueLabel} characters, unit at most ${L.valueUnit}, decimals ${range(L.decimals)}`,
     `Each line is at most ${L.line} characters`, `always: ${range(L.always)} lines`, `cases: ${range(L.cases)} of`, `claims: ${range(L.claims)} statements`, `a list of ${range(L.at)} of { input, value }`,
-    `title: the card's title, a question or a statement (at most ${L.lessonTitle} characters)`, `${L.description[0]} to ${L.description[1]} characters in all`, `instructions: how to use the controls (at most ${L.instructions} characters)`, `(at most ${L.goal} characters)`,
+    `title: the card's title, a question or a statement (at most ${L.lessonTitle} characters)`, `${L.description[0]} to ${L.description[1]} characters in all`, `instructions: tell the learner which action to try, what to compare, and where to look (at most ${L.instructions} characters)`, `(at most ${L.goal} characters)`, `evidence: ${range(L.evidence)} comparisons`,
   ];
   for (const phrase of phrases) assert.ok(SCHEMA.includes(phrase), `schema.js lacks "${phrase}"`);
   // the other direction: a number stated as a character limit is some limit of the schema
@@ -34,7 +34,7 @@ test('schema.js agrees with the schema: every number it states is a limit of LIM
   take(quantitiesProviderSchema());
   for (const name of quantityNames) assert.ok(new RegExp(`\\b${name}\\b`).test(QUANTITIES), `the quantities schema has the field "${name}" and quantities.js never names it`);
   // a named option is not told
-  for (const named of ['textList', 'sweeps', 'bar-chart', 'heatmap', 'token-links', 'sumsTo', 'textFrom', 'atTime', 'type: "rect"', 'type: "curve"', 'type: "holds"', 'type: "between"', 'mode: "steps"', 'mode: "none"', 'type: "index"']) assert.equal(SCHEMA.includes(named), false, `${named} is only named, not built, so the prompt must not tell it`);
+  for (const named of ['textList', 'sweeps', 'bar-chart', 'heatmap', 'token-links', 'sumsTo', 'textFrom', 'atTime', 'type: "rect"', 'type: "curve"', 'type: "holds"', 'type: "between"', 'mode: "steps"', 'type: "index"']) assert.equal(SCHEMA.includes(named), false, `${named} is only named, not built, so the prompt must not tell it`);
 });
 
 test('no subject in any prompt file: the joined system texts name none of the subjects of the examples', () => {

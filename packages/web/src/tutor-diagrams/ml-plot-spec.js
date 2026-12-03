@@ -32,6 +32,8 @@ export function createShapes({ z, titled, text, id, numeric, unit, axes }) {
       z.strictObject({ values: sampleValues, divisor: numeric.positive() }),
     ]),
     y: sampleValues, divisor, showValues: z.boolean().optional(),
+    // Indices of the first sample in each new line segment.
+    breaks: z.array(z.number().int().min(2).max(23)).min(1).max(4).optional(),
   });
   const circleSamples = z.strictObject({ radius: numeric.positive(), count: z.number().int().min(3).max(25) });
   return [
@@ -79,6 +81,11 @@ export function plotSeriesPoints(series) {
     if (showValues && (series.kind !== 'step' || index < y.length - 1)) point.label = String(point.y);
     return point;
   });
+}
+
+export function plotSeriesSegments(series, points = plotSeriesPoints(series)) {
+  const breaks = series.samples?.breaks;
+  return breaks ? [0, ...breaks].map((start, i) => points.slice(start, breaks[i])) : [points];
 }
 
 // Point notes (a numbered badge on the plot plus a list line under it). A label that only restates its point (its x or y as a number, alone or as
@@ -135,6 +142,12 @@ function checkPlot(d, issue) {
     }
     const points = plotSeriesPoints(s);
     if (['line', 'step'].includes(s.kind) && points.length < 2) issue(coordinatePath, 'A line or step needs at least two points');
+    if (samples?.breaks) {
+      if (s.kind !== 'line' || s.closed) issue([...coordinatePath, 'breaks'], 'Breaks require an open line series');
+      const edges = [0, ...samples.breaks, points.length];
+      if (edges.some((edge, j) => j > 0 && edge - edges[j - 1] < 2)) issue([...coordinatePath, 'breaks'], 'Breaks must leave at least two samples in every segment');
+      if (points.some((point, j) => j > 0 && point.x <= points[j - 1].x)) issue(coordinatePath, 'A line with breaks needs strictly increasing x values');
+    }
     if (s.kind === 'stem' && !inAxis(0, d.y)) issue(path, 'Stem series require a linear y domain containing zero');
     if (s.endLabel && (s.kind !== 'line' || points.at(-1)?.x !== d.x.max)) {
       issue([...path, 'endLabel'], 'A right-edge label requires a line ending at the x-axis maximum');
@@ -258,7 +271,7 @@ export function annotationDescription(a) {
 export function describe(d) {
   if (isExtendedPlot(d)) return [
     ...[d.x, d.y].map(a => `${axisName(a)}: ${a.min} to ${a.max}`),
-    ...d.series.map(s => `${s.label} (${s.closed ? 'closed line' : s.kind}): ${plotSeriesPoints(s).map(p => `${p.id ? `${p.id} ` : ''}${p.label ? `${p.label} ` : ''}${xy(p)}${p.low !== undefined ? ` [${p.low}, ${p.high}]` : ''}`).join('; ')}`),
+    ...d.series.map(s => `${s.label} (${s.closed ? 'closed line' : s.kind}): ${plotSeriesSegments(s).map(segment => segment.map(p => `${p.id ? `${p.id} ` : ''}${p.label ? `${p.label} ` : ''}${xy(p)}${p.low !== undefined ? ` [${p.low}, ${p.high}]` : ''}`).join('; ')).join('; break; ')}`),
     ...(d.annotations ?? []).map(annotationDescription),
   ];
   if (isStackedBar(d)) return [

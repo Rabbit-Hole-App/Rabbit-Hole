@@ -6,6 +6,17 @@
     "id": {"type": "string", "pattern": "^[A-Za-z][A-Za-z0-9_]{0,31}$"},
     "coordinate": {"anyOf": [{"type": "number"}, {"$ref": "#/$defs/id"}]},
     "point": {"type": "array", "prefixItems": [{"$ref": "#/$defs/coordinate"}, {"$ref": "#/$defs/coordinate"}], "items": false, "minItems": 2, "maxItems": 2},
+    "dragAxis": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {"input": {"$ref": "#/$defs/id"}, "from": {"type": "number"}, "to": {"type": "number"}},
+      "required": ["input", "from", "to"]
+    },
+    "drag": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {"x": {"$ref": "#/$defs/dragAxis"}, "y": {"$ref": "#/$defs/dragAxis"}}
+    },
     "labels": {
       "anyOf": [{"type": "array", "items": {"type": "string", "minLength": 1, "maxLength": 42}, "minItems": 2, "maxItems": 12}, {"$ref": "#/$defs/id"}]
     },
@@ -173,6 +184,7 @@
             "id": {"$ref": "#/$defs/id"},
             "at": {"$ref": "#/$defs/point"},
             "size": {"anyOf": [{"enum": ["small", "medium", "large"]}, {"$ref": "#/$defs/id"}]},
+            "drag": {"$ref": "#/$defs/drag"},
             "of": {"$ref": "#/$defs/id"}
           },
           "required": ["type", "id", "at", "size"]
@@ -296,6 +308,7 @@
                       "id": {"$ref": "#/$defs/id"},
                       "at": {"$ref": "#/$defs/point"},
                       "size": {"anyOf": [{"enum": ["small", "medium", "large"]}, {"$ref": "#/$defs/id"}]},
+                      "drag": {"$ref": "#/$defs/drag"},
                       "of": {"$ref": "#/$defs/id"}
                     },
                     "required": ["type", "id", "at", "size"]
@@ -406,7 +419,19 @@
               "properties": {
                 "over": {"anyOf": [{"const": "time"}, {"$ref": "#/$defs/id"}]},
                 "label": {"type": "string", "minLength": 1, "maxLength": 20},
-                "unit": {"type": "string", "minLength": 0, "maxLength": 6}
+                "unit": {"type": "string", "minLength": 0, "maxLength": 6},
+                "interactive": {"type": "boolean"},
+                "landmarks": {
+                  "type": "array",
+                  "minItems": 1,
+                  "maxItems": 10,
+                  "items": {
+                    "type": "object",
+                    "additionalProperties": false,
+                    "properties": {"x": {"type": "number", "minimum": -1000000000, "maximum": 1000000000}, "kind": {"enum": ["sample", "gap"]}},
+                    "required": ["x", "kind"]
+                  }
+                }
               },
               "required": ["over", "label", "unit"]
             },
@@ -662,7 +687,7 @@
       "minItems": 1,
       "maxItems": 4
     },
-    "inputs": {"type": "array", "items": {"$ref": "#/$defs/input"}, "minItems": 1, "maxItems": 3},
+    "inputs": {"type": "array", "items": {"$ref": "#/$defs/input"}, "minItems": 0, "maxItems": 3},
     "time": {"$ref": "#/$defs/time"},
     "math": {
       "type": "object",
@@ -745,7 +770,25 @@
         "title": {"type": "string", "minLength": 1, "maxLength": 60},
         "description": {"type": "string", "minLength": 130, "maxLength": 200},
         "instructions": {"type": "string", "minLength": 1, "maxLength": 300},
-        "goal": {"type": "string", "minLength": 1, "maxLength": 200}
+        "goal": {"type": "string", "minLength": 1, "maxLength": 200},
+        "evidence": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 4,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "control": {"$ref": "#/$defs/id"},
+              "from": {"type": ["number", "string", "boolean"]},
+              "to": {"type": ["number", "string", "boolean"]},
+              "time": {"type": "number", "minimum": 0},
+              "output": {"$ref": "#/$defs/id"},
+              "expect": {"enum": ["increases", "decreases", "changes", "same"]}
+            },
+            "required": ["control", "from", "to", "output", "expect"]
+          }
+        }
       },
       "required": ["title", "description", "instructions", "goal"]
     }

@@ -15,17 +15,38 @@ import { BLUEPRINT_DESIGN_TOKENS_LIMITS_OFF, callInteractRole, interactAdapters,
 // Owner, 2026-12-02: INTERACT_BLUEPRINT_LIMITS=off (8879 only, for testing). Check 9 never fails a design (its sentences go to the record's notes, never to the model), and a blueprint
 // card's Program is accepted up to 65,536 bytes by the server's validation. Unset, everything is as before. The fixture is attempt 1 of that day, job ej_4a2113a84c504e709e93f64c397fa28c.
 const attempt1 = JSON.parse(readFileSync(new URL('../../web/src/__fixtures__/blueprint-replay-ej_4a2113a.json', import.meta.url), 'utf8'));
-const job = { id: 'ej_test', prompt: 'how does a decision tree works?', depth: 'detailed', flow: { seed: attempt1.seed } };
+const job = { id: 'ej_test', prompt: 'how does a decision tree works?', depth: 'detailed', flow: {} };
 const answer = text => ({ output: JSON.parse(text), raw: text, usage: { raw: { prompt_tokens: 10, completion_tokens: 10, total_tokens: 20 } }, served: { model: 'gemini-4-hydrogen' }, stopReason: 'stop' });
-// the job's own Plan answer, then its Design answers in order (a Design call past them fails without an answer)
+// Replay the same selected parameters through the live ranking form so these tests still isolate the limits switch.
+function planAnswer(replay) {
+  const plan = JSON.parse(replay.quantitiesRaw);
+  const selected = new Set(replay.settled.quantities.filter(entry => entry.role === 'control').map(entry => entry.id));
+  return answer(JSON.stringify({
+    ...plan,
+    learningGoal: 'Explain how changing an input alters the split and the branch selected by the example.',
+    playbackReason: 'Follow the example through each decision in the order the tree makes them.',
+    controlCandidates: plan.quantities.filter(entry => entry.role === 'control').map(({ id, label }) => ({
+      id, priority: selected.has(id) ? 'required' : 'optional', reason: `Vary ${label} and compare its effect on the decision.`,
+    })),
+  }));
+}
+// The job's own Design answers with checked comparisons for the current form.
+const designAnswer = raw => {
+  const design = JSON.parse(raw);
+  design.lesson.evidence = [
+    { control: 'x2', from: 0, to: 10, time: 4, output: 'pred_prob', expect: 'increases' },
+    { control: 'time', from: 0, to: 4, output: 'q_y', expect: 'decreases' },
+  ];
+  return answer(JSON.stringify(design));
+};
 function provider() {
   const designs = [attempt1.answers.first, attempt1.answers.corrected], seen = { plan: 0, design: [] };
   const interact = async (role, args) => {
-    if (role === 'blueprint_quantities') { seen.plan++; return answer(attempt1.quantitiesRaw); }
+    if (role === 'blueprint_quantities') { seen.plan++; return planAnswer(attempt1); }
     seen.design.push(args.input);
     const next = designs.shift();
     if (!next) throw new InteractModelError('http_error', 'no more answers', { sent: true, providerStatus: 500 });
-    return answer(next);
+    return designAnswer(next);
   };
   return { interact, seen };
 }
@@ -33,7 +54,7 @@ function provider() {
 test('limits off: attempt 1\'s first Design answer passes Design with no correction; check 9\'s sentence is in the record\'s notes, never in a message to the model', async () => {
   const { interact, seen } = provider();
   const { blueprint, final } = await blueprintDesign(job, { interact, env: { INTERACT_BLUEPRINT_LIMITS: 'off' } });
-  assert.deepEqual(blueprint.settled, attempt1.settled, 'the same dice as the live job');
+  assert.deepEqual(blueprint.settled, attempt1.settled, 'the same selected controls as the recorded job');
   assert.deepEqual([blueprint.passed, blueprint.limits, seen.design.length, final !== null], [true, 'off', 1, true]);
   assert.deepEqual(blueprint.checks.first.notes.filter(note => note.check === 9).map(note => note.message), attempt1.recordedProblems.first);
   assert.equal(seen.design.some(input => input.includes('layout tall-with-panel')), false);
@@ -129,8 +150,8 @@ test("Design's requests carry the raised numbers with the limits off; unset, che
   await blueprintDesign(job, { interact: async (role, args) => { if (role === 'blueprint_design') seen.system = args.system, seen.schema = args.schema; return interact(role, args); }, env: { INTERACT_BLUEPRINT_LIMITS: 'off' } });
   assert.match(seen.system, /at most 8000 characters/);
   assert.equal(seen.schema.properties.math.properties.code.maxLength, 8000);
-  const asked = [], run3Answers = async role => (role === 'blueprint_quantities' ? answer(run3.quantitiesRaw) : (asked.push(role), answer(run3.answers.corrected)));
-  const unset = (await blueprintDesign({ ...job, flow: { seed: run3.seed } }, { interact: async (role, args) => { asked.input = args.input; return run3Answers(role); }, env: {} })).blueprint;
+  const asked = [], run3Answers = async role => (role === 'blueprint_quantities' ? planAnswer(run3) : (asked.push(role), answer(run3.answers.corrected)));
+  const unset = (await blueprintDesign(job, { interact: async (role, args) => { asked.input = args.input; return run3Answers(role); }, env: {} })).blueprint;
   assert.deepEqual([unset.checks.first.failed, unset.checks.first.problems.map(problem => problem.message), asked.length], [1, run3.recordedProblems.corrected, 2]);
   assert.match(asked.input, /`math.code` is 4031 characters; at most 3000\./);
 });

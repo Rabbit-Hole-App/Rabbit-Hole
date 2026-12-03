@@ -247,7 +247,17 @@ test('step 7 chrome, pinned: a composed card is drawn inside ExplanationBody (th
   assert.match(after, /<Kicker block=\{block\}>[\s\S]*'Explanation'/); assert.match(after, /className="mt-2 flex min-h-0 flex-1 flex-col"/);
   assert.ok(after.indexOf('<InteractCardContent') > after.indexOf('<Kicker block={block}>'), 'the composed card sits under the shared Kicker');
   assert.match(read('./interact-description-fit.js'), /className: 'shrink-0 text-sm leading-snug text-ink-2'/);
-  assert.match(read('./explain-program/ProgramScene.jsx'), /data-input-readout=\{input\.id\} className="text-xs tabular-nums text-ink-2"/);
+  assert.match(read('./explain-program/ProgramScene.jsx'), /data-input-readout=\{input\.id\}[^>]*text-xs tabular-nums text-ink-2/);
+});
+
+test('the composed card puts the live slider readings before their tracks in the same row layout', () => {
+  const player = read('./explain-program/ProgramScene.jsx');
+  const number = player.slice(player.indexOf('function NumberInput'), player.indexOf('export default function ProgramScene'));
+  const transport = player.slice(player.indexOf('<div data-animation-transport'), player.indexOf('<div data-scene-controls'));
+  assert.match(number, /ALIGNED_SLIDER_ROW/);
+  assert.match(transport, /ALIGNED_SLIDER_ROW/);
+  assert.match(number, /\{aligned && readout\}\s*<input type="range"[^>]*aria-valuetext=\{reading\}/);
+  assert.match(transport, /\{composed && timeReadout\}\s*<input type="range"[^>]*aria-valuetext=\{composed \? timeText : undefined\}/);
 });
 
 test('item 8, pinned: a composed card\'s minimum width is the written card\'s (EXPLAIN_PENDING_SIZE.width); a legacy program card keeps 560; the legible frame still sets the width above that', () => {

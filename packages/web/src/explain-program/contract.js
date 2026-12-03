@@ -170,7 +170,42 @@ const manifestChecks = (manifest, context) => {
   if (combinations > CONTRACT_LIMITS.optionCombinations) context.addIssue({ code: 'custom', message: `select options combine to ${combinations} states (at most ${CONTRACT_LIMITS.optionCombinations})`, path: ['inputs'] });
   if (utf8(JSON.stringify(manifest)) > CONTRACT_LIMITS.manifestBytes) context.addIssue({ code: 'custom', message: `the manifest is over ${CONTRACT_LIMITS.manifestBytes} bytes`, path: [] });
 };
-export const ProgramManifest = z.object(manifestShape).strict().superRefine(manifestChecks);
+// Host-side bindings for Blueprint visuals that manipulate existing sliders.
+// Frame bounds use the same coordinate space as objects and the SVG.
+const pointerPixel = z.number().min(0).max(4096);
+const dragAxis = z.object({ input: name, at: z.tuple([pointerPixel, pointerPixel]) }).strict();
+const pointerControls = z.object({
+  dots: z.array(z.object({ id, x: dragAxis.optional(), y: dragAxis.optional() }).strict()).max(12),
+  plot: z.object({
+    over: name, area: z.tuple([pointerPixel, pointerPixel, pointerPixel, pointerPixel]), range: z.tuple([z.number(), z.number()]),
+  }).strict().optional(),
+}).strict();
+export const ProgramManifest = z.object({ ...manifestShape, pointerControls: pointerControls.optional() }).strict().superRefine((manifest, context) => {
+  manifestChecks(manifest, context);
+  const controls = manifest.pointerControls;
+  if (!controls) return;
+  const numeric = inputId => manifest.inputs.some(input => input.id === inputId && input.type === 'number');
+  const issue = (path, message) => context.addIssue({ code: 'custom', path: ['pointerControls', ...path], message });
+  const ids = new Set();
+  controls.dots.forEach((dot, index) => {
+    if (ids.has(dot.id) || (!dot.x && !dot.y) || (dot.x && dot.y && dot.x.input === dot.y.input)) {
+      issue(['dots', index], 'a draggable dot has a unique id and one or two distinct axes');
+    }
+    ids.add(dot.id);
+    for (const axis of ['x', 'y']) {
+      const binding = dot[axis];
+      if (binding && (!numeric(binding.input) || binding.at[0] === binding.at[1])) {
+        issue(['dots', index, axis], 'a drag axis binds a number input to two distinct coordinates');
+      }
+    }
+  });
+  if (controls.plot) {
+    const { over, area: [left, top, right, bottom], range: [min, max] } = controls.plot;
+    if (left >= right || top >= bottom || min >= max || (over === 'time' ? !manifest.duration : !numeric(over))) {
+      issue(['plot'], 'an interactive plot needs a plot area and an increasing range bound to time or a number input');
+    }
+  }
+});
 
 // Schema 2 adds: one fixed viewport every evaluated frame must have (resizing scales it; inputs and actions never change the card's
 // aspect), the button actions a reducer may receive, and the frame object ids a learner may select. Nothing else crosses as an event.

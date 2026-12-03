@@ -72,13 +72,13 @@ Preflight outputs: exact working SHA; relevant-file delta from the source-map au
 **Authority:** latest explicit owner decisions → this active specification → cited UI/examples within their stated scope → historical audit. If code differs from the target, treat it as a gap, not permission to weaken the requirement. If an older HTML/example has long card prose or a supporting comparison below the animation, apply this document's later composition decision. Engineering defaults (schema limits, token/call caps and trial counts) are proposed implementation defaults, not measured claims or new owner authorizations; record justified revisions before running a comparison. No paid benchmark cap is set here.
 
 <a id="production-settings"></a>
-### Production settings (blueprint path, owner production GO 2026-12-02)
+### Blueprint configuration (owner production GO 2026-12-02)
 
-Production runs `/interactive` on the blueprint path with the settings the owner's local stack (8879) ran the accepted cards with: `packages/web/wrangler.rabbit-hole-prod.jsonc` (each with its comment and rollback), and `wrangler.dev.jsonc` so dev and clones match.
+The deployment configuration for the Blueprint path lives in `packages/web/wrangler.rabbit-hole-prod.jsonc` (each with its comment and rollback), and `wrangler.dev.jsonc` so dev and clones match.
 
 | Setting | Value | What it does |
 | --- | --- | --- |
-| `INTERACT_DESIGN_KIND` | `blueprint` | A Plan call and a Design call on Gemini 4 Hydrogen (`GEMINI_API_KEY`), each with one correction, a dice pick over the controls, checks 1 to 9; then one Build call (and one repair) places the card and code writes the Program. No Anthropic call. |
+| `INTERACT_DESIGN_KIND` | `blueprint` | A Plan call and a Design call on Gemini 4 Hydrogen (`GEMINI_API_KEY`), each with one correction each. Plan ranks controls, Design validates the model and proposed comparisons, and Build reviews the lesson while placing the card. Trusted code writes and tests the Program. |
 | `INTERACT_BLUEPRINT_LIMITS` | `off` | The switch (`packages/web/src/interact-blueprint-limits.js`): check 9 only notes; a blueprint card's Program may be up to 65,536 bytes (every other card keeps 16,384); the math function may have 8,000 characters and 48 outputs; the Design call may write 65,536 tokens, the model's largest for one synchronous call. The browser build carries the same switch: `VITE_INTERACT_BLUEPRINT_LIMITS: 'off'` in `scripts/prod-release.mjs` `BUILD_ENV`. A card made with it says so in its data (`limits: 'off'`), and a server without the switch will not seal it. |
 | `INTERACT_BLUEPRINT_DESIGN_EFFORT` | `medium` | The Design calls' thinking effort (`interact-models.js` `blueprintEffort`); unset is `high`. Plan and Build stay at `high`. |
 | `INTERACT_BUILD_KIND`, `INTERACT_RUN` | `template`, `headless` | The Program is written by code and its frames are tested in the Worker. |
@@ -89,6 +89,14 @@ Production runs `/interactive` on the blueprint path with the settings the owner
 No migration. The Programs are stored in the `ExplainJobs` Durable Object, as before.
 
 **Rollback** (the recovery branch of the release): `explain: false` in `packages/web/src/agent/slash.js` hides `/interactive`, and deleting `INTERACT_DESIGN_KIND` stops new blueprint designs. Both `INTERACT_BLUEPRINT_LIMITS=off` and the browser flag stay: cards already made with the limits off are over 16,384 bytes and must still open and run. `INTERACT_BLUEPRINT_DESIGN_EFFORT` can be deleted alone to return Design to `high`.
+
+### Blueprint interaction and teaching checks
+
+- Plan ranks the adjustable quantities by teaching purpose. Keep requested and essential controls first, then useful controls in rank order up to three. Quantities that run as fixed settings stay in the math.
+- A direct exploration uses numeric sliders, selections, or toggles. Playback alone shows a progression. A combined card uses playback and independent controls. The checker samples visible effects to catch duplicate controls and ordinary aliases for the timeline.
+- Each slider shows its current value and unit before the track. A Blueprint can bind a scene dot to one or two numeric inputs and let the learner drag along a plot to set its horizontal input or timeline position. The same settings drive both pictures. The sliders also support keyboard input.
+- A coordinate plot may declare exact x positions for roots and extrema, plus gaps for discontinuities. Declared samples draw at their computed values, and the graph draws the segments around gaps independently.
+- Design specifies two reachable settings for each interaction, the visible outcome to compare and the expected change. The checker runs both settings. Build reviews the comparisons and instructions against the question, then the frame check verifies that the evidence remains visible after placement. Descriptions and instructions appear above the scene.
 
 <a id="workflow"></a>
 ## 3. End-to-end workflow

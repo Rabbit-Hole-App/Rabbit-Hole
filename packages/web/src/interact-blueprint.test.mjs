@@ -82,7 +82,7 @@ test('the provider schema is the form restricted to BUILT, its fields in the for
     assert.equal(text.includes(named), false, `${named} is in the provider schema`);
   for (const built of ['"number"', '"select"', '"boolean"', '"continuous"', '"flag"', '"line"', '"dot"', '"arrow"', '"trace"', '"label"', '"coordinate-plot"', '"unchanged"', '"increases"', '"decreases"', '"equal"'])
     assert.equal(text.includes(built), true, `${built} is missing from the provider schema`);
-  assert.equal(JSON.stringify(json.properties.time).includes('"none"'), false); // "none" is also a layout answer, so the time mode is looked at alone
+  assert.equal(JSON.stringify(json.properties.time).includes('"none"'), true);
   assert.deepEqual(BUILT.parts, ['line', 'dot', 'arrow', 'trace', 'label']);
   assert.deepEqual(Object.keys(quantitiesProviderSchema().properties), ['relationship', 'quantities']);
 });

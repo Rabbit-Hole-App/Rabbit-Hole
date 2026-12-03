@@ -11,7 +11,7 @@ export const LIMITS = Object.freeze({
   statement: 300, formula: 200, assumptions: [1, 3], assumption: 120,
   quantities: [2, 10], quantityLabel: 24, quantityUnit: 16, meaning: 120,
   things: [1, 4], thingLabel: 16,
-  inputs: [1, 3], inputLabel: 24, inputUnit: 16, options: [2, 8], optionLabel: 24, optionValue: 32, items: [2, 12], itemLabel: 24,
+  inputs: [0, 3], inputLabel: 24, inputUnit: 16, options: [2, 8], optionLabel: 24, optionValue: 32, items: [2, 12], itemLabel: 24,
   duration: [2, 20], timeLabel: 20, timeUnit: 6, steps: [2, 40],
   code: [20, 3000], outputs: [1, 24], outputUnit: 16, listLength: [2, 12], gridSide: [1, 8], sweeps: [0, 2],
   parts: [1, 12], pictureUnit: 16, partText: 24, arrowLabel: 4, decimals: [0, 3],
@@ -19,7 +19,7 @@ export const LIMITS = Object.freeze({
   values: [1, 4], valueLabel: 12, valueUnit: 6,
   always: [0, 3], cases: [0, 4], line: 36,
   claims: [2, 6], at: [1, 3],
-  lessonTitle: 60, description: [130, 200], instructions: 300, goal: 200,
+  lessonTitle: 60, description: [130, 200], instructions: 300, goal: 200, evidence: [1, 4],
 });
 // Owner, 2026-12-02: with INTERACT_BLUEPRINT_LIMITS=off (8879 only, interact-blueprint-limits.js) the math function may be up to 8,000 characters with up to 48 outputs; check 1, the schema sent to the model and the
 // prompt are all made from this table then. Unset, LIMITS everywhere.
@@ -40,7 +40,7 @@ export const FULL = Object.freeze({
 });
 export const BUILT = Object.freeze({
   inputs: ['number', 'select', 'boolean'],
-  time: ['continuous'],
+  time: ['continuous', 'none'],
   outputs: ['number', 'flag'],
   sweeps: false,
   main: ['parts'],
@@ -98,9 +98,11 @@ function outputs(o) {
 
 function parts(o) {
   const of = { of: idRule.optional() };
+  const dragAxis = object({ input: idRule, from: z.number(), to: z.number() });
+  const drag = object({ x: dragAxis.optional(), y: dragAxis.optional() }).optional();
   const all = {
     line: object({ type: lit('line'), id: idRule, from: point, to: point, ...of }),
-    dot: object({ type: lit('dot'), id: idRule, at: point, size: z.union([z.enum(['small', 'medium', 'large']), idRule]), ...of }),
+    dot: object({ type: lit('dot'), id: idRule, at: point, size: z.union([z.enum(['small', 'medium', 'large']), idRule]), drag, ...of }),
     arrow: object({ type: lit('arrow'), id: idRule, from: point, to: point, label: str(1, L.arrowLabel).optional(), ...of }),
     trace: object({ type: lit('trace'), id: idRule, at: ids2, ...of }),
     label: o.labelFrom
@@ -118,7 +120,11 @@ function picture(o, where) {
   const kinds = {
     'parts': () => object({ type: lit('parts'), unit: str(0, L.pictureUnit), parts: z.array(parts(o)).min(L.parts[0]).max(L.parts[1]) }),
     'coordinate-plot': () => object({ type: lit('kind'), kind: lit('coordinate-plot'), title,
-      x: object({ over: z.union([lit('time'), idRule]), label: str(1, L.axisLabel), unit: str(0, L.axisUnit) }),
+      x: object({
+        over: z.union([lit('time'), idRule]), label: str(1, L.axisLabel), unit: str(0, L.axisUnit),
+        interactive: z.boolean().optional(),
+        landmarks: z.array(object({ x: z.number().min(-1e9).max(1e9), kind: z.enum(['sample', 'gap']) })).min(1).max(10).optional(),
+      }),
       y: object({ label: str(1, L.axisLabel), unit: str(0, L.axisUnit), ...(o.plotRange ? { range: z.tuple([z.number(), z.number()]).optional() } : {}) }),
       series: z.array(object({ value: idRule, label: str(1, L.seriesLabel), of: idRule, style: z.enum(o.plotStyles) })).min(L.series[0]).max(L.series[1]) }),
     'bar-chart': () => object({ type: lit('kind'), kind: lit('bar-chart'), title, unit: str(0, L.axisUnit), labels, values: idRule, highlight: idRule.optional() }),
@@ -152,6 +158,16 @@ const quantities = z.array(object({ id: idRule, label: str(1, L.quantityLabel), 
 export const quantitiesSchema = object({ relationship, quantities });
 
 // The form, in the order of the reasoning. options = FULL or BUILT. limits: LIMITS or FORM_LIMITS_OFF, which differ only in the math function's (code and outputs), the only ones read from it.
+// Old cards have no evidence record. Live design requires a verified pair for each interaction.
+const lessonEvidence = object({
+  control: idRule,
+  from: settingValue,
+  to: settingValue,
+  time: z.number().min(0).optional(),
+  output: idRule,
+  expect: z.enum(['increases', 'decreases', 'changes', 'same']),
+});
+
 export function blueprintSchema(options = BUILT, limits = LIMITS) {
   const o = options;
   return object({
@@ -171,7 +187,7 @@ export function blueprintSchema(options = BUILT, limits = LIMITS) {
     explanation: object({ always: z.array(str(1, L.line)).min(L.always[0]).max(L.always[1]), cases: z.array(object({ when: idRule, text: str(1, L.line) })).min(L.cases[0]).max(L.cases[1]), otherwise: str(1, L.line).optional() }),
     layout: object({ pictureCount: z.enum(['one', 'two']), runs: z.enum(['left-to-right', 'top-to-bottom', 'compact']), panelRole: z.enum(['none', 'records-main', 'equal', 'aligned']) }),
     claims: z.array(claims(o)).min(L.claims[0]).max(L.claims[1]),
-    lesson: object({ title: str(1, L.lessonTitle), description: str(L.description[0], L.description[1]), instructions: str(1, L.instructions), goal: str(1, L.goal) }),
+    lesson: object({ title: str(1, L.lessonTitle), description: str(L.description[0], L.description[1]), instructions: str(1, L.instructions), goal: str(1, L.goal), evidence: z.array(lessonEvidence).min(L.evidence[0]).max(L.evidence[1]).optional() }),
   });
 }
 

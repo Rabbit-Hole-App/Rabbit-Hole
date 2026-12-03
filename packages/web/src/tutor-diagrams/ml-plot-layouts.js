@@ -4,7 +4,7 @@ import { titleWithUnit } from './axis-title.js';
 import { closedLinePath, monotoneLinePath, showPlotMarker } from './plot-lines.js';
 import { plotTicks } from './plot-ticks.js';
 import { TEACHING as T, TEACHING_GRID, TEACHING_SERIES, TEACHING_SERIES_INK, TEACHING_ZERO, mixHex, teachingConnector } from './teaching-theme.js';
-import { axisName, isStackedBar, plotSeriesPoints, restatesPoint } from './ml-plot-spec.js';
+import { axisName, isStackedBar, plotSeriesPoints, plotSeriesSegments, restatesPoint } from './ml-plot-spec.js';
 
 const PAD = 12;
 const SMALL = 12;
@@ -251,18 +251,20 @@ function plotLayout(diagram, requested, options = {}) {
   const x = scale(d.x, left, right), y = scale(d.y, bottom, top);
   const xy = p => [x(p.x), y(p.y)];
   const curves = d.series.map(series => series.points.map(xy));
+  const segments = d.series.map((series, i) => plotSeriesSegments(series, curves[i]));
   // The d of a series' path (undefined: the series is drawn as a straight polyline).
-  const drawnPath = (series, values) => {
+  const drawnPath = (series, values, segments = null) => {
     const smooth = series.smooth !== false;
     if (series.closed) return closedLinePath(values, smooth);
+    if (segments?.length > 1) return segments.map(line => smooth ? monotoneLinePath(line) : `M${line.join('L')}`).join('');
     if (series.kind === 'line' && smooth) return monotoneLinePath(values, series.points[0].low !== undefined ? series.points.map(p => [y(p.high), y(p.low)]) : undefined);
     return undefined;
   };
   // A plot of exactly one line series and an x-band: the band is the area under the curve (clip = the series path closed to the baseline); several series keep a full-height band.
   const sole = d.series.length === 1 && d.series[0].kind === 'line' && !d.series[0].closed ? d.series[0] : null;
   const underPath = sole && (() => {
-    const values = curves[0], base = y(Math.min(d.y.max, Math.max(d.y.min, 0)));
-    return `${drawnPath(sole, values) ?? `M${values.join('L')}`}L${values.at(-1)[0]},${base}L${values[0][0]},${base}Z`;
+    const base = y(Math.min(d.y.max, Math.max(d.y.min, 0)));
+    return segments[0].map(values => `${drawnPath(sole, values) ?? `M${values.join('L')}`}L${values.at(-1)[0]},${base}L${values[0][0]},${base}Z`).join('');
   })();
   const clipId = underPath ? `plot-under-${hashOf(underPath)}` : null;
   // The colour a point's ring takes: the x-band that holds it (the narrowest), else the nearest one; no band: the ground.
@@ -310,11 +312,11 @@ function plotLayout(diagram, requested, options = {}) {
   legendY += xTitle.length * lineHeight(heading) + 12;
   const occupied = [];
   // True when a box (grown by `margin`) holds a point of any curve: a label placed there would sit on a line.
-  const onCurve = (box, margin = 4) => curves.some(values => values.slice(1).some(([x2, y2], k) => {
+  const onCurve = (box, margin = 4) => segments.some(parts => parts.some(values => values.slice(1).some(([x2, y2], k) => {
     const [x1, y1] = values[k], steps = Math.max(1, Math.ceil(Math.hypot(x2 - x1, y2 - y1) / 3));
     return Array.from({ length: steps + 1 }, (_, s) => [x1 + (x2 - x1) * s / steps, y1 + (y2 - y1) * s / steps])
       .some(([px, py]) => px > box.x - margin && px < box.x + box.width + margin && py > box.y - margin && py < box.y + box.height + margin);
-  }));
+  })));
   const apart = (a, b) => a.x + a.width + 3 < b.x || b.x + b.width + 3 < a.x || a.y + a.height + 3 < b.y || b.y + b.height + 3 < a.y;
   // Marks a label must not cover: every sample of every series (a marker is 7 px of radius) and every point annotation's ring, and the stems of a stem series.
   const markPoints = [...curves.flat(), ...(d.annotations ?? []).flatMap(a => a.kind === 'point' ? [xy(a)] : [])];
@@ -378,7 +380,8 @@ function plotLayout(diagram, requested, options = {}) {
   // The label of a reference line, a band or another shape is plain text: 12 px, muted ink, on a ground-coloured halo, no pill and no leader. It stands at the top end of its line, inside its
   // band along the band's top edge, or at the middle of another shape; its box is reserved so a callout keeps clear of it. at: [x, y] of the text's anchor point, side: 'start' | 'middle' | 'end'.
   const yOnCurve = px => {
-    const values = curves[0] ?? [], k = values.findIndex(([vx], j) => j && vx >= px && values[j - 1][0] <= px);
+    const values = (sole?.samples?.breaks ? segments[0].find(segment => segment[0][0] <= px && px <= segment.at(-1)[0]) : curves[0]) ?? [];
+    const k = values.findIndex(([vx], j) => j && vx >= px && values[j - 1][0] <= px);
     if (k < 1) return null;
     const [x1, y1] = values[k - 1], [x2, y2] = values[k];
     return x2 === x1 ? y2 : y1 + (y2 - y1) * (px - x1) / (x2 - x1);
@@ -498,7 +501,7 @@ function plotLayout(diagram, requested, options = {}) {
     const values = series.points.map(xy);
     if (series.kind === 'line' || series.kind === 'step') {
       // A line is the smooth curve through its samples (monotone cubic; a closed contour a smooth closed curve) unless the author says smooth: false: then straight segments.
-      const path = drawnPath(series, values);
+      const path = drawnPath(series, values, segments[i]);
       geometry.push(curve(series.kind === 'step' ? stepPoints(values) : values, i, { 'data-tutor-plot-series': series.label }, path));
     }
     series.points.forEach((p, j) => {
