@@ -22,19 +22,20 @@ TOLERANCE = 0.1  # a beat may run this much over its narration before the render
 FONT = "Inter"
 
 # ---- colours: the Theme 2 palette as Manim colour objects (interpolate_color and the colour methods need them, not hex strings:
-# run 1, 2026-12-03, crashed on a string), for a light (cream) or a dark (ink) scene. Manim's own names are rebound to palette colours.
+# run 1, 2026-12-03, crashed on a string), for a light (cream) or a dark (near-black) scene. Manim's own names are rebound to palette colours.
 # The names mean roles, so a scene reads the same on either ground: INK = main text and outlines, MUTED = secondary text,
 # BACKGROUND = the ground, the *_INK names = the stronger weight of each colour for lines and highlighted text.
 LIGHT, DARK = ManimColor(_p.GROUND), ManimColor(_p.INK)  # the palette's white and black, the same on both grounds
+NIGHT = ManimColor(_p.NIGHT)  # a dark scene's ground: neutral near-black, not the brown ink (owner 2026-12-03)
 FILLS = {k: ManimColor(v) for k, v in _p.FILLS.items()}
 _SERIES = ("blue", "coral", "teal", "olive", "lavender", "mustard", "rose", "slate")
 _INITS = {cls: cls.__init__ for cls in (_m.Mobject, _m.VMobject, _m.Text, _m.MarkupText, _m.MathTex, _m.Tex)}
 
 
 def use_theme(theme):
-    """Set the scene's ground: "light" (cream, the default) or "dark" (ink). render_entry.py calls it before the scene loads."""
+    """Set the scene's ground: "light" (cream, the default) or "dark" (near-black). render_entry.py calls it before the scene loads."""
     g, dark = globals(), theme == "dark"
-    bg, fg = (DARK, LIGHT) if dark else (LIGHT, DARK)
+    bg, fg = (NIGHT, LIGHT) if dark else (LIGHT, DARK)
     # On ink the darker series weights disappear: the fills are the strong weight there.
     inks = [FILLS[k] for k in _SERIES] if dark else [ManimColor(v) for v in _p.SERIES_INK]
     g.update(THEME="dark" if dark else "light", BACKGROUND=bg, GROUND=bg, INK=fg,

@@ -29,7 +29,7 @@ export const planPrompt = ({ request, seconds, stated }) => [
 ${lengthRule({ seconds, stated })}
 Each beat is one spoken sentence (the narration) and what the picture does while it is spoken (the visual). Speech runs about ${WORDS_PER_SECOND} words per second.
 - Plain spoken English, no formulas read symbol by symbol, no "in this video".
-- theme: "light" (cream ground) or "dark" (near-black ink ground). If the request asks for a dark or a light background (or scene, or mode), use exactly that. Otherwise pick what suits the topic: dark for space, light and optics, night, glowing graphs or a dramatic reveal; light for most maths and everyday ideas.
+- theme: "light" (cream ground) or "dark" (near-black ground). If the request asks for a dark or a light background (or scene, or mode), use exactly that. Otherwise pick what suits the topic: dark for space, light and optics, night, glowing graphs or a dramatic reveal; light for most maths and everyday ideas.
 - Each visual names concrete Manim objects and motions: a formula written or transformed, an axis with a plotted function, bars growing, an arrow moving, a dot tracing a path, highlighted terms. At most a few objects on screen at once; on-screen text is short labels (12 words at most), the narration carries the explanation.
 - The visuals build on each other: later beats transform or reuse what earlier beats drew instead of starting over.
 - No 3D, no images, no icons, no real people or logos.
@@ -60,7 +60,7 @@ LAYOUT (1920x1080; the bottom band is reserved for captions the kit draws: never
 - Never pass raw coordinates: no move_to([x, y, 0]), no np.array([...]) positions, no shift(...) with a number list. Directions times numbers (UP * 0.5) are fine.
 - Keep everything inside the picture: scale big groups with place_in. Do not overlap labels with other objects.
 
-COLOUR (Theme 2 palette only; never hex strings or colour strings). The scene is light (cream ground) or dark (ink ground), given below; the names are roles that read well on either:
+COLOUR (Theme 2 palette only; never hex strings or colour strings). The scene is light (cream ground) or dark (near-black ground), given below; the names are roles that read well on either:
 - INK = main text and outlines (the default colour), MUTED = secondary text, BACKGROUND = the ground (use it to "erase" or cut out shapes).
 - Fills: BLUE, CORAL, TEAL, OLIVE, LAVENDER, MUSTARD, ROSE, SLATE, ORANGE. Strong weights for lines, curves and highlighted text: BLUE_INK, CORAL_INK, TEAL_INK, OLIVE_INK, LAVENDER_INK, MUSTARD_INK, ROSE_INK, SLATE_INK.
 - Text on a coloured fill is DARK. LIGHT and DARK are the palette's white and black on either ground.
@@ -77,7 +77,7 @@ Answer with the complete Python file in one \`\`\`python block and nothing else.
 export const authorPrompt = ({ plan, beats }) => [
   { role: 'system', content: KIT_GUIDE },
   { role: 'user', content: `Video: ${plan.title}
-Scene: ${plan.theme === 'dark' ? 'dark (ink ground)' : 'light (cream ground)'}
+Scene: ${plan.theme === 'dark' ? 'dark (near-black ground)' : 'light (cream ground)'}
 
 Beats (lengths are measured from the recorded narration and are fixed):
 ${beats.map((b, i) => `beat ${i}: ${b.seconds.toFixed(2)} s
