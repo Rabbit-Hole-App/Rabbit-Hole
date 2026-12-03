@@ -78,11 +78,15 @@ export const activeLineAt = (explanation, out) => {
 export const linesAt = (blueprint, out) => { const active = activeLineAt(blueprint.explanation, out); return [...blueprint.explanation.always, ...(active !== undefined ? [active] : [])]; };
 
 // ---- the guest functions: plain functions with no free variable, written once, run natively by the checker and embedded in the Program text with toString() ---------------------------
-// Indices of the samples to keep: both ends, every turning point (a step line: both samples of every change), then midpoints of the widest gaps while room remains (at most `max`); each index at most once, in order, so no two samples share an x.
+// Indices of the samples to keep: both ends, every turning point, then midpoints of the widest gaps while room remains (at most `max`); each index at most once, in order, so no two samples share an x.
+// A step line keeps both ends and the first sample of every level and nothing else: the renderer holds each sample's y until the next sample's x, so that draws the same steps, and it marks every sample of a step line
+// (tutor-diagrams/plot-lines.js showPlotMarker), so one marker per level is all it shows.
 export function keepIndices(ys, max, step = false) {
   const n = ys.length, spread = Math.max(...ys) - Math.min(...ys), eps = 1e-9 * (spread || 1), keep = new Set([0, n - 1]);
+  // shortcut: a step line of more than `max` levels keeps its first max - 1 and the end, so its last levels are drawn flat; upgrade if a card ever has that many
+  if (step) { for (let i = 1; i < n; i++) if (Math.abs(ys[i] - ys[i - 1]) > eps) keep.add(i); const levels = [...keep].sort((a, b) => a - b); return levels.length > max ? levels.slice(0, max - 1).concat(n - 1) : levels; }
   let last = 0;
-  for (let i = 1; i < n; i++) { const d = ys[i] - ys[i - 1], sign = Math.abs(d) <= eps ? 0 : d > 0 ? 1 : -1; if (step && sign !== 0) { keep.add(i - 1); keep.add(i); } if (sign !== 0) { if (last !== 0 && sign !== last) keep.add(i - 1); last = sign; } }
+  for (let i = 1; i < n; i++) { const d = ys[i] - ys[i - 1], sign = Math.abs(d) <= eps ? 0 : d > 0 ? 1 : -1; if (sign !== 0) { if (last !== 0 && sign !== last) keep.add(i - 1); last = sign; } }
   let kept = [...keep].sort((a, b) => a - b);
   if (kept.length > max) kept = kept.filter((_, k) => k === 0 || k === kept.length - 1 || k % Math.ceil(kept.length / (max - 1)) === 0).slice(0, max - 1).concat(n - 1).filter((v, k, all) => all.indexOf(v) === k);
   while (kept.length < max) {
@@ -276,16 +280,19 @@ const figureOptionsOf = (box, parts) => ({ box: { width: box[2], height: box[3] 
 // The legend and the axes of a parts picture (owner, 2026-12-03), worked out once from the picture's box and the mapping. The legend: one pill per thing that has at least one drawn part, in the things' order, in the thing's colour
 // with its label, as the graph's legend; drawn only when two or more things are drawn, in rows from the picture's top left. The axes: an x axis AXIS_BOTTOM_PX above the box's bottom and a y axis AXIS_LEFT_PX inside its
 // left edge, tick numbers from the picture's own coordinate range (the mapping read backwards), the two titles. Both are boxes a label keeps off (`keepOff`).
+// The legend's pills from the top left of a box at (x0, y0), `width` wide: each pill 22 px tall and its label's width and 16 px wide, 8 px apart, in rows that wrap at the box's width less 8 px, each row 26 px under the last.
+// -> { pills: [{ label, box }], band } ; band is the height the legend takes at the top of the box (4 px above the first row, 4 px under the last). The Build measurements give the same band (interact-build-measure.js).
+export const legendThings = (blueprint, parts = blueprint.pictures.main.parts.filter(part => part.type !== 'label')) => { const things = blueprint.things.filter(thing => parts.some(part => part.of === thing.id)); return things.length >= 2 ? things : []; };
+export function legendPills(labels, x0, y0, width) {
+  const pills = [];
+  let x = x0 + 8, y = y0 + 4;
+  for (const label of labels) { const w = labelWidth(label) + 16; if (pills.length && x + w > x0 + width - 8) { x = x0 + 8; y += 26; } pills.push({ label, box: [r2(x), r2(y), w, 22] }); x += w + 8; }
+  return { pills, band: pills.length ? r2(y - y0 + LEGEND_ROW_PX - 4) : 0 };
+}
 function pictureFrame(blueprint, main, parts, roles, stage) {
-  const [sx, sy, sw, sh] = stage, keepOff = [], legend = [];
-  const things = blueprint.things.filter(thing => parts.some(part => part.of === thing.id));
-  let x = sx + 8, y = sy + 4;
-  if (things.length >= 2) for (const [k, thing] of things.entries()) {
-    const w = labelWidth(thing.label) + 16;
-    if (legend.length && x + w > sx + sw - 8) { x = sx + 8; y += 26; }
-    legend.push({ id: `legend.${k}`, box: [r2(x), r2(y), w, 22], text: thing.label, role: roles.things[thing.id] }); x += w + 8;
-  }
-  const top = legend.length ? r2(y + LEGEND_ROW_PX - 4) : sy;
+  const [sx, sy, sw, sh] = stage, keepOff = [], things = legendThings(blueprint, parts), placedPills = legendPills(things.map(thing => thing.label), sx, sy, sw);
+  const legend = placedPills.pills.map((pill, k) => ({ id: `legend.${k}`, box: pill.box, text: pill.label, role: roles.things[things[k].id] }));
+  const top = r2(sy + placedPills.band);
   if (legend.length) keepOff.push([sx, sy, sx + sw, top]);
   const named = blueprint.pictures.main.axes;
   if (!named) return { legend, axes: null, keepOff };

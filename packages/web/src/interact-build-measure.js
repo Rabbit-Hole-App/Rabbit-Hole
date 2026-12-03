@@ -3,7 +3,8 @@
 // already in the blueprint), widths (px at the card's 14 px body size of every text that will be drawn), turns (how many times each graph line turns), kinds (the least sizes of kindsFacts, passed through).
 // The blueprint may be a stored one whose label still has `at`: the form check is not run, the function is run directly (interact-blueprint-check.js sample, as the checker samples it).
 import { sample, sampleGraph } from './interact-blueprint-check.js';
-import { pointsOf, reachOf, turnsOf, valueText } from './interact-blueprint-build.js';
+import { legendPills, legendThings, pointsOf, reachOf, turnsOf, valueText } from './interact-blueprint-build.js';
+import CONFIG from './interact-card.config.json' with { type: 'json' };
 import { DRAWN_TEXT_SIZES } from './interact-layout.js';
 import { textWidth } from './tutor-diagrams/primitives.js';
 import { shownLength } from './tutor-diagrams/kind-limits.js';
@@ -42,6 +43,9 @@ export async function measureBlueprint(blueprint, { kinds = {} } = {}) {
   out.widths.values = blueprint.values.map(entry => r3(Math.max(...rows.map(row => textWidth(valueText(entry, row[entry.value]), DRAWN_TEXT_SIZES.value)))));
   const { always, cases, otherwise } = blueprint.explanation;
   out.widths.explanation = { always: always.map(px), cases: cases.map(entry => (entry.textFrom !== undefined ? widest(entry.textFrom) : px(entry.text))), ...(otherwise === undefined ? {} : { otherwise: px(otherwise) }) };
+  // the band the parts picture's legend takes at the top of its box, by the box's width (the Program places the pills with the same legendPills)
+  const legend = legendThings(blueprint);
+  if (legend.length) out.widths.legend = { band: Object.fromEntries([...new Set(Object.values(CONFIG.layouts).map(slots => slots.stage[2]))].map(width => [width, legendPills(legend.map(thing => thing.label), 0, 0, width).band])) };
   const panel = blueprint.pictures.panel;
   if (panel?.type === 'kind') out.widths.kind = { title: [shownLength(panel.title), px(panel.title)], lines: (panel.series ?? []).map(series => [shownLength(series.label), px(series.label)]) };
 

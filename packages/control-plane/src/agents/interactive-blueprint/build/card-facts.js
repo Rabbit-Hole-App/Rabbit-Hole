@@ -4,7 +4,7 @@
 import config from '../../../../../web/src/interact-card.config.json' with { type: 'json' };
 import { HEAD_HALF_WIDTH, HEAD_LENGTH, LABEL_CLEARANCE, MARK_LENGTH } from '../../../../../web/src/explain-program/frame-overlap.js';
 import { BODY_MIN } from '../../../../../web/src/explain-program/contract.js';
-import { AXIS_BOTTOM_PX, AXIS_LEFT_PX, LEGEND_ROW_PX } from '../../../../../web/src/interact-blueprint-constants.js';
+import { AXIS_BOTTOM_PX, AXIS_LEFT_PX } from '../../../../../web/src/interact-blueprint-constants.js';
 
 // accepted exception (owner 2026-11-19): copied from tutor-diagrams/primitives.js plainWidth, which is not exported; not in the config.
 const WIDTH_NARROW = 0.38, WIDTH_WIDE = 0.94, WIDTH_OTHER = 0.68, WIDTH_SCRIPT = 1.03; // times the text size, per character (plainWidth also has a fourth class: code points above U+02FF)
@@ -47,8 +47,8 @@ export function cardFacts() {
     `An arrow head is ${HEAD_LENGTH} px long and ${HEAD_HALF_WIDTH} px either side of the arrow's axis. An arrow that starts at a dot's centre starts at the dot's edge plus ${parts.arrowDotGap} px. A trace is drawn through at most ${parts.tracePoints} points.`,
     'The widths of lines and traces are not stated.',
     "A rect is drawn filled in its thing's colour, pale, behind the lines and dots; a label is never placed on a rect. A dot's mark is drawn centred in the dot. A part with a when flag is drawn only while that flag is true.",
-    `When parts of two or more things are drawn, a legend of pills, one per thing in its colour with its label, stands in a row at the top left of the parts picture, 4 px in: keep the parts' reach out of the top ${LEGEND_ROW_PX} px of the picture's box.`,
-    `When the lesson's parts picture has axes, the program draws an x axis ${AXIS_BOTTOM_PX} px above the bottom of the picture's box and a y axis ${AXIS_LEFT_PX} px inside its left edge, each with tick numbers and a title outside it; the tick numbers come from the mapping. Map the parts' reach inside the box less those margins, so no part sits on the tick numbers or the titles.`,
+    "When parts of two or more things are drawn, a legend of pills, one per thing in its colour with its label, stands at the top left of the parts picture, in as many rows as the picture's width needs. The measurements give the band it takes at the top of the picture's box, by the box's width (widths.legend.band): keep the parts' reach, and every label, out of that band.",
+    `When the lesson's parts picture has axes, the program draws an x axis ${AXIS_BOTTOM_PX} px above the bottom of the picture's box and a y axis ${AXIS_LEFT_PX} px inside its left edge, up to 24 px under the legend's band (or the box's top), each with tick numbers and a title outside it; the tick numbers come from the mapping. Map the parts' reach inside the box less those margins, so no part sits on the tick numbers or the titles.`,
     '',
     '### The rules the finished frame must meet',
     '',
