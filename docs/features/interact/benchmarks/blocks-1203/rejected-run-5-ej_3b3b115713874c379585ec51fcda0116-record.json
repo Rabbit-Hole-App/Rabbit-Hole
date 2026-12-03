@@ -1,0 +1,2602 @@
+{
+ "event": "interact_blueprint",
+ "jobId": "ej_3b3b115713874c379585ec51fcda0116",
+ "record": {
+  "kind": "blueprint",
+  "version": 1,
+  "jobId": "ej_3b3b115713874c379585ec51fcda0116",
+  "prompt": "how does a decision tree works?",
+  "depth": "detailed",
+  "seed": 3874774772,
+  "model": "gemini-4-hydrogen",
+  "effort": "high",
+  "designEffort": "medium",
+  "limits": "off",
+  "quantities": {
+   "raw": "{\"relationship\":{\"statement\":\"A decision tree classifies inputs by testing one feature threshold per node, splitting the space into axis-aligned regions. Each split is chosen to minimize weighted Gini impurity, and predictions follow the branch tests to a leaf's majority class.\",\"formula\":\"G = 1 - \\\\sum_{k} p_k^2, \\\\quad \\\\Delta G = G_{\\\\text{parent}} - \\\\frac{n_L}{N} G_L - \\\\frac{n_R}{N} G_R\",\"assumptions\":[\"Each decision node tests only one feature against a threshold, creating axis-aligned splits.\",\"Splits are evaluated greedily using Gini impurity on a fixed set of two-class training points.\",\"Leaf nodes assign the majority class of the training samples that land in that region.\"]},\"quantities\":[{\"id\":\"split_x1\",\"label\":\"Root split x1\",\"unit\":\"\",\"role\":\"control\",\"meaning\":\"Threshold on feature x1 at the root node separating left and right branches.\"},{\"id\":\"split_x2\",\"label\":\"Branch split x2\",\"unit\":\"\",\"role\":\"control\",\"meaning\":\"Threshold on feature x2 splitting the right branch into two leaf regions.\"},{\"id\":\"class_sep\",\"label\":\"Class separation\",\"unit\":\"\",\"role\":\"control\",\"meaning\":\"Distance separating the two class clusters along the feature axes.\"},{\"id\":\"total_samples\",\"label\":\"Sample count\",\"unit\":\"pts\",\"role\":\"fixed\",\"meaning\":\"Total number of labeled training points in the two-dimensional dataset.\"},{\"id\":\"root_gini\",\"label\":\"Root Gini impurity\",\"unit\":\"\",\"role\":\"result\",\"meaning\":\"Gini impurity of the unsplit dataset before any branch test is applied.\"},{\"id\":\"weighted_gini_1\",\"label\":\"Post-split Gini (L1)\" ,\"unit\":\"\",\"role\":\"result\",\"meaning\":\"Sample-weighted Gini impurity of the two branches after the root split on x1.\"},{\"id\":\"info_gain_1\",\"label\":\"Root Gini gain\",\"unit\":\"\",\"role\":\"result\",\"meaning\":\"Reduction in Gini impurity achieved by the root split at threshold x1.\"},{\"id\":\"weighted_gini_2\",\"label\":\"Tree Gini (L2)\" ,\"unit\":\"\",\"role\":\"result\",\"meaning\":\"Sample-weighted Gini impurity across all three leaves after the second split.\"},{\"id\":\"tree_accuracy\",\"label\":\"Training accuracy\",\"unit\":\"%\",\"role\":\"result\",\"meaning\":\"Percentage of training points whose true class matches their leaf majority.\"}]}",
+   "first": {
+    "raw": "{\"relationship\":{\"statement\":\"A decision tree classifies inputs by testing one feature threshold per node, splitting the space into axis-aligned regions. Each split is chosen to minimize weighted Gini impurity, and predictions follow the branch tests to a leaf's majority class.\",\"formula\":\"G = 1 - \\\\sum_{k} p_k^2, \\\\quad \\\\Delta G = G_{\\\\text{parent}} - \\\\frac{n_L}{N} G_L - \\\\frac{n_R}{N} G_R\",\"assumptions\":[\"Each decision node tests only one feature against a threshold, creating axis-aligned splits.\",\"Splits are evaluated greedily using Gini impurity on a fixed set of two-class training points.\",\"Leaf nodes assign the majority class of the training samples that land in that region.\"]},\"quantities\":[{\"id\":\"split_x1\",\"label\":\"Root split x1\",\"unit\":\"\",\"role\":\"control\",\"meaning\":\"Threshold on feature x1 at the root node separating left and right branches.\"},{\"id\":\"split_x2\",\"label\":\"Branch split x2\",\"unit\":\"\",\"role\":\"control\",\"meaning\":\"Threshold on feature x2 splitting the right branch into two leaf regions.\"},{\"id\":\"class_sep\",\"label\":\"Class separation\",\"unit\":\"\",\"role\":\"control\",\"meaning\":\"Distance separating the two class clusters along the feature axes.\"},{\"id\":\"total_samples\",\"label\":\"Sample count\",\"unit\":\"pts\",\"role\":\"fixed\",\"meaning\":\"Total number of labeled training points in the two-dimensional dataset.\"},{\"id\":\"root_gini\",\"label\":\"Root Gini impurity\",\"unit\":\"\",\"role\":\"result\",\"meaning\":\"Gini impurity of the unsplit dataset before any branch test is applied.\"},{\"id\":\"weighted_gini_1\",\"label\":\"Post-split Gini (L1)\" ,\"unit\":\"\",\"role\":\"result\",\"meaning\":\"Sample-weighted Gini impurity of the two branches after the root split on x1.\"},{\"id\":\"info_gain_1\",\"label\":\"Root Gini gain\",\"unit\":\"\",\"role\":\"result\",\"meaning\":\"Reduction in Gini impurity achieved by the root split at threshold x1.\"},{\"id\":\"weighted_gini_2\",\"label\":\"Tree Gini (L2)\" ,\"unit\":\"\",\"role\":\"result\",\"meaning\":\"Sample-weighted Gini impurity across all three leaves after the second split.\"},{\"id\":\"tree_accuracy\",\"label\":\"Training accuracy\",\"unit\":\"%\",\"role\":\"result\",\"meaning\":\"Percentage of training points whose true class matches their leaf majority.\"}]}"
+   },
+   "corrected": null,
+   "final": "first"
+  },
+  "dice": {
+   "controlQuantities": [
+    "split_x1",
+    "split_x2",
+    "class_sep"
+   ],
+   "n": 3,
+   "k": 2,
+   "ids": [
+    "split_x2",
+    "class_sep"
+   ]
+  },
+  "settled": {
+   "relationship": {
+    "statement": "A decision tree classifies inputs by testing one feature threshold per node, splitting the space into axis-aligned regions. Each split is chosen to minimize weighted Gini impurity, and predictions follow the branch tests to a leaf's majority class.",
+    "formula": "G = 1 - \\sum_{k} p_k^2, \\quad \\Delta G = G_{\\text{parent}} - \\frac{n_L}{N} G_L - \\frac{n_R}{N} G_R",
+    "assumptions": [
+     "Each decision node tests only one feature against a threshold, creating axis-aligned splits.",
+     "Splits are evaluated greedily using Gini impurity on a fixed set of two-class training points.",
+     "Leaf nodes assign the majority class of the training samples that land in that region."
+    ]
+   },
+   "quantities": [
+    {
+     "id": "split_x1",
+     "label": "Root split x1",
+     "unit": "",
+     "role": "fixed",
+     "meaning": "Threshold on feature x1 at the root node separating left and right branches."
+    },
+    {
+     "id": "split_x2",
+     "label": "Branch split x2",
+     "unit": "",
+     "role": "control",
+     "meaning": "Threshold on feature x2 splitting the right branch into two leaf regions."
+    },
+    {
+     "id": "class_sep",
+     "label": "Class separation",
+     "unit": "",
+     "role": "control",
+     "meaning": "Distance separating the two class clusters along the feature axes."
+    },
+    {
+     "id": "total_samples",
+     "label": "Sample count",
+     "unit": "pts",
+     "role": "fixed",
+     "meaning": "Total number of labeled training points in the two-dimensional dataset."
+    },
+    {
+     "id": "root_gini",
+     "label": "Root Gini impurity",
+     "unit": "",
+     "role": "result",
+     "meaning": "Gini impurity of the unsplit dataset before any branch test is applied."
+    },
+    {
+     "id": "weighted_gini_1",
+     "label": "Post-split Gini (L1)",
+     "unit": "",
+     "role": "result",
+     "meaning": "Sample-weighted Gini impurity of the two branches after the root split on x1."
+    },
+    {
+     "id": "info_gain_1",
+     "label": "Root Gini gain",
+     "unit": "",
+     "role": "result",
+     "meaning": "Reduction in Gini impurity achieved by the root split at threshold x1."
+    },
+    {
+     "id": "weighted_gini_2",
+     "label": "Tree Gini (L2)",
+     "unit": "",
+     "role": "result",
+     "meaning": "Sample-weighted Gini impurity across all three leaves after the second split."
+    },
+    {
+     "id": "tree_accuracy",
+     "label": "Training accuracy",
+     "unit": "%",
+     "role": "result",
+     "meaning": "Percentage of training points whose true class matches their leaf majority."
+    }
+   ]
+  },
+  "planChecks": {
+   "first": {
+    "ok": true,
+    "problems": []
+   },
+   "corrected": null
+  },
+  "blueprint": {
+   "first": {
+    "raw": "{\n  \"version\": 1,\n  \"relationship\": {\n    \"statement\": \"A decision tree classifies inputs by testing one feature threshold per node, splitting the space into axis-aligned regions. Each split is chosen to minimize weighted Gini impurity, and predictions follow the branch tests to a leaf's majority class.\",\n    \"formula\": \"G = 1 - \\\\sum_{k} p_k^2, \\\\quad \\\\Delta G = G_{\\\\text{parent}} - \\\\frac{n_L}{N} G_L - \\\\frac{n_R}{N} G_R\",\n    \"assumptions\": [\n      \"Each decision node tests only one feature against a threshold, creating axis-aligned splits.\",\n      \"Splits are evaluated greedily using Gini impurity on a fixed set of two-class training points.\",\n      \"Leaf nodes assign the majority class of the training samples that land in that region.\"\n    ]\n  },\n  \"quantities\": [\n    {\n      \"id\": \"split_x1\",\n      \"label\": \"Root split x1\",\n      \"unit\": \"\",\n      \"role\": \"fixed\",\n      \"meaning\": \"Threshold on feature x1 at the root node separating left and right branches.\"\n    },\n    {\n      \"id\": \"split_x2\",\n      \"label\": \"Branch split x2\",\n      \"unit\": \"\",\n      \"role\": \"control\",\n      \"meaning\": \"Threshold on feature x2 splitting the right branch into two leaf regions.\"\n    },\n    {\n      \"id\": \"class_sep\",\n      \"label\": \"Class separation\",\n      \"unit\": \"\",\n      \"role\": \"control\",\n      \"meaning\": \"Distance separating the two class clusters along the feature axes.\"\n    },\n    {\n      \"id\": \"total_samples\",\n      \"label\": \"Sample count\",\n      \"unit\": \"pts\",\n      \"role\": \"fixed\",\n      \"meaning\": \"Total number of labeled training points in the two-dimensional dataset.\"\n    },\n    {\n      \"id\": \"root_gini\",\n      \"label\": \"Root Gini impurity\",\n      \"unit\": \"\",\n      \"role\": \"result\",\n      \"meaning\": \"Gini impurity of the unsplit dataset before any branch test is applied.\"\n    },\n    {\n      \"id\": \"weighted_gini_1\",\n      \"label\": \"Post-split Gini (L1)\",\n      \"unit\": \"\",\n      \"role\": \"result\",\n      \"meaning\": \"Sample-weighted Gini impurity of the two branches after the root split on x1.\"\n    },\n    {\n      \"id\": \"info_gain_1\",\n      \"label\": \"Root Gini gain\",\n      \"unit\": \"\",\n      \"role\": \"result\",\n      \"meaning\": \"Reduction in Gini impurity achieved by the root split at threshold x1.\"\n    },\n    {\n      \"id\": \"weighted_gini_2\",\n      \"label\": \"Tree Gini (L2)\",\n      \"unit\": \"\",\n      \"role\": \"result\",\n      \"meaning\": \"Sample-weighted Gini impurity across all three leaves after the second split.\"\n    },\n    {\n      \"id\": \"tree_accuracy\",\n      \"label\": \"Training accuracy\",\n      \"unit\": \"%\",\n      \"role\": \"result\",\n      \"meaning\": \"Percentage of training points whose true class matches their leaf majority.\"\n    }\n  ],\n  \"things\": [\n    { \"id\": \"class_a\", \"label\": \"Class A\" },\n    { \"id\": \"class_b\", \"label\": \"Class B\" },\n    { \"id\": \"tree\", \"label\": \"Decision tree\" }\n  ],\n  \"inputs\": [\n    {\n      \"type\": \"number\",\n      \"id\": \"split_x2\",\n      \"label\": \"Branch split x2\",\n      \"unit\": \"\",\n      \"min\": 1.0,\n      \"max\": 9.0,\n      \"default\": 5.0,\n      \"step\": 0.25\n    },\n    {\n      \"type\": \"number\",\n      \"id\": \"class_sep\",\n      \"label\": \"Class separation\",\n      \"unit\": \"\",\n      \"min\": 0.5,\n      \"max\": 3.0,\n      \"default\": 2.0,\n      \"step\": 0.25\n    }\n  ],\n  \"time\": {\n    \"mode\": \"none\"\n  },\n  \"math\": {\n    \"code\": \"function compute(inputs, t) { var x1Cut = 5.0; var x2Cut = inputs.split_x2; var s = inputs.class_sep; var total = 16; var ptsA = [[4.2 - 0.9 * s - 0.6, 6.8], [4.2 - 0.9 * s + 0.4, 5.8], [4.2 - 0.9 * s - 0.9, 4.8], [4.2 - 0.9 * s + 0.1, 3.6], [4.2 - 0.9 * s - 0.4, 2.7], [6.2, 5.2 - 0.8 * s], [7.4, 4.6 - 0.8 * s], [8.3, 5.6 - 0.8 * s]]; var ptsB = [[4.3 + 0.8 * s, 7.6], [4.1 + 0.8 * s, 6.4], [6.4, 4.8 + 0.8 * s], [7.3, 5.4 + 0.8 * s], [8.2, 4.4 + 0.8 * s], [6.8, 6.0 + 0.8 * s], [7.9, 6.3 + 0.8 * s], [8.8, 5.7 + 0.8 * s]]; function gini(a, b) { var n = a + b; if (n === 0) return 0; var pa = a / n; var pb = b / n; return 1 - (pa * pa + pb * pb); } var lA = 0, lB = 0, rbA = 0, rbB = 0, rtA = 0, rtB = 0; for (var i = 0; i < 8; i++) { var ax = ptsA[i][0], ay = ptsA[i][1]; if (ax <= x1Cut) { lA++; } else if (ay <= x2Cut) { rbA++; } else { rtA++; } var bx = ptsB[i][0], by = ptsB[i][1]; if (bx <= x1Cut) { lB++; } else if (by <= x2Cut) { rbB++; } else { rtB++; } } var nL = lA + lB; var nRB = rbA + rbB; var nRT = rtA + rtB; var nR = nRB + nRT; var rootGini = gini(8, 8); var wGini1 = (nL / total) * gini(lA, lB) + (nR / total) * gini(rbA + rtA, rbB + rtB); var infoGain1 = rootGini - wGini1; var wGini2 = (nL / total) * gini(lA, lB) + (nRB / total) * gini(rbA, rbB) + (nRT / total) * gini(rtA, rtB); var correct = Math.max(lA, lB) + Math.max(rbA, rbB) + Math.max(rtA, rtB); var acc = (correct / total) * 100; return { root_gini: rootGini, weighted_gini_1: wGini1, info_gain_1: infoGain1, weighted_gini_2: wGini2, tree_accuracy: acc, split_x2_val: x2Cut, rb_height: x2Cut, rt_height: 10 - x2Cut, cluster_gap: 1.6 * s, a1_x: ptsA[0][0], a1_y: ptsA[0][1], a2_x: ptsA[1][0], a2_y: ptsA[1][1], a3_x: ptsA[2][0], a3_y: ptsA[2][1], a4_x: ptsA[3][0], a4_y: ptsA[3][1], a5_x: ptsA[4][0], a5_y: ptsA[4][1], a6_x: ptsA[5][0], a6_y: ptsA[5][1], a7_x: ptsA[6][0], a7_y: ptsA[6][1], a8_x: ptsA[7][0], a8_y: ptsA[7][1], b1_x: ptsB[0][0], b1_y: ptsB[0][1], b2_x: ptsB[1][0], b2_y: ptsB[1][1], b3_x: ptsB[2][0], b3_y: ptsB[2][1], b4_x: ptsB[3][0], b4_y: ptsB[3][1], b5_x: ptsB[4][0], b5_y: ptsB[4][1], b6_x: ptsB[5][0], b6_y: ptsB[5][1], b7_x: ptsB[6][0], b7_y: ptsB[6][1], b8_x: ptsB[7][0], b8_y: ptsB[7][1], rb_is_a: nRB > 0 && rbA >= rbB, rb_is_b: nRB > 0 && rbB > rbA, rt_has_pts: nRT > 0, is_perfect: wGini2 < 0.001, rb_empty: nRB === 0, rt_empty: nRT === 0, split_x2_label: 'x2 = ' + x2Cut.toFixed(2) }; }\",\n    \"outputs\": [\n      { \"id\": \"root_gini\", \"unit\": \"\", \"meaning\": \"Gini impurity of the unsplit dataset.\", \"kind\": \"number\" },\n      { \"id\": \"weighted_gini_1\", \"unit\": \"\", \"meaning\": \"Weighted Gini after root split on x1.\", \"kind\": \"number\" },\n      { \"id\": \"info_gain_1\", \"unit\": \"\", \"meaning\": \"Gini reduction from the root split.\", \"kind\": \"number\" },\n      { \"id\": \"weighted_gini_2\", \"unit\": \"\", \"meaning\": \"Weighted Gini across all three leaves.\", \"kind\": \"number\" },\n      { \"id\": \"tree_accuracy\", \"unit\": \"%\", \"meaning\": \"Percentage of points classified accurately.\", \"kind\": \"number\" },\n      { \"id\": \"split_x2_val\", \"unit\": \"\", \"meaning\": \"Current x2 threshold value.\", \"kind\": \"number\" },\n      { \"id\": \"rb_height\", \"unit\": \"\", \"meaning\": \"Height of the bottom-right leaf region.\", \"kind\": \"number\" },\n      { \"id\": \"rt_height\", \"unit\": \"\", \"meaning\": \"Height of the top-right leaf region.\", \"kind\": \"number\" },\n      { \"id\": \"cluster_gap\", \"unit\": \"\", \"meaning\": \"Vertical gap between right-side class centers.\", \"kind\": \"number\" },\n      { \"id\": \"a1_x\", \"unit\": \"\", \"meaning\": \"x1 coordinate of point A1.\", \"kind\": \"number\" },\n      { \"id\": \"a1_y\", \"unit\": \"\", \"meaning\": \"x2 coordinate of point A1.\", \"kind\": \"number\" },\n      { \"id\": \"a2_x\", \"unit\": \"\", \"meaning\": \"x1 coordinate of point A2.\", \"kind\": \"number\" },\n      { \"id\": \"a2_y\", \"unit\": \"\", \"meaning\": \"x2 coordinate of point A2.\", \"kind\": \"number\" },\n      { \"id\": \"a3_x\", \"unit\": \"\", \"meaning\": \"x1 coordinate of point A3.\", \"kind\": \"number\" },\n      { \"id\": \"a3_y\", \"unit\": \"\", \"meaning\": \"x2 coordinate of point A3.\", \"kind\": \"number\" },\n      { \"id\": \"a4_x\", \"unit\": \"\", \"meaning\": \"x1 coordinate of point A4.\", \"kind\": \"number\" },\n      { \"id\": \"a4_y\", \"unit\": \"\", \"meaning\": \"x2 coordinate of point A4.\", \"kind\": \"number\" },\n      { \"id\": \"a5_x\", \"unit\": \"\", \"meaning\": \"x1 coordinate of point A5.\", \"kind\": \"number\" },\n      { \"id\": \"a5_y\", \"unit\": \"\", \"meaning\": \"x2 coordinate of point A5.\", \"kind\": \"number\" },\n      { \"id\": \"a6_x\", \"unit\": \"\", \"meaning\": \"x1 coordinate of point A6.\", \"kind\": \"number\" },\n      { \"id\": \"a6_y\", \"unit\": \"\", \"meaning\": \"x2 coordinate of point A6.\", \"kind\": \"number\" },\n      { \"id\": \"a7_x\", \"unit\": \"\", \"meaning\": \"x1 coordinate of point A7.\", \"kind\": \"number\" },\n      { \"id\": \"a7_y\", \"unit\": \"\", \"meaning\": \"x2 coordinate of point A7.\", \"kind\": \"number\" },\n      { \"id\": \"a8_x\", \"unit\": \"\", \"meaning\": \"x1 coordinate of point A8.\", \"kind\": \"number\" },\n      { \"id\": \"a8_y\", \"unit\": \"\", \"meaning\": \"x2 coordinate of point A8.\", \"kind\": \"number\" },\n      { \"id\": \"b1_x\", \"unit\": \"\", \"meaning\": \"x1 coordinate of point B1.\", \"kind\": \"number\" },\n      { \"id\": \"b1_y\", \"unit\": \"\", \"meaning\": \"x2 coordinate of point B1.\", \"kind\": \"number\" },\n      { \"id\": \"b2_x\", \"unit\": \"\", \"meaning\": \"x1 coordinate of point B2.\", \"kind\": \"number\" },\n      { \"id\": \"b2_y\", \"unit\": \"\", \"meaning\": \"x2 coordinate of point B2.\", \"kind\": \"number\" },\n      { \"id\": \"b3_x\", \"unit\": \"\", \"meaning\": \"x1 coordinate of point B3.\", \"kind\": \"number\" },\n      { \"id\": \"b3_y\", \"unit\": \"\", \"meaning\": \"x2 coordinate of point B3.\", \"kind\": \"number\" },\n      { \"id\": \"b4_x\", \"unit\": \"\", \"meaning\": \"x1 coordinate of point B4.\", \"kind\": \"number\" },\n      { \"id\": \"b4_y\", \"unit\": \"\", \"meaning\": \"x2 coordinate of point B4.\", \"kind\": \"number\" },\n      { \"id\": \"b5_x\", \"unit\": \"\", \"meaning\": \"x1 coordinate of point B5.\", \"kind\": \"number\" },\n      { \"id\": \"b5_y\", \"unit\": \"\", \"meaning\": \"x2 coordinate of point B5.\", \"kind\": \"number\" },\n      { \"id\": \"b6_x\", \"unit\": \"\", \"meaning\": \"x1 coordinate of point B6.\", \"kind\": \"number\" },\n      { \"id\": \"b6_y\", \"unit\": \"\", \"meaning\": \"x2 coordinate of point B6.\", \"kind\": \"number\" },\n      { \"id\": \"b7_x\", \"unit\": \"\", \"meaning\": \"x1 coordinate of point B7.\", \"kind\": \"number\" },\n      { \"id\": \"b7_y\", \"unit\": \"\", \"meaning\": \"x2 coordinate of point B7.\", \"kind\": \"number\" },\n      { \"id\": \"b8_x\", \"unit\": \"\", \"meaning\": \"x1 coordinate of point B8.\", \"kind\": \"number\" },\n      { \"id\": \"b8_y\", \"unit\": \"\", \"meaning\": \"x2 coordinate of point B8.\", \"kind\": \"number\" },\n      { \"id\": \"rb_is_a\", \"unit\": \"\", \"meaning\": \"True when bottom-right leaf predicts Class A.\", \"kind\": \"flag\" },\n      { \"id\": \"rb_is_b\", \"unit\": \"\", \"meaning\": \"True when bottom-right leaf predicts Class B.\", \"kind\": \"flag\" },\n      { \"id\": \"rt_has_pts\", \"unit\": \"\", \"meaning\": \"True when top-right leaf is non-empty.\", \"kind\": \"flag\" },\n      { \"id\": \"is_perfect\", \"unit\": \"\", \"meaning\": \"True when all three leaves are completely pure.\", \"kind\": \"flag\" },\n      { \"id\": \"rb_empty\", \"unit\": \"\", \"meaning\": \"True when bottom-right leaf has no samples.\", \"kind\": \"flag\" },\n      { \"id\": \"rt_empty\", \"unit\": \"\", \"meaning\": \"True when top-right leaf has no samples.\", \"kind\": \"flag\" },\n      { \"id\": \"split_x2_label\", \"unit\": \"\", \"meaning\": \"Formatted threshold label for the x2 split.\", \"kind\": \"text\" }\n    ]\n  },\n  \"pictures\": {\n    \"main\": {\n      \"type\": \"parts\",\n      \"unit\": \"\",\n      \"parts\": [\n        { \"type\": \"rect\", \"id\": \"rect_left\", \"at\": [0, 0], \"size\": [5, 10], \"of\": \"class_a\" },\n        { \"type\": \"rect\", \"id\": \"rect_rb_a\", \"at\": [5, 0], \"size\": [5, \"rb_height\"], \"of\": \"class_a\", \"when\": \"rb_is_a\" },\n        { \"type\": \"rect\", \"id\": \"rect_rb_b\", \"at\": [5, 0], \"size\": [5, \"rb_height\"], \"of\": \"class_b\", \"when\": \"rb_is_b\" },\n        { \"type\": \"rect\", \"id\": \"rect_rt_b\", \"at\": [5, \"split_x2_val\"], \"size\": [5, \"rt_height\"], \"of\": \"class_b\", \"when\": \"rt_has_pts\" },\n        { \"type\": \"line\", \"id\": \"split_line_1\", \"from\": [5, 0], \"to\": [5, 10], \"of\": \"tree\" },\n        { \"type\": \"line\", \"id\": \"split_line_2\", \"from\": [5, \"split_x2_val\"], \"to\": [10, \"split_x2_val\"], \"of\": \"tree\" },\n        { \"type\": \"label\", \"id\": \"label_x1\", \"near\": \"split_line_1\", \"text\": \"x1 = 5.0\", \"of\": \"tree\" },\n        { \"type\": \"label\", \"id\": \"label_x2\", \"near\": \"split_line_2\", \"textFrom\": \"split_x2_label\", \"of\": \"tree\" },\n        { \"type\": \"dot\", \"id\": \"dot_a1\", \"at\": [\"a1_x\", \"a1_y\"], \"size\": \"medium\", \"mark\": \"A\", \"of\": \"class_a\" },\n        { \"type\": \"dot\", \"id\": \"dot_a2\", \"at\": [\"a2_x\", \"a2_y\"], \"size\": \"medium\", \"mark\": \"A\", \"of\": \"class_a\" },\n        { \"type\": \"dot\", \"id\": \"dot_a3\", \"at\": [\"a3_x\", \"a3_y\"], \"size\": \"medium\", \"mark\": \"A\", \"of\": \"class_a\" },\n        { \"type\": \"dot\", \"id\": \"dot_a4\", \"at\": [\"a4_x\", \"a4_y\"], \"size\": \"medium\", \"mark\": \"A\", \"of\": \"class_a\" },\n        { \"type\": \"dot\", \"id\": \"dot_a5\", \"at\": [\"a5_x\", \"a5_y\"], \"size\": \"medium\", \"mark\": \"A\", \"of\": \"class_a\" },\n        { \"type\": \"dot\", \"id\": \"dot_a6\", \"at\": [\"a6_x\", \"a6_y\"], \"size\": \"medium\", \"mark\": \"A\", \"of\": \"class_a\" },\n        { \"type\": \"dot\", \"id\": \"dot_a7\", \"at\": [\"a7_x\", \"a7_y\"], \"size\": \"medium\", \"mark\": \"A\", \"of\": \"class_a\" },\n        { \"type\": \"dot\", \"id\": \"dot_a8\", \"at\": [\"a8_x\", \"a8_y\"], \"size\": \"medium\", \"mark\": \"A\", \"of\": \"class_a\" },\n        { \"type\": \"dot\", \"id\": \"dot_b1\", \"at\": [\"b1_x\", \"b1_y\"], \"size\": \"medium\", \"mark\": \"B\", \"of\": \"class_b\" },\n        { \"type\": \"dot\", \"id\": \"dot_b2\", \"at\": [\"b2_x\", \"b2_y\"], \"size\": \"medium\", \"mark\": \"B\", \"of\": \"class_b\" },\n        { \"type\": \"dot\", \"id\": \"dot_b3\", \"at\": [\"b3_x\", \"b3_y\"], \"size\": \"medium\", \"mark\": \"B\", \"of\": \"class_b\" },\n        { \"type\": \"dot\", \"id\": \"dot_b4\", \"at\": [\"b4_x\", \"b4_y\"], \"size\": \"medium\", \"mark\": \"B\", \"of\": \"class_b\" },\n        { \"type\": \"dot\", \"id\": \"dot_b5\", \"at\": [\"b5_x\", \"b5_y\"], \"size\": \"medium\", \"mark\": \"B\", \"of\": \"class_b\" },\n        { \"type\": \"dot\", \"id\": \"dot_b6\", \"at\": [\"b6_x\", \"b6_y\"], \"size\": \"medium\", \"mark\": \"B\", \"of\": \"class_b\" },\n        { \"type\": \"dot\", \"id\": \"dot_b7\", \"at\": [\"b7_x\", \"b7_y\"], \"size\": \"medium\", \"mark\": \"B\", \"of\": \"class_b\" },\n        { \"type\": \"dot\", \"id\": \"dot_b8\", \"at\": [\"b8_x\", \"b8_y\"], \"size\": \"medium\", \"mark\": \"B\", \"of\": \"class_b\" }\n      ],\n      \"axes\": {\n        \"x\": { \"label\": \"Feature x1\" },\n        \"y\": { \"label\": \"Feature x2\" }\n      }\n    },\n    \"panel\": {\n      \"type\": \"kind\",\n      \"kind\": \"coordinate-plot\",\n      \"title\": \"Tree Gini across x2 splits\",\n      \"x\": { \"over\": \"split_x2\", \"label\": \"Branch split x2\", \"unit\": \"\" },\n      \"y\": { \"label\": \"Tree Gini (L2)\", \"unit\": \"\" },\n      \"series\": [\n        { \"value\": \"weighted_gini_2\", \"label\": \"Tree Gini\", \"of\": \"tree\", \"style\": \"line\" }\n      ]\n    }\n  },\n  \"values\": [\n    { \"value\": \"weighted_gini_2\", \"label\": \"Tree Gini\", \"unit\": \"\", \"decimals\": 3, \"of\": \"tree\" },\n    { \"value\": \"tree_accuracy\", \"label\": \"Accuracy\", \"unit\": \"%\", \"decimals\": 1, \"of\": \"tree\" },\n    { \"value\": \"weighted_gini_1\", \"label\": \"Root Gini\", \"unit\": \"\", \"decimals\": 3, \"of\": \"tree\" },\n    { \"value\": \"info_gain_1\", \"label\": \"Gini gain\", \"unit\": \"\", \"decimals\": 3, \"of\": \"tree\" }\n  ],\n  \"explanation\": {\n    \"always\": [\n      \"Root split x1 = 5.0 divides space\",\n      \"Leaves predict their majority class\"\n    ],\n    \"cases\": [\n      { \"when\": \"is_perfect\", \"text\": \"Pure leaves give 100% accuracy\" },\n      { \"when\": \"rb_empty\", \"text\": \"Bottom-right leaf is empty\" },\n      { \"when\": \"rt_empty\", \"text\": \"Top-right leaf is empty\" }\n    ],\n    \"otherwise\": \"Mixed leaves lower tree accuracy\"\n  },\n  \"layout\": {\n    \"pictureCount\": \"two\",\n    \"runs\": \"compact\",\n    \"panelRole\": \"equal\"\n  },\n  \"claims\": [\n    { \"type\": \"unchanged\", \"value\": \"root_gini\", \"when\": \"split_x2\" },\n    { \"type\": \"unchanged\", \"value\": \"weighted_gini_1\", \"when\": \"split_x2\" },\n    { \"type\": \"unchanged\", \"value\": \"info_gain_1\", \"when\": \"split_x2\" },\n    { \"type\": \"unchanged\", \"value\": \"root_gini\", \"when\": \"class_sep\" },\n    { \"type\": \"increases\", \"value\": \"cluster_gap\", \"with\": \"class_sep\" }\n  ],\n  \"lesson\": {\n    \"title\": \"How does a decision tree classify data?\",\n    \"description\": \"Adjust the second-level feature threshold and class separation to see how a decision tree splits 2D space into regions and minimizes Gini impurity.\",\n    \"instructions\": \"Drag Branch split x2 to move the horizontal split on the right side and watch Tree Gini drop to its minimum. Change Class separation to see how overlapping classes affect impurity and accuracy.\",\n    \"goal\": \"A decision tree partitions feature space with axis-aligned thresholds chosen to minimize weighted Gini impurity.\"\n  }\n}"
+   },
+   "corrected": null,
+   "final": "first"
+  },
+  "checks": {
+   "first": {
+    "ok": true,
+    "failed": 0,
+    "problems": [],
+    "notes": [],
+    "measured": {
+     "reach": {
+      "minX": 0,
+      "maxX": 10,
+      "minY": 0,
+      "maxY": 10
+     },
+     "yRange": [
+      -0.05,
+      0.48
+     ],
+     "valueTexts": [
+      "Tree Gini: 0.000",
+      "Accuracy: 100.0%",
+      "Root Gini: 0.273",
+      "Gini gain: 0.227"
+     ],
+     "variants": [
+      [
+       "Root split x1 = 5.0 divides space",
+       "Leaves predict their majority class",
+       "Pure leaves give 100% accuracy"
+      ],
+      [
+       "Root split x1 = 5.0 divides space",
+       "Leaves predict their majority class",
+       "Bottom-right leaf is empty"
+      ],
+      [
+       "Root split x1 = 5.0 divides space",
+       "Leaves predict their majority class",
+       "Mixed leaves lower tree accuracy"
+      ],
+      [
+       "Root split x1 = 5.0 divides space",
+       "Leaves predict their majority class",
+       "Top-right leaf is empty"
+      ]
+     ],
+     "plot": {
+      "geometry": {
+       "min": {
+        "width": 208,
+        "height": 265
+       },
+       "plotArea": {
+        "left": 64,
+        "right": 280,
+        "top": 44,
+        "bottom": 198
+       },
+       "x": {
+        "min": 1,
+        "max": 9
+       },
+       "y": {
+        "min": -0.05,
+        "max": 0.48
+       }
+      },
+      "figureParts": {
+       "title": false
+      }
+     },
+     "facts": {
+      "turns": {
+       "weighted_gini_2": 1
+      }
+     }
+    },
+    "blueprint": {
+     "version": 1,
+     "relationship": {
+      "statement": "A decision tree classifies inputs by testing one feature threshold per node, splitting the space into axis-aligned regions. Each split is chosen to minimize weighted Gini impurity, and predictions follow the branch tests to a leaf's majority class.",
+      "formula": "G = 1 - \\sum_{k} p_k^2, \\quad \\Delta G = G_{\\text{parent}} - \\frac{n_L}{N} G_L - \\frac{n_R}{N} G_R",
+      "assumptions": [
+       "Each decision node tests only one feature against a threshold, creating axis-aligned splits.",
+       "Splits are evaluated greedily using Gini impurity on a fixed set of two-class training points.",
+       "Leaf nodes assign the majority class of the training samples that land in that region."
+      ]
+     },
+     "quantities": [
+      {
+       "id": "split_x1",
+       "label": "Root split x1",
+       "unit": "",
+       "role": "fixed",
+       "meaning": "Threshold on feature x1 at the root node separating left and right branches."
+      },
+      {
+       "id": "split_x2",
+       "label": "Branch split x2",
+       "unit": "",
+       "role": "control",
+       "meaning": "Threshold on feature x2 splitting the right branch into two leaf regions."
+      },
+      {
+       "id": "class_sep",
+       "label": "Class separation",
+       "unit": "",
+       "role": "control",
+       "meaning": "Distance separating the two class clusters along the feature axes."
+      },
+      {
+       "id": "total_samples",
+       "label": "Sample count",
+       "unit": "pts",
+       "role": "fixed",
+       "meaning": "Total number of labeled training points in the two-dimensional dataset."
+      },
+      {
+       "id": "root_gini",
+       "label": "Root Gini impurity",
+       "unit": "",
+       "role": "result",
+       "meaning": "Gini impurity of the unsplit dataset before any branch test is applied."
+      },
+      {
+       "id": "weighted_gini_1",
+       "label": "Post-split Gini (L1)",
+       "unit": "",
+       "role": "result",
+       "meaning": "Sample-weighted Gini impurity of the two branches after the root split on x1."
+      },
+      {
+       "id": "info_gain_1",
+       "label": "Root Gini gain",
+       "unit": "",
+       "role": "result",
+       "meaning": "Reduction in Gini impurity achieved by the root split at threshold x1."
+      },
+      {
+       "id": "weighted_gini_2",
+       "label": "Tree Gini (L2)",
+       "unit": "",
+       "role": "result",
+       "meaning": "Sample-weighted Gini impurity across all three leaves after the second split."
+      },
+      {
+       "id": "tree_accuracy",
+       "label": "Training accuracy",
+       "unit": "%",
+       "role": "result",
+       "meaning": "Percentage of training points whose true class matches their leaf majority."
+      }
+     ],
+     "things": [
+      {
+       "id": "class_a",
+       "label": "Class A"
+      },
+      {
+       "id": "class_b",
+       "label": "Class B"
+      },
+      {
+       "id": "tree",
+       "label": "Decision tree"
+      }
+     ],
+     "inputs": [
+      {
+       "type": "number",
+       "id": "split_x2",
+       "label": "Branch split x2",
+       "unit": "",
+       "min": 1,
+       "max": 9,
+       "default": 5,
+       "step": 0.25
+      },
+      {
+       "type": "number",
+       "id": "class_sep",
+       "label": "Class separation",
+       "unit": "",
+       "min": 0.5,
+       "max": 3,
+       "default": 2,
+       "step": 0.25
+      }
+     ],
+     "time": {
+      "mode": "none"
+     },
+     "math": {
+      "code": "function compute(inputs, t) { var x1Cut = 5.0; var x2Cut = inputs.split_x2; var s = inputs.class_sep; var total = 16; var ptsA = [[4.2 - 0.9 * s - 0.6, 6.8], [4.2 - 0.9 * s + 0.4, 5.8], [4.2 - 0.9 * s - 0.9, 4.8], [4.2 - 0.9 * s + 0.1, 3.6], [4.2 - 0.9 * s - 0.4, 2.7], [6.2, 5.2 - 0.8 * s], [7.4, 4.6 - 0.8 * s], [8.3, 5.6 - 0.8 * s]]; var ptsB = [[4.3 + 0.8 * s, 7.6], [4.1 + 0.8 * s, 6.4], [6.4, 4.8 + 0.8 * s], [7.3, 5.4 + 0.8 * s], [8.2, 4.4 + 0.8 * s], [6.8, 6.0 + 0.8 * s], [7.9, 6.3 + 0.8 * s], [8.8, 5.7 + 0.8 * s]]; function gini(a, b) { var n = a + b; if (n === 0) return 0; var pa = a / n; var pb = b / n; return 1 - (pa * pa + pb * pb); } var lA = 0, lB = 0, rbA = 0, rbB = 0, rtA = 0, rtB = 0; for (var i = 0; i < 8; i++) { var ax = ptsA[i][0], ay = ptsA[i][1]; if (ax <= x1Cut) { lA++; } else if (ay <= x2Cut) { rbA++; } else { rtA++; } var bx = ptsB[i][0], by = ptsB[i][1]; if (bx <= x1Cut) { lB++; } else if (by <= x2Cut) { rbB++; } else { rtB++; } } var nL = lA + lB; var nRB = rbA + rbB; var nRT = rtA + rtB; var nR = nRB + nRT; var rootGini = gini(8, 8); var wGini1 = (nL / total) * gini(lA, lB) + (nR / total) * gini(rbA + rtA, rbB + rtB); var infoGain1 = rootGini - wGini1; var wGini2 = (nL / total) * gini(lA, lB) + (nRB / total) * gini(rbA, rbB) + (nRT / total) * gini(rtA, rtB); var correct = Math.max(lA, lB) + Math.max(rbA, rbB) + Math.max(rtA, rtB); var acc = (correct / total) * 100; return { root_gini: rootGini, weighted_gini_1: wGini1, info_gain_1: infoGain1, weighted_gini_2: wGini2, tree_accuracy: acc, split_x2_val: x2Cut, rb_height: x2Cut, rt_height: 10 - x2Cut, cluster_gap: 1.6 * s, a1_x: ptsA[0][0], a1_y: ptsA[0][1], a2_x: ptsA[1][0], a2_y: ptsA[1][1], a3_x: ptsA[2][0], a3_y: ptsA[2][1], a4_x: ptsA[3][0], a4_y: ptsA[3][1], a5_x: ptsA[4][0], a5_y: ptsA[4][1], a6_x: ptsA[5][0], a6_y: ptsA[5][1], a7_x: ptsA[6][0], a7_y: ptsA[6][1], a8_x: ptsA[7][0], a8_y: ptsA[7][1], b1_x: ptsB[0][0], b1_y: ptsB[0][1], b2_x: ptsB[1][0], b2_y: ptsB[1][1], b3_x: ptsB[2][0], b3_y: ptsB[2][1], b4_x: ptsB[3][0], b4_y: ptsB[3][1], b5_x: ptsB[4][0], b5_y: ptsB[4][1], b6_x: ptsB[5][0], b6_y: ptsB[5][1], b7_x: ptsB[6][0], b7_y: ptsB[6][1], b8_x: ptsB[7][0], b8_y: ptsB[7][1], rb_is_a: nRB > 0 && rbA >= rbB, rb_is_b: nRB > 0 && rbB > rbA, rt_has_pts: nRT > 0, is_perfect: wGini2 < 0.001, rb_empty: nRB === 0, rt_empty: nRT === 0, split_x2_label: 'x2 = ' + x2Cut.toFixed(2) }; }",
+      "outputs": [
+       {
+        "id": "root_gini",
+        "unit": "",
+        "meaning": "Gini impurity of the unsplit dataset.",
+        "kind": "number"
+       },
+       {
+        "id": "weighted_gini_1",
+        "unit": "",
+        "meaning": "Weighted Gini after root split on x1.",
+        "kind": "number"
+       },
+       {
+        "id": "info_gain_1",
+        "unit": "",
+        "meaning": "Gini reduction from the root split.",
+        "kind": "number"
+       },
+       {
+        "id": "weighted_gini_2",
+        "unit": "",
+        "meaning": "Weighted Gini across all three leaves.",
+        "kind": "number"
+       },
+       {
+        "id": "tree_accuracy",
+        "unit": "%",
+        "meaning": "Percentage of points classified accurately.",
+        "kind": "number"
+       },
+       {
+        "id": "split_x2_val",
+        "unit": "",
+        "meaning": "Current x2 threshold value.",
+        "kind": "number"
+       },
+       {
+        "id": "rb_height",
+        "unit": "",
+        "meaning": "Height of the bottom-right leaf region.",
+        "kind": "number"
+       },
+       {
+        "id": "rt_height",
+        "unit": "",
+        "meaning": "Height of the top-right leaf region.",
+        "kind": "number"
+       },
+       {
+        "id": "cluster_gap",
+        "unit": "",
+        "meaning": "Vertical gap between right-side class centers.",
+        "kind": "number"
+       },
+       {
+        "id": "a1_x",
+        "unit": "",
+        "meaning": "x1 coordinate of point A1.",
+        "kind": "number"
+       },
+       {
+        "id": "a1_y",
+        "unit": "",
+        "meaning": "x2 coordinate of point A1.",
+        "kind": "number"
+       },
+       {
+        "id": "a2_x",
+        "unit": "",
+        "meaning": "x1 coordinate of point A2.",
+        "kind": "number"
+       },
+       {
+        "id": "a2_y",
+        "unit": "",
+        "meaning": "x2 coordinate of point A2.",
+        "kind": "number"
+       },
+       {
+        "id": "a3_x",
+        "unit": "",
+        "meaning": "x1 coordinate of point A3.",
+        "kind": "number"
+       },
+       {
+        "id": "a3_y",
+        "unit": "",
+        "meaning": "x2 coordinate of point A3.",
+        "kind": "number"
+       },
+       {
+        "id": "a4_x",
+        "unit": "",
+        "meaning": "x1 coordinate of point A4.",
+        "kind": "number"
+       },
+       {
+        "id": "a4_y",
+        "unit": "",
+        "meaning": "x2 coordinate of point A4.",
+        "kind": "number"
+       },
+       {
+        "id": "a5_x",
+        "unit": "",
+        "meaning": "x1 coordinate of point A5.",
+        "kind": "number"
+       },
+       {
+        "id": "a5_y",
+        "unit": "",
+        "meaning": "x2 coordinate of point A5.",
+        "kind": "number"
+       },
+       {
+        "id": "a6_x",
+        "unit": "",
+        "meaning": "x1 coordinate of point A6.",
+        "kind": "number"
+       },
+       {
+        "id": "a6_y",
+        "unit": "",
+        "meaning": "x2 coordinate of point A6.",
+        "kind": "number"
+       },
+       {
+        "id": "a7_x",
+        "unit": "",
+        "meaning": "x1 coordinate of point A7.",
+        "kind": "number"
+       },
+       {
+        "id": "a7_y",
+        "unit": "",
+        "meaning": "x2 coordinate of point A7.",
+        "kind": "number"
+       },
+       {
+        "id": "a8_x",
+        "unit": "",
+        "meaning": "x1 coordinate of point A8.",
+        "kind": "number"
+       },
+       {
+        "id": "a8_y",
+        "unit": "",
+        "meaning": "x2 coordinate of point A8.",
+        "kind": "number"
+       },
+       {
+        "id": "b1_x",
+        "unit": "",
+        "meaning": "x1 coordinate of point B1.",
+        "kind": "number"
+       },
+       {
+        "id": "b1_y",
+        "unit": "",
+        "meaning": "x2 coordinate of point B1.",
+        "kind": "number"
+       },
+       {
+        "id": "b2_x",
+        "unit": "",
+        "meaning": "x1 coordinate of point B2.",
+        "kind": "number"
+       },
+       {
+        "id": "b2_y",
+        "unit": "",
+        "meaning": "x2 coordinate of point B2.",
+        "kind": "number"
+       },
+       {
+        "id": "b3_x",
+        "unit": "",
+        "meaning": "x1 coordinate of point B3.",
+        "kind": "number"
+       },
+       {
+        "id": "b3_y",
+        "unit": "",
+        "meaning": "x2 coordinate of point B3.",
+        "kind": "number"
+       },
+       {
+        "id": "b4_x",
+        "unit": "",
+        "meaning": "x1 coordinate of point B4.",
+        "kind": "number"
+       },
+       {
+        "id": "b4_y",
+        "unit": "",
+        "meaning": "x2 coordinate of point B4.",
+        "kind": "number"
+       },
+       {
+        "id": "b5_x",
+        "unit": "",
+        "meaning": "x1 coordinate of point B5.",
+        "kind": "number"
+       },
+       {
+        "id": "b5_y",
+        "unit": "",
+        "meaning": "x2 coordinate of point B5.",
+        "kind": "number"
+       },
+       {
+        "id": "b6_x",
+        "unit": "",
+        "meaning": "x1 coordinate of point B6.",
+        "kind": "number"
+       },
+       {
+        "id": "b6_y",
+        "unit": "",
+        "meaning": "x2 coordinate of point B6.",
+        "kind": "number"
+       },
+       {
+        "id": "b7_x",
+        "unit": "",
+        "meaning": "x1 coordinate of point B7.",
+        "kind": "number"
+       },
+       {
+        "id": "b7_y",
+        "unit": "",
+        "meaning": "x2 coordinate of point B7.",
+        "kind": "number"
+       },
+       {
+        "id": "b8_x",
+        "unit": "",
+        "meaning": "x1 coordinate of point B8.",
+        "kind": "number"
+       },
+       {
+        "id": "b8_y",
+        "unit": "",
+        "meaning": "x2 coordinate of point B8.",
+        "kind": "number"
+       },
+       {
+        "id": "rb_is_a",
+        "unit": "",
+        "meaning": "True when bottom-right leaf predicts Class A.",
+        "kind": "flag"
+       },
+       {
+        "id": "rb_is_b",
+        "unit": "",
+        "meaning": "True when bottom-right leaf predicts Class B.",
+        "kind": "flag"
+       },
+       {
+        "id": "rt_has_pts",
+        "unit": "",
+        "meaning": "True when top-right leaf is non-empty.",
+        "kind": "flag"
+       },
+       {
+        "id": "is_perfect",
+        "unit": "",
+        "meaning": "True when all three leaves are completely pure.",
+        "kind": "flag"
+       },
+       {
+        "id": "rb_empty",
+        "unit": "",
+        "meaning": "True when bottom-right leaf has no samples.",
+        "kind": "flag"
+       },
+       {
+        "id": "rt_empty",
+        "unit": "",
+        "meaning": "True when top-right leaf has no samples.",
+        "kind": "flag"
+       },
+       {
+        "id": "split_x2_label",
+        "unit": "",
+        "meaning": "Formatted threshold label for the x2 split.",
+        "kind": "text"
+       }
+      ]
+     },
+     "pictures": {
+      "main": {
+       "type": "parts",
+       "unit": "",
+       "parts": [
+        {
+         "type": "rect",
+         "id": "rect_left",
+         "at": [
+          0,
+          0
+         ],
+         "size": [
+          5,
+          10
+         ],
+         "of": "class_a"
+        },
+        {
+         "type": "rect",
+         "id": "rect_rb_a",
+         "at": [
+          5,
+          0
+         ],
+         "size": [
+          5,
+          "rb_height"
+         ],
+         "of": "class_a",
+         "when": "rb_is_a"
+        },
+        {
+         "type": "rect",
+         "id": "rect_rb_b",
+         "at": [
+          5,
+          0
+         ],
+         "size": [
+          5,
+          "rb_height"
+         ],
+         "of": "class_b",
+         "when": "rb_is_b"
+        },
+        {
+         "type": "rect",
+         "id": "rect_rt_b",
+         "at": [
+          5,
+          "split_x2_val"
+         ],
+         "size": [
+          5,
+          "rt_height"
+         ],
+         "of": "class_b",
+         "when": "rt_has_pts"
+        },
+        {
+         "type": "line",
+         "id": "split_line_1",
+         "from": [
+          5,
+          0
+         ],
+         "to": [
+          5,
+          10
+         ],
+         "of": "tree"
+        },
+        {
+         "type": "line",
+         "id": "split_line_2",
+         "from": [
+          5,
+          "split_x2_val"
+         ],
+         "to": [
+          10,
+          "split_x2_val"
+         ],
+         "of": "tree"
+        },
+        {
+         "type": "label",
+         "id": "label_x1",
+         "near": "split_line_1",
+         "text": "x1 = 5.0",
+         "of": "tree"
+        },
+        {
+         "type": "label",
+         "id": "label_x2",
+         "near": "split_line_2",
+         "textFrom": "split_x2_label",
+         "of": "tree"
+        },
+        {
+         "type": "dot",
+         "id": "dot_a1",
+         "at": [
+          "a1_x",
+          "a1_y"
+         ],
+         "size": "medium",
+         "mark": "A",
+         "of": "class_a"
+        },
+        {
+         "type": "dot",
+         "id": "dot_a2",
+         "at": [
+          "a2_x",
+          "a2_y"
+         ],
+         "size": "medium",
+         "mark": "A",
+         "of": "class_a"
+        },
+        {
+         "type": "dot",
+         "id": "dot_a3",
+         "at": [
+          "a3_x",
+          "a3_y"
+         ],
+         "size": "medium",
+         "mark": "A",
+         "of": "class_a"
+        },
+        {
+         "type": "dot",
+         "id": "dot_a4",
+         "at": [
+          "a4_x",
+          "a4_y"
+         ],
+         "size": "medium",
+         "mark": "A",
+         "of": "class_a"
+        },
+        {
+         "type": "dot",
+         "id": "dot_a5",
+         "at": [
+          "a5_x",
+          "a5_y"
+         ],
+         "size": "medium",
+         "mark": "A",
+         "of": "class_a"
+        },
+        {
+         "type": "dot",
+         "id": "dot_a6",
+         "at": [
+          "a6_x",
+          "a6_y"
+         ],
+         "size": "medium",
+         "mark": "A",
+         "of": "class_a"
+        },
+        {
+         "type": "dot",
+         "id": "dot_a7",
+         "at": [
+          "a7_x",
+          "a7_y"
+         ],
+         "size": "medium",
+         "mark": "A",
+         "of": "class_a"
+        },
+        {
+         "type": "dot",
+         "id": "dot_a8",
+         "at": [
+          "a8_x",
+          "a8_y"
+         ],
+         "size": "medium",
+         "mark": "A",
+         "of": "class_a"
+        },
+        {
+         "type": "dot",
+         "id": "dot_b1",
+         "at": [
+          "b1_x",
+          "b1_y"
+         ],
+         "size": "medium",
+         "mark": "B",
+         "of": "class_b"
+        },
+        {
+         "type": "dot",
+         "id": "dot_b2",
+         "at": [
+          "b2_x",
+          "b2_y"
+         ],
+         "size": "medium",
+         "mark": "B",
+         "of": "class_b"
+        },
+        {
+         "type": "dot",
+         "id": "dot_b3",
+         "at": [
+          "b3_x",
+          "b3_y"
+         ],
+         "size": "medium",
+         "mark": "B",
+         "of": "class_b"
+        },
+        {
+         "type": "dot",
+         "id": "dot_b4",
+         "at": [
+          "b4_x",
+          "b4_y"
+         ],
+         "size": "medium",
+         "mark": "B",
+         "of": "class_b"
+        },
+        {
+         "type": "dot",
+         "id": "dot_b5",
+         "at": [
+          "b5_x",
+          "b5_y"
+         ],
+         "size": "medium",
+         "mark": "B",
+         "of": "class_b"
+        },
+        {
+         "type": "dot",
+         "id": "dot_b6",
+         "at": [
+          "b6_x",
+          "b6_y"
+         ],
+         "size": "medium",
+         "mark": "B",
+         "of": "class_b"
+        },
+        {
+         "type": "dot",
+         "id": "dot_b7",
+         "at": [
+          "b7_x",
+          "b7_y"
+         ],
+         "size": "medium",
+         "mark": "B",
+         "of": "class_b"
+        },
+        {
+         "type": "dot",
+         "id": "dot_b8",
+         "at": [
+          "b8_x",
+          "b8_y"
+         ],
+         "size": "medium",
+         "mark": "B",
+         "of": "class_b"
+        }
+       ],
+       "axes": {
+        "x": {
+         "label": "Feature x1"
+        },
+        "y": {
+         "label": "Feature x2"
+        }
+       }
+      },
+      "panel": {
+       "type": "kind",
+       "kind": "coordinate-plot",
+       "title": "Tree Gini across x2 splits",
+       "x": {
+        "over": "split_x2",
+        "label": "Branch split x2",
+        "unit": ""
+       },
+       "y": {
+        "label": "Tree Gini (L2)",
+        "unit": ""
+       },
+       "series": [
+        {
+         "value": "weighted_gini_2",
+         "label": "Tree Gini",
+         "of": "tree",
+         "style": "line"
+        }
+       ]
+      }
+     },
+     "values": [
+      {
+       "value": "weighted_gini_2",
+       "label": "Tree Gini",
+       "unit": "",
+       "decimals": 3,
+       "of": "tree"
+      },
+      {
+       "value": "tree_accuracy",
+       "label": "Accuracy",
+       "unit": "%",
+       "decimals": 1,
+       "of": "tree"
+      },
+      {
+       "value": "weighted_gini_1",
+       "label": "Root Gini",
+       "unit": "",
+       "decimals": 3,
+       "of": "tree"
+      },
+      {
+       "value": "info_gain_1",
+       "label": "Gini gain",
+       "unit": "",
+       "decimals": 3,
+       "of": "tree"
+      }
+     ],
+     "explanation": {
+      "always": [
+       "Root split x1 = 5.0 divides space",
+       "Leaves predict their majority class"
+      ],
+      "cases": [
+       {
+        "when": "is_perfect",
+        "text": "Pure leaves give 100% accuracy"
+       },
+       {
+        "when": "rb_empty",
+        "text": "Bottom-right leaf is empty"
+       },
+       {
+        "when": "rt_empty",
+        "text": "Top-right leaf is empty"
+       }
+      ],
+      "otherwise": "Mixed leaves lower tree accuracy"
+     },
+     "layout": {
+      "pictureCount": "two",
+      "runs": "compact",
+      "panelRole": "equal"
+     },
+     "claims": [
+      {
+       "type": "unchanged",
+       "value": "root_gini",
+       "when": "split_x2"
+      },
+      {
+       "type": "unchanged",
+       "value": "weighted_gini_1",
+       "when": "split_x2"
+      },
+      {
+       "type": "unchanged",
+       "value": "info_gain_1",
+       "when": "split_x2"
+      },
+      {
+       "type": "unchanged",
+       "value": "root_gini",
+       "when": "class_sep"
+      },
+      {
+       "type": "increases",
+       "value": "cluster_gap",
+       "with": "class_sep"
+      }
+     ],
+     "lesson": {
+      "title": "How does a decision tree classify data?",
+      "description": "Adjust the second-level feature threshold and class separation to see how a decision tree splits 2D space into regions and minimizes Gini impurity.",
+      "instructions": "Drag Branch split x2 to move the horizontal split on the right side and watch Tree Gini drop to its minimum. Change Class separation to see how overlapping classes affect impurity and accuracy.",
+      "goal": "A decision tree partitions feature space with axis-aligned thresholds chosen to minimize weighted Gini impurity."
+     }
+    }
+   },
+   "corrected": null
+  },
+  "passed": true,
+  "problems": [],
+  "calls": [
+   {
+    "kind": "quantities",
+    "role": "blueprint_quantities",
+    "effort": "high",
+    "ok": true,
+    "seconds": 16.572,
+    "finish": "complete",
+    "served": "gemini-4-hydrogen",
+    "tokens": {
+     "input": 1234,
+     "thinking": 2829,
+     "output": 513,
+     "billed": 3342
+    },
+    "costUsd": 0.026916
+   },
+   {
+    "kind": "blueprint",
+    "role": "blueprint_design",
+    "effort": "medium",
+    "ok": true,
+    "seconds": 60.209,
+    "finish": "complete",
+    "served": "gemini-4-hydrogen",
+    "tokens": {
+     "input": 13456,
+     "thinking": 9568,
+     "output": 6202,
+     "billed": 15770
+    },
+    "costUsd": 0.138459
+   }
+  ],
+  "seconds": 77.929,
+  "costUsd": 0.165375,
+  "build": {
+   "calls": [
+    {
+     "kind": "build",
+     "role": "blueprint_build",
+     "effort": "high",
+     "ok": true,
+     "seconds": 67.815,
+     "finish": "complete",
+     "served": "gemini-4-hydrogen",
+     "tokens": {
+      "input": 12451,
+      "thinking": 13893,
+      "output": 1341,
+      "billed": 15234
+     },
+     "costUsd": 0.132932
+    }
+   ],
+   "repair": "none",
+   "first": {
+    "raw": "{\n  \"version\": 1,\n  \"layout\": \"equal-split\",\n  \"pictures\": {\n    \"main\": {\n      \"type\": \"parts\",\n      \"fixedParts\": [\n        { \"id\": \"rect_left\", \"at\": [0, 0] },\n        { \"id\": \"rect_rb_a\", \"at\": [5, 0] },\n        { \"id\": \"rect_rb_b\", \"at\": [5, 0] },\n        { \"id\": \"rect_rt_b\", \"at\": [5, \"split_x2_val\"] },\n        { \"id\": \"split_line_1\", \"from\": [5, 0], \"to\": [5, 10] },\n        { \"id\": \"split_line_2\", \"from\": [5, \"split_x2_val\"], \"to\": [10, \"split_x2_val\"] },\n        { \"id\": \"dot_a1\", \"at\": [\"a1_x\", \"a1_y\"], \"size\": \"medium\" },\n        { \"id\": \"dot_a2\", \"at\": [\"a2_x\", \"a2_y\"], \"size\": \"medium\" },\n        { \"id\": \"dot_a3\", \"at\": [\"a3_x\", \"a3_y\"], \"size\": \"medium\" },\n        { \"id\": \"dot_a4\", \"at\": [\"a4_x\", \"a4_y\"], \"size\": \"medium\" },\n        { \"id\": \"dot_a5\", \"at\": [\"a5_x\", \"a5_y\"], \"size\": \"medium\" },\n        { \"id\": \"dot_a6\", \"at\": [\"a6_x\", \"a6_y\"], \"size\": \"medium\" },\n        { \"id\": \"dot_a7\", \"at\": [\"a7_x\", \"a7_y\"], \"size\": \"medium\" },\n        { \"id\": \"dot_a8\", \"at\": [\"a8_x\", \"a8_y\"], \"size\": \"medium\" },\n        { \"id\": \"dot_b1\", \"at\": [\"b1_x\", \"b1_y\"], \"size\": \"medium\" },\n        { \"id\": \"dot_b2\", \"at\": [\"b2_x\", \"b2_y\"], \"size\": \"medium\" },\n        { \"id\": \"dot_b3\", \"at\": [\"b3_x\", \"b3_y\"], \"size\": \"medium\" },\n        { \"id\": \"dot_b4\", \"at\": [\"b4_x\", \"b4_y\"], \"size\": \"medium\" },\n        { \"id\": \"dot_b5\", \"at\": [\"b5_x\", \"b5_y\"], \"size\": \"medium\" },\n        { \"id\": \"dot_b6\", \"at\": [\"b6_x\", \"b6_y\"], \"size\": \"medium\" },\n        { \"id\": \"dot_b7\", \"at\": [\"b7_x\", \"b7_y\"], \"size\": \"medium\" },\n        { \"id\": \"dot_b8\", \"at\": [\"b8_x\", \"b8_y\"], \"size\": \"medium\" }\n      ],\n      \"labels\": [\n        { \"id\": \"label_x1\", \"near\": \"split_line_1\", \"side\": \"above\", \"text\": \"x1 = 5.0\" },\n        { \"id\": \"label_x2\", \"near\": \"split_line_2\", \"side\": \"above\", \"text\": \"split_x2_label\" }\n      ],\n      \"arrows\": [],\n      \"dropped\": []\n    },\n    \"panel\": {\n      \"type\": \"kind\",\n      \"kind\": \"coordinate-plot\",\n      \"parts\": {\n        \"title\": true,\n        \"legend\": \"none\"\n      },\n      \"texts\": {\n        \"title\": \"Tree Gini across x2 splits\",\n        \"labels\": [\"Tree Gini\"]\n      }\n    }\n  },\n  \"texts\": {\n    \"arrangement\": \"columns\",\n    \"values\": [\n      { \"id\": \"weighted_gini_2\", \"label\": \"Tree Gini\", \"decimals\": 3 },\n      { \"id\": \"tree_accuracy\", \"label\": \"Accuracy\", \"decimals\": 1 },\n      { \"id\": \"weighted_gini_1\", \"label\": \"Root Gini\", \"decimals\": 3 },\n      { \"id\": \"info_gain_1\", \"label\": \"Gini gain\", \"decimals\": 3 }\n    ],\n    \"explanation\": {\n      \"always\": [\n        \"Root split x1 = 5.0 divides space\",\n        \"Leaves predict their majority class\"\n      ],\n      \"cases\": [\n        { \"when\": \"is_perfect\", \"text\": \"Pure leaves give 100% accuracy\" },\n        { \"when\": \"rb_empty\", \"text\": \"Bottom-right leaf is empty\" },\n        { \"when\": \"rt_empty\", \"text\": \"Top-right leaf is empty\" }\n      ],\n      \"otherwise\": \"Mixed leaves lower tree accuracy\"\n    }\n  },\n  \"time\": {},\n  \"changes\": [\n    \"Chose equal-split layout so both the decision-space plot and the Gini curve panel get equal 304 px boxes.\",\n    \"Used columns text arrangement so all four values fit within 200 px boxes and explanation bullets fit cleanly.\",\n    \"Hid the coordinate-plot legend because there is only one series and showing both title and legend requires 300 px height against a 299.2 px box.\"\n  ]\n}",
+    "problems": [],
+    "checks": {
+     "written": true,
+     "bytes": 22579,
+     "seriesKinds": [
+      "step"
+     ],
+     "undrawn": [],
+     "axes": [
+      {
+       "min": -0.68627451,
+       "max": 10.68627451,
+       "ticks": [
+        0,
+        2,
+        4,
+        6,
+        8,
+        10
+       ]
+      },
+      {
+       "min": -1.335877863,
+       "max": 11.335877863,
+       "ticks": [
+        0,
+        2,
+        4,
+        6,
+        8,
+        10
+       ]
+      }
+     ],
+     "validate": {
+      "ok": true,
+      "problems": []
+     },
+     "frames": {
+      "ok": true,
+      "firstSentence": null,
+      "passed": 3,
+      "total": 3
+     },
+     "dropped": {
+      "labels": 2,
+      "arrows": 0
+     },
+     "error": null
+    }
+   },
+   "repairAttempt": null,
+   "final": {
+    "version": 1,
+    "layout": "equal-split",
+    "pictures": {
+     "main": {
+      "type": "parts",
+      "fixedParts": [
+       {
+        "id": "rect_left",
+        "at": [
+         0,
+         0
+        ]
+       },
+       {
+        "id": "rect_rb_a",
+        "at": [
+         5,
+         0
+        ]
+       },
+       {
+        "id": "rect_rb_b",
+        "at": [
+         5,
+         0
+        ]
+       },
+       {
+        "id": "rect_rt_b",
+        "at": [
+         5,
+         "split_x2_val"
+        ]
+       },
+       {
+        "id": "split_line_1",
+        "from": [
+         5,
+         0
+        ],
+        "to": [
+         5,
+         10
+        ]
+       },
+       {
+        "id": "split_line_2",
+        "from": [
+         5,
+         "split_x2_val"
+        ],
+        "to": [
+         10,
+         "split_x2_val"
+        ]
+       },
+       {
+        "id": "dot_a1",
+        "at": [
+         "a1_x",
+         "a1_y"
+        ],
+        "size": "medium"
+       },
+       {
+        "id": "dot_a2",
+        "at": [
+         "a2_x",
+         "a2_y"
+        ],
+        "size": "medium"
+       },
+       {
+        "id": "dot_a3",
+        "at": [
+         "a3_x",
+         "a3_y"
+        ],
+        "size": "medium"
+       },
+       {
+        "id": "dot_a4",
+        "at": [
+         "a4_x",
+         "a4_y"
+        ],
+        "size": "medium"
+       },
+       {
+        "id": "dot_a5",
+        "at": [
+         "a5_x",
+         "a5_y"
+        ],
+        "size": "medium"
+       },
+       {
+        "id": "dot_a6",
+        "at": [
+         "a6_x",
+         "a6_y"
+        ],
+        "size": "medium"
+       },
+       {
+        "id": "dot_a7",
+        "at": [
+         "a7_x",
+         "a7_y"
+        ],
+        "size": "medium"
+       },
+       {
+        "id": "dot_a8",
+        "at": [
+         "a8_x",
+         "a8_y"
+        ],
+        "size": "medium"
+       },
+       {
+        "id": "dot_b1",
+        "at": [
+         "b1_x",
+         "b1_y"
+        ],
+        "size": "medium"
+       },
+       {
+        "id": "dot_b2",
+        "at": [
+         "b2_x",
+         "b2_y"
+        ],
+        "size": "medium"
+       },
+       {
+        "id": "dot_b3",
+        "at": [
+         "b3_x",
+         "b3_y"
+        ],
+        "size": "medium"
+       },
+       {
+        "id": "dot_b4",
+        "at": [
+         "b4_x",
+         "b4_y"
+        ],
+        "size": "medium"
+       },
+       {
+        "id": "dot_b5",
+        "at": [
+         "b5_x",
+         "b5_y"
+        ],
+        "size": "medium"
+       },
+       {
+        "id": "dot_b6",
+        "at": [
+         "b6_x",
+         "b6_y"
+        ],
+        "size": "medium"
+       },
+       {
+        "id": "dot_b7",
+        "at": [
+         "b7_x",
+         "b7_y"
+        ],
+        "size": "medium"
+       },
+       {
+        "id": "dot_b8",
+        "at": [
+         "b8_x",
+         "b8_y"
+        ],
+        "size": "medium"
+       }
+      ],
+      "labels": [
+       {
+        "id": "label_x1",
+        "near": "split_line_1",
+        "side": "above",
+        "text": "x1 = 5.0"
+       },
+       {
+        "id": "label_x2",
+        "near": "split_line_2",
+        "side": "above",
+        "text": "split_x2_label"
+       }
+      ],
+      "arrows": [],
+      "dropped": []
+     },
+     "panel": {
+      "type": "kind",
+      "kind": "coordinate-plot",
+      "parts": {
+       "title": true,
+       "legend": "none"
+      },
+      "texts": {
+       "title": "Tree Gini across x2 splits",
+       "labels": [
+        "Tree Gini"
+       ]
+      }
+     }
+    },
+    "texts": {
+     "arrangement": "columns",
+     "values": [
+      {
+       "id": "weighted_gini_2",
+       "label": "Tree Gini",
+       "decimals": 3
+      },
+      {
+       "id": "tree_accuracy",
+       "label": "Accuracy",
+       "decimals": 1
+      },
+      {
+       "id": "weighted_gini_1",
+       "label": "Root Gini",
+       "decimals": 3
+      },
+      {
+       "id": "info_gain_1",
+       "label": "Gini gain",
+       "decimals": 3
+      }
+     ],
+     "explanation": {
+      "always": [
+       "Root split x1 = 5.0 divides space",
+       "Leaves predict their majority class"
+      ],
+      "cases": [
+       {
+        "when": "is_perfect",
+        "text": "Pure leaves give 100% accuracy"
+       },
+       {
+        "when": "rb_empty",
+        "text": "Bottom-right leaf is empty"
+       },
+       {
+        "when": "rt_empty",
+        "text": "Top-right leaf is empty"
+       }
+      ],
+      "otherwise": "Mixed leaves lower tree accuracy"
+     }
+    },
+    "time": {},
+    "changes": [
+     "Chose equal-split layout so both the decision-space plot and the Gini curve panel get equal 304 px boxes.",
+     "Used columns text arrangement so all four values fit within 200 px boxes and explanation bullets fit cleanly.",
+     "Hid the coordinate-plot legend because there is only one series and showing both title and legend requires 300 px height against a 299.2 px box."
+    ]
+   },
+   "seconds": 69.638,
+   "costUsd": 0.132932,
+   "problems": [],
+   "measurements": {
+    "outputs": {
+     "root_gini": [
+      0.5,
+      0.5
+     ],
+     "weighted_gini_1": [
+      0.273,
+      0.429
+     ],
+     "info_gain_1": [
+      0.0714,
+      0.227
+     ],
+     "weighted_gini_2": [
+      0,
+      0.429
+     ],
+     "tree_accuracy": [
+      68.8,
+      100
+     ],
+     "split_x2_val": [
+      1,
+      9
+     ],
+     "rb_height": [
+      1,
+      9
+     ],
+     "rt_height": [
+      1,
+      9
+     ],
+     "cluster_gap": [
+      0.8,
+      4.8
+     ],
+     "a1_x": [
+      0.9,
+      3.15
+     ],
+     "a1_y": [
+      6.8,
+      6.8
+     ],
+     "a2_x": [
+      1.9,
+      4.15
+     ],
+     "a2_y": [
+      5.8,
+      5.8
+     ],
+     "a3_x": [
+      0.6,
+      2.85
+     ],
+     "a3_y": [
+      4.8,
+      4.8
+     ],
+     "a4_x": [
+      1.6,
+      3.85
+     ],
+     "a4_y": [
+      3.6,
+      3.6
+     ],
+     "a5_x": [
+      1.1,
+      3.35
+     ],
+     "a5_y": [
+      2.7,
+      2.7
+     ],
+     "a6_x": [
+      6.2,
+      6.2
+     ],
+     "a6_y": [
+      2.8,
+      4.8
+     ],
+     "a7_x": [
+      7.4,
+      7.4
+     ],
+     "a7_y": [
+      2.2,
+      4.2
+     ],
+     "a8_x": [
+      8.3,
+      8.3
+     ],
+     "a8_y": [
+      3.2,
+      5.2
+     ],
+     "b1_x": [
+      4.7,
+      6.7
+     ],
+     "b1_y": [
+      7.6,
+      7.6
+     ],
+     "b2_x": [
+      4.5,
+      6.5
+     ],
+     "b2_y": [
+      6.4,
+      6.4
+     ],
+     "b3_x": [
+      6.4,
+      6.4
+     ],
+     "b3_y": [
+      5.2,
+      7.2
+     ],
+     "b4_x": [
+      7.3,
+      7.3
+     ],
+     "b4_y": [
+      5.8,
+      7.8
+     ],
+     "b5_x": [
+      8.2,
+      8.2
+     ],
+     "b5_y": [
+      4.8,
+      6.8
+     ],
+     "b6_x": [
+      6.8,
+      6.8
+     ],
+     "b6_y": [
+      6.4,
+      8.4
+     ],
+     "b7_x": [
+      7.9,
+      7.9
+     ],
+     "b7_y": [
+      6.7,
+      8.7
+     ],
+     "b8_x": [
+      8.8,
+      8.8
+     ],
+     "b8_y": [
+      6.1,
+      8.1
+     ]
+    },
+    "flags": {
+     "rb_is_a": "both",
+     "rb_is_b": "both",
+     "rt_has_pts": "both",
+     "is_perfect": "both",
+     "rb_empty": "both",
+     "rt_empty": "both",
+     "split_x2_label": "both"
+    },
+    "reach": {
+     "rect_rb_a": [
+      5,
+      10,
+      0,
+      6
+     ],
+     "rect_rb_b": [
+      5,
+      10,
+      0,
+      9
+     ],
+     "rect_rt_b": [
+      5,
+      10,
+      1,
+      10
+     ],
+     "split_line_2": [
+      5,
+      10,
+      1,
+      9
+     ],
+     "dot_a1": [
+      0.9,
+      3.15,
+      6.8,
+      6.8
+     ],
+     "dot_a2": [
+      1.9,
+      4.15,
+      5.8,
+      5.8
+     ],
+     "dot_a3": [
+      0.6,
+      2.85,
+      4.8,
+      4.8
+     ],
+     "dot_a4": [
+      1.6,
+      3.85,
+      3.6,
+      3.6
+     ],
+     "dot_a5": [
+      1.1,
+      3.35,
+      2.7,
+      2.7
+     ],
+     "dot_a6": [
+      6.2,
+      6.2,
+      2.8,
+      4.8
+     ],
+     "dot_a7": [
+      7.4,
+      7.4,
+      2.2,
+      4.2
+     ],
+     "dot_a8": [
+      8.3,
+      8.3,
+      3.2,
+      5.2
+     ],
+     "dot_b1": [
+      4.7,
+      6.7,
+      7.6,
+      7.6
+     ],
+     "dot_b2": [
+      4.5,
+      6.5,
+      6.4,
+      6.4
+     ],
+     "dot_b3": [
+      6.4,
+      6.4,
+      5.2,
+      7.2
+     ],
+     "dot_b4": [
+      7.3,
+      7.3,
+      5.8,
+      7.8
+     ],
+     "dot_b5": [
+      8.2,
+      8.2,
+      4.8,
+      6.8
+     ],
+     "dot_b6": [
+      6.8,
+      6.8,
+      6.4,
+      8.4
+     ],
+     "dot_b7": [
+      7.9,
+      7.9,
+      6.7,
+      8.7
+     ],
+     "dot_b8": [
+      8.8,
+      8.8,
+      6.1,
+      8.1
+     ]
+    },
+    "widths": {
+     "labels": {
+      "label_x1": 63.6,
+      "label_x2": 73.1
+     },
+     "values": [
+      127,
+      143,
+      127,
+      123
+     ],
+     "explanation": {
+      "always": [
+       268,
+       303
+      ],
+      "cases": [
+       264,
+       230,
+       197
+      ],
+      "otherwise": 283
+     },
+     "legend": {
+      "band": {
+       "304": 56,
+       "356": 30,
+       "616": 30
+      }
+     },
+     "kind": {
+      "title": [
+       26,
+       214
+      ],
+      "lines": [
+       [
+        9,
+        73.1
+       ]
+      ]
+     }
+    },
+    "turns": {
+     "weighted_gini_2": 1
+    },
+    "kinds": {}
+   },
+   "checks": {
+    "written": true,
+    "bytes": 22579,
+    "seriesKinds": [
+     "step"
+    ],
+    "undrawn": [],
+    "axes": [
+     {
+      "min": -0.68627451,
+      "max": 10.68627451,
+      "ticks": [
+       0,
+       2,
+       4,
+       6,
+       8,
+       10
+      ]
+     },
+     {
+      "min": -1.335877863,
+      "max": 11.335877863,
+      "ticks": [
+       0,
+       2,
+       4,
+       6,
+       8,
+       10
+      ]
+     }
+    ],
+    "validate": {
+     "ok": true,
+     "problems": []
+    },
+    "frames": {
+     "ok": true,
+     "firstSentence": null,
+     "passed": 3,
+     "total": 3
+    },
+    "dropped": {
+     "labels": 2,
+     "arrows": 0
+    },
+    "error": null
+   }
+  }
+ },
+ "final": {
+  "version": 1,
+  "relationship": {
+   "statement": "A decision tree classifies inputs by testing one feature threshold per node, splitting the space into axis-aligned regions. Each split is chosen to minimize weighted Gini impurity, and predictions follow the branch tests to a leaf's majority class.",
+   "formula": "G = 1 - \\sum_{k} p_k^2, \\quad \\Delta G = G_{\\text{parent}} - \\frac{n_L}{N} G_L - \\frac{n_R}{N} G_R",
+   "assumptions": [
+    "Each decision node tests only one feature against a threshold, creating axis-aligned splits.",
+    "Splits are evaluated greedily using Gini impurity on a fixed set of two-class training points.",
+    "Leaf nodes assign the majority class of the training samples that land in that region."
+   ]
+  },
+  "quantities": [
+   {
+    "id": "split_x1",
+    "label": "Root split x1",
+    "unit": "",
+    "role": "fixed",
+    "meaning": "Threshold on feature x1 at the root node separating left and right branches."
+   },
+   {
+    "id": "split_x2",
+    "label": "Branch split x2",
+    "unit": "",
+    "role": "control",
+    "meaning": "Threshold on feature x2 splitting the right branch into two leaf regions."
+   },
+   {
+    "id": "class_sep",
+    "label": "Class separation",
+    "unit": "",
+    "role": "control",
+    "meaning": "Distance separating the two class clusters along the feature axes."
+   },
+   {
+    "id": "total_samples",
+    "label": "Sample count",
+    "unit": "pts",
+    "role": "fixed",
+    "meaning": "Total number of labeled training points in the two-dimensional dataset."
+   },
+   {
+    "id": "root_gini",
+    "label": "Root Gini impurity",
+    "unit": "",
+    "role": "result",
+    "meaning": "Gini impurity of the unsplit dataset before any branch test is applied."
+   },
+   {
+    "id": "weighted_gini_1",
+    "label": "Post-split Gini (L1)",
+    "unit": "",
+    "role": "result",
+    "meaning": "Sample-weighted Gini impurity of the two branches after the root split on x1."
+   },
+   {
+    "id": "info_gain_1",
+    "label": "Root Gini gain",
+    "unit": "",
+    "role": "result",
+    "meaning": "Reduction in Gini impurity achieved by the root split at threshold x1."
+   },
+   {
+    "id": "weighted_gini_2",
+    "label": "Tree Gini (L2)",
+    "unit": "",
+    "role": "result",
+    "meaning": "Sample-weighted Gini impurity across all three leaves after the second split."
+   },
+   {
+    "id": "tree_accuracy",
+    "label": "Training accuracy",
+    "unit": "%",
+    "role": "result",
+    "meaning": "Percentage of training points whose true class matches their leaf majority."
+   }
+  ],
+  "things": [
+   {
+    "id": "class_a",
+    "label": "Class A"
+   },
+   {
+    "id": "class_b",
+    "label": "Class B"
+   },
+   {
+    "id": "tree",
+    "label": "Decision tree"
+   }
+  ],
+  "inputs": [
+   {
+    "type": "number",
+    "id": "split_x2",
+    "label": "Branch split x2",
+    "unit": "",
+    "min": 1,
+    "max": 9,
+    "default": 5,
+    "step": 0.25
+   },
+   {
+    "type": "number",
+    "id": "class_sep",
+    "label": "Class separation",
+    "unit": "",
+    "min": 0.5,
+    "max": 3,
+    "default": 2,
+    "step": 0.25
+   }
+  ],
+  "time": {
+   "mode": "none"
+  },
+  "math": {
+   "code": "function compute(inputs, t) { var x1Cut = 5.0; var x2Cut = inputs.split_x2; var s = inputs.class_sep; var total = 16; var ptsA = [[4.2 - 0.9 * s - 0.6, 6.8], [4.2 - 0.9 * s + 0.4, 5.8], [4.2 - 0.9 * s - 0.9, 4.8], [4.2 - 0.9 * s + 0.1, 3.6], [4.2 - 0.9 * s - 0.4, 2.7], [6.2, 5.2 - 0.8 * s], [7.4, 4.6 - 0.8 * s], [8.3, 5.6 - 0.8 * s]]; var ptsB = [[4.3 + 0.8 * s, 7.6], [4.1 + 0.8 * s, 6.4], [6.4, 4.8 + 0.8 * s], [7.3, 5.4 + 0.8 * s], [8.2, 4.4 + 0.8 * s], [6.8, 6.0 + 0.8 * s], [7.9, 6.3 + 0.8 * s], [8.8, 5.7 + 0.8 * s]]; function gini(a, b) { var n = a + b; if (n === 0) return 0; var pa = a / n; var pb = b / n; return 1 - (pa * pa + pb * pb); } var lA = 0, lB = 0, rbA = 0, rbB = 0, rtA = 0, rtB = 0; for (var i = 0; i < 8; i++) { var ax = ptsA[i][0], ay = ptsA[i][1]; if (ax <= x1Cut) { lA++; } else if (ay <= x2Cut) { rbA++; } else { rtA++; } var bx = ptsB[i][0], by = ptsB[i][1]; if (bx <= x1Cut) { lB++; } else if (by <= x2Cut) { rbB++; } else { rtB++; } } var nL = lA + lB; var nRB = rbA + rbB; var nRT = rtA + rtB; var nR = nRB + nRT; var rootGini = gini(8, 8); var wGini1 = (nL / total) * gini(lA, lB) + (nR / total) * gini(rbA + rtA, rbB + rtB); var infoGain1 = rootGini - wGini1; var wGini2 = (nL / total) * gini(lA, lB) + (nRB / total) * gini(rbA, rbB) + (nRT / total) * gini(rtA, rtB); var correct = Math.max(lA, lB) + Math.max(rbA, rbB) + Math.max(rtA, rtB); var acc = (correct / total) * 100; return { root_gini: rootGini, weighted_gini_1: wGini1, info_gain_1: infoGain1, weighted_gini_2: wGini2, tree_accuracy: acc, split_x2_val: x2Cut, rb_height: x2Cut, rt_height: 10 - x2Cut, cluster_gap: 1.6 * s, a1_x: ptsA[0][0], a1_y: ptsA[0][1], a2_x: ptsA[1][0], a2_y: ptsA[1][1], a3_x: ptsA[2][0], a3_y: ptsA[2][1], a4_x: ptsA[3][0], a4_y: ptsA[3][1], a5_x: ptsA[4][0], a5_y: ptsA[4][1], a6_x: ptsA[5][0], a6_y: ptsA[5][1], a7_x: ptsA[6][0], a7_y: ptsA[6][1], a8_x: ptsA[7][0], a8_y: ptsA[7][1], b1_x: ptsB[0][0], b1_y: ptsB[0][1], b2_x: ptsB[1][0], b2_y: ptsB[1][1], b3_x: ptsB[2][0], b3_y: ptsB[2][1], b4_x: ptsB[3][0], b4_y: ptsB[3][1], b5_x: ptsB[4][0], b5_y: ptsB[4][1], b6_x: ptsB[5][0], b6_y: ptsB[5][1], b7_x: ptsB[6][0], b7_y: ptsB[6][1], b8_x: ptsB[7][0], b8_y: ptsB[7][1], rb_is_a: nRB > 0 && rbA >= rbB, rb_is_b: nRB > 0 && rbB > rbA, rt_has_pts: nRT > 0, is_perfect: wGini2 < 0.001, rb_empty: nRB === 0, rt_empty: nRT === 0, split_x2_label: 'x2 = ' + x2Cut.toFixed(2) }; }",
+   "outputs": [
+    {
+     "id": "root_gini",
+     "unit": "",
+     "meaning": "Gini impurity of the unsplit dataset.",
+     "kind": "number"
+    },
+    {
+     "id": "weighted_gini_1",
+     "unit": "",
+     "meaning": "Weighted Gini after root split on x1.",
+     "kind": "number"
+    },
+    {
+     "id": "info_gain_1",
+     "unit": "",
+     "meaning": "Gini reduction from the root split.",
+     "kind": "number"
+    },
+    {
+     "id": "weighted_gini_2",
+     "unit": "",
+     "meaning": "Weighted Gini across all three leaves.",
+     "kind": "number"
+    },
+    {
+     "id": "tree_accuracy",
+     "unit": "%",
+     "meaning": "Percentage of points classified accurately.",
+     "kind": "number"
+    },
+    {
+     "id": "split_x2_val",
+     "unit": "",
+     "meaning": "Current x2 threshold value.",
+     "kind": "number"
+    },
+    {
+     "id": "rb_height",
+     "unit": "",
+     "meaning": "Height of the bottom-right leaf region.",
+     "kind": "number"
+    },
+    {
+     "id": "rt_height",
+     "unit": "",
+     "meaning": "Height of the top-right leaf region.",
+     "kind": "number"
+    },
+    {
+     "id": "cluster_gap",
+     "unit": "",
+     "meaning": "Vertical gap between right-side class centers.",
+     "kind": "number"
+    },
+    {
+     "id": "a1_x",
+     "unit": "",
+     "meaning": "x1 coordinate of point A1.",
+     "kind": "number"
+    },
+    {
+     "id": "a1_y",
+     "unit": "",
+     "meaning": "x2 coordinate of point A1.",
+     "kind": "number"
+    },
+    {
+     "id": "a2_x",
+     "unit": "",
+     "meaning": "x1 coordinate of point A2.",
+     "kind": "number"
+    },
+    {
+     "id": "a2_y",
+     "unit": "",
+     "meaning": "x2 coordinate of point A2.",
+     "kind": "number"
+    },
+    {
+     "id": "a3_x",
+     "unit": "",
+     "meaning": "x1 coordinate of point A3.",
+     "kind": "number"
+    },
+    {
+     "id": "a3_y",
+     "unit": "",
+     "meaning": "x2 coordinate of point A3.",
+     "kind": "number"
+    },
+    {
+     "id": "a4_x",
+     "unit": "",
+     "meaning": "x1 coordinate of point A4.",
+     "kind": "number"
+    },
+    {
+     "id": "a4_y",
+     "unit": "",
+     "meaning": "x2 coordinate of point A4.",
+     "kind": "number"
+    },
+    {
+     "id": "a5_x",
+     "unit": "",
+     "meaning": "x1 coordinate of point A5.",
+     "kind": "number"
+    },
+    {
+     "id": "a5_y",
+     "unit": "",
+     "meaning": "x2 coordinate of point A5.",
+     "kind": "number"
+    },
+    {
+     "id": "a6_x",
+     "unit": "",
+     "meaning": "x1 coordinate of point A6.",
+     "kind": "number"
+    },
+    {
+     "id": "a6_y",
+     "unit": "",
+     "meaning": "x2 coordinate of point A6.",
+     "kind": "number"
+    },
+    {
+     "id": "a7_x",
+     "unit": "",
+     "meaning": "x1 coordinate of point A7.",
+     "kind": "number"
+    },
+    {
+     "id": "a7_y",
+     "unit": "",
+     "meaning": "x2 coordinate of point A7.",
+     "kind": "number"
+    },
+    {
+     "id": "a8_x",
+     "unit": "",
+     "meaning": "x1 coordinate of point A8.",
+     "kind": "number"
+    },
+    {
+     "id": "a8_y",
+     "unit": "",
+     "meaning": "x2 coordinate of point A8.",
+     "kind": "number"
+    },
+    {
+     "id": "b1_x",
+     "unit": "",
+     "meaning": "x1 coordinate of point B1.",
+     "kind": "number"
+    },
+    {
+     "id": "b1_y",
+     "unit": "",
+     "meaning": "x2 coordinate of point B1.",
+     "kind": "number"
+    },
+    {
+     "id": "b2_x",
+     "unit": "",
+     "meaning": "x1 coordinate of point B2.",
+     "kind": "number"
+    },
+    {
+     "id": "b2_y",
+     "unit": "",
+     "meaning": "x2 coordinate of point B2.",
+     "kind": "number"
+    },
+    {
+     "id": "b3_x",
+     "unit": "",
+     "meaning": "x1 coordinate of point B3.",
+     "kind": "number"
+    },
+    {
+     "id": "b3_y",
+     "unit": "",
+     "meaning": "x2 coordinate of point B3.",
+     "kind": "number"
+    },
+    {
+     "id": "b4_x",
+     "unit": "",
+     "meaning": "x1 coordinate of point B4.",
+     "kind": "number"
+    },
+    {
+     "id": "b4_y",
+     "unit": "",
+     "meaning": "x2 coordinate of point B4.",
+     "kind": "number"
+    },
+    {
+     "id": "b5_x",
+     "unit": "",
+     "meaning": "x1 coordinate of point B5.",
+     "kind": "number"
+    },
+    {
+     "id": "b5_y",
+     "unit": "",
+     "meaning": "x2 coordinate of point B5.",
+     "kind": "number"
+    },
+    {
+     "id": "b6_x",
+     "unit": "",
+     "meaning": "x1 coordinate of point B6.",
+     "kind": "number"
+    },
+    {
+     "id": "b6_y",
+     "unit": "",
+     "meaning": "x2 coordinate of point B6.",
+     "kind": "number"
+    },
+    {
+     "id": "b7_x",
+     "unit": "",
+     "meaning": "x1 coordinate of point B7.",
+     "kind": "number"
+    },
+    {
+     "id": "b7_y",
+     "unit": "",
+     "meaning": "x2 coordinate of point B7.",
+     "kind": "number"
+    },
+    {
+     "id": "b8_x",
+     "unit": "",
+     "meaning": "x1 coordinate of point B8.",
+     "kind": "number"
+    },
+    {
+     "id": "b8_y",
+     "unit": "",
+     "meaning": "x2 coordinate of point B8.",
+     "kind": "number"
+    },
+    {
+     "id": "rb_is_a",
+     "unit": "",
+     "meaning": "True when bottom-right leaf predicts Class A.",
+     "kind": "flag"
+    },
+    {
+     "id": "rb_is_b",
+     "unit": "",
+     "meaning": "True when bottom-right leaf predicts Class B.",
+     "kind": "flag"
+    },
+    {
+     "id": "rt_has_pts",
+     "unit": "",
+     "meaning": "True when top-right leaf is non-empty.",
+     "kind": "flag"
+    },
+    {
+     "id": "is_perfect",
+     "unit": "",
+     "meaning": "True when all three leaves are completely pure.",
+     "kind": "flag"
+    },
+    {
+     "id": "rb_empty",
+     "unit": "",
+     "meaning": "True when bottom-right leaf has no samples.",
+     "kind": "flag"
+    },
+    {
+     "id": "rt_empty",
+     "unit": "",
+     "meaning": "True when top-right leaf has no samples.",
+     "kind": "flag"
+    },
+    {
+     "id": "split_x2_label",
+     "unit": "",
+     "meaning": "Formatted threshold label for the x2 split.",
+     "kind": "text"
+    }
+   ]
+  },
+  "pictures": {
+   "main": {
+    "type": "parts",
+    "unit": "",
+    "parts": [
+     {
+      "type": "rect",
+      "id": "rect_left",
+      "at": [
+       0,
+       0
+      ],
+      "size": [
+       5,
+       10
+      ],
+      "of": "class_a"
+     },
+     {
+      "type": "rect",
+      "id": "rect_rb_a",
+      "at": [
+       5,
+       0
+      ],
+      "size": [
+       5,
+       "rb_height"
+      ],
+      "of": "class_a",
+      "when": "rb_is_a"
+     },
+     {
+      "type": "rect",
+      "id": "rect_rb_b",
+      "at": [
+       5,
+       0
+      ],
+      "size": [
+       5,
+       "rb_height"
+      ],
+      "of": "class_b",
+      "when": "rb_is_b"
+     },
+     {
+      "type": "rect",
+      "id": "rect_rt_b",
+      "at": [
+       5,
+       "split_x2_val"
+      ],
+      "size": [
+       5,
+       "rt_height"
+      ],
+      "of": "class_b",
+      "when": "rt_has_pts"
+     },
+     {
+      "type": "line",
+      "id": "split_line_1",
+      "from": [
+       5,
+       0
+      ],
+      "to": [
+       5,
+       10
+      ],
+      "of": "tree"
+     },
+     {
+      "type": "line",
+      "id": "split_line_2",
+      "from": [
+       5,
+       "split_x2_val"
+      ],
+      "to": [
+       10,
+       "split_x2_val"
+      ],
+      "of": "tree"
+     },
+     {
+      "type": "label",
+      "id": "label_x1",
+      "near": "split_line_1",
+      "text": "x1 = 5.0",
+      "of": "tree"
+     },
+     {
+      "type": "label",
+      "id": "label_x2",
+      "near": "split_line_2",
+      "textFrom": "split_x2_label",
+      "of": "tree"
+     },
+     {
+      "type": "dot",
+      "id": "dot_a1",
+      "at": [
+       "a1_x",
+       "a1_y"
+      ],
+      "size": "medium",
+      "mark": "A",
+      "of": "class_a"
+     },
+     {
+      "type": "dot",
+      "id": "dot_a2",
+      "at": [
+       "a2_x",
+       "a2_y"
+      ],
+      "size": "medium",
+      "mark": "A",
+      "of": "class_a"
+     },
+     {
+      "type": "dot",
+      "id": "dot_a3",
+      "at": [
+       "a3_x",
+       "a3_y"
+      ],
+      "size": "medium",
+      "mark": "A",
+      "of": "class_a"
+     },
+     {
+      "type": "dot",
+      "id": "dot_a4",
+      "at": [
+       "a4_x",
+       "a4_y"
+      ],
+      "size": "medium",
+      "mark": "A",
+      "of": "class_a"
+     },
+     {
+      "type": "dot",
+      "id": "dot_a5",
+      "at": [
+       "a5_x",
+       "a5_y"
+      ],
+      "size": "medium",
+      "mark": "A",
+      "of": "class_a"
+     },
+     {
+      "type": "dot",
+      "id": "dot_a6",
+      "at": [
+       "a6_x",
+       "a6_y"
+      ],
+      "size": "medium",
+      "mark": "A",
+      "of": "class_a"
+     },
+     {
+      "type": "dot",
+      "id": "dot_a7",
+      "at": [
+       "a7_x",
+       "a7_y"
+      ],
+      "size": "medium",
+      "mark": "A",
+      "of": "class_a"
+     },
+     {
+      "type": "dot",
+      "id": "dot_a8",
+      "at": [
+       "a8_x",
+       "a8_y"
+      ],
+      "size": "medium",
+      "mark": "A",
+      "of": "class_a"
+     },
+     {
+      "type": "dot",
+      "id": "dot_b1",
+      "at": [
+       "b1_x",
+       "b1_y"
+      ],
+      "size": "medium",
+      "mark": "B",
+      "of": "class_b"
+     },
+     {
+      "type": "dot",
+      "id": "dot_b2",
+      "at": [
+       "b2_x",
+       "b2_y"
+      ],
+      "size": "medium",
+      "mark": "B",
+      "of": "class_b"
+     },
+     {
+      "type": "dot",
+      "id": "dot_b3",
+      "at": [
+       "b3_x",
+       "b3_y"
+      ],
+      "size": "medium",
+      "mark": "B",
+      "of": "class_b"
+     },
+     {
+      "type": "dot",
+      "id": "dot_b4",
+      "at": [
+       "b4_x",
+       "b4_y"
+      ],
+      "size": "medium",
+      "mark": "B",
+      "of": "class_b"
+     },
+     {
+      "type": "dot",
+      "id": "dot_b5",
+      "at": [
+       "b5_x",
+       "b5_y"
+      ],
+      "size": "medium",
+      "mark": "B",
+      "of": "class_b"
+     },
+     {
+      "type": "dot",
+      "id": "dot_b6",
+      "at": [
+       "b6_x",
+       "b6_y"
+      ],
+      "size": "medium",
+      "mark": "B",
+      "of": "class_b"
+     },
+     {
+      "type": "dot",
+      "id": "dot_b7",
+      "at": [
+       "b7_x",
+       "b7_y"
+      ],
+      "size": "medium",
+      "mark": "B",
+      "of": "class_b"
+     },
+     {
+      "type": "dot",
+      "id": "dot_b8",
+      "at": [
+       "b8_x",
+       "b8_y"
+      ],
+      "size": "medium",
+      "mark": "B",
+      "of": "class_b"
+     }
+    ],
+    "axes": {
+     "x": {
+      "label": "Feature x1"
+     },
+     "y": {
+      "label": "Feature x2"
+     }
+    }
+   },
+   "panel": {
+    "type": "kind",
+    "kind": "coordinate-plot",
+    "title": "Tree Gini across x2 splits",
+    "x": {
+     "over": "split_x2",
+     "label": "Branch split x2",
+     "unit": ""
+    },
+    "y": {
+     "label": "Tree Gini (L2)",
+     "unit": ""
+    },
+    "series": [
+     {
+      "value": "weighted_gini_2",
+      "label": "Tree Gini",
+      "of": "tree",
+      "style": "line"
+     }
+    ]
+   }
+  },
+  "values": [
+   {
+    "value": "weighted_gini_2",
+    "label": "Tree Gini",
+    "unit": "",
+    "decimals": 3,
+    "of": "tree"
+   },
+   {
+    "value": "tree_accuracy",
+    "label": "Accuracy",
+    "unit": "%",
+    "decimals": 1,
+    "of": "tree"
+   },
+   {
+    "value": "weighted_gini_1",
+    "label": "Root Gini",
+    "unit": "",
+    "decimals": 3,
+    "of": "tree"
+   },
+   {
+    "value": "info_gain_1",
+    "label": "Gini gain",
+    "unit": "",
+    "decimals": 3,
+    "of": "tree"
+   }
+  ],
+  "explanation": {
+   "always": [
+    "Root split x1 = 5.0 divides space",
+    "Leaves predict their majority class"
+   ],
+   "cases": [
+    {
+     "when": "is_perfect",
+     "text": "Pure leaves give 100% accuracy"
+    },
+    {
+     "when": "rb_empty",
+     "text": "Bottom-right leaf is empty"
+    },
+    {
+     "when": "rt_empty",
+     "text": "Top-right leaf is empty"
+    }
+   ],
+   "otherwise": "Mixed leaves lower tree accuracy"
+  },
+  "layout": {
+   "pictureCount": "two",
+   "runs": "compact",
+   "panelRole": "equal"
+  },
+  "claims": [
+   {
+    "type": "unchanged",
+    "value": "root_gini",
+    "when": "split_x2"
+   },
+   {
+    "type": "unchanged",
+    "value": "weighted_gini_1",
+    "when": "split_x2"
+   },
+   {
+    "type": "unchanged",
+    "value": "info_gain_1",
+    "when": "split_x2"
+   },
+   {
+    "type": "unchanged",
+    "value": "root_gini",
+    "when": "class_sep"
+   },
+   {
+    "type": "increases",
+    "value": "cluster_gap",
+    "with": "class_sep"
+   }
+  ],
+  "lesson": {
+   "title": "How does a decision tree classify data?",
+   "description": "Adjust the second-level feature threshold and class separation to see how a decision tree splits 2D space into regions and minimizes Gini impurity.",
+   "instructions": "Drag Branch split x2 to move the horizontal split on the right side and watch Tree Gini drop to its minimum. Change Class separation to see how overlapping classes affect impurity and accuracy.",
+   "goal": "A decision tree partitions feature space with axis-aligned thresholds chosen to minimize weighted Gini impurity."
+  }
+ }
+}

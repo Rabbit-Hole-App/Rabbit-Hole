@@ -63,6 +63,22 @@
    "firstAnswer": null,
    "corrected": null,
    "build": null
+  },
+  {
+   "run": 5,
+   "jobId": "ej_3b3b115713874c379585ec51fcda0116",
+   "stage": "ready",
+   "usd": 0.298,
+   "code": "fbafb3736",
+   "outcome": "ready on the owner account; 16 dot parts and 48 outputs (the model moved its items with a control, so no dots part); the step line end markers printed raw values (fixed in 312434946)"
+  },
+  {
+   "run": 6,
+   "jobId": "ej_876cece330b94d7db679a45771113737",
+   "stage": "failed",
+   "usd": 0.92,
+   "code": "312434946",
+   "outcome": "Design passed on its correction (24 dot parts, 62 outputs as a note); Build first left a label undrawn, its repair was cut off at the output limit"
   }
  ]
 }
