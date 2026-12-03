@@ -68,10 +68,6 @@ row('cerebras', 'gpt-oss-120b', 'standard', 'output', 0.75, PER.mtok, VERIFIED, 
 // Fireworks serverless standard rate for OpenAI GPT OSS 120B: $0.15 input ($0.015 cached), $0.60 output (Priority $0.18 / $0.72 is not used).
 row('fireworks', 'accounts/fireworks/models/gpt-oss-120b', 'standard', 'input', 0.15, PER.mtok, VERIFIED, null, FIREWORKS_PRICING, '2026-11-08');
 row('fireworks', 'accounts/fireworks/models/gpt-oss-120b', 'standard', 'output', 0.6, PER.mtok, VERIFIED, null, FIREWORKS_PRICING, '2026-11-08');
-// Fireworks serverless rate for Inkling 2 Mini, the Fireworks step since 2026-12-02: $0.15 input ($0.015 cached), $0.50 output. The pricing page has no row for it; its model page states the rate.
-const FIREWORKS_INKLING_2_MINI = 'https://fireworks.ai/models/fireworks/inkling-2-mini';
-row('fireworks', 'accounts/fireworks/models/inkling-2-mini', 'standard', 'input', 0.15, PER.mtok, VERIFIED, null, FIREWORKS_INKLING_2_MINI, '2026-12-02');
-row('fireworks', 'accounts/fireworks/models/inkling-2-mini', 'standard', 'output', 0.5, PER.mtok, VERIFIED, null, FIREWORKS_INKLING_2_MINI, '2026-12-02');
 // Gemini 3.5 Flash-Lite paid Standard tier: $0.30 input (text / image / video / audio), $2.50 output "including thinking tokens" (ai.google.dev/gemini-api/docs/pricing redirects here).
 row('google', 'gemini-3.5-flash-lite', 'standard', 'input', 0.3, PER.mtok, VERIFIED, null, GEMINI_PRICING, '2026-11-08');
 row('google', 'gemini-3.5-flash-lite', 'standard', 'output', 2.5, PER.mtok, VERIFIED, 'includes thinking tokens', GEMINI_PRICING, '2026-11-08');

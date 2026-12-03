@@ -3,7 +3,7 @@
 //   POST /api/learn/explanation-audio/script { app, id, title, body, more?, depth, question? }
 //        -> { script, transcript, seconds_estimate, scriptBy: { provider, model } } or { script: null, outcome, reason }   (still 200: the card is unaffected)
 //        Called once by the canvas when a new card is delivered (never before the card is shown). ONE model call on the written /explain chain's google-low profile: Gemini Flash Lite, then
-//        Fireworks inkling-2-mini when it fails (explanation-models.js). The prompt and the deterministic number check are explanation-audio-script.js. No verifier, no retry.
+//        Fireworks gpt-oss-120b when it fails (explanation-models.js). The prompt and the deterministic number check are explanation-audio-script.js. No verifier, no retry.
 //   POST /api/learn/explanation-audio/voice { app, id, script, confirmed: true }
 //        -> { narration: { status: 'ready', fileRef, seconds, provider, model, voiceId } } or { narration: { status: 'error', failed: 'audio', code, reason } }
 //        Called on the learner's first Play. ElevenLabs Flash v2.5 speaks the SCRIPT (never the transcript); the mp3 is kept as a file source of the board's owner (the way EXP-13 keeps a

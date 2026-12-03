@@ -5,7 +5,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { DatabaseSync } from 'node:sqlite';
 import { readFileSync } from 'node:fs';
-import { CHAIN_STEPS, EXPLANATION_PROFILE_SETTING, EXPLANATION_REGISTRY, explanationProfileBinding, explanationProfileFor, resolveExplanationProfile } from '../src/explanation-models.js';
+import { EXPLANATION_PROFILE_SETTING, EXPLANATION_REGISTRY, explanationProfileBinding, explanationProfileFor, resolveExplanationProfile } from '../src/explanation-models.js';
 import { CHAIN_ENDPOINTS, FALLBACK_SETTING, forGemini, stepRequest, withoutBounds } from '../src/explanation-fast-chain.js';
 import { ARTIFACT_SYSTEM, generateArtifact, prepareArtifactAuthorRequest } from '../src/learn-artifact.js';
 import { explanationSystem } from '../src/agents/learn-artifact.js';
@@ -22,7 +22,7 @@ import { OWNER } from './explain-fixture.js';
 import { planFromAnswers } from '../src/explanation-planner.js';
 
 const URL_OF = { fireworks: CHAIN_ENDPOINTS.fireworks.url, cerebras: CHAIN_ENDPOINTS.cerebras.url, google: CHAIN_ENDPOINTS.google.url };
-const FW = CHAIN_STEPS.fireworks.model;
+const FW = 'accounts/fireworks/models/gpt-oss-120b';
 const KEYS = { FIREWORKS_API_KEY: 'fw-synthetic', CEREBRAS_API_KEY: 'csk-synthetic', GEMINI_API_KEY: 'gm-synthetic' };
 const card = { title: 'Why coffee cools', body: withVisual('A hot cup loses heat faster because the gap to the room is larger.', { after: 'As the coffee nears room temperature the gap shrinks and cooling slows.' }) };
 const long = { title: 'Why coffee cools', body: 'Heat leaves the cup. '.repeat(120).trim() };
@@ -287,15 +287,15 @@ test('Gemini retains compact samples for the regression demo and fits a mixed ex
 test('end to end on the real ledger: the card records who wrote it, and the call is reserved and settled at that provider\'s price', async t => {
   quiet(t);
   const { sqlite, LEARN_DB } = d1(t);
-  const sent = providers(t, ok(card, { model: FW }));
+  const sent = providers(t, ok(card, { model: 'accounts/fireworks/models/gpt-oss-120b' }));
   const out = await ask(metered(LEARN_DB, 'fireworks-medium'));
   assert.equal(out.result, 'artifact');
   assert.deepEqual([out.block.title, out.block.body, out.repaired, out.profile.id], [card.title, card.body, false, 'fireworks-medium']);
   assert.deepEqual(out.block.authoredBy, { provider: 'fireworks', model: FW }, 'saved on the card for the benchmark');
   assert.deepEqual(steps(out), [['fireworks', 'artifact']]);
   const [attempt] = rows(sqlite, 'usage_attempts');
-  // 1,000 input at $0.15/M + 2,000 output at $0.50/M = $0.00115, from the provider's own counts.
-  assert.deepEqual([attempt.provider, attempt.model, attempt.status, attempt.cost_micros], ['fireworks', FW, 'settled', 1150]);
+  // 1,000 input at $0.15/M + 2,000 output at $0.60/M = $0.00135, from the provider's own counts.
+  assert.deepEqual([attempt.provider, attempt.model, attempt.status, attempt.cost_micros], ['fireworks', FW, 'settled', 1350]);
   assert.equal(attempt.reserved_micros, toMicros(requestSpendBound(sent[0].body, FW, 'fireworks')), 'the bound is the request actually sent');
 });
 
@@ -322,7 +322,7 @@ test('fallback transitions: 429, 5xx, an answer still invalid after its repair, 
   assert.deepEqual(steps(out), [['cerebras', 'provider_busy'], ['fireworks', 'artifact']]);
   assert.deepEqual(sent.map(s => s.provider), ['cerebras', 'fireworks']);
   assert.deepEqual(out.block.authoredBy, { provider: 'fireworks', model: FW });
-  assert.deepEqual(rows(sqlite, 'usage_attempts').map(a => [a.provider, a.status, a.cost_micros]), [['cerebras', 'failed', 0], ['fireworks', 'settled', 1150]], 'every step admitted and settled; Fireworks $0.15/$0.50');
+  assert.deepEqual(rows(sqlite, 'usage_attempts').map(a => [a.provider, a.status, a.cost_micros]), [['cerebras', 'failed', 0], ['fireworks', 'settled', 1350]], 'every step admitted and settled; Fireworks $0.15/$0.60');
 
   sent = providers(t, status(503), ok(card));
   out = await ask(offline('cerebras-medium'));
@@ -336,7 +336,7 @@ test('fallback transitions: 429, 5xx, an answer still invalid after its repair, 
   assert.equal(out.repaired, false, 'the delivered step answered first time');
 });
 
-test('fallback transitions: a timeout moves on to Gemini; on a cerebras-* profile the Cerebras and Fireworks steps both failing reach Gemini, which writes the card', async t => {
+test('fallback transitions: a timeout moves on to Gemini; on a cerebras-* profile both gpt-oss steps failing reach Gemini, which writes the card', async t => {
   quiet(t);
   t.mock.timers.enable({ apis: ['setTimeout'] });
   const sent = providers(t, hang, ok(card));

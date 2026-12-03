@@ -245,9 +245,9 @@ test('fix 3: a streamed answer starts its picture before the body has arrived; t
   assert.equal(out.block.figures['pic-1'].status, 'ready');
   assert.deepEqual([out.block.figures['pic-1'].alt, out.block.figures['pic-1'].caption], [PICTURE.a, PICTURE.c]);
   // Spend as before: the author call settled from the streamed usage at the Fireworks price; the picture admitted and settled at its own price.
-  // 1,000 input at $0.15/M + 600 output at $0.50/M = $0.00045; the picture at the provider-reported $0.007. The picture row comes first: it was admitted mid-stream.
+  // 1,000 input at $0.15/M + 600 output at $0.60/M = $0.00051; the picture at the provider-reported $0.007. The picture row comes first: it was admitted mid-stream.
   const attempts = rows('SELECT provider, status, cost_micros, input_tokens, output_tokens FROM usage_attempts ORDER BY provider');
-  assert.deepEqual(attempts, [{ provider: 'fireworks', status: 'settled', cost_micros: 450, input_tokens: 1000, output_tokens: 600 }, { provider: 'recraft', status: 'settled', cost_micros: 7000, input_tokens: null, output_tokens: null }]);
+  assert.deepEqual(attempts, [{ provider: 'fireworks', status: 'settled', cost_micros: 510, input_tokens: 1000, output_tokens: 600 }, { provider: 'recraft', status: 'settled', cost_micros: 7000, input_tokens: null, output_tokens: null }]);
 });
 
 test('fix 3: EXPLANATION_STREAM=off sends stream:false and makes the picture after the answer is validated (fake clock)', async t => {
