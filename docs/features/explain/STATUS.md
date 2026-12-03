@@ -2,7 +2,7 @@
 
 Written by the lead session at 2026-11-24 11:40 PT (same-JSON section rewritten 14:40 PT) from what the session did and verified; updated 13:17 PT after the reviewer's ruling on release 170, and again 13:29 PT after the owner ran release 170 (receipt and clean-up); updated 2026-12-02 for the owner's order "close the open loops" (Tasks 1 to 3 done; the section of that name). Updated again 2026-12-02 after release 172 (its receipt) and for the reviewer's order of that afternoon (its section below). The last release event it knows is release 172 live (2026-12-02, 02:14 PM PT); anything after that is not here. Every line gives its branch and SHA so it can be checked on the remote. Nothing below is merged or released unless it says so.
 
-Main on the remote: **95e62082ab18b69d9851f2fdd8ad2ea52f47f1fb** (release 172, 2026-12-02 02:14 PM PT; a fast-forward from release 171's 08eab4313).
+Main on the remote: **f5d497ee557b9b7d29824316120ffe8ca0c4b966** (release 173-interactive-blueprint, another lane's, 2026-12-03 10:13 AM PT; 293 commits on top of release 172's 95e62082a). `vars.MVP_ALLOWED_SHA` was still set to it at 10:00 AM PT's value after that release.
 
 ## Released (in production)
 
@@ -75,6 +75,8 @@ The reviewer re-ran release 172's checks on 95e62082a against 08eab4313 (guard 7
 | The production-check launcher (prepare, do not run) | **STOPPED: no signed-in production path exists today**, so nothing was written. /test/session is test-only; a CLI token (/api/cli/login, /api/cli/verify) carries no user id, and admitSpend refuses a paid call without one (spend_identity_unavailable); no credential in small-deploy/.env holds a production session; no existing owner launcher sends a signed-in production request. The owner decides whether to build a new path | this file |
 
 ## The owner's order of 2026-12-02 (night): close and release 173 (fallback) and 174 (M3a for planned requests)
+
+**2026-12-03: main moved under both prepared releases.** Another lane released 173-interactive-blueprint (f5d497ee5) at 10:13 AM PT. Its first two runs (10:03 and 10:04 AM PT) were stopped by the new provider smoke (Fireworks gpt-oss-120b: HTTP 404); the release then ran with the smoke skipped. Both of our prepared releases were cut on 95e62082a, so **their launchers are void** (release-173-fallback-inkling.cmd and release-174-m3a-planned.cmd: their check would refuse, main is not their MAIN_PREV). They are being re-cut on f5d497ee5 as **release 174 (the fallback switch)** and **release 175 (M3a for planned requests)**, with the guards and suites again, new previews, recovery branches and launchers.
 
 Decisions: the card summary runs google-low (Gemini first) with SUMMARY_MAX_TOKENS 1,000; the production config comment names inkling-2-mini and keeps "never Opus, never Cerebras"; no production-check launcher (the owner asks the eight questions by hand after 173 is live; his report goes to checks/prod-check/REPORT.md); the provider smoke runs in the release check; M3a is released for planned requests only (same-json/DECISIONS.md); M3a's no-plan regrouping, M3b and M3c are parked; clean-up after 174's receipt.
 
