@@ -29,7 +29,7 @@ export const planPrompt = ({ request, seconds, stated }) => [
 ${lengthRule({ seconds, stated })}
 Each beat is one spoken sentence (the narration) and what the picture does while it is spoken (the visual). Speech runs about ${WORDS_PER_SECOND} words per second.
 - Plain spoken English, no formulas read symbol by symbol, no "in this video".
-- theme: "light" (cream ground) or "dark" (near-black ink ground). Pick what suits the topic: dark for space, light and optics, night, glowing graphs or a dramatic reveal; light for most maths and everyday ideas.
+- theme: "light" (cream ground) or "dark" (near-black ink ground). If the request asks for a dark or a light background (or scene, or mode), use exactly that. Otherwise pick what suits the topic: dark for space, light and optics, night, glowing graphs or a dramatic reveal; light for most maths and everyday ideas.
 - Each visual names concrete Manim objects and motions: a formula written or transformed, an axis with a plotted function, bars growing, an arrow moving, a dot tracing a path, highlighted terms. At most a few objects on screen at once; on-screen text is short labels (12 words at most), the narration carries the explanation.
 - The visuals build on each other: later beats transform or reuse what earlier beats drew instead of starting over.
 - No 3D, no images, no icons, no real people or logos.
