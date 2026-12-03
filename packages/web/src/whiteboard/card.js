@@ -18,7 +18,7 @@ export const stageWord = stage => STAGE_WORDS[stage] ?? null;
 // /motion in the Manim style (owner 2026-12-03) is this card with style 'manim': its job has no plan to review and reports its step
 // (plan, voice, code, render; correcting while a repair runs), shown on the shared step bar (StageProgress) instead of a stage word.
 export const MANIM_STYLE = 'manim';
-export const MANIM_TITLE = 'Manim video';
+export const MANIM_TITLE = 'Explainer video'; // the learner-facing name (owner 2026-12-03), never "Manim"
 export const MANIM_STEPS = Object.freeze(['Plan', 'Voice', 'Code', 'Render']);
 // -> StageProgress's progress for a waiting Manim job: Plan while it is queued (no step yet).
 export const manimProgress = waiting => ({ steps: MANIM_STEPS, current: Math.max(0, MANIM_STEPS.findIndex(name => name.toLowerCase() === waiting.step)), correcting: waiting.correcting === true });
@@ -53,14 +53,14 @@ export function settleWhiteboard(block, job) {
 }
 
 // The download's file name (roadmap 1.3): the card title as an ASCII slug of at most 60 characters, then .mp4.
-export function downloadName(title, fallback = 'whiteboard') {
+export function downloadName(title) {
   const slug = String(title ?? '').normalize('NFKD').replace(/[^\x20-\x7e]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 60).replace(/-+$/, '');
-  return `${slug || fallback}.mp4`;
+  return `${slug || 'whiteboard'}.mp4`;
 }
 
 // What the Tutor reads about the card (LearningBlocks describeBlock): its title and goal (W5 adds the transcript). A Manim one says so.
 export const describeWhiteboard = block => {
   const manim = block.style === MANIM_STYLE;
-  return { kind: manim ? 'Manim video' : 'Whiteboard video', title: block.title,
-    text: [`Narrated ${manim ? 'Manim' : 'whiteboard'} video on the canvas: ${block.title}`, block.goal ? `Goal: ${block.goal}` : '', jobOf(block) ? `Generation status: ${jobOf(block).stage}` : ''].filter(Boolean).join('\n') };
+  return { kind: manim ? MANIM_TITLE : 'Whiteboard video', title: block.title,
+    text: [`Narrated ${manim ? 'explainer' : 'whiteboard'} video on the canvas: ${block.title}`, block.goal ? `Goal: ${block.goal}` : '', jobOf(block) ? `Generation status: ${jobOf(block).stage}` : ''].filter(Boolean).join('\n') };
 };

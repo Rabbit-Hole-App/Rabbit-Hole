@@ -288,8 +288,8 @@ export async function runLearnCommand(text, { app, target = null, attachedImage 
     const { request: words } = motionStyle(args);
     if (!words) return { notice: { tone: 'question', text: 'What should the video explain? Add a topic after /motion.' }, keep: `/${typed} ${args.trim()} ` };
     const started = canvas.startManim && await canvas.startManim(words, { promptUsed });
-    return started && !started.failed ? { notice: { tone: 'done', text: 'Making the Manim video on the canvas.', ...(started.blockId ? { blockId: started.blockId } : {}) } }
-      : { notice: { tone: 'error', text: started?.refused || 'The Manim video could not be started. Try again.' }, keep: `/${typed} ${args}` };
+    return started && !started.failed ? { notice: { tone: 'done', text: 'Making the explainer video on the canvas.', ...(started.blockId ? { blockId: started.blockId } : {}) } }
+      : { notice: { tone: 'error', text: started?.refused || 'The explainer video could not be started. Try again.' }, keep: `/${typed} ${args}` };
   }
   if (reviewRequired(name)) {
     // Missing information is asked for inside the command's own flow, and the line is kept (owner, 2026-10-24: the Tutor never answers it).
