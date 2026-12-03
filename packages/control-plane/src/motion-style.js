@@ -6,5 +6,7 @@ const STYLE = /\b(?:in\s+(?:a\s+|the\s+)?)?(?:manim|3\s*blue\s*1\s*brown|3b1b)(?
 export function motionStyle(text) {
   const request = String(text ?? '').trim();
   if (!request.match(STYLE)) return { style: 'default', request };
-  return { style: 'manim', request: request.replace(STYLE, ' ').replace(/\s+([,.;:!?])/g, '$1').replace(/\s{2,}/g, ' ').trim() };
+  // Only the spaces around the removed phrase are tidied: the learner's own text (a "1 + ... + n") is kept as typed.
+  const cut = request.replace(STYLE, '\u0000');
+  return { style: 'manim', request: cut.replace(/\s*\u0000+\s*(?=[,.;:!?])/g, '').replace(/\s*\u0000+\s*/g, ' ').trim() };
 }
