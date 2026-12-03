@@ -2,13 +2,13 @@
 
 Written by the lead session at 2026-11-24 11:40 PT (same-JSON section rewritten 14:40 PT) from what the session did and verified; updated 13:17 PT after the reviewer's ruling on release 170, and again 13:29 PT after the owner ran release 170 (receipt and clean-up); updated 2026-12-02 for the owner's order "close the open loops" (Tasks 1 to 3 done; the section of that name). Updated again 2026-12-02 after release 172 (its receipt) and for the reviewer's order of that afternoon (its section below). Updated again on 2026-12-03 to close the same-JSON sprint (the section of that name). The last release event it knows is release 175 live (2026-12-03, 11:31 AM PT); anything after that is not here. Every line gives its branch and SHA so it can be checked on the remote. Nothing below is merged or released unless it says so.
 
-Main on the remote: **f9d50be5e491657030c1e0a673318d65cf8454e6** (release 175, M3a for planned requests, 2026-12-03 11:31 AM PT; a fast-forward from release 174 a8dae8894).
+Main on the remote: **e270bc62669ffe9c28259f88119060178c4cdd89** (release 176, Ctrl+K /explain makes the written card, 2026-12-03 02:03 PM PT; a fast-forward from release 175 f9d50be5e).
 
 ## Ctrl+K fixes (owner decisions of 2026-12-03)
 
 | Item | State (2026-12-03) | Evidence |
 |---|---|---|
-| Ctrl+K /explain makes the written card (release 176) | **Prepared and WITHHELD.** fix/ctrlk-explain-written e270bc626 (pushed; 695b98a42 steps 1, 2, 4, 5; e270bc626 step 3): inlineAi.explain runs `learnSlash.run('/explain <words>')` with the selection as the handoff target (no Chat turn, no Chat pane), answers once the skeleton slot is reserved, and a run that ends without a card shows its notice in Chat (existing copy). 9 files +165 -44; web 7,927 / 3 known failures; 2 new tests. Preview OK (build d1e79cb349c7, record 70ee422157a2a3cc); recovery/ctrlk-explain-written-176 f5cdc9c83; launcher C:sspecelease-queueelease-176-ctrlk-explain-written.cmd (not run). Risks: a second Enter during a Markdown passage mint makes a second card; a notice is lost when Chat cannot take the turn | this file; the branch |
+| Ctrl+K /explain makes the written card (release 176) | **RELEASED** (2026-12-03 02:03 PM PT): main e270bc626, run 47212831822 success, build dc7ce90518131aab, 200 200; provider smoke passed in the check; banner confirmed. Branch CI: verify render-freshness only (on main too); fast-e2e still running at the receipt. Browser checks for the owner are listed in the receipt | checks/ctrlk/RECEIPT-176.md |
 | Ctrl+K router follows the on/off flags | **In progress**: builder on feat/ctrlk-router-flags (off the /explain fix); then a paid JEV measurement (owner GO, at most 400 calls) | (to come) |
 
 ## The line "numbers that differ on every ask" closed (2026-12-03)
