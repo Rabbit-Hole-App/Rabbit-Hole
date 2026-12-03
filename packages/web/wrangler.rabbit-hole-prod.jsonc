@@ -111,6 +111,9 @@
     // /motion Manim style (control-plane/src/manim-job.js; owner production GO 2026-12-03): its own Fly renderer, never Motion's or the whiteboard's.
     // Needs the secrets MANIM_RENDERER_TOKEN (the renderer's bearer), GEMINI_API_KEY (plan and scene) and ELEVENLABS_API_KEY (narration).
     "MANIM_RENDERER_URL": "https://rabbit-hole-manim-renderer.fly.dev",
+    // ON (owner production GO 2026-12-03: /motion with the flag on). Only the string "true" accepts new jobs. Rollback: "false" answers every
+    // /api/learn/manim route 404, so no new video starts; jobs already running finish and settle, and saved videos stay in MANIM_JOBS.
+    "MANIM_ENABLED": "true",
     // Tutor R4 roadmap (docs/features/explain-on-canvas, owner production GO): ON. Only the string "true" enables the routes; set to "false" (or delete) to answer every /api/learn/roadmap route 404
     // and stop new unsolicited work. Accepted work still finishes and is settled. Needs learn-migrations/0039 on LEARN_DB and the worker with settings wiring (candidate 64) first. Dev and parallel stay unset.
     // /interact scene-plan flow (docs/features/interact.md, INT-07B-C03; owner 2026-11-08: new features ship switched on): ON. Only the string "true" starts new jobs on the flow; "false" (or delete) sends new requests back to the legacy path, jobs already started keep their snapshot.

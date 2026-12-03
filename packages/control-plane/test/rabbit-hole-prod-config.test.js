@@ -324,6 +324,7 @@ test('production /motion Manim: MANIM_JOBS bound last with manim-jobs-1, its own
   assert.equal(app.vars.MANIM_RENDERER_URL, 'https://rabbit-hole-manim-renderer.fly.dev');
   assert.equal(dev.vars.MANIM_RENDERER_URL, 'https://rabbit-hole-manim-renderer-dev.fly.dev');
   assert.equal(dev.vars.MANIM_ENABLED, 'true');
+  assert.equal(app.vars.MANIM_ENABLED, 'true', 'production: on (owner GO 2026-12-03), as the exact string true');
   assert.ok(![app.vars.MOTION_ORCHESTRATOR_URL, app.vars.WHITEBOARD_RENDERER_URL].includes(app.vars.MANIM_RENDERER_URL));
   assert.deepEqual(Object.keys(cp.vars).filter(k => k.startsWith('MANIM_')), [], 'the control plane Worker runs no Manim job');
 });
