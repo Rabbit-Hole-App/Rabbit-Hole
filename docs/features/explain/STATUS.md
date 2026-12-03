@@ -4,6 +4,13 @@ Written by the lead session at 2026-11-24 11:40 PT (same-JSON section rewritten 
 
 Main on the remote: **f9d50be5e491657030c1e0a673318d65cf8454e6** (release 175, M3a for planned requests, 2026-12-03 11:31 AM PT; a fast-forward from release 174 a8dae8894).
 
+## Ctrl+K fixes (owner decisions of 2026-12-03)
+
+| Item | State (2026-12-03) | Evidence |
+|---|---|---|
+| Ctrl+K /explain makes the written card (release 176) | **Prepared and WITHHELD.** fix/ctrlk-explain-written e270bc626 (pushed; 695b98a42 steps 1, 2, 4, 5; e270bc626 step 3): inlineAi.explain runs `learnSlash.run('/explain <words>')` with the selection as the handoff target (no Chat turn, no Chat pane), answers once the skeleton slot is reserved, and a run that ends without a card shows its notice in Chat (existing copy). 9 files +165 -44; web 7,927 / 3 known failures; 2 new tests. Preview OK (build d1e79cb349c7, record 70ee422157a2a3cc); recovery/ctrlk-explain-written-176 f5cdc9c83; launcher C:sspecelease-queueelease-176-ctrlk-explain-written.cmd (not run). Risks: a second Enter during a Markdown passage mint makes a second card; a notice is lost when Chat cannot take the turn | this file; the branch |
+| Ctrl+K router follows the on/off flags | **In progress**: builder on feat/ctrlk-router-flags (off the /explain fix); then a paid JEV measurement (owner GO, at most 400 calls) | (to come) |
+
 ## The line "numbers that differ on every ask" closed (2026-12-03)
 
 Closed by the owner's order of 2026-12-03 after the Stage 1 and Stage 2a reports. **Nothing further starts on this line.**
