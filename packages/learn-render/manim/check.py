@@ -11,7 +11,7 @@ import sys
 
 ALLOWED_MODULES = {"rh_kit", "numpy", "math"}
 BANNED_CALLS = {"open", "eval", "exec", "compile", "__import__", "getattr", "setattr", "delattr", "globals", "locals",
-                "vars", "input", "breakpoint", "exit", "quit", "help", "type", "memoryview", "super"}
+                "vars", "input", "breakpoint", "exit", "quit", "help", "type", "memoryview", "super", "use_theme"}
 BANNED_ATTRS = {"load", "save", "savez", "savez_compressed", "savetxt", "loadtxt", "genfromtxt", "fromfile", "tofile",
                 "memmap", "fromregex", "renderer", "file_writer", "camera", "set_default"}
 BANNED_NAMES = {"config", "os", "sys", "subprocess"}
