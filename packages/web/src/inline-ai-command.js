@@ -64,9 +64,9 @@ export function submission({ mode, command = null, text = '' }, options = { moti
   return { handoff: { command: name, line: `/${typedOf(name)}${words ? ` ${words}` : ''}` } };
 }
 
-// CK-6: where a Ctrl+K line goes. /explain with words makes its card through the page's own explain job (config.explain), which
-// opens no Chat pane; every other line, a bare /explain, or explain v2 being off (config.explain answers a falsy value) goes to Chat's
-// dispatcher (config.handoff), which opens Chat. Answers whether the line was taken.
+// Where a Ctrl+K line goes. /explain with words makes its written card on the canvas through config.explain (LearnPage runs the line as
+// Chat would, with no Chat turn), which opens no Chat pane; every other line, a bare /explain, or a config.explain that answers a falsy
+// value goes to Chat's dispatcher (config.handoff), which opens Chat. Answers whether the line was taken.
 export async function deliverLine(config, line, about) {
   const words = /^\/explain\s+(\S[\s\S]*)$/i.exec(String(line).trim())?.[1];
   if (words && config.explain && await config.explain(words.trim(), about)) return true;
