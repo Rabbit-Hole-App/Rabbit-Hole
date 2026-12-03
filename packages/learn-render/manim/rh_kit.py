@@ -14,7 +14,12 @@ from manim import *  # noqa: F401,F403  (re-exported: the scene imports Manim th
 import manim as _m
 import numpy as np  # noqa: F401
 
-from rh_palette import FILLS, GROUND, INK, MUTED, SERIES_INK
+import rh_palette as _p
+
+# Manim colour objects, not hex strings: interpolate_color and the colour methods need them (run 1, 2026-12-03, crashed on a string).
+GROUND, INK, MUTED = (ManimColor(_p.GROUND), ManimColor(_p.INK), ManimColor(_p.MUTED))
+FILLS = {k: ManimColor(v) for k, v in _p.FILLS.items()}
+SERIES_INK = [ManimColor(v) for v in _p.SERIES_INK]
 
 FPS = 30
 BEATS = []  # [{"seconds": float, "caption": str}], filled by render_entry.py before the scene loads
