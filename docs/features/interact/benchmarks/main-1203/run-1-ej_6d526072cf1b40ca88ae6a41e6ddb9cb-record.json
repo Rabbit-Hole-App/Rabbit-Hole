@@ -1,0 +1,295 @@
+{
+ "event": "interact_blueprint",
+ "jobId": "ej_6d526072cf1b40ca88ae6a41e6ddb9cb",
+ "record": {
+  "kind": "blueprint",
+  "version": 1,
+  "jobId": "ej_6d526072cf1b40ca88ae6a41e6ddb9cb",
+  "prompt": "how does a decision tree works?",
+  "depth": "detailed",
+  "seed": 3099792824,
+  "model": "gemini-4-hydrogen",
+  "effort": "high",
+  "designEffort": "medium",
+  "limits": "off",
+  "quantities": {
+   "raw": "{\"relationship\":{\"statement\":\"A decision tree classifies data by recursively splitting the feature space along thresholds that maximize purity gain, choosing each split to minimize the weighted Gini impurity of the resulting child groups.\",\"formula\":\"\\\\Delta G = G_{\\\\mathrm{parent}} - \\\\left(\\\\frac{n_L}{n} G_L + \\\\frac{n_R}{n} G_R\\\\right),\\\\; G = 1 - \\\\sum_k p_k^2\",\"assumptions\":[\"Binary axis-aligned splits on two continuous features (x1, x2).\",\"Fixed training set of labeled points from two balanced classes.\",\"Node impurity is measured using Gini impurity.\"]},\"quantities\":[{\"id\":\"split_threshold\",\"label\":\"Split threshold t\",\"unit\":\"\",\"role\":\"control\",\"meaning\":\"Candidate cutoff along feature x1 dividing points into left (x1 <= t) and right (x1 > t) branches.\"},{\"id\":\"max_depth\",\"label\":\"Max tree depth\",\"unit\":\"levels\",\"role\":\"control\",\"meaning\":\"Maximum number of sequential split levels allowed when partitioning the feature space.\"},{\"id\":\"class_overlap\",\"label\":\"Class overlap\",\"unit\":\"\",\"role\":\"control\",\"meaning\":\"Amount of overlap between the two classes, controlling how separable the data are.\"},{\"id\":\"total_samples\",\"label\":\"Total samples\",\"unit\":\"points\",\"role\":\"fixed\",\"meaning\":\"Fixed number of labeled training points in the root node.\"},{\"id\":\"parent_gini\",\"label\":\"Parent Gini\",\"unit\":\"\",\"role\":\"result\",\"meaning\":\"Gini impurity of the root node before any split is applied.\"},{\"id\":\"left_gini\",\"label\":\"Left child Gini\",\"unit\":\"\",\"role\":\"result\",\"meaning\":\"Gini impurity of the left branch containing points with x1 <= t.\"},{\"id\":\"right_gini\",\"label\":\"Right child Gini\",\"unit\":\"\",\"role\":\"result\",\"meaning\":\"Gini impurity of the right branch containing points with x1 > t.\"},{\"id\":\"gini_gain\",\"label\":\"Impurity reduction\",\"unit\":\"\",\"role\":\"result\",\"meaning\":\"Weighted Gini impurity decrease achieved by splitting at threshold t.\"},{\"id\":\"tree_accuracy\",\"label\":\"Tree accuracy\",\"unit\":\"%\",\"role\":\"result\",\"meaning\":\"Percentage of points correctly classified across all leaf regions at the chosen depth.\"}]}",
+   "first": {
+    "raw": "{\"relationship\":{\"statement\":\"A decision tree classifies data by recursively splitting the feature space along thresholds that maximize purity gain, choosing each split to minimize the weighted Gini impurity of the resulting child groups.\",\"formula\":\"\\\\Delta G = G_{\\\\mathrm{parent}} - \\\\left(\\\\frac{n_L}{n} G_L + \\\\frac{n_R}{n} G_R\\\\right),\\\\; G = 1 - \\\\sum_k p_k^2\",\"assumptions\":[\"Binary axis-aligned splits on two continuous features (x1, x2).\",\"Fixed training set of labeled points from two balanced classes.\",\"Node impurity is measured using Gini impurity.\"]},\"quantities\":[{\"id\":\"split_threshold\",\"label\":\"Split threshold t\",\"unit\":\"\",\"role\":\"control\",\"meaning\":\"Candidate cutoff along feature x1 dividing points into left (x1 <= t) and right (x1 > t) branches.\"},{\"id\":\"max_depth\",\"label\":\"Max tree depth\",\"unit\":\"levels\",\"role\":\"control\",\"meaning\":\"Maximum number of sequential split levels allowed when partitioning the feature space.\"},{\"id\":\"class_overlap\",\"label\":\"Class overlap\",\"unit\":\"\",\"role\":\"control\",\"meaning\":\"Amount of overlap between the two classes, controlling how separable the data are.\"},{\"id\":\"total_samples\",\"label\":\"Total samples\",\"unit\":\"points\",\"role\":\"fixed\",\"meaning\":\"Fixed number of labeled training points in the root node.\"},{\"id\":\"parent_gini\",\"label\":\"Parent Gini\",\"unit\":\"\",\"role\":\"result\",\"meaning\":\"Gini impurity of the root node before any split is applied.\"},{\"id\":\"left_gini\",\"label\":\"Left child Gini\",\"unit\":\"\",\"role\":\"result\",\"meaning\":\"Gini impurity of the left branch containing points with x1 <= t.\"},{\"id\":\"right_gini\",\"label\":\"Right child Gini\",\"unit\":\"\",\"role\":\"result\",\"meaning\":\"Gini impurity of the right branch containing points with x1 > t.\"},{\"id\":\"gini_gain\",\"label\":\"Impurity reduction\",\"unit\":\"\",\"role\":\"result\",\"meaning\":\"Weighted Gini impurity decrease achieved by splitting at threshold t.\"},{\"id\":\"tree_accuracy\",\"label\":\"Tree accuracy\",\"unit\":\"%\",\"role\":\"result\",\"meaning\":\"Percentage of points correctly classified across all leaf regions at the chosen depth.\"}]}"
+   },
+   "corrected": null,
+   "final": "first"
+  },
+  "dice": {
+   "controlQuantities": [
+    "split_threshold",
+    "max_depth",
+    "class_overlap"
+   ],
+   "n": 3,
+   "k": 3,
+   "ids": [
+    "split_threshold",
+    "max_depth",
+    "class_overlap"
+   ]
+  },
+  "settled": {
+   "relationship": {
+    "statement": "A decision tree classifies data by recursively splitting the feature space along thresholds that maximize purity gain, choosing each split to minimize the weighted Gini impurity of the resulting child groups.",
+    "formula": "\\Delta G = G_{\\mathrm{parent}} - \\left(\\frac{n_L}{n} G_L + \\frac{n_R}{n} G_R\\right),\\; G = 1 - \\sum_k p_k^2",
+    "assumptions": [
+     "Binary axis-aligned splits on two continuous features (x1, x2).",
+     "Fixed training set of labeled points from two balanced classes.",
+     "Node impurity is measured using Gini impurity."
+    ]
+   },
+   "quantities": [
+    {
+     "id": "split_threshold",
+     "label": "Split threshold t",
+     "unit": "",
+     "role": "control",
+     "meaning": "Candidate cutoff along feature x1 dividing points into left (x1 <= t) and right (x1 > t) branches."
+    },
+    {
+     "id": "max_depth",
+     "label": "Max tree depth",
+     "unit": "levels",
+     "role": "control",
+     "meaning": "Maximum number of sequential split levels allowed when partitioning the feature space."
+    },
+    {
+     "id": "class_overlap",
+     "label": "Class overlap",
+     "unit": "",
+     "role": "control",
+     "meaning": "Amount of overlap between the two classes, controlling how separable the data are."
+    },
+    {
+     "id": "total_samples",
+     "label": "Total samples",
+     "unit": "points",
+     "role": "fixed",
+     "meaning": "Fixed number of labeled training points in the root node."
+    },
+    {
+     "id": "parent_gini",
+     "label": "Parent Gini",
+     "unit": "",
+     "role": "result",
+     "meaning": "Gini impurity of the root node before any split is applied."
+    },
+    {
+     "id": "left_gini",
+     "label": "Left child Gini",
+     "unit": "",
+     "role": "result",
+     "meaning": "Gini impurity of the left branch containing points with x1 <= t."
+    },
+    {
+     "id": "right_gini",
+     "label": "Right child Gini",
+     "unit": "",
+     "role": "result",
+     "meaning": "Gini impurity of the right branch containing points with x1 > t."
+    },
+    {
+     "id": "gini_gain",
+     "label": "Impurity reduction",
+     "unit": "",
+     "role": "result",
+     "meaning": "Weighted Gini impurity decrease achieved by splitting at threshold t."
+    },
+    {
+     "id": "tree_accuracy",
+     "label": "Tree accuracy",
+     "unit": "%",
+     "role": "result",
+     "meaning": "Percentage of points correctly classified across all leaf regions at the chosen depth."
+    }
+   ]
+  },
+  "planChecks": {
+   "first": {
+    "ok": true,
+    "problems": []
+   },
+   "corrected": null
+  },
+  "blueprint": {
+   "first": {
+    "raw": "{\n  \"version\": 1,\n  \"relationship\": {\n    \"statement\": \"A decision tree classifies data by recursively splitting the feature space along thresholds that maximize purity gain, choosing each split to minimize the weighted Gini impurity of the resulting child groups.\",\n    \"formula\": \"\\\\Delta G = G_{\\\\mathrm{parent}} - \\\\left(\\\\frac{n_L}{n} G_L + \\\\frac{n_R}{n} G_R\\\\right),\\\\; G = 1 - \\\\sum_k p_k^2\",\n    \"assumptions\": [\n      \"Binary axis-aligned splits on two continuous features (x1, x2).\",\n      \"Fixed training set of labeled points from two balanced classes.\",\n      \"Node impurity is measured using Gini impurity.\"\n    ]\n  },\n  \"quantities\": [\n    {\n      \"id\": \"split_threshold\",\n      \"label\": \"Split threshold t\",\n      \"unit\": \"\",\n      \"role\": \"control\",\n      \"meaning\": \"Candidate cutoff along feature x1 dividing points into left (x1 <= t) and right (x1 > t) branches.\"\n    },\n    {\n      \"id\": \"max_depth\",\n      \"label\": \"Max tree depth\",\n      \"unit\": \"levels\",\n      \"role\": \"control\",\n      \"meaning\": \"Maximum number of sequential split levels allowed when partitioning the feature space.\"\n    },\n    {\n      \"id\": \"class_overlap\",\n      \"label\": \"Class overlap\",\n      \"unit\": \"\",\n      \"role\": \"control\",\n      \"meaning\": \"Amount of overlap between the two classes, controlling how separable the data are.\"\n    },\n    {\n      \"id\": \"total_samples\",\n      \"label\": \"Total samples\",\n      \"unit\": \"points\",\n      \"role\": \"fixed\",\n      \"meaning\": \"Fixed number of labeled training points in the root node.\"\n    },\n    {\n      \"id\": \"parent_gini\",\n      \"label\": \"Parent Gini\",\n      \"unit\": \"\",\n      \"role\": \"result\",\n      \"meaning\": \"Gini impurity of the root node before any split is applied.\"\n    },\n    {\n      \"id\": \"left_gini\",\n      \"label\": \"Left child Gini\",\n      \"unit\": \"\",\n      \"role\": \"result\",\n      \"meaning\": \"Gini impurity of the left branch containing points with x1 <= t.\"\n    },\n    {\n      \"id\": \"right_gini\",\n      \"label\": \"Right child Gini\",\n      \"unit\": \"\",\n      \"role\": \"result\",\n      \"meaning\": \"Gini impurity of the right branch containing points with x1 > t.\"\n    },\n    {\n      \"id\": \"gini_gain\",\n      \"label\": \"Impurity reduction\",\n      \"unit\": \"\",\n      \"role\": \"result\",\n      \"meaning\": \"Weighted Gini impurity decrease achieved by splitting at threshold t.\"\n    },\n    {\n      \"id\": \"tree_accuracy\",\n      \"label\": \"Tree accuracy\",\n      \"unit\": \"%\",\n      \"role\": \"result\",\n      \"meaning\": \"Percentage of points correctly classified across all leaf regions at the chosen depth.\"\n    }\n  ],\n  \"things\": [\n    {\n      \"id\": \"class_a\",\n      \"label\": \"Class A\"\n    },\n    {\n      \"id\": \"class_b\",\n      \"label\": \"Class B\"\n    },\n    {\n      \"id\": \"split_line\",\n      \"label\": \"Split boundary\"\n    },\n    {\n      \"id\": \"tree_model\",\n      \"label\": \"Decision tree\"\n    }\n  ],\n  \"inputs\": [\n    {\n      \"type\": \"number\",\n      \"id\": \"split_threshold\",\n      \"label\": \"Split threshold t\",\n      \"unit\": \"\",\n      \"min\": 1,\n      \"max\": 9,\n      \"default\": 5,\n      \"step\": 0.25\n    },\n    {\n      \"type\": \"number\",\n      \"id\": \"max_depth\",\n      \"label\": \"Max tree depth\",\n      \"unit\": \"levels\",\n      \"min\": 1,\n      \"max\": 3,\n      \"default\": 1,\n      \"step\": 1\n    },\n    {\n      \"type\": \"number\",\n      \"id\": \"class_overlap\",\n      \"label\": \"Class overlap\",\n      \"unit\": \"\",\n      \"min\": 0,\n      \"max\": 1,\n      \"default\": 0.3,\n      \"step\": 0.1\n    }\n  ],\n  \"time\": {\n    \"mode\": \"continuous\",\n    \"duration\": 8,\n    \"label\": \"Scan time\",\n    \"unit\": \"s\"\n  },\n  \"math\": {\n    \"code\": \"function compute(inputs, t) {\\n  var thr = inputs.split_threshold;\\n  var depth = Math.round(inputs.max_depth);\\n  var c = inputs.class_overlap;\\n\\n  function gini(pts) {\\n    var n = pts.length;\\n    if (n === 0) return 0;\\n    var ca = 0;\\n    for (var i = 0; i < n; i++) {\\n      if (pts[i].y === 0) ca++;\\n    }\\n    var pa = ca / n;\\n    var pb = 1 - pa;\\n    return 1 - (pa * pa + pb * pb);\\n  }\\n\\n  function majorityCorrect(pts) {\\n    var n = pts.length;\\n    if (n === 0) return 0;\\n    var ca = 0;\\n    for (var i = 0; i < n; i++) {\\n      if (pts[i].y === 0) ca++;\\n    }\\n    var cb = n - ca;\\n    return ca >= cb ? ca : cb;\\n  }\\n\\n  function bestSplit(pts, feat) {\\n    var n = pts.length;\\n    if (n <= 1) return { thr: 5, left: pts, right: [] };\\n    var vals = [];\\n    for (var i = 0; i < n; i++) vals.push(pts[i][feat]);\\n    vals.sort(function(a, b) { return a - b; });\\n    var bestW = 999;\\n    var bestT = vals[0];\\n    var bestL = pts;\\n    var bestR = [];\\n    for (var j = 0; j < n - 1; j++) {\\n      if (vals[j + 1] - vals[j] < 1e-6) continue;\\n      var cand = 0.5 * (vals[j] + vals[j + 1]);\\n      var l = [];\\n      var r = [];\\n      for (var k = 0; k < n; k++) {\\n        if (pts[k][feat] <= cand) l.push(pts[k]);\\n        else r.push(pts[k]);\\n      }\\n      var w = (l.length / n) * gini(l) + (r.length / n) * gini(r);\\n      if (w < bestW) {\\n        bestW = w;\\n        bestT = cand;\\n        bestL = l;\\n        bestR = r;\\n      }\\n    }\\n    return { thr: bestT, left: bestL, right: bestR };\\n  }\\n\\n  function evalTree(pts, d, feat) {\\n    if (d <= 1 || gini(pts) === 0 || pts.length <= 1) {\\n      return majorityCorrect(pts);\\n    }\\n    var s1 = bestSplit(pts, feat);\\n    var nextFeat = feat === 'x1' ? 'x2' : 'x1';\\n    return evalTree(s1.left, d - 1, nextFeat) + evalTree(s1.right, d - 1, nextFeat);\\n  }\\n\\n  var pts = [];\\n  var statAx1 = [1.2, 1.8, 2.3, 2.9, 3.4];\\n  var statAx2 = [2.5, 6.2, 7.1, 7.9, 8.6];\\n  var movAx2 = [6.4, 7.0, 7.6, 8.2, 8.8];\\n  for (var i = 0; i < 5; i++) {\\n    pts.push({ x1: statAx1[i], x2: statAx2[i], y: 0 });\\n    pts.push({ x1: (4.85 - i * 0.72) + c * 3.6, x2: movAx2[i], y: 0 });\\n  }\\n  var statBx1 = [6.6, 7.1, 7.7, 8.2, 8.8];\\n  var statBx2 = [1.4, 2.1, 2.9, 3.8, 4.4];\\n  var movBx2 = [2.5, 1.8, 2.2, 3.3, 3.9];\\n  for (var i = 0; i < 5; i++) {\\n    pts.push({ x1: statBx1[i], x2: statBx2[i], y: 1 });\\n    pts.push({ x1: (5.51 + i * 0.72) - c * 3.6, x2: movBx2[i], y: 1 });\\n  }\\n\\n  var leftPts = [];\\n  var rightPts = [];\\n  for (var i = 0; i < pts.length; i++) {\\n    if (pts[i].x1 <= thr) leftPts.push(pts[i]);\\n    else rightPts.push(pts[i]);\\n  }\\n\\n  var nTotal = pts.length;\\n  var pGini = gini(pts);\\n  var lGini = gini(leftPts);\\n  var rGini = gini(rightPts);\\n  var gain = pGini - ((leftPts.length / nTotal) * lGini + (rightPts.length / nTotal) * rGini);\\n\\n  var correct = 0;\\n  if (depth === 1) {\\n    correct = majorityCorrect(leftPts) + majorityCorrect(rightPts);\\n  } else {\\n    correct = evalTree(leftPts, depth, 'x2') + evalTree(rightPts, depth, 'x2');\\n  }\\n  var acc = (correct / nTotal) * 100;\\n\\n  var sLeft = bestSplit(leftPts, 'x2');\\n  var sRight = bestSplit(rightPts, 'x2');\\n  var leftX2Split = depth >= 2 ? sLeft.thr : 5;\\n  var leftX2End = depth >= 2 ? thr : 0;\\n  var rightX2Split = depth >= 2 ? sRight.thr : 5;\\n  var rightX2Start = depth >= 2 ? thr : 10;\\n\\n  var sLeftD3 = bestSplit(sLeft.left, 'x1');\\n  var d3X1 = depth >= 3 ? sLeftD3.thr : 0;\\n  var d3YEnd = depth >= 3 ? leftX2Split : 0;\\n\\n  var probeX1 = 0.5 + 9.0 * (t / 8);\\n  var probeX2 = 5.0 + 3.5 * Math.sin(2 * Math.PI * t / 8);\\n\\n  return {\\n    parent_gini: pGini,\\n    left_gini: lGini,\\n    right_gini: rGini,\\n    gini_gain: gain,\\n    tree_accuracy: acc,\\n    a1_x1: pts[0].x1,\\n    a1_x2: pts[0].x2,\\n    a2_x1: pts[1].x1,\\n    a2_x2: pts[1].x2,\\n    a3_x1: pts[3].x1,\\n    a3_x2: pts[3].x2,\\n    b1_x1: pts[10].x1,\\n    b1_x2: pts[10].x2,\\n    b2_x1: pts[11].x1,\\n    b2_x2: pts[11].x2,\\n    b3_x1: pts[13].x1,\\n    b3_x2: pts[13].x2,\\n    split_x: thr,\\n    left_x2_split: leftX2Split,\\n    left_x2_end: leftX2End,\\n    right_x2_split: rightX2Split,\\n    right_x2_start: rightX2Start,\\n    d3_x1: d3X1,\\n    d3_y_end: d3YEnd,\\n    probe_x1: probeX1,\\n    probe_x2: probeX2,\\n    is_pure_split: lGini < 0.001 && rGini < 0.001,\\n    is_high_depth: depth >= 2,\\n    is_high_overlap: c >= 0.7\\n  };\\n}\",\n    \"outputs\": [\n      {\n        \"id\": \"parent_gini\",\n        \"unit\": \"\",\n        \"meaning\": \"Gini impurity of the root node before splitting\",\n        \"kind\": \"number\"\n      },\n      {\n        \"id\": \"left_gini\",\n        \"unit\": \"\",\n        \"meaning\": \"Gini impurity of the left branch (x1 <= t)\",\n        \"kind\": \"number\"\n      },\n      {\n        \"id\": \"right_gini\",\n        \"unit\": \"\",\n        \"meaning\": \"Gini impurity of the right branch (x1 > t)\",\n        \"kind\": \"number\"\n      },\n      {\n        \"id\": \"gini_gain\",\n        \"unit\": \"\",\n        \"meaning\": \"Weighted Gini impurity reduction at threshold t\",\n        \"kind\": \"number\"\n      },\n      {\n        \"id\": \"tree_accuracy\",\n        \"unit\": \"%\",\n        \"meaning\": \"Percentage of points correctly classified across leaves\",\n        \"kind\": \"number\"\n      },\n      {\n        \"id\": \"a1_x1\",\n        \"unit\": \"\",\n        \"meaning\": \"Feature x1 of Class A sample 1\",\n        \"kind\": \"number\"\n      },\n      {\n        \"id\": \"a1_x2\",\n        \"unit\": \"\",\n        \"meaning\": \"Feature x2 of Class A sample 1\",\n        \"kind\": \"number\"\n      },\n      {\n        \"id\": \"a2_x1\",\n        \"unit\": \"\",\n        \"meaning\": \"Feature x1 of Class A sample 2\",\n        \"kind\": \"number\"\n      },\n      {\n        \"id\": \"a2_x2\",\n        \"unit\": \"\",\n        \"meaning\": \"Feature x2 of Class A sample 2\",\n        \"kind\": \"number\"\n      },\n      {\n        \"id\": \"a3_x1\",\n        \"unit\": \"\",\n        \"meaning\": \"Feature x1 of Class A sample 3\",\n        \"kind\": \"number\"\n      },\n      {\n        \"id\": \"a3_x2\",\n        \"unit\": \"\",\n        \"meaning\": \"Feature x2 of Class A sample 3\",\n        \"kind\": \"number\"\n      },\n      {\n        \"id\": \"b1_x1\",\n        \"unit\": \"\",\n        \"meaning\": \"Feature x1 of Class B sample 1\",\n        \"kind\": \"number\"\n      },\n      {\n        \"id\": \"b1_x2\",\n        \"unit\": \"\",\n        \"meaning\": \"Feature x2 of Class B sample 1\",\n        \"kind\": \"number\"\n      },\n      {\n        \"id\": \"b2_x1\",\n        \"unit\": \"\",\n        \"meaning\": \"Feature x1 of Class B sample 2\",\n        \"kind\": \"number\"\n      },\n      {\n        \"id\": \"b2_x2\",\n        \"unit\": \"\",\n        \"meaning\": \"Feature x2 of Class B sample 2\",\n        \"kind\": \"number\"\n      },\n      {\n        \"id\": \"b3_x1\",\n        \"unit\": \"\",\n        \"meaning\": \"Feature x1 of Class B sample 3\",\n        \"kind\": \"number\"\n      },\n      {\n        \"id\": \"b3_x2\",\n        \"unit\": \"\",\n        \"meaning\": \"Feature x2 of Class B sample 3\",\n        \"kind\": \"number\"\n      },\n      {\n        \"id\": \"split_x\",\n        \"unit\": \"\",\n        \"meaning\": \"x1 coordinate of the root split line\",\n        \"kind\": \"number\"\n      },\n      {\n        \"id\": \"left_x2_split\",\n        \"unit\": \"\",\n        \"meaning\": \"x2 threshold for depth-2 split in left branch\",\n        \"kind\": \"number\"\n      },\n      {\n        \"id\": \"left_x2_end\",\n        \"unit\": \"\",\n        \"meaning\": \"Right endpoint of left depth-2 split line\",\n        \"kind\": \"number\"\n      },\n      {\n        \"id\": \"right_x2_split\",\n        \"unit\": \"\",\n        \"meaning\": \"x2 threshold for depth-2 split in right branch\",\n        \"kind\": \"number\"\n      },\n      {\n        \"id\": \"right_x2_start\",\n        \"unit\": \"\",\n        \"meaning\": \"Left endpoint of right depth-2 split line\",\n        \"kind\": \"number\"\n      },\n      {\n        \"id\": \"d3_x1\",\n        \"unit\": \"\",\n        \"meaning\": \"x1 threshold for depth-3 sub-split\",\n        \"kind\": \"number\"\n      },\n      {\n        \"id\": \"d3_y_end\",\n        \"unit\": \"\",\n        \"meaning\": \"Top endpoint of depth-3 sub-split line\",\n        \"kind\": \"number\"\n      },\n      {\n        \"id\": \"probe_x1\",\n        \"unit\": \"\",\n        \"meaning\": \"x1 coordinate of the scanning query point\",\n        \"kind\": \"number\"\n      },\n      {\n        \"id\": \"probe_x2\",\n        \"unit\": \"\",\n        \"meaning\": \"x2 coordinate of the scanning query point\",\n        \"kind\": \"number\"\n      },\n      {\n        \"id\": \"is_pure_split\",\n        \"unit\": \"\",\n        \"meaning\": \"True when both child nodes have zero Gini impurity\",\n        \"kind\": \"flag\"\n      },\n      {\n        \"id\": \"is_high_depth\",\n        \"unit\": \"\",\n        \"meaning\": \"True when tree depth is 2 or greater\",\n        \"kind\": \"flag\"\n      },\n      {\n        \"id\": \"is_high_overlap\",\n        \"unit\": \"\",\n        \"meaning\": \"True when class overlap is high\",\n        \"kind\": \"flag\"\n      }\n    ]\n  },\n  \"pictures\": {\n    \"main\": {\n      \"type\": \"parts\",\n      \"unit\": \"units\",\n      \"parts\": [\n        {\n          \"type\": \"dot\",\n          \"id\": \"a_dot_1\",\n          \"at\": [\n            \"a1_x1\",\n            \"a1_x2\"\n          ],\n          \"size\": \"medium\",\n          \"of\": \"class_a\"\n        },\n        {\n          \"type\": \"dot\",\n          \"id\": \"a_dot_2\",\n          \"at\": [\n            \"a2_x1\",\n            \"a2_x2\"\n          ],\n          \"size\": \"medium\",\n          \"of\": \"class_a\"\n        },\n        {\n          \"type\": \"dot\",\n          \"id\": \"a_dot_3\",\n          \"at\": [\n            \"a3_x1\",\n            \"a3_x2\"\n          ],\n          \"size\": \"medium\",\n          \"of\": \"class_a\"\n        },\n        {\n          \"type\": \"dot\",\n          \"id\": \"b_dot_1\",\n          \"at\": [\n            \"b1_x1\",\n            \"b1_x2\"\n          ],\n          \"size\": \"medium\",\n          \"of\": \"class_b\"\n        },\n        {\n          \"type\": \"dot\",\n          \"id\": \"b_dot_2\",\n          \"at\": [\n            \"b2_x1\",\n            \"b2_x2\"\n          ],\n          \"size\": \"medium\",\n          \"of\": \"class_b\"\n        },\n        {\n          \"type\": \"dot\",\n          \"id\": \"b_dot_3\",\n          \"at\": [\n            \"b3_x1\",\n            \"b3_x2\"\n          ],\n          \"size\": \"medium\",\n          \"of\": \"class_b\"\n        },\n        {\n          \"type\": \"line\",\n          \"id\": \"split_v\",\n          \"from\": [\n            \"split_x\",\n            0\n          ],\n          \"to\": [\n            \"split_x\",\n            10\n          ],\n          \"of\": \"split_line\"\n        },\n        {\n          \"type\": \"label\",\n          \"id\": \"split_v_lbl\",\n          \"near\": \"split_v\",\n          \"text\": \"Root split x1 = t\",\n          \"of\": \"split_line\"\n        },\n        {\n          \"type\": \"line\",\n          \"id\": \"split_h_left\",\n          \"from\": [\n            0,\n            \"left_x2_split\"\n          ],\n          \"to\": [\n            \"left_x2_end\",\n            \"left_x2_split\"\n          ],\n          \"of\": \"tree_model\"\n        },\n        {\n          \"type\": \"line\",\n          \"id\": \"split_h_right\",\n          \"from\": [\n            \"right_x2_start\",\n            \"right_x2_split\"\n          ],\n          \"to\": [\n            10,\n            \"right_x2_split\"\n          ],\n          \"of\": \"tree_model\"\n        },\n        {\n          \"type\": \"line\",\n          \"id\": \"split_d3\",\n          \"from\": [\n            \"d3_x1\",\n            0\n          ],\n          \"to\": [\n            \"d3_x1\",\n            \"d3_y_end\"\n          ],\n          \"of\": \"tree_model\"\n        },\n        {\n          \"type\": \"dot\",\n          \"id\": \"probe_dot\",\n          \"at\": [\n            \"probe_x1\",\n            \"probe_x2\"\n          ],\n          \"size\": \"small\",\n          \"of\": \"tree_model\"\n        }\n      ]\n    },\n    \"panel\": {\n      \"type\": \"kind\",\n      \"kind\": \"coordinate-plot\",\n      \"title\": \"Gini vs Split threshold t\",\n      \"x\": {\n        \"over\": \"split_threshold\",\n        \"label\": \"Split threshold t\",\n        \"unit\": \"\"\n      },\n      \"y\": {\n        \"label\": \"Gini impurity\",\n        \"unit\": \"\"\n      },\n      \"series\": [\n        {\n          \"value\": \"gini_gain\",\n          \"label\": \"Purity gain\",\n          \"of\": \"split_line\",\n          \"style\": \"line\"\n        },\n        {\n          \"value\": \"left_gini\",\n          \"label\": \"Left Gini\",\n          \"of\": \"class_a\",\n          \"style\": \"line\"\n        },\n        {\n          \"value\": \"right_gini\",\n          \"label\": \"Right Gini\",\n          \"of\": \"class_b\",\n          \"style\": \"line\"\n        }\n      ]\n    }\n  },\n  \"values\": [\n    {\n      \"value\": \"gini_gain\",\n      \"label\": \"Purity gain\",\n      \"unit\": \"\",\n      \"decimals\": 3,\n      \"of\": \"split_line\"\n    },\n    {\n      \"value\": \"tree_accuracy\",\n      \"label\": \"Accuracy\",\n      \"unit\": \"%\",\n      \"decimals\": 0,\n      \"of\": \"tree_model\"\n    },\n    {\n      \"value\": \"left_gini\",\n      \"label\": \"Left Gini\",\n      \"unit\": \"\",\n      \"decimals\": 3,\n      \"of\": \"class_a\"\n    },\n    {\n      \"value\": \"right_gini\",\n      \"label\": \"Right Gini\",\n      \"unit\": \"\",\n      \"decimals\": 3,\n      \"of\": \"class_b\"\n    }\n  ],\n  \"explanation\": {\n    \"always\": [\n      \"Root split divides x1 <= t vs x1 > t\"\n    ],\n    \"cases\": [\n      {\n        \"when\": \"is_pure_split\",\n        \"text\": \"Pure split: zero child Gini impurity\"\n      },\n      {\n        \"when\": \"is_high_depth\",\n        \"text\": \"Deeper splits refine mixed regions\"\n      },\n      {\n        \"when\": \"is_high_overlap\",\n        \"text\": \"High overlap lowers impurity gain\"\n      }\n    ],\n    \"otherwise\": \"Adjust t to maximize impurity gain\"\n  },\n  \"layout\": {\n    \"pictureCount\": \"two\",\n    \"runs\": \"compact\",\n    \"panelRole\": \"records-main\"\n  },\n  \"claims\": [\n    {\n      \"type\": \"unchanged\",\n      \"value\": \"parent_gini\",\n      \"when\": \"split_threshold\"\n    },\n    {\n      \"type\": \"unchanged\",\n      \"value\": \"parent_gini\",\n      \"when\": \"max_depth\"\n    },\n    {\n      \"type\": \"increases\",\n      \"value\": \"tree_accuracy\",\n      \"with\": \"max_depth\"\n    },\n    {\n      \"type\": \"decreases\",\n      \"value\": \"gini_gain\",\n      \"with\": \"class_overlap\"\n    }\n  ],\n  \"lesson\": {\n    \"title\": \"How does a decision tree classify data?\",\n    \"description\": \"Explore how a decision tree splits a two-dimensional feature space. Adjust the threshold, tree depth, and class overlap to see how Gini impurity guides each split.\",\n    \"instructions\": \"Move the Split threshold t slider to test cutoffs along x1 and watch the Gini curves. Increase Max tree depth to add secondary splits, and vary Class overlap to see how mixed data affect purity gain.\",\n    \"goal\": \"A decision tree greedily picks thresholds that maximize Gini impurity reduction, and deeper trees partition remaining mixed regions into purer leaves.\"\n  }\n}"
+   },
+   "corrected": {
+    "raw": "{\n  \"version\": 1,\n  \"relationship\": {\n    \"statement\": \"A decision tree classifies data by recursively splitting the feature space along thresholds that maximize purity gain, choosing each split to minimize the weighted Gini impurity of the resulting child groups.\",\n    \"formula\": \"\\\\Delta G = G_{\\\\mathrm{parent}} - \\\\left(\\\\frac{n_L}{n} G_L + \\\\frac{n_R}{n} G_R\\\\right),\\\\; G = 1 - \\\\sum_k p_k^2\",\n    \"assumptions\": [\n      \"Binary axis-aligned splits on two continuous features (x1, x2).\",\n      \"Fixed training set of labeled points from two balanced classes.\",\n      \"Node impurity is measured using Gini impurity.\"\n    ]\n  },\n  \"quantities\": [\n    {\n      \"id\": \"split_threshold\",\n      \"label\": \"Split threshold t\",\n      \"unit\": \"\",\n      \"role\": \"control\",\n      \"meaning\": \"Candidate cutoff along feature x1 dividing points into left (x1 <= t) and right (x1 > t) branches.\"\n    },\n    {\n      \"id\": \"max_depth\",\n      \"label\": \"Max tree depth\",\n      \"unit\": \"levels\",\n      \"role\": \"control\",\n      \"meaning\": \"Maximum number of sequential split levels allowed when partitioning the feature space.\"\n    },\n    {\n      \"id\": \"class_overlap\",\n      \"label\": \"Class overlap\",\n      \"unit\": \"\",\n      \"role\": \"control\",\n      \"meaning\": \"Amount of overlap between the two classes, controlling how separable the data are.\"\n    },\n    {\n      \"id\": \"total_samples\",\n      \"label\": \"Total samples\",\n      \"unit\": \"points\",\n      \"role\": \"fixed\",\n      \"meaning\": \"Fixed number of labeled training points in the root node.\"\n    },\n    {\n      \"id\": \"parent_gini\",\n      \"label\": \"Parent Gini\",\n      \"unit\": \"\",\n      \"role\": \"result\",\n      \"meaning\": \"Gini impurity of the root node before any split is applied.\"\n    },\n    {\n      \"id\": \"left_gini\",\n      \"label\": \"Left child Gini\",\n      \"unit\": \"\",\n      \"role\": \"result\",\n      \"meaning\": \"Gini impurity of the left branch containing points with x1 <= t.\"\n    },\n    {\n      \"id\": \"right_gini\",\n      \"label\": \"Right child Gini\",\n      \"unit\": \"\",\n      \"role\": \"result\",\n      \"meaning\": \"Gini impurity of the right branch containing points with x1 > t.\"\n    },\n    {\n      \"id\": \"gini_gain\",\n      \"label\": \"Impurity reduction\",\n      \"unit\": \"\",\n      \"role\": \"result\",\n      \"meaning\": \"Weighted Gini impurity decrease achieved by splitting at threshold t.\"\n    },\n    {\n      \"id\": \"tree_accuracy\",\n      \"label\": \"Tree accuracy\",\n      \"unit\": \"%\",\n      \"role\": \"result\",\n      \"meaning\": \"Percentage of points correctly classified across all leaf regions at the chosen depth.\"\n    }\n  ],\n  \"things\": [\n    {\n      \"id\": \"class_a\",\n      \"label\": \"Class A\"\n    },\n    {\n      \"id\": \"class_b\",\n      \"label\": \"Class B\"\n    },\n    {\n      \"id\": \"split_line\",\n      \"label\": \"Split boundary\"\n    },\n    {\n      \"id\": \"tree_model\",\n      \"label\": \"Decision tree\"\n    }\n  ],\n  \"inputs\": [\n    {\n      \"type\": \"number\",\n      \"id\": \"split_threshold\",\n      \"label\": \"Split threshold t\",\n      \"unit\": \"\",\n      \"min\": 1,\n      \"max\": 9,\n      \"default\": 5,\n      \"step\": 0.25\n    },\n    {\n      \"type\": \"number\",\n      \"id\": \"max_depth\",\n      \"label\": \"Max tree depth\",\n      \"unit\": \"levels\",\n      \"min\": 1,\n      \"max\": 3,\n      \"default\": 1,\n      \"step\": 1\n    },\n    {\n      \"type\": \"number\",\n      \"id\": \"class_overlap\",\n      \"label\": \"Class overlap\",\n      \"unit\": \"\",\n      \"min\": 0,\n      \"max\": 1,\n      \"default\": 0.3,\n      \"step\": 0.1\n    }\n  ],\n  \"time\": {\n    \"mode\": \"continuous\",\n    \"duration\": 8,\n    \"label\": \"Scan time\",\n    \"unit\": \"s\"\n  },\n  \"math\": {\n    \"code\": \"function compute(inputs, t) {\\n  var thr = inputs.split_threshold;\\n  var dRaw = inputs.max_depth;\\n  var depth = Math.round(dRaw);\\n  var c = inputs.class_overlap;\\n\\n  function gini(pts) {\\n    var n = pts.length;\\n    if (n === 0) return 0;\\n    var ca = 0;\\n    for (var i = 0; i < n; i++) {\\n      if (pts[i].y === 0) ca++;\\n    }\\n    var pa = ca / n;\\n    var pb = 1 - pa;\\n    return 1 - (pa * pa + pb * pb);\\n  }\\n\\n  function majorityCorrect(pts) {\\n    var n = pts.length;\\n    if (n === 0) return 0;\\n    var ca = 0;\\n    for (var i = 0; i < n; i++) {\\n      if (pts[i].y === 0) ca++;\\n    }\\n    var cb = n - ca;\\n    return ca >= cb ? ca : cb;\\n  }\\n\\n  function bestSplit(pts, feat) {\\n    var n = pts.length;\\n    if (n <= 1) return { thr: 5, left: pts, right: [] };\\n    var vals = [];\\n    for (var i = 0; i < n; i++) vals.push(pts[i][feat]);\\n    vals.sort(function(a, b) { return a - b; });\\n    var bestW = 999;\\n    var bestT = vals[0];\\n    var bestL = pts;\\n    var bestR = [];\\n    for (var j = 0; j < n - 1; j++) {\\n      if (vals[j + 1] - vals[j] < 1e-6) continue;\\n      var cand = 0.5 * (vals[j] + vals[j + 1]);\\n      var l = [];\\n      var r = [];\\n      for (var k = 0; k < n; k++) {\\n        if (pts[k][feat] <= cand) l.push(pts[k]);\\n        else r.push(pts[k]);\\n      }\\n      var w = (l.length / n) * gini(l) + (r.length / n) * gini(r);\\n      if (w < bestW) {\\n        bestW = w;\\n        bestT = cand;\\n        bestL = l;\\n        bestR = r;\\n      }\\n    }\\n    return { thr: bestT, left: bestL, right: bestR };\\n  }\\n\\n  function evalTree(pts, d, feat) {\\n    if (d <= 1 || gini(pts) === 0 || pts.length <= 1) {\\n      return majorityCorrect(pts);\\n    }\\n    var s1 = bestSplit(pts, feat);\\n    var nextFeat = feat === 'x1' ? 'x2' : 'x1';\\n    return evalTree(s1.left, d - 1, nextFeat) + evalTree(s1.right, d - 1, nextFeat);\\n  }\\n\\n  var pts = [\\n    { x1: 1.4, x2: 6.5, y: 0 },\\n    { x1: 2.6, x2: 7.2, y: 0 },\\n    { x1: 3.8, x2: 8.4, y: 0 },\\n    { x1: 4.2 + c * 3.6, x2: 7.8, y: 0 },\\n    { x1: 3.2 + c * 5.2, x2: 6.2, y: 0 },\\n    { x1: 8.6, x2: 8.0, y: 1 },\\n    { x1: 7.4, x2: 2.8, y: 1 },\\n    { x1: 6.2, x2: 1.6, y: 1 },\\n    { x1: 5.8 - c * 3.6, x2: 2.2, y: 1 },\\n    { x1: 6.8 - c * 5.2, x2: 3.8, y: 1 }\\n  ];\\n\\n  var leftPts = [];\\n  var rightPts = [];\\n  for (var i = 0; i < pts.length; i++) {\\n    if (pts[i].x1 <= thr) leftPts.push(pts[i]);\\n    else rightPts.push(pts[i]);\\n  }\\n\\n  var nTotal = pts.length;\\n  var pGini = gini(pts);\\n  var lGini = gini(leftPts);\\n  var rGini = gini(rightPts);\\n  var gain = pGini - ((leftPts.length / nTotal) * lGini + (rightPts.length / nTotal) * rGini);\\n\\n  var acc1 = ((majorityCorrect(leftPts) + majorityCorrect(rightPts)) / nTotal) * 100;\\n  var acc2 = ((evalTree(leftPts, 2, 'x2') + evalTree(rightPts, 2, 'x2')) / nTotal) * 100;\\n  var acc3 = ((evalTree(leftPts, 3, 'x2') + evalTree(rightPts, 3, 'x2')) / nTotal) * 100;\\n  var acc = dRaw <= 2 ? acc1 + (dRaw - 1) * (acc2 - acc1) : acc2 + (dRaw - 2) * (acc3 - acc2);\\n\\n  var sLeft = bestSplit(leftPts, 'x2');\\n  var sRight = bestSplit(rightPts, 'x2');\\n  var leftX2Split = depth >= 2 ? sLeft.thr : 5;\\n  var leftX2End = depth >= 2 ? thr : 0;\\n  var rightX2Split = depth >= 2 ? sRight.thr : 5;\\n  var rightX2Start = depth >= 2 ? thr : 10;\\n\\n  var sRightD3 = bestSplit(sRight.right, 'x1');\\n  var d3X1 = depth >= 3 ? sRightD3.thr : 0;\\n  var d3YStart = depth >= 3 ? rightX2Split : 0;\\n  var d3YEnd = depth >= 3 ? 10 : 0;\\n\\n  var probeX1 = 0.5 + 9.0 * (t / 8);\\n  var probeX2 = 5.0 + 3.5 * Math.sin(2 * Math.PI * t / 8);\\n\\n  return {\\n    parent_gini: pGini,\\n    left_gini: lGini,\\n    right_gini: rGini,\\n    gini_gain: gain,\\n    tree_accuracy: acc,\\n    a1_x1: pts[0].x1,\\n    a1_x2: pts[0].x2,\\n    a2_x1: pts[1].x1,\\n    a2_x2: pts[1].x2,\\n    a3_x1: pts[3].x1,\\n    a3_x2: pts[3].x2,\\n    b1_x1: pts[5].x1,\\n    b1_x2: pts[5].x2,\\n    b2_x1: pts[6].x1,\\n    b2_x2: pts[6].x2,\\n    b3_x1: pts[8].x1,\\n    b3_x2: pts[8].x2,\\n    split_x: thr,\\n    left_x2_split: leftX2Split,\\n    left_x2_end: leftX2End,\\n    right_x2_split: rightX2Split,\\n    right_x2_start: rightX2Start,\\n    d3_x1: d3X1,\\n    d3_y_start: d3YStart,\\n    d3_y_end: d3YEnd,\\n    probe_x1: probeX1,\\n    probe_x2: probeX2,\\n    is_pure_split: lGini < 0.001 && rGini < 0.001,\\n    is_high_depth: depth >= 2,\\n    is_high_overlap: c >= 0.7\\n  };\\n}\",\n    \"outputs\": [\n      {\n        \"id\": \"parent_gini\",\n        \"unit\": \"\",\n        \"meaning\": \"Gini impurity of the root node before splitting\",\n        \"kind\": \"number\"\n      },\n      {\n        \"id\": \"left_gini\",\n        \"unit\": \"\",\n        \"meaning\": \"Gini impurity of the left branch (x1 <= t)\",\n        \"kind\": \"number\"\n      },\n      {\n        \"id\": \"right_gini\",\n        \"unit\": \"\",\n        \"meaning\": \"Gini impurity of the right branch (x1 > t)\",\n        \"kind\": \"number\"\n      },\n      {\n        \"id\": \"gini_gain\",\n        \"unit\": \"\",\n        \"meaning\": \"Weighted Gini impurity reduction at threshold t\",\n        \"kind\": \"number\"\n      },\n      {\n        \"id\": \"tree_accuracy\",\n        \"unit\": \"%\",\n        \"meaning\": \"Percentage of points correctly classified across leaves\",\n        \"kind\": \"number\"\n      },\n      {\n        \"id\": \"a1_x1\",\n        \"unit\": \"\",\n        \"meaning\": \"Feature x1 of Class A sample 1\",\n        \"kind\": \"number\"\n      },\n      {\n        \"id\": \"a1_x2\",\n        \"unit\": \"\",\n        \"meaning\": \"Feature x2 of Class A sample 1\",\n        \"kind\": \"number\"\n      },\n      {\n        \"id\": \"a2_x1\",\n        \"unit\": \"\",\n        \"meaning\": \"Feature x1 of Class A sample 2\",\n        \"kind\": \"number\"\n      },\n      {\n        \"id\": \"a2_x2\",\n        \"unit\": \"\",\n        \"meaning\": \"Feature x2 of Class A sample 2\",\n        \"kind\": \"number\"\n      },\n      {\n        \"id\": \"a3_x1\",\n        \"unit\": \"\",\n        \"meaning\": \"Feature x1 of Class A sample 3\",\n        \"kind\": \"number\"\n      },\n      {\n        \"id\": \"a3_x2\",\n        \"unit\": \"\",\n        \"meaning\": \"Feature x2 of Class A sample 3\",\n        \"kind\": \"number\"\n      },\n      {\n        \"id\": \"b1_x1\",\n        \"unit\": \"\",\n        \"meaning\": \"Feature x1 of Class B sample 1\",\n        \"kind\": \"number\"\n      },\n      {\n        \"id\": \"b1_x2\",\n        \"unit\": \"\",\n        \"meaning\": \"Feature x2 of Class B sample 1\",\n        \"kind\": \"number\"\n      },\n      {\n        \"id\": \"b2_x1\",\n        \"unit\": \"\",\n        \"meaning\": \"Feature x1 of Class B sample 2\",\n        \"kind\": \"number\"\n      },\n      {\n        \"id\": \"b2_x2\",\n        \"unit\": \"\",\n        \"meaning\": \"Feature x2 of Class B sample 2\",\n        \"kind\": \"number\"\n      },\n      {\n        \"id\": \"b3_x1\",\n        \"unit\": \"\",\n        \"meaning\": \"Feature x1 of Class B sample 3\",\n        \"kind\": \"number\"\n      },\n      {\n        \"id\": \"b3_x2\",\n        \"unit\": \"\",\n        \"meaning\": \"Feature x2 of Class B sample 3\",\n        \"kind\": \"number\"\n      },\n      {\n        \"id\": \"split_x\",\n        \"unit\": \"\",\n        \"meaning\": \"x1 coordinate of the root split line\",\n        \"kind\": \"number\"\n      },\n      {\n        \"id\": \"left_x2_split\",\n        \"unit\": \"\",\n        \"meaning\": \"x2 threshold for depth-2 split in left branch\",\n        \"kind\": \"number\"\n      },\n      {\n        \"id\": \"left_x2_end\",\n        \"unit\": \"\",\n        \"meaning\": \"Right endpoint of left depth-2 split line\",\n        \"kind\": \"number\"\n      },\n      {\n        \"id\": \"right_x2_split\",\n        \"unit\": \"\",\n        \"meaning\": \"x2 threshold for depth-2 split in right branch\",\n        \"kind\": \"number\"\n      },\n      {\n        \"id\": \"right_x2_start\",\n        \"unit\": \"\",\n        \"meaning\": \"Left endpoint of right depth-2 split line\",\n        \"kind\": \"number\"\n      },\n      {\n        \"id\": \"d3_x1\",\n        \"unit\": \"\",\n        \"meaning\": \"x1 threshold for depth-3 sub-split\",\n        \"kind\": \"number\"\n      },\n      {\n        \"id\": \"d3_y_start\",\n        \"unit\": \"\",\n        \"meaning\": \"Bottom endpoint of depth-3 sub-split line\",\n        \"kind\": \"number\"\n      },\n      {\n        \"id\": \"d3_y_end\",\n        \"unit\": \"\",\n        \"meaning\": \"Top endpoint of depth-3 sub-split line\",\n        \"kind\": \"number\"\n      },\n      {\n        \"id\": \"probe_x1\",\n        \"unit\": \"\",\n        \"meaning\": \"x1 coordinate of the scanning query point\",\n        \"kind\": \"number\"\n      },\n      {\n        \"id\": \"probe_x2\",\n        \"unit\": \"\",\n        \"meaning\": \"x2 coordinate of the scanning query point\",\n        \"kind\": \"number\"\n      },\n      {\n        \"id\": \"is_pure_split\",\n        \"unit\": \"\",\n        \"meaning\": \"True when both child nodes have zero Gini impurity\",\n        \"kind\": \"flag\"\n      },\n      {\n        \"id\": \"is_high_depth\",\n        \"unit\": \"\",\n        \"meaning\": \"True when tree depth is 2 or greater\",\n        \"kind\": \"flag\"\n      },\n      {\n        \"id\": \"is_high_overlap\",\n        \"unit\": \"\",\n        \"meaning\": \"True when class overlap is high\",\n        \"kind\": \"flag\"\n      }\n    ]\n  },\n  \"pictures\": {\n    \"main\": {\n      \"type\": \"parts\",\n      \"unit\": \"units\",\n      \"parts\": [\n        {\n          \"type\": \"dot\",\n          \"id\": \"a_dot_1\",\n          \"at\": [\n            \"a1_x1\",\n            \"a1_x2\"\n          ],\n          \"size\": \"medium\",\n          \"of\": \"class_a\"\n        },\n        {\n          \"type\": \"dot\",\n          \"id\": \"a_dot_2\",\n          \"at\": [\n            \"a2_x1\",\n            \"a2_x2\"\n          ],\n          \"size\": \"medium\",\n          \"of\": \"class_a\"\n        },\n        {\n          \"type\": \"dot\",\n          \"id\": \"a_dot_3\",\n          \"at\": [\n            \"a3_x1\",\n            \"a3_x2\"\n          ],\n          \"size\": \"medium\",\n          \"of\": \"class_a\"\n        },\n        {\n          \"type\": \"dot\",\n          \"id\": \"b_dot_1\",\n          \"at\": [\n            \"b1_x1\",\n            \"b1_x2\"\n          ],\n          \"size\": \"medium\",\n          \"of\": \"class_b\"\n        },\n        {\n          \"type\": \"dot\",\n          \"id\": \"b_dot_2\",\n          \"at\": [\n            \"b2_x1\",\n            \"b2_x2\"\n          ],\n          \"size\": \"medium\",\n          \"of\": \"class_b\"\n        },\n        {\n          \"type\": \"dot\",\n          \"id\": \"b_dot_3\",\n          \"at\": [\n            \"b3_x1\",\n            \"b3_x2\"\n          ],\n          \"size\": \"medium\",\n          \"of\": \"class_b\"\n        },\n        {\n          \"type\": \"line\",\n          \"id\": \"split_v\",\n          \"from\": [\n            \"split_x\",\n            0\n          ],\n          \"to\": [\n            \"split_x\",\n            10\n          ],\n          \"of\": \"split_line\"\n        },\n        {\n          \"type\": \"label\",\n          \"id\": \"split_v_lbl\",\n          \"near\": \"split_v\",\n          \"text\": \"Root split x1 = t\",\n          \"of\": \"split_line\"\n        },\n        {\n          \"type\": \"line\",\n          \"id\": \"split_h_left\",\n          \"from\": [\n            0,\n            \"left_x2_split\"\n          ],\n          \"to\": [\n            \"left_x2_end\",\n            \"left_x2_split\"\n          ],\n          \"of\": \"tree_model\"\n        },\n        {\n          \"type\": \"line\",\n          \"id\": \"split_h_right\",\n          \"from\": [\n            \"right_x2_start\",\n            \"right_x2_split\"\n          ],\n          \"to\": [\n            10,\n            \"right_x2_split\"\n          ],\n          \"of\": \"tree_model\"\n        },\n        {\n          \"type\": \"line\",\n          \"id\": \"split_d3\",\n          \"from\": [\n            \"d3_x1\",\n            \"d3_y_start\"\n          ],\n          \"to\": [\n            \"d3_x1\",\n            \"d3_y_end\"\n          ],\n          \"of\": \"tree_model\"\n        },\n        {\n          \"type\": \"dot\",\n          \"id\": \"probe_dot\",\n          \"at\": [\n            \"probe_x1\",\n            \"probe_x2\"\n          ],\n          \"size\": \"small\",\n          \"of\": \"tree_model\"\n        }\n      ]\n    },\n    \"panel\": {\n      \"type\": \"kind\",\n      \"kind\": \"coordinate-plot\",\n      \"title\": \"Gini vs Split threshold t\",\n      \"x\": {\n        \"over\": \"split_threshold\",\n        \"label\": \"Split threshold t\",\n        \"unit\": \"\"\n      },\n      \"y\": {\n        \"label\": \"Gini impurity\",\n        \"unit\": \"\"\n      },\n      \"series\": [\n        {\n          \"value\": \"gini_gain\",\n          \"label\": \"Purity gain\",\n          \"of\": \"split_line\",\n          \"style\": \"line\"\n        },\n        {\n          \"value\": \"left_gini\",\n          \"label\": \"Left Gini\",\n          \"of\": \"class_a\",\n          \"style\": \"line\"\n        },\n        {\n          \"value\": \"right_gini\",\n          \"label\": \"Right Gini\",\n          \"of\": \"class_b\",\n          \"style\": \"line\"\n        }\n      ]\n    }\n  },\n  \"values\": [\n    {\n      \"value\": \"gini_gain\",\n      \"label\": \"Purity gain\",\n      \"unit\": \"\",\n      \"decimals\": 3,\n      \"of\": \"split_line\"\n    },\n    {\n      \"value\": \"tree_accuracy\",\n      \"label\": \"Accuracy\",\n      \"unit\": \"%\",\n      \"decimals\": 0,\n      \"of\": \"tree_model\"\n    },\n    {\n      \"value\": \"left_gini\",\n      \"label\": \"Left Gini\",\n      \"unit\": \"\",\n      \"decimals\": 3,\n      \"of\": \"class_a\"\n    },\n    {\n      \"value\": \"right_gini\",\n      \"label\": \"Right Gini\",\n      \"unit\": \"\",\n      \"decimals\": 3,\n      \"of\": \"class_b\"\n    }\n  ],\n  \"explanation\": {\n    \"always\": [\n      \"Root split divides x1 <= t vs x1 > t\"\n    ],\n    \"cases\": [\n      {\n        \"when\": \"is_pure_split\",\n        \"text\": \"Pure split: zero child Gini impurity\"\n      },\n      {\n        \"when\": \"is_high_depth\",\n        \"text\": \"Deeper splits refine mixed regions\"\n      },\n      {\n        \"when\": \"is_high_overlap\",\n        \"text\": \"High overlap lowers impurity gain\"\n      }\n    ],\n    \"otherwise\": \"Adjust t to maximize impurity gain\"\n  },\n  \"layout\": {\n    \"pictureCount\": \"two\",\n    \"runs\": \"compact\",\n    \"panelRole\": \"records-main\"\n  },\n  \"claims\": [\n    {\n      \"type\": \"unchanged\",\n      \"value\": \"parent_gini\",\n      \"when\": \"split_threshold\"\n    },\n    {\n      \"type\": \"unchanged\",\n      \"value\": \"parent_gini\",\n      \"when\": \"max_depth\"\n    },\n    {\n      \"type\": \"increases\",\n      \"value\": \"tree_accuracy\",\n      \"with\": \"max_depth\"\n    },\n    {\n      \"type\": \"decreases\",\n      \"value\": \"gini_gain\",\n      \"with\": \"class_overlap\"\n    }\n  ],\n  \"lesson\": {\n    \"title\": \"How does a decision tree classify data?\",\n    \"description\": \"Explore how a decision tree splits a two-dimensional feature space. Adjust the threshold, tree depth, and class overlap to see how Gini impurity guides each split.\",\n    \"instructions\": \"Move the Split threshold t slider to test cutoffs along x1 and watch the Gini curves. Increase Max tree depth to add secondary splits, and vary Class overlap to see how mixed data affect purity gain.\",\n    \"goal\": \"A decision tree greedily picks thresholds that maximize Gini impurity reduction, and deeper trees partition remaining mixed regions into purer leaves.\"\n  }\n}"
+   },
+   "final": null
+  },
+  "checks": {
+   "first": {
+    "ok": false,
+    "failed": 7,
+    "problems": [
+     {
+      "code": "graph",
+      "path": "pictures.panel",
+      "message": "`gini_gain` turns 15 times across the range of `split_threshold` at class_overlap = 1, t = 0; at most 11 can be drawn. Narrow the range.",
+      "check": 7
+     },
+     {
+      "code": "graph",
+      "path": "pictures.panel",
+      "message": "`left_gini` turns 12 times across the range of `split_threshold` at class_overlap = 0.75, t = 0; at most 11 can be drawn. Narrow the range.",
+      "check": 7
+     },
+     {
+      "code": "graph",
+      "path": "pictures.panel",
+      "message": "`right_gini` turns 14 times across the range of `split_threshold` at class_overlap = 1, t = 0; at most 11 can be drawn. Narrow the range.",
+      "check": 7
+     },
+     {
+      "code": "claims",
+      "path": "claims[2]",
+      "message": "Claim 3 fails: `tree_accuracy` does not rise as `max_depth` rises from 1 to 1.25 (85 to 85).",
+      "check": 8
+     }
+    ],
+    "notes": [],
+    "measured": null
+   },
+   "corrected": {
+    "ok": false,
+    "failed": 8,
+    "problems": [
+     {
+      "code": "claims",
+      "path": "claims[3]",
+      "message": "Claim 4 fails: `gini_gain` does not fall as `class_overlap` rises from 0 to 0.125 (0.5 to 0.5).",
+      "check": 8
+     }
+    ],
+    "notes": [],
+    "measured": {
+     "reach": {
+      "minX": 0,
+      "maxX": 10,
+      "minY": 0,
+      "maxY": 10
+     },
+     "yRange": [
+      -0.05,
+      0.55
+     ],
+     "valueTexts": [
+      "Purity gain: 0.180",
+      "Accuracy: 100%",
+      "Left Gini: 0.320",
+      "Right Gini: 0.320"
+     ],
+     "variants": [
+      [
+       "Root split divides x1 <= t vs x1 > t",
+       "Adjust t to maximize impurity gain"
+      ],
+      [
+       "Root split divides x1 <= t vs x1 > t",
+       "Deeper splits refine mixed regions"
+      ],
+      [
+       "Root split divides x1 <= t vs x1 > t",
+       "Pure split: zero child Gini impurity"
+      ],
+      [
+       "Root split divides x1 <= t vs x1 > t",
+       "High overlap lowers impurity gain"
+      ]
+     ],
+     "plot": {
+      "geometry": {
+       "min": {
+        "width": 208,
+        "height": 297
+       },
+       "plotArea": {
+        "left": 64,
+        "right": 280,
+        "top": 44,
+        "bottom": 166
+       },
+       "x": {
+        "min": 1,
+        "max": 9
+       },
+       "y": {
+        "min": -0.05,
+        "max": 0.55
+       }
+      },
+      "figureParts": {
+       "title": false
+      }
+     }
+    }
+   }
+  },
+  "passed": false,
+  "problems": [
+   "Claim 4 fails: `gini_gain` does not fall as `class_overlap` rises from 0 to 0.125 (0.5 to 0.5)."
+  ],
+  "calls": [
+   {
+    "kind": "quantities",
+    "role": "blueprint_quantities",
+    "effort": "high",
+    "ok": true,
+    "seconds": 12.83,
+    "finish": "complete",
+    "served": "gemini-4-hydrogen",
+    "tokens": {
+     "input": 1234,
+     "thinking": 1900,
+     "output": 478,
+     "billed": 2378
+    },
+    "costUsd": 0.019686
+   },
+   {
+    "kind": "blueprint",
+    "role": "blueprint_design",
+    "effort": "medium",
+    "ok": true,
+    "seconds": 78.248,
+    "finish": "complete",
+    "served": "gemini-4-hydrogen",
+    "tokens": {
+     "input": 10334,
+     "thinking": 13188,
+     "output": 6446,
+     "billed": 19634
+    },
+    "costUsd": 0.162756
+   },
+   {
+    "kind": "blueprint",
+    "role": "blueprint_design",
+    "effort": "medium",
+    "ok": true,
+    "seconds": 51.567,
+    "finish": "complete",
+    "served": "gemini-4-hydrogen",
+    "tokens": {
+     "input": 16988,
+     "thinking": 6330,
+     "output": 6495,
+     "billed": 12825
+    },
+    "costUsd": 0.12167
+   }
+  ],
+  "seconds": 195.696,
+  "costUsd": 0.30411200000000005
+ },
+ "final": null
+}
