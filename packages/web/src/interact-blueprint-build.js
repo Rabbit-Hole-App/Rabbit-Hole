@@ -482,7 +482,8 @@ ${has.legend ? `  // the legend of the parts picture: one pill per thing in its 
     // a step line (owner, 2026-12-03): the plot keeps the series as its two end points, marked as a line's ends are, and the Program draws the staircase itself through every sample, as one stroke clipped to the plot
     // area, so it shows any number of levels (the plot takes at most ${KEPT_SAMPLES} samples a series, and a staircase has two corners a level)
     const levels = plot.series.map(entry => rows.map(row => Math.min(plot.yRange[1], Math.max(plot.yRange[0], row[entry.value]))));
-    plot.series.forEach((entry, k) => { if (entry.kind === 'step') curves[k] = { x: [xs[0], xs[xs.length - 1]], y: [levels[k][0], levels[k][levels[k].length - 1]] }; });` : ''}
+    // its two ends, each given more than once: the plot prints every value of a single series of 8 samples or fewer (tutor-diagrams/ml-plot-layouts.js PLOT_VALUE_LABEL_MAX_SAMPLES), so 9 samples mark the two ends and print nothing
+    plot.series.forEach((entry, k) => { if (entry.kind === 'step') { const a = levels[k][0], b = levels[k][levels[k].length - 1], x0 = xs[0], x1 = xs[xs.length - 1]; curves[k] = { x: [x0, x0, x0, x0, x0, x1, x1, x1, x1], y: [a, a, a, a, a, b, b, b, b] }; } });` : ''}
     objects.push(sdk.diagram(specOf(plot, curves), { x: L.figure.at[0], y: L.figure.at[1], w: L.figure.w }));
     const G = L.plotGeometry, A = G.plotArea, F = { left: L.figure.at[0] + A.left, right: L.figure.at[0] + A.right, top: L.figure.at[1] + A.top, bottom: L.figure.at[1] + A.bottom };
     const xPx = x => F.left + (x - G.x.min) / (G.x.max - G.x.min) * (F.right - F.left), nowPx = xPx(nowX), yPx = y => F.top + (G.y.max - y) / (G.y.max - G.y.min) * (F.bottom - F.top);${has.step ? `

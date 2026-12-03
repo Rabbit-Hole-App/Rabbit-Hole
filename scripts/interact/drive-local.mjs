@@ -224,6 +224,8 @@ for (const { id, prompt, expect, depth: promptDepth } of PROMPTS) {
       // --shots "Label=value,...;...": a card with no timeline is shot once per group after its sliders (by aria-label) are set, <id>-shot<k>.png; --open-fold then opens the card's "Formula and assumptions" row and shoots it, <id>-fold.png.
       // Each starts from the card as it opened (the page is reloaded), so the shots are of one card in known states.
       const SHOTS = opt('shots', '').split(';').filter(Boolean);
+      // the opening state first, after a reload (the view the owner gets, the whole card in view), before any setting is changed: <id>-open.png
+      if (SHOTS.length || flag('open-fold')) { await page.reload(); card = page.locator('[data-program-card]').last(); await card.waitFor({ timeout: 30000 }); await card.scrollIntoViewIfNeeded(); await page.waitForTimeout(1500); await card.screenshot({ path: `${OUT}/${tag}-open.png` }); r.files.open = `${tag}-open.png`; }
       for (const [k, group] of SHOTS.entries()) {
         await page.reload(); card = page.locator('[data-program-card]').last(); await card.waitFor({ timeout: 30000 }); await card.scrollIntoViewIfNeeded(); await page.waitForTimeout(1500);
         // a label "@k" is the card's k-th slider whatever its label; a value "min" or "max" is that slider's own end
