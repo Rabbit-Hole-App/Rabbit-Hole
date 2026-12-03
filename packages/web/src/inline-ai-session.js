@@ -12,7 +12,7 @@
 // - Metrics are per request id, monotonic (now()), content-free (A3).
 import { commandInput, EARLIER_MAX, explicitCommand, PROMPT_MAX, promptTooLong, routeLabel, unavailableText } from './inline-ai-route.js';
 import { reviewRequired } from './proposal-capabilities.js';
-import { DEFAULT_ENABLED, INLINE_SLASH, checkRequest, commandOf, generationPrompt as generationArgs, inlineRouteTool } from './inline-ai-decide.js';
+import { DEFAULT_ENABLED, INLINE_SLASH, MADE_HERE, checkRequest, commandOf, generationPrompt as generationArgs, inlineRouteTool } from './inline-ai-decide.js';
 
 export const STAGES = Object.freeze({ routing: 'Checking the request', note: 'Writing the explanation', edit: 'Preparing the edit', shapes: 'Drawing the diagram', artifact: 'Making the {label}' });
 // A proposed capability is proposed in the Chat (MOT-20b): what the editor says once the Chat has the turn.
@@ -51,7 +51,8 @@ const uuid = () => (globalThis.crypto?.randomUUID ? globalThis.crypto.randomUUID
 //              card({ requestId, request, token, revise? }, { signal }) -> the card handler's answer (via /generate);
 //              artifact({ command: 'image', args }, { signal }) -> a photo search card, staged with no call }
 // validate(result, plan) -> { ok, preview, errors }: the editor's check against the live board (inline-ai-apply.js).
-export function createInlineSession({ transport, boardKey, enabled = ['note'], validate, propose = null, now = () => performance.now(), flushMs = 50, setTimer = setTimeout, clearTimer = clearTimeout, onChange = () => {}, onMetrics = () => {} }) {
+// handover(command, args): runs a routed command Ctrl+K does not make itself exactly as if it had been typed in Ctrl+K (the editor's typed door).
+export function createInlineSession({ transport, boardKey, enabled = ['note'], validate, propose = null, handover = null, now = () => performance.now(), flushMs = 50, setTimer = setTimeout, clearTimer = clearTimeout, onChange = () => {}, onMetrics = () => {} }) {
   let token = 0, controller = null, closed = false, flushTimer = null, pending = '', pendingRequest = null;
   // What the check may route to: the canvas's enabled capabilities, a diagram meaning the native one (INLINE_SLASH).
   const capabilities = [...new Set([...DEFAULT_ENABLED, ...enabled.map(id => INLINE_SLASH[id] || id)])];
@@ -120,6 +121,16 @@ export function createInlineSession({ transport, boardKey, enabled = ['note'], v
       if (!handed) throw Object.assign(new Error(unavailableText(route).text), { code: 'unavailable' });
       if (!live(mine)) return null;
       set({ status: 'idle', stage: null, stream: null, notice: PROPOSAL_HANDOFF });
+      finish(id, 'handoff');
+      return null;
+    }
+    // A routed command Ctrl+K does not make itself (owner 2026-12-03: /interactive, /quiz, /practice, the source searches): the same command,
+    // run as if the learner had typed it with these words. The editor says it if that door refuses; nothing is made here.
+    if (!['note', 'edit', 'shapes', 'equation', ...MADE_HERE].includes(route)) {
+      if (!handover) throw Object.assign(new Error(unavailableText(route).text), { code: 'unavailable' });
+      await handover(route, input.args);
+      if (!live(mine)) return null;
+      set({ status: 'idle', stage: null, stream: null });
       finish(id, 'handoff');
       return null;
     }

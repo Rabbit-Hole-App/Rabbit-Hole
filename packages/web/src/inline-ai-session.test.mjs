@@ -236,6 +236,32 @@ test('paid: /motion hands off to the Chat with nothing staged; a paid card propo
   assert.match(animate.state.declined.message, /\/animate is no longer available/);
 });
 
+// Owner 2026-12-03: a command the router chooses that Ctrl+K does not make itself (/quiz, /practice, the source searches, /interactive where the
+// server offers it) runs exactly as if typed in Ctrl+K: the editor's typed door (handover) with the learner's own words; nothing is made here.
+test('a routed command Ctrl+K does not make itself goes to the typed door with the learner\'s words; one it makes stays here', async () => {
+  const words = 'test me on how this works';
+  const routed = (choice, extra = {}, transport = {}) => make({ route: async () => ({ choice, confidence: 0.9, probability: 0.9, ranked: [choice, 'note'] }), generate: async () => assert.fail('nothing generated'), artifact: async () => assert.fail('no card made'), ...transport }, { enabled: ['note', choice], ...extra });
+  for (const name of ['quiz', 'practice', 'youtube', 'arxiv', 'wikipedia']) {
+    const handed = [];
+    const { session, metrics } = routed(name, { handover: async (command, args) => { handed.push([command, args]); } });
+    assert.equal(await session.submit({ mode: 'explain', prompt: words, prepare: snapshot() }), 'idle', name);
+    assert.deepEqual(handed, [[name, words]], `${name}: the chosen command, never another`);
+    assert.deepEqual([session.state.preview, session.state.error, metrics.at(-1).outcome], [null, null, 'handoff'], name);
+  }
+  // /interactive (id explain) is decided by the server (inline-ai-decide.js settle with its routes); once decided, it goes to the same door.
+  const handed = [];
+  const interactive = make({ decide: async () => ({ decision: 'proceed', route: { capability: 'explain', outcome: 'card' }, paid: true, token: 't', meta: { validator: 'jev' } }) }, { handover: async (command, args) => { handed.push([command, args]); } });
+  assert.equal(await interactive.session.submit({ mode: 'explain', prompt: words, prepare: snapshot() }), 'idle');
+  assert.deepEqual(handed, [['explain', words]]);
+  // With no door here, it is said to be unavailable, never run as something else.
+  const none = routed('quiz');
+  await none.session.submit({ mode: 'explain', prompt: words, prepare: snapshot() });
+  assert.match(none.session.state.error, /^Quiz isn't available on this canvas/);
+  // A card Ctrl+K makes itself stays here (the card handler), never the door.
+  const card = routed('explanation', { handover: async () => assert.fail('a card made here is not handed over') }, { artifact: async input => ({ result: 'artifact', primitive: input.command, block: { type: 'explanation' } }) });
+  assert.equal(await card.session.submit({ mode: 'explain', prompt: words, prepare: snapshot() }), 'preview');
+});
+
 test('the wire: SSE split at any byte boundary parses the same; an error event or a cut stream is an error', async () => {
   const text = 'event: meta\ndata: {"streaming":true}\n\nevent: delta\ndata: {"text":"Node "}\n\nevent: delta\ndata: {"text":"23"}\n\nevent: done\ndata: {"result":{"kind":"note","text":"Node 23"},"usage":{"input_tokens":10,"output_tokens":3}}\n\n';
   const bytes = new TextEncoder().encode(text);
@@ -324,9 +350,10 @@ test('malformed compute/action targets are controlled refusals through the actua
  assert.equal(lockCalls,0);assert.deepEqual(live,{blocks:[],items:[],shapes:[],links:[]});
 });
 
-test('comparison cards preserve source-page receipt including malformed null for preview validation',async()=>{
+// Owner 2026-12-03: comparison left Ctrl+K's router; the receipt is the card handler's, so a written explanation card carries it here.
+test('cards preserve source-page receipt including malformed null for preview validation',async()=>{
  for(const sourceReadings of [[{targetId:'pdf',sourceId:'file:source@revision',range:{page:2},coverage:'partial'}],null]){
-  let seen;const {session}=make({route:async()=>({choice:'compare',confidence:1}),artifact:async()=>({result:'artifact',block:{type:'table',columns:['a'],rows:[['b']]},sourceReadings})},{enabled:['note','compare'],validate:result=>{seen=result;return{ok:true,preview:{block:result.block,sourceReadings:result.sourceReadings}};}});
+  let seen;const {session}=make({route:async()=>({choice:'explanation',confidence:1}),artifact:async()=>({result:'artifact',block:{type:'table',columns:['a'],rows:[['b']]},sourceReadings})},{enabled:['note','explanation'],validate:result=>{seen=result;return{ok:true,preview:{block:result.block,sourceReadings:result.sourceReadings}};}});
   await session.submit({mode:'explain',prompt:'Compare these sources',prepare:snapshot()});assert.equal(Object.hasOwn(seen,'sourceReadings'),true);assert.deepEqual(seen.sourceReadings,sourceReadings);session.reject();seen=null;assert.equal(await session.submit({mode:'explain',prompt:'Compare these sources',prepare:snapshot()}),'reused');assert.equal(Object.hasOwn(seen,'sourceReadings'),true);assert.deepEqual(seen.sourceReadings,sourceReadings);
  }
 });

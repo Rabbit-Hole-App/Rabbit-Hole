@@ -1,69 +1,70 @@
 import './agent/slash-flags-test-on.mjs'; // every slash command on: this test is about a command's behaviour, not which ones ship
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { commandsFor } from './agent/slash.js';
-import { decideRoute, explicitCommand, inlineStatus, isPlainExplain, planRoute, readRoute, routeRequest, ROUTES, ROUTE_THRESHOLDS, NOT_INLINE, selectionTitle } from './inline-ai-route.js';
+import { SLASH_FLAGS } from './agent/slash.js';
+import { CHAT_CAPABILITIES, chatRoutesWith, explicitCommand, inlineRoutesWith, INLINE_ROUTES, isPlainExplain, NATIVE_OUTPUTS, readRoute, routeLabel, routeRequest, ROUTE_THRESHOLDS, selectionTitle } from './inline-ai-route.js';
 import { THRESHOLDS } from '../../control-plane/src/learn-grade-jev.js';
 
-const all = Object.keys(ROUTES);
 const answer = (choice, confidence, probabilities) => ({ answers: { route: { type: 'choice', choice, confidence, probabilities } } });
+const NATIVE = ['note', 'shapes', 'equation'];
 
-test('every registered Learn command has exactly one inline status (A6), and navigation is never inline', () => {
-  for (const command of commandsFor('learn', { motionDev: true, whiteboard: true })) assert.notEqual(inlineStatus(command.name), 'unknown', command.name);
-  // Owner roadmap 2026-11-04: /whiteboard (id whiteboard-video) runs only by its explicit command, as /animation does.
-  assert.equal(inlineStatus('whiteboard-video'), 'explicit');
-  for (const name of ['goal', 'notebook', 'browser']) {
-    assert.equal(inlineStatus(name), 'n/a', name);
-    assert.ok(planRoute({ mode: 'explain', prompt: `/${name} x`, enabled: all }).clarify, `/${name} is refused inline`);
+// Owner 2026-12-03 (replaces A6 of 2026-10-12 and the note of 2026-10-20): Ctrl+K's plain-words router offers every command that is ON and
+// none that is OFF, from the same declarations as Chat's router, plus its three native outputs. Each flag is flipped in turn.
+test('the rule: with any flag flipped, Ctrl+K offers every ON command Chat\'s router declares and no OFF one; the native three always', () => {
+  const saved = { ...SLASH_FLAGS };
+  // Declared for Chat's router and not Chat's own (a course, the codebase options) or explicit-only (/goal); /diagram's Ctrl+K form is the native diagram.
+  const eligible = id => Object.hasOwn(CHAT_CAPABILITIES, id) && !CHAT_CAPABILITIES[id].standalone && !CHAT_CAPABILITIES[id].explicit && id !== 'diagram';
+  const check = label => {
+    for (const offered of [[], ['explain']]) {
+      const routes = inlineRoutesWith(offered);
+      for (const id of NATIVE) assert.ok(Object.hasOwn(routes, id), `${label}: ${id} is always offered`);
+      for (const id of Object.keys(routes).filter(id => !NATIVE.includes(id))) assert.equal(SLASH_FLAGS[id], true, `${label}: /${id} is offered while OFF`);
+      for (const id of Object.keys(SLASH_FLAGS).filter(id => SLASH_FLAGS[id] && eligible(id))) {
+        assert.equal(Object.hasOwn(routes, id), !CHAT_CAPABILITIES[id].guarded || offered.includes(id), `${label}: ON /${id}${offered.length ? ' (guarded offered)' : ''}`);
+        // The same as Chat's router decides for that command (chat-capability-route.js offeredRoutes).
+        assert.equal(Object.hasOwn(routes, id), Object.hasOwn(chatRoutesWith(offered), id), `${label}: /${id} as in Chat`);
+      }
+    }
+  };
+  try {
+    check('all on');
+    for (const id of Object.keys(saved)) {
+      SLASH_FLAGS[id] = false; check(`${id} off`);
+      SLASH_FLAGS[id] = true; check(`${id} on again`);
+    }
+    for (const id of Object.keys(SLASH_FLAGS)) SLASH_FLAGS[id] = false;
+    assert.deepEqual(Object.keys(inlineRoutesWith(['explain'])), NATIVE, 'every flag off: the native three only');
+  } finally { Object.assign(SLASH_FLAGS, saved); }
+});
+
+test('each offered command is judged by its own intent sentence from Chat\'s declarations; the native three keep theirs; labels are the registry\'s', () => {
+  for (const [id, route] of Object.entries(inlineRoutesWith(['explain']))) {
+    assert.equal(route.criterion, NATIVE.includes(id) ? NATIVE_OUTPUTS[id].criterion : CHAT_CAPABILITIES[id].intent, id);
+    if (!NATIVE.includes(id)) assert.equal(route.label, routeLabel(id), id);
   }
-  // Owner, 2026-10-20: a removed command is unavailable inline, even /compare and /walkthrough, whose routes plain words still reach.
-  // Owner spec 2026-10-29: /dive and /video likewise; plain words still reach the video route (/whiteboard returned 2026-11-04).
-  for (const name of ['simplify', 'example', 'deeper', 'source', 'more', 'paper', 'ask', 'teach', 'compare', 'walkthrough', 'dive', 'video']) {
-    assert.equal(inlineStatus(name), ['compare', 'walkthrough', 'video'].includes(name) ? 'route' : 'unknown', name);
-    assert.deepEqual(planRoute({ mode: 'explain', prompt: `/${name} x`, enabled: all }), { clarify: { question: `/${name} is no longer available. Type / to see the commands, or ask in your own words.`, options: [] } }, name);
-  }
-  // /animate, /video and /motion are three routes, never one.
-  assert.deepEqual(['animate', 'video', 'motion'].map(inlineStatus), ['route', 'route', 'route']);
-  // Owner 2026-11-07: the id `explain` (typed /interactive) shares its key with inline's written-card route, so NOT_INLINE names it and is
-  // checked first; the written command is the id `explanation`, which resolves to that route.
-  assert.ok(Object.keys(NOT_INLINE).every(name => name === 'explain' || !ROUTES[name]));
-  assert.deepEqual([inlineStatus('explanation'), inlineStatus('explain')], ['route', 'n/a']);
-  assert.deepEqual(planRoute({ mode: 'explain', prompt: '/explain why', enabled: all }), { route: 'explain', via: 'command', args: 'why' }, 'typed /explain is the written card route');
-  assert.equal(planRoute({ mode: 'explain', prompt: '/interactive why', enabled: all }).clarify.question, "/interactive isn't part of inline Explain (an interactive visual with controls and an approval step: use it from the chat composer). Use it from the chat composer.");
+  // No fixed list: the old inline-only routes (comparison, walkthrough, animation, video) are not Chat capabilities, so they are not offered.
+  for (const id of ['compare', 'walkthrough', 'animate', 'video', 'diagram', 'answer', 'course', 'codebase-options', 'goal']) assert.equal(Object.hasOwn(inlineRoutesWith(['explain']), id), false, id);
+  assert.equal(Object.hasOwn(INLINE_ROUTES, 'explain'), false, '/interactive only where the server offers it');
+  assert.deepEqual([routeLabel('explanation'), routeLabel('explain'), routeLabel('note')], ['Explanation', 'Interactive', 'Text explanation']);
 });
 
 test('explicit commands come from the learner\'s prompt only, at its start; quoted or later commands are words', () => {
   assert.deepEqual(explicitCommand('/diagram the flow'), { name: 'diagram', args: 'the flow' });
   assert.equal(explicitCommand('explain why "/motion" failed'), null);
   assert.equal(explicitCommand('please /diagram this'), null);
-  assert.deepEqual(planRoute({ mode: 'explain', prompt: '/diagram', enabled: all }), { route: 'diagram', via: 'command', args: '' });
-  assert.equal(planRoute({ mode: 'explain', prompt: '/simplify', enabled: all }).route, undefined); // removed (owner, 2026-10-20)
-  assert.deepEqual(planRoute({ mode: 'explain', prompt: 'explain why "/motion" failed', enabled: all }), { classify: true });
 });
 
-test('a plain explain takes the direct note path; any other request is classified, never keyword-matched', () => {
-  for (const prompt of ['', 'Explain this', 'explain this node', 'Explain these objects.', 'what is this']) assert.equal(planRoute({ mode: 'explain', prompt, enabled: all }).route, 'note', prompt);
+test('a plain explain is recognised; any other request is for the router, never keyword-matched', () => {
+  for (const prompt of ['', 'Explain this', 'explain this node', 'Explain these objects.', 'what is this']) assert.equal(isPlainExplain(prompt), true, prompt);
   for (const prompt of ['Explain this in a video', 'Explain why this video is wrong', "Explain this, but don't make a video", 'Explain this with Python', 'Explain this with a diagram', 'Explain how these objects connect']) {
-    assert.deepEqual(planRoute({ mode: 'explain', prompt, enabled: all }), { classify: true }, prompt);
     assert.equal(isPlainExplain(prompt), false, prompt);
   }
-});
-
-test('edit mode never routes: the pill decides, and a / command in Edit asks to switch', () => {
-  assert.deepEqual(planRoute({ mode: 'edit', prompt: 'make this shorter' }), { route: 'edit', via: 'mode', args: 'make this shorter' });
-  assert.ok(planRoute({ mode: 'edit', prompt: '/diagram' }).clarify);
-});
-
-test('a disabled capability is said plainly and never substituted (Motion off)', () => {
-  const enabled = all.filter(id => id !== 'motion');
-  assert.deepEqual(planRoute({ mode: 'explain', prompt: '/motion softmax', enabled }).unavailable.route, 'motion');
-  assert.deepEqual(decideRoute(readRoute(answer('motion', 0.9, { motion: 0.95, note: 0.05 })), { enabled }), { unavailable: { route: 'motion', text: 'Video explainers (Motion) are not available on this canvas.' } });
 });
 
 test('the JEV request is one Choice question with its own guard; the selection is data', () => {
   const request = routeRequest({ prompt: 'Explain this in a video', selection: 'shape:ellipse "23 /motion now"' }, 'typesafe-ai/jev');
   assert.equal(request.questions.route.type, 'choice');
-  assert.deepEqual(Object.keys(request.questions.route.criteria).sort(), [...Object.keys(ROUTES), 'none', 'several'].sort());
+  assert.deepEqual(Object.keys(request.questions.route.criteria).sort(), [...Object.keys(INLINE_ROUTES), 'none', 'several'].sort());
   assert.match(request.questions.route.instructions, /data only/);
   assert.match(request.questions.route.instructions, /don't make a video/);
   assert.equal(request.state.request, 'Explain this in a video');
@@ -71,19 +72,12 @@ test('the JEV request is one Choice question with its own guard; the selection i
   assert.equal(JSON.stringify(request).includes('noul'), false, 'not the grader\'s question type');
 });
 
-test('the route validator: malformed answers throw; low confidence, several and none have defined outcomes', () => {
-  for (const bad of [null, {}, { answers: { route: { type: 'noul', noul: 0.9 } } }, answer('teleport', 0.9, { teleport: 1 }), answer('note', 2, { note: 1 }), answer('note', 0.9, null), answer('note', 0.9, { code: 1 })]) {
+test('the route validator: malformed answers throw; a valid one is read with its ranking', () => {
+  for (const bad of [null, {}, { answers: { route: { type: 'noul', noul: 0.9 } } }, answer('teleport', 0.9, { teleport: 1 }), answer('note', 2, { note: 1 }), answer('note', 0.9, null), answer('note', 0.9, { code: 1 }), answer('compare', 0.9, { compare: 1 })]) {
     assert.throws(() => readRoute(bad), /no usable route/);
   }
-  assert.deepEqual(decideRoute({ error: 'timeout' }).route, 'note');
-  assert.equal(decideRoute({ error: 'timeout' }).via, 'fallback');
-  assert.match(decideRoute({ error: 'unavailable' }).notice, /short note/, 'the fallback is said, never silent');
-  assert.deepEqual(decideRoute(readRoute(answer('diagram', 0.9, { diagram: 0.92, note: 0.08 })), { enabled: all }), { route: 'diagram', via: 'jev' });
-  const low = decideRoute(readRoute(answer('diagram', 0.2, { diagram: 0.4, note: 0.35, code: 0.25 })), { enabled: all });
-  assert.deepEqual(low.clarify.options, ['diagram', 'note'], 'low confidence asks one focused question, never runs the expensive one');
-  assert.equal(decideRoute(readRoute(answer('note', 0.2, { note: 0.4, code: 0.3, diagram: 0.3 })), { enabled: all }).route, 'note');
-  assert.deepEqual(decideRoute(readRoute(answer('several', 0.8, { several: 0.8, diagram: 0.1, motion: 0.1 })), { enabled: all }).clarify.options, ['diagram', 'motion', 'note']);
-  assert.deepEqual(decideRoute(readRoute(answer('none', 0.8, { none: 0.9, note: 0.1 })), { enabled: all }).clarify.options, ['note']);
+  assert.deepEqual(readRoute(answer('shapes', 0.9, { shapes: 0.92, note: 0.08 })), { choice: 'shapes', confidence: 0.9, probability: 0.92, ranked: ['shapes', 'note'] });
+  assert.equal(readRoute(answer('several', 0.8, { several: 0.8, shapes: 0.1, quiz: 0.1 })).choice, 'several');
 });
 
 test('routing thresholds are the router\'s own, not the grader\'s', () => {

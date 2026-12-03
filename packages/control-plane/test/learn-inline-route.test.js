@@ -8,6 +8,8 @@ import { JevError } from '../src/learn-grade-jev.js';
 import { INLINE_CREATE_SYSTEM, INLINE_DIAGRAM_SYSTEM, INLINE_DIAGRAM_TOOL } from '../src/agents/learn-inline.js';
 import { readGeneration } from '../../web/src/inline-ai-transport.js';
 import { checkDecision, fixedRoute } from '../../web/src/inline-ai-decide.js';
+import { CHAT_CAPABILITIES, chatRoutesWith } from '../../web/src/inline-ai-route.js';
+import { SLASH_FLAGS } from '../../web/src/agent/slash.js';
 import { KEY_ENV, jevSays } from './learn-inline-fixture.js';
 
 const APP = 'canvas-0a1b2c3d', RID = 'req-0123456789';
@@ -136,8 +138,8 @@ test('rejected requests make zero downstream calls and return no proceed', async
     assert.equal((await generate({ request: pick('qwpeoiru zxcv'), token: out.body.token }, { callModel: async () => assert.fail('no generation') })).status, 403);
   }
   // A capability this canvas can't run is unsupported, never substituted.
-  const video = await decide(KEY_ENV, { app: APP, requestId: RID, request: pick('film this'), enabled: ['note'] }, { transport: 'direct', ask: jevSays('proceed', 'video') });
-  assert.equal(video.body.decision, 'unsupported');
+  const scene = await decide(KEY_ENV, { app: APP, requestId: RID, request: pick('model this in 3D'), enabled: ['note'] }, { transport: 'direct', ask: jevSays('proceed', '3d') });
+  assert.equal(scene.body.decision, 'unsupported');
 });
 
 test('Edit stays inside the decided selection; validation never widens it', async () => {
@@ -185,29 +187,30 @@ test('a card capability runs its /command handler, only with a proceed, and paid
   const out = await (await generate({ request, token: body.token }, { artifact, documents: async () => [] })).json();
   assert.equal(out.result, 'artifact');
   assert.deepEqual([seen.length, seen[0].command, seen[0].args, seen[0].selection.id], [1, 'code', 'show this as Python', 'k1']);
-  const video = await run(pick('make a short video of this process'), jevSays('proceed', 'video'));
-  assert.deepEqual([video.body.route.outcome, video.body.paid], ['media', true]);
+  const scene = await run(pick('make a 3D model of this'), jevSays('proceed', '3d'), KEY_ENV, { enabled: ['note', '3d'] });
+  assert.deepEqual([scene.body.route.outcome, scene.body.paid], ['media', true]);
 });
 
 test('GEN-1 G6: an explanation card made from Ctrl+K passes its own requestSeed and trace and is archived; other card routes pass none', async () => {
   const puts = [], seen = [];
   const env = { ...KEY_ENV, RUNS: { put: async (key, text) => { puts.push({ key, record: JSON.parse(text) }); } } };
   const artifact = async (e, input, options) => { seen.push({ input, options }); return { result: 'artifact', primitive: 'explanation', block: { type: 'explanation' } }; };
-  for (const [slash, route] of [['explanation', 'explain'], ['code', 'code']]) {
-    const request = pick('how does softmax turn scores into probabilities', { slash });
-    const { body } = await run(request, jevSays('proceed', route), KEY_ENV, { enabled: ['note', 'shapes', 'code', 'video', 'explain'] });
+  // Owner 2026-12-03: Ctrl+K's routes are the command ids, so the written card is route `explanation` and its handler gets that command.
+  for (const route of ['explanation', 'code']) {
+    const request = pick('how does softmax turn scores into probabilities', { slash: route });
+    const { body } = await run(request, jevSays('proceed', route), KEY_ENV, { enabled: ['note', 'shapes', 'code', 'explanation'] });
     const out = await (await inlineGenerateFetch(post('/api/learn/inline/generate', { app: APP, request_id: RID, request, token: body.token }), env, { authorize, artifact, documents: async () => [] })).json();
     assert.equal(out.result, 'artifact');
   }
   assert.equal(seen.length, 2);
   const [card, code] = seen;
-  assert.equal(card.input.command, 'explain');
+  assert.equal(card.input.command, 'explanation');
   assert.ok(typeof card.input.requestSeed === 'string' && card.input.requestSeed.length >= 16, 'the explanation card has a seed');
   assert.equal(card.options.trace.requestSeed, card.input.requestSeed);
   assert.equal('requestSeed' in code.input, false, 'a code card has none');
   assert.equal(puts.length, 1, 'one archive record, for the explanation card only');
   assert.match(puts[0].key, /^explain-archive\/\d{4}-\d{2}-\d{2}\/[0-9a-f-]{36}\.json$/);
-  assert.deepEqual([puts[0].record.requestSeed, puts[0].record.source, puts[0].record.outcome, puts[0].record.request.command], [card.input.requestSeed, 'inline', 'artifact', 'explain']);
+  assert.deepEqual([puts[0].record.requestSeed, puts[0].record.source, puts[0].record.outcome, puts[0].record.request.command], [card.input.requestSeed, 'inline', 'artifact', 'explanation']);
 });
 
 test('the endpoint: auth first, then the check; the response is the validated schema', async () => {
@@ -219,20 +222,49 @@ test('the endpoint: auth first, then the check; the response is the validated sc
   assert.equal(ok.meta.validator, 'jev');
 });
 
-// Release B (lead ruling 2026-10-16, owner 1A): /flashcards is a Ctrl+K command, reached only explicitly. Its command fixes
-// the route, so the one call asks no route question; a natural-language request's route question never lists it.
-test('explicit /flashcards: the command fixes the route, and automatic routing never offers flashcards', async () => {
+// Release B (owner 1A): /flashcards is a Ctrl+K command. Its command fixes the route, so the one call asks no route question.
+// Owner 2026-12-03 (replaces the lead ruling of 2026-10-16 that kept it explicit-only): plain words reach it too, as every ON command.
+test('/flashcards: the command fixes the route, and automatic routing offers flashcards like every ON command', async () => {
   const { calls, ask } = counting(jevSays('proceed', 'note'));
   const out = await run(pick('/flashcards the parts of a cell'), ask, KEY_ENV, { enabled: ['note', 'shapes', 'flashcards'] });
   assert.deepEqual([out.body.decision, out.body.route], ['proceed', { capability: 'flashcards', outcome: 'card' }]);
   assert.deepEqual(Object.keys(calls[0].request.questions), ['decision', 'missing']);
   assert.match(calls[0].request.state.output, /^Flashcards/);
   const routed = jevDecideRequest(pick('quiz me with some cards'), null, 'jev-1.13.0');
-  assert.equal(Object.hasOwn(routed.questions.route.criteria, 'flashcards'), false);
-  // A validator that names flashcards on its own (it cannot: not an option) is never a proceed.
+  assert.equal(routed.questions.route.criteria.flashcards, CHAT_CAPABILITIES.flashcards.intent);
   const unfixed = await run(pick('cards please'), counting(jevSays('proceed', 'flashcards')).ask, KEY_ENV, { enabled: ['note', 'flashcards'] });
-  assert.notEqual(unfixed.body.decision, 'proceed');
+  assert.deepEqual([unfixed.body.decision, unfixed.body.route], ['proceed', { capability: 'flashcards', outcome: 'card' }]);
   // Off on a canvas that cannot run it: said, never substituted.
   const off = await run(pick('/flashcards cells'), counting(() => assert.fail('no call')).ask);
   assert.equal(off.body.decision, 'unsupported');
+});
+
+// Owner 2026-12-03: Ctrl+K's router is offered every command that is ON and none that is OFF, from Chat's declarations, and
+// /interactive (id explain) only where this server enables it, by Chat's rule. Each flag is flipped in turn through the real decide.
+test('the rule through decide: with any flag flipped, the route question lists every ON command and no OFF one; /interactive only with EXPLAIN_V2_ENABLED', async () => {
+  const saved = { ...SLASH_FLAGS };
+  const asked = async env => { const { calls, ask } = counting(jevSays('proceed', 'note')); await run(pick('what is going on here'), ask, env); return Object.keys(calls[0].request.questions.route.criteria); };
+  // Declared for Chat's router and not Chat's own (a course, the codebase options) or explicit-only (/goal); /diagram's Ctrl+K form is the native diagram.
+  const commands = Object.keys(CHAT_CAPABILITIES).filter(id => !['diagram', 'goal', 'course', 'codebase-options'].includes(id));
+  const check = async (label, asChat = false) => {
+    for (const env of [KEY_ENV, { ...KEY_ENV, EXPLAIN_V2_ENABLED: 'true' }]) {
+      const options = await asked(env), guarded = env.EXPLAIN_V2_ENABLED === 'true';
+      for (const id of ['note', 'shapes', 'equation', 'several', 'none']) assert.ok(options.includes(id), `${label}: ${id}`);
+      for (const id of options.filter(id => !['note', 'shapes', 'equation', 'several', 'none'].includes(id))) assert.equal(SLASH_FLAGS[id], true, `${label}: /${id} offered while OFF`);
+      for (const id of commands) assert.equal(options.includes(id), !!SLASH_FLAGS[id] && (id !== 'explain' || guarded), `${label}: /${id}${guarded ? ' (EXPLAIN_V2_ENABLED)' : ''}`);
+      // As shipped, exactly what Chat's router is offered for those commands on the same server (chat-capability-route.js offeredRoutes).
+      if (asChat) { const chat = Object.keys(chatRoutesWith(guarded ? ['explain'] : [])); for (const id of commands) assert.equal(options.includes(id), chat.includes(id), `/${id} as Chat's router`); }
+    }
+  };
+  try {
+    await check('shipped', true);
+    for (const id of Object.keys(saved)) {
+      SLASH_FLAGS[id] = !saved[id]; await check(`${id} flipped`);
+      SLASH_FLAGS[id] = saved[id];
+    }
+  } finally { Object.assign(SLASH_FLAGS, saved); }
+  // /interactive, once offered and enabled here, is a proceed; never where the server does not offer it, whatever the browser lists.
+  const enabled = ['note', 'explain'];
+  assert.equal((await run(pick('make an interactive explainer of this'), jevSays('proceed', 'explain'), { ...KEY_ENV, EXPLAIN_V2_ENABLED: 'true' }, { enabled })).body.route.capability, 'explain');
+  assert.equal((await run(pick('make an interactive explainer of this'), jevSays('proceed', 'explain'), KEY_ENV, { enabled })).status, 503, 'not an option there: the answer is malformed, never a proceed');
 });
