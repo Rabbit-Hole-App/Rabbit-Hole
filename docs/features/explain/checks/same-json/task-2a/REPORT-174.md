@@ -158,3 +158,23 @@ All of them are in `174/`:
 - **The guard:** `guards-174.mjs`, `guards.json` and `guards.log`.
 - **The part 4 table:** `part4-table.mjs` and `part4-table.md`.
 - **Suite totals:** `suite-totals.txt`.
+
+## Re-cut on release 174 as release 175 (2026-12-03)
+
+Another lane took release 173 (main f5d497ee5), so this M3a release is re-cut as **175** on top of the re-cut fallback release 174 (a8dae8894). The prepared release above (144363b10, launcher `release-174-m3a-planned.cmd`) is **void**.
+- **Branch:** `feat/same-json-m3a-planned-175` at **f9d50be5e491657030c1e0a673318d65cf8454e6**, pushed. It holds the four commits (3231c8896, 505476bd5, 1f3a833e0, ffced7010) and a fifth, f9d50be5e, which changes only `parked.md`'s release number (174 to 175).
+- **One conflict**, in `test/explanation-prompt-files.test.js`. Main added a `(?<!#)` filter so that the blueprint's `## Depth` heading is not counted, and this release made the part 4 heading's owners a sorted two-file list. Both were kept.
+- **Unchanged:** `check-map.json` merged on its own with both sides' rows, and the prompt files and every `explanation-*.js` source are byte-identical to 144363b10.
+
+```
+d. planned form vs ed2c195b6, no-plan form vs release 174 a8dae8894 (on ffced7010; f9d50be5e changes only parked.md):
+SUMMARY PASS: 492 references, 742 prompts. Planned vs M3a ed2c195b6: Gemini byte-identical 742/742, Gemini repair 742/742; Fireworks identical except model 742/742, Fireworks repair 742/742 (model accounts/fireworks/models/gpt-oss-120b -> accounts/fireworks/models/inkling-2-mini, 0 wrong). No plan vs fallback a8dae8894: Gemini 742/742, Fireworks 742/742, Gemini repair 742/742, Fireworks repair 742/742 byte-identical. Refused on both sides 0, on one side 0; step order {"google>fireworks":2968}
+INFO: no-plan Gemini request differs from M3a's 742/742; planned Gemini request differs from the fallback tip's 742/742; planned repair system = planned author system (Gemini and Fireworks) 742/742
+```
+
+**Suites** (heavy lock): control-plane 5,285 tests, 5,277 pass, 0 fail (main's 5,273 plus the 12 kinds tests). Web 7,925 / 7,894 / 3 fail, the same three as main (see SWITCH-2.md). mvp-fast-path 26 / 26, check-map 22 / 22.
+
+**Prepared and WITHHELD (not run): release 175 runs only after release 174 is live.**
+- **Recovery branch:** `recovery/same-json-m3a-planned-175` at **e298ba2f75ac908f99018317897418c89301678e**, pushed. Its tree is **release 174's a8dae8894**, which will be main when 175 is released; it was made by hand with `recovery.sh`'s recipe.
+- **Preview** (the second run, after the Durable Object limit was cleared; see SWITCH-2.md): passed. It deployed the isolated clone `rabbit-hole-web-dev-r175-int`, build 0610f85caee5, MVP record **63d7cd3ded3c7196**. `verify --fetch` exits 0.
+- **Launcher (not run): `C:\s\spec\release-queue\release-175-m3a-planned.cmd`.** Pins: SHA f9d50be5e491657030c1e0a673318d65cf8454e6, **MAIN_PREV a8dae889417a3994db8bff5b156c01933e5b7095** (release 174), W C:/s/r175-int, RECOVERY recovery/same-json-m3a-planned-175. Generator: `C:/s/gen1-prep/mk-release-175.mjs`.

@@ -131,3 +131,50 @@ All of them are in `switch-2/`:
 - **The harness and its tables:** `sw-run.mjs` and `switch2-tables.mjs`.
 - **The guard:** `guards.json`.
 - **The rest:** `suites.txt` (suite totals) and `smoke-dry.out` (the dry-run of the provider smoke).
+
+## Re-cut on main f5d497ee5 as release 174 (2026-12-03)
+
+Another lane released `f5d497ee5` (release 173-interactive-blueprint, 293 commits) at 10:13 AM PT, before this release ran. So the prepared release above (8cb5b165b, launcher `release-173-fallback-inkling.cmd`) is **void**, and it was re-cut by a builder lane:
+- **Branch:** `feat/fallback-inkling-174` at **a8dae889417a3994db8bff5b156c01933e5b7095**, pushed. It is the same four commits cherry-picked on f5d497ee5: 0d0cf65df, 289393637, 1318a96c2, a8dae8894, each with the same `git patch-id` as its original.
+- **No conflict.** `pricing-registry.js`, `interact-models.js`, `interact-e2e.test.js` and the production wrangler comment merged on their own.
+- **No new gpt-oss line on main:** none of the 293 commits adds or removes a line naming gpt-oss. The new interact code reads the Fireworks model from `CHAIN_STEPS`.
+
+**Why the measurements above carry over, without a new paid run.** Three guards, no provider call:
+
+```
+a. old main 95e62082a vs new main f5d497ee5 (the blueprint release changed no Explain request):
+SUMMARY PASS: 492 references, 742 prompts x 2 forms = 1484 request pairs per step; Gemini byte-identical 1484/1484; Fireworks identical except model 1484/1484, byte-identical 1484/1484 (model accounts/fireworks/models/gpt-oss-120b -> accounts/fireworks/models/gpt-oss-120b on all, 0 wrong); refused on both sides 0, on one side 0; step order {"google>fireworks":2968}
+SUMMARY PASS: summaryRequest/scriptRequest byte-identical 6/6
+b. this release vs new main f5d497ee5:
+SUMMARY PASS: 492 references, 742 prompts x 2 forms = 1484 request pairs per step; Gemini byte-identical 1484/1484; Fireworks identical except model 1484/1484, byte-identical 0/1484 (model accounts/fireworks/models/gpt-oss-120b -> accounts/fireworks/models/inkling-2-mini on all, 0 wrong); refused on both sides 0, on one side 0; step order {"google>fireworks":2968}
+c. this release vs the measured tip 8cb5b165b (every request the measurements sent is byte-identical):
+SUMMARY PASS: 492 references, 742 prompts x 2 forms = 1484 request pairs per step; Gemini byte-identical 1484/1484; Fireworks identical except model 1484/1484, byte-identical 1484/1484 (model accounts/fireworks/models/inkling-2-mini -> accounts/fireworks/models/inkling-2-mini on all, 0 wrong); refused on both sides 0, on one side 0; step order {"google>fireworks":2968}
+SUMMARY PASS: summaryRequest/scriptRequest byte-identical 6/6
+```
+
+The source files `explanation-summary.js`, `explanation-audio.js`, `explanation-fast-chain.js` and `explanation-models.js` are identical between 95e62082a and f5d497ee5 (`git diff` empty).
+
+**Suites** (heavy lock), on the new main and on this release:
+
+| suite | main f5d497ee5 | release 174 a8dae8894 |
+|---|---|---|
+| control-plane `npm test` | 5,273 tests, 5,265 pass, 0 fail | the same |
+| web `npm run test:unit` | 7,925 tests, 7,894 pass, **3 fail** | the same 3 |
+| `scripts/mvp-fast-path.test.mjs` | 26 / 26 | the same |
+| `scripts/ci/check-map.test.mjs` | 22 / 22 | the same |
+
+The three web failures come from the blueprint release and are on main too:
+- `interact-blueprint-formula-fit.test.mjs:36`;
+- `interact-blueprint-limits.test.mjs:115`;
+- `render-freshness.test.mjs:34`, where 10 static-render fingerprints were not refreshed after the release changed the renderer files.
+
+The builder believes the first two come from the Windows CRLF checkout; that was not checked on Linux.
+
+**The preview, the first time: blocked by a Cloudflare limit.** Its deploy step failed with "No more than 500 Durable Object namespaces are allowed. Please delete unused namespaces and try again. [code: 10067]". The dev account held 497, and each isolated preview clone takes 9. With the owner's approval, the lead deleted its own four clones `rabbit-hole-web-dev-r171-int`, `-r172-int`, `-r173-int` and `-r174-int`. The account went to 461 of 500. `wrangler delete` printed an Authentication error (code 10000) at its KV step, which needs a permission the token lacks; the namespace count shows the scripts and their Durable Objects are gone. About 50 clones of other lanes hold most of the rest.
+
+**Prepared and WITHHELD (not run):**
+- **Recovery branch:** `recovery/fallback-inkling-174` at **d74f1b17c2c5bf05000287e2c7b8591e53254ce9**, the tree of main f5d497ee5, made with `recovery.sh`, pushed.
+- **Preview** (the second run): passed with exit 0. It deployed the isolated clone `rabbit-hole-web-dev-r174b-int`, build 84c116592d3b, MVP record **e64f66ef96746106**. Logs: `C:/s/spec/logs/preview-174-fallback-inkling-run.out` (the first run: `...run.first-attempt.out`).
+- **Readiness:** `verify --sha a8dae8894 --json --fetch` exits 0. Main f5d497ee5 fast-forwards to it, and `vars.MVP_ALLOWED_SHA` is unset.
+- **The provider smoke, dry-run by the lead:** `PASS fireworks accounts/fireworks/models/inkling-2-mini: HTTP 200 in 2867 ms, 2 visual(s)` and `PASS google gemini-3.5-flash-lite: HTTP 200 in 1759 ms, 1 visual(s)`.
+- **Launcher (not run): `C:\s\spec\release-queue\release-174-fallback-inkling.cmd`.** Pins: SHA a8dae889417a3994db8bff5b156c01933e5b7095, MAIN_PREV f5d497ee557b9b7d29824316120ffe8ca0c4b966, W C:/s/r174b-int, RECOVERY recovery/fallback-inkling-174. Generator: `C:/s/gen1-prep/mk-release-174b.mjs`.
