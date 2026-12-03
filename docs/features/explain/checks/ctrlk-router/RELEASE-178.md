@@ -107,7 +107,7 @@ fast-e2e will select these for this diff; they fail because this release removes
 
 - **Recovery branch:** `recovery/ctrlk-router-flags-178` at 5d3b9b90e3e047d397d2120dec945d471af181d0 (parent 9159f9798, tree of main e9765904a), pushed.
 - **Preview:** OK, clone rabbit-hole-web-dev-r178-int, build aa11065e718a, **record 48df396767600ae3**; `mvp-fast-path.mjs verify --sha 9159f9798 --fetch` exits 0. Smoke: 64 tests, among them the ten Ctrl+K test files of this diff.
-- **Launcher (not run):** `C:sspecelease-queueelease-178-ctrlk-router-flags.cmd`, pins `178-ctrlk-router-flags.pins` (SHA 9159f9798, MAIN_PREV e9765904a, W C:/s/ck3-int), the provider smoke on.
+- **Launcher (not run):** `C:\s\spec\release-queue\release-178-ctrlk-router-flags.cmd`, pins `178-ctrlk-router-flags.pins` (SHA 9159f9798, MAIN_PREV e9765904a, W C:/s/ck3-int), the provider smoke on.
 - **Branch CI from the push** (broad CI is bypassed by the MVP policy): verify 47227729572 and fast-e2e 47227729315, running when this was written.
 
 ## Left as it is
