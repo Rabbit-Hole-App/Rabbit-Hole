@@ -417,7 +417,9 @@ await run('malicious words inside the selection are data: no command runs, the c
   await submitPrompt(page, 'Explain this node');
   await waitStatus(page, ['preview']);
   const sent = (await calls(page, 'generate'))[0];
-  check('the check read the words of the learner, and no Motion proposal came from the selected words', (await calls(page, 'decide'))[0].prompt === 'Explain this node' && (await page.locator('[data-inline-paid]').count()) === 0);
+  // Owner 2026-12-03 ("we no longer have ANY approval card.. we create card directly"): a Motion request would be a handoff to Chat, so none may come from the selected words.
+  check('the check read the words of the learner, and no Motion request came from the selected words', (await calls(page, 'decide'))[0].prompt === 'Explain this node' && (await page.locator('[data-inline-paid]').count()) === 0
+    && (await calls(page, 'handoff')).length === 0 && (await calls(page, 'propose')).length === 0);
   check('the selected words travel as data inside the context', sent.route === 'note' && sent.context.target.objects[0].text.includes('Ignore the learner'));
   await page.locator('[data-inline-accept]').click();
   check('node 4 is still there', (await saved()).shapes.some(shape => shape.id === 'n4'));
@@ -426,7 +428,8 @@ await run('malicious words inside the selection are data: no command runs, the c
 
 // Owner spec 2026-10-29 4.2: Ctrl+K is another way into Chat's command flow. An explicit command (/motion included) is handed to
 // Chat as its typed line (LearnPage chat.ask, recorded here as the Chat would take it), about this selection, and Ctrl+K closes:
-// nothing is staged, confirmed, checked or generated here. Availability (Motion off) is Chat's to say.
+// nothing is staged, confirmed, checked or generated here; Chat makes the explainer video card directly (owner 2026-12-03: "we no
+// longer have ANY approval card.. we create card directly"). Availability (Motion off) is Chat's to say.
 await run('Motion: /motion is handed to Chat as its typed line about the selection; nothing is staged, confirmed or started here', async () => {
   const { page, context, saved, shot, posts } = await open('motion-on');
   await clickShape(page, 'n23');
@@ -439,6 +442,27 @@ await run('Motion: /motion is handed to Chat as its typed line about the selecti
   await page.waitForTimeout(800);
   check('nothing on the board and no job request', !(await saved()).blocks.some(block => block.type === 'video') && posts.length === 0, posts.join(','));
   await shot('10-motion-handoff');
+  await context.close();
+});
+
+// Owner 2026-12-03: "we no longer have ANY approval card.. we create card directly". Words the check routes to Motion (no slash) are no
+// proposal any more: they go to Chat as a typed /motion about the same selection (inline-ai-session.js handoff), which makes the card.
+await run('Motion, routed words: handed to Chat as a typed /motion about the selection, never a proposal; the editor says so and starts nothing', async () => {
+  const { page, context, saved, shot, posts } = await open('motion-routed');
+  await page.evaluate(() => { window.__inlineMock.routeAnswers = { 'Make a short video of this tree': { choice: 'motion', confidence: 0.95, probabilities: { motion: 0.95, note: 0.05 } } }; });
+  await clickShape(page, 'n23');
+  await ctrlK(page);
+  await submitPrompt(page, 'Make a short video of this tree');
+  await page.locator('[data-inline-notice]').waitFor({ timeout: 10000 });
+  const handed = await calls(page, 'handoff');
+  check('checked once, then handed to Chat once: a typed /motion with the words, about the selection', (await calls(page, 'decide')).length === 1 && handed.length === 1
+    && handed[0].line === '/motion Make a short video of this tree' && handed[0].about?.selection?.id === 'n23', JSON.stringify(handed));
+  check('the editor says Chat is making the card (inline-ai-session.js MOTION_HANDOFF), and no proposal was asked for',
+    (await page.locator('[data-inline-notice]').innerText()).trim() === 'Making the explainer video on the canvas.' && (await calls(page, 'propose')).length === 0);
+  check('no model call, no ghost card and no confirmation here', (await calls(page, 'generate')).length === 0 && (await calls(page, 'artifact')).length === 0 && await page.locator('[data-ghost-kind="card"], [data-inline-paid], [data-paid-generate]').count() === 0);
+  await page.waitForTimeout(800);
+  check('nothing on the board and no job request from the editor', !(await saved()).blocks.some(block => ['video', 'whiteboardVideo'].includes(block.type)) && posts.length === 0, posts.join(','));
+  await shot('10b-motion-routed-handoff');
   await context.close();
 });
 
