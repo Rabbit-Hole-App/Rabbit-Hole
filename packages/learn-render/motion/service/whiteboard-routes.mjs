@@ -14,6 +14,7 @@ import { chmodSync, mkdirSync, rmSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { audioName } from '../../src/whiteboard/timeline.js';
 import { FPS, LIMITS, RENDER_SCHEMA, validateRenderRequest } from '../../whiteboard/contracts.mjs';
+import { manimRoutes } from './manim-routes.mjs';
 
 export const WHITEBOARD_ARTIFACTS = Object.freeze(['final.mp4', 'poster.png', 'contact-sheet.png']);
 
@@ -73,8 +74,13 @@ export function whiteboardRoutes(svc) {
     send(res, 202, { render_id: id, status: 'rendering', poll: poll(id), deadline_seconds: record.deadline_seconds });
   }
 
-  // true when the path is a whiteboard route (answered here), false otherwise.
+  // The /manim routes (manim-routes.mjs) ride on this additive seam with the same svc: server.mjs and child.mjs are Motion's measured
+  // renderer code (orchestrator.mjs RENDERER_FILES, MEASURED_RENDERER_CODE_HASH), so adding Manim there would void Motion's readiness receipts.
+  const manim = manimRoutes(svc);
+
+  // true when the path is a whiteboard or manim route (answered here), false otherwise.
   return function handle(req, res, path) {
+    if (manim(req, res, path)) return true;
     if (path === '/whiteboard/render') {
       if (req.method !== 'POST') send(res, 405, { error: 'method_not_allowed' });
       else post(req, res).catch(error => send(res, 500, { error: 'renderer_failure', detail: error.message }));

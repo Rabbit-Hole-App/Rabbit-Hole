@@ -43,7 +43,7 @@ COPY --from=build /src/packages/learn-render /app/packages/learn-render
 # with the Learner Intent Resolver's parser (one parser, never a copy).
 COPY --from=build /src/packages/control-plane/package.json /app/packages/control-plane/package.json
 COPY --from=build /src/packages/control-plane/src/request-duration.js /app/packages/control-plane/src/request-duration.js
-# The kit's palette is generated per job from the one palette (manim/render.mjs reads it).
+# The kit's palette, generated once below from the one palette (manim/palette.mjs).
 COPY --from=build /src/packages/web/package.json /app/packages/web/package.json
 COPY --from=build /src/packages/web/src/tutor-diagrams/theme/palette.js /app/packages/web/src/tutor-diagrams/theme/palette.js
 # The renderer is root-owned and read-only to both users; the launcher and its init are root's.
@@ -56,7 +56,9 @@ RUN chown -R root:root /app && chmod -R a+rX,go-w /app \
  && install -d -m 0750 -o motion-svc -g motion /var/motion \
  && install -d -m 2770 -o motion-svc -g motion /var/motion/jobs \
  && command -v unshare setpriv prlimit timeout ip sudo
-RUN install -m 0755 -o root -g root /app/packages/learn-render/motion/service/entrypoint.sh /usr/local/sbin/motion-entrypoint
+RUN install -m 0755 -o root -g root /app/packages/learn-render/motion/service/entrypoint.sh /usr/local/sbin/motion-entrypoint \
+ && node /app/packages/learn-render/manim/palette.mjs /app/packages/learn-render/manim/rh_palette.py \
+ && chmod 0644 /app/packages/learn-render/manim/rh_palette.py
 ENV NODE_ENV=production MOTION_SANDBOX=linux PORT=8080 MOTION_RENDERER_BUILD=$MOTION_RENDERER_BUILD
 WORKDIR /app/packages/learn-render
 # The entrypoint starts as root ONLY to make a mounted job-store volume (root-owned when Fly mounts it) writable for
