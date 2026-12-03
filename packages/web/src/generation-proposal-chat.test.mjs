@@ -58,9 +58,8 @@ test('route: the bound fields come from the ask payload; each decision becomes s
   const [url, body] = sent[0];
   assert.equal(url, '/api/learn/chat/route');
   assert.deepEqual({ ...body, request_id: 'x' }, { request_id: 'x', app: 'canvas-1', pending: null, text: payload.message, capability: null, mode: 'auto', selection: { id: 'k1' }, source_refs: [{ sourceId: 'card:shape:k1' }], motion: { concept: 'Biology' } });
-  assert.deepEqual(routeOutcome(proposal), { direct: { command: 'motion', args: '' } }, 'owner 2026-12-03: /motion makes its card directly, never a proposal turn');
-  assert.deepEqual(routeOutcome({ route: 'capability:graph', flow: 'proposal', token: 'tok' }), { send: true, token: 'tok' }, 'any other proposal route is the ordinary turn with its token');
-  assert.deepEqual(routeOutcome({ route: 'capability:graph', flow: 'proposal', token: null }).show.kind, 'error', 'no token: never sent as a proposal');
+  assert.deepEqual(routeOutcome(proposal), { send: true, token: 'tok' }, 'a proposal is the ordinary turn with its token');
+  assert.deepEqual(routeOutcome({ route: 'capability:motion', flow: 'proposal', token: null }).show.kind, 'error', 'no token: never sent as a proposal');
   assert.deepEqual(routeOutcome({ route: 'answer', via: 'jev' }), { send: true, token: null });
   assert.deepEqual(routeOutcome({ route: 'capability:youtube', flow: 'direct', capability: 'youtube', args: 'photosynthesis' }), { direct: { command: 'youtube', args: 'photosynthesis' } }, 'a search keeps its own handler: no Generate card');
   assert.deepEqual(routeOutcome({ route: 'clarify', clarification: { question: 'Did you want a Motion video or an answer in chat?', options: ['motion', 'answer'] } }).show, { kind: 'clarify', message: 'Did you want a Motion video or an answer in chat?', options: ['motion', 'answer'] });
@@ -344,7 +343,7 @@ test('a recoverable router failure on an ordinary turn goes on once as an answer
   // Decided routes are untouched: an answer sends, a clarification and an unsupported ask show, a proposal needs its token.
   assert.deepEqual(routeOutcome({ route: 'answer', via: 'jev' }, { plain: true }), { send: true, token: null });
   assert.equal(routeOutcome({ route: 'clarify', clarification: { question: 'Which first?', options: ['answer'] } }, { plain: true }).show.kind, 'clarify');
-  assert.equal(routeOutcome({ route: 'capability:graph', flow: 'proposal', token: 'tok' }, { plain: true }).token, 'tok');
+  assert.equal(routeOutcome({ route: 'capability:motion', flow: 'proposal', token: 'tok' }, { plain: true }).token, 'tok');
 });
 
 test('isSmallTalk: a whole-message greeting or acknowledgment only; a mixed or real request is never small talk', () => {
@@ -419,7 +418,7 @@ test('an aborted route request propagates and is never recovered into a send; a 
     const shown = routeOutcome(await routeChat(reply(status, { error }), payload), { plain: true });
     assert.deepEqual([shown.send, shown.show.kind, shown.show.message], [undefined, 'error', error], String(status));
   }
-  const noToken = routeOutcome({ route: 'capability:graph', flow: 'proposal', token: null }, { plain: true });
+  const noToken = routeOutcome({ route: 'capability:motion', flow: 'proposal', token: null }, { plain: true });
   assert.deepEqual([noToken.send, noToken.show.kind], [undefined, 'error']);
   // The failed request carries what the Worker log needs to find it again: the id, the status and the code (no words of the message).
   const down = await routeChat(reply(503, { error: 'x' }), payload, { requestId: 'req-0000cccc' });

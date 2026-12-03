@@ -75,7 +75,7 @@ export const SLASH = [
   { name: 'generate-image', typed: 'image', aliases: ['generate-image'], kind: 'generate', group: 'create', places: CTRLK, label: 'Image generation', desc: 'Image generation', about: 'Describe a new image, review the plan, then generate it.', placeholder: 'What should the image show?', family: ['image_generate'], needs: 'image_generation' },
   // The command for the Motion explainer-video pipeline (owner, 2026-10-20: it replaces /animate); a paid proposal with no model
   // call before Generate. Offered where Motion is (needs motion_dev, below).
-  { name: 'motion', kind: 'generate', group: 'create', places: CTRLK, label: 'Animated explainer', desc: 'Animated explainer', about: 'Turn a topic into a narrated explainer video.', placeholder: 'What should the video explain?', action: 'motion', deterministic: true, needs: 'motion_dev' },
+  { name: 'motion', kind: 'generate', group: 'create', places: CTRLK, label: 'Animated explainer', desc: 'Animated explainer', about: 'Turn a topic into an animated explainer video after reviewing its plan.', placeholder: 'What should the video explain?', action: 'motion', deterministic: true, needs: 'motion_dev' },
   { name: 'cad', kind: 'generate', group: 'create', places: CTRLK, label: 'CAD model', desc: 'CAD model', about: 'Describe a dimensioned part, review its brief, then generate a CAD model.', placeholder: 'What part should be made, and what are its dimensions?', action: 'cad', deterministic: true },
   // /animation (owner, 2026-10-30; docs/superpowers/plans/2026-10-30-animation.md section 3): a live 3D scene to watch, adjust or
   // play (the animation3d card). A reviewed proposal like /motion: no model call before the plan, nothing generated before Generate.

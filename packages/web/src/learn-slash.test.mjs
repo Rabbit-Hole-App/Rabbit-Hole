@@ -415,35 +415,39 @@ test('a paid Generate reuses the card that already shows its job; repeated press
 
 // /motion exists only in a development or review build (agent/slash.js MOTION_DEV). MOT-20 (owner message 39): it is a chat turn,
 // whose proposal card is the chat's (generation-proposal-chat.js); the command itself makes no request, card or confirmation.
-test('/motion: only where Motion is built in; missing words are asked for', async () => {
+test('/motion: development and review builds only; the line becomes a chat turn, with no request, card or confirmation here', async () => {
   const off = harness({});
-  // A build without Motion says so and runs nothing.
+  // A build without Motion (production) says so and runs nothing.
   assert.deepEqual((await off.run('/motion 15s explain me softmax func')).notice, { tone: 'error', text: MOTION_OFF });
-  assert.ok(!(pickerSections('/mo') || []).flatMap(section => section.items).some(item => item.name === 'motion'), 'no /motion in the picker of a build without it');
-  const run = text => runLearnCommand(text, { app: 'demo', canvas: {}, post: async () => ({}), openSearch: () => {}, motionDev: true });
+  assert.ok(!(pickerSections('/mo') || []).flatMap(section => section.items).some(item => item.name === 'motion'), 'no /motion in the picker of a normal build');
+  const did = [];
+  const canvas = { insertBlock: block => { did.push(block); return 'block-1'; }, dive: () => did.push('dive'), reserve: () => did.push('reserve') };
+  const post = async () => { did.push('POST'); return {}; };
+  const run = text => runLearnCommand(text, { app: 'demo', canvas, post, openSearch: () => {}, motionDev: true });
+  const out = await run('/motion 15s explain me softmax func');
+  assert.deepEqual(out, { prompt: '15s explain me softmax func' }, 'the chat asks; the proposal comes back as its card');
+  assert.deepEqual(did, [], 'no request, no card, no held place and no Rabbit Hole');
   assert.deepEqual([(await run('/motion')).notice.tone, (await run('/motion')).keep], ['question', '/motion '], 'missing words are asked for inside the Motion flow (owner, 2026-10-24)');
 });
 
-// Owner 2026-12-03: "we no longer have ANY approval card.. we create card directly". Every /motion starts its explainer video job at
-// once (canvas.startManim, the request without any style phrase, the selected card's words as context) and places its card; the Chat
-// records the line. No proposal turn.
-test('/motion: startManim with the request and the selected material, no proposal turn, for every wording', async () => {
+// Owner 2026-12-03 (MVP2): a /motion naming the Manim style starts its job at once (canvas.startManim, the request without the style
+// phrase) and places its card, with no proposal; the Chat records the line. Any other /motion stays the proposal turn above.
+test('/motion in the Manim style: startManim with the request, no proposal turn; a plain /motion keeps the proposal flow', async () => {
   const started = [];
   const canvas = { startManim: async (prompt, options) => { started.push([prompt, options]); return { blockId: 'mv1' }; }, insertBlock: () => started.push('insert'), reserve: () => started.push('reserve') };
   const post = async () => { started.push('POST'); return {}; };
   const run = (text, over = {}) => runLearnCommand(text, { app: 'demo', canvas, post, openSearch: () => {}, motionDev: true, ...over });
   assert.deepEqual(await run('/motion explain softmax in manim style'), { notice: { tone: 'done', text: 'Making the explainer video on the canvas.', blockId: 'mv1' } });
-  assert.deepEqual(started, [['explain softmax', { context: null, promptUsed: '/motion explain softmax in manim style' }]], 'only the request after the style phrase, no artifact call');
+  assert.deepEqual(started, [['explain softmax', { promptUsed: '/motion explain softmax in manim style' }]], 'only the request after the style phrase, no artifact call');
   assert.equal(answersInChat('/motion explain softmax in manim style', { motionDev: true }), false, 'one turn, recorded by the Chat');
   assert.deepEqual(await run('/motion 3b1b style'), { notice: { tone: 'question', text: 'What should the video explain? Add a topic after /motion.' }, keep: '/motion 3b1b style ' });
   assert.deepEqual(await run('/motion manim softmax', { canvas: { startManim: async () => ({ failed: '409', refused: 'This card already has an explainer video in progress.' }) } }),
     { notice: { tone: 'error', text: 'This card already has an explainer video in progress.' }, keep: '/motion manim softmax' });
   assert.deepEqual(await run('/motion manim softmax', { canvas: {} }), { notice: { tone: 'error', text: 'The explainer video could not be started. Try again.' }, keep: '/motion manim softmax' });
   started.length = 0;
-  // Any wording, and the selected card's words go with it as the material the video explains.
-  assert.equal((await run('/motion 15s explain me softmax func', { target: { id: 'k1', text: 'softmax(x)_i = e^x_i / sum_j e^x_j' } })).notice.text, 'Making the explainer video on the canvas.');
-  assert.deepEqual(started, [['15s explain me softmax func', { context: 'softmax(x)_i = e^x_i / sum_j e^x_j', promptUsed: '/motion 15s explain me softmax func' }]], 'no proposal, no artifact call');
-  assert.equal(answersInChat('/motion 15s explain me softmax func', { motionDev: true }), false);
+  assert.deepEqual(await run('/motion 15s explain me softmax func'), { prompt: '15s explain me softmax func' });
+  assert.deepEqual(started, [], 'a plain /motion starts nothing here');
+  assert.equal(answersInChat('/motion 15s explain me softmax func', { motionDev: true }), true);
 });
 
 // ---------- Professor Next Steps (contract §2.5): the commands a hook turn may run, and running them ----------

@@ -142,7 +142,7 @@ export function manimCaptions(beats) {
 // ctx: { env, gemini(role, messages, options) -> text, narrate(index, text) -> { bytes, seconds }, bucket, fetch }.
 const stages = {
   async planning(job, ctx) {
-    const plan = validPlan(parsePlan(await ctx.gemini('plan', planPrompt({ request: job.prompt, context: job.context, seconds: job.target.seconds, stated: job.target.stated }), { json: PLAN_SCHEMA, maxTokens: PLAN_TOKENS })));
+    const plan = validPlan(parsePlan(await ctx.gemini('plan', planPrompt({ request: job.prompt, seconds: job.target.seconds, stated: job.target.stated }), { json: PLAN_SCHEMA, maxTokens: PLAN_TOKENS })));
     return { set: { plan, title: plan.title }, next: 'narrating' };
   },
   async narrating(job, ctx) {
@@ -201,7 +201,6 @@ function validateCreate(p) {
   if (typeof p.prompt !== 'string' || !p.prompt.trim()) throw fail('Say what the video should explain.', 400, 'prompt_required');
   if ([...p.prompt].length > LIMITS.promptCodePoints) throw fail('Invalid Manim request.', 413, 'prompt_too_long');
   if (p.threadId != null && (typeof p.threadId !== 'string' || !p.threadId || p.threadId.length > 64)) throw fail('Invalid Manim request.', 400, 'invalid_request');
-  if (p.context != null && typeof p.context !== 'string') throw fail('Invalid Manim request.', 400, 'invalid_request');
 }
 
 export class ManimJobs {
@@ -248,7 +247,7 @@ export class ManimJobs {
   async create(payload, board, user) {
     validateCreate(payload);
     if (manimKilled(this.env)) throw fail('AI is paused.', 503, 'manim_killed');
-    const fingerprint = await sha256Hex(JSON.stringify([payload.cardId, payload.prompt, payload.context ?? null]));
+    const fingerprint = await sha256Hex(JSON.stringify([payload.cardId, payload.prompt]));
     const fence = await this.state.storage.get(`request:${payload.requestId}`);
     if (fence) {
       if (fence.fingerprint !== fingerprint) throw fail('Invalid Manim request.', 409, 'invalid_request');
@@ -262,7 +261,6 @@ export class ManimJobs {
     const job = {
       id: `mj_${hex()}`, version: 1, boardId: board.id, app: board.app, board: board.board, owner: { org: user.org, email: user.email, userId: user.userId || null },
       cardId: payload.cardId, requestId: payload.requestId, prompt, threadId: payload.threadId ?? null, target: targetLength(prompt),
-      context: typeof payload.context === 'string' && payload.context.trim() ? payload.context.trim().slice(0, LIMITS.contextChars) : null,
       stage: 'queued', attempt: 1, failure: null, inFlight: null, title: null, plan: null, audio: {}, spoken: null, revised: false, source: null, repaired: false,
       render: null, renderFailure: null, renderFailures: [], pulled: null, result: null, counts: { plan: 0, author: 0, narration: 0 }, calls: [], errors: [],
       actionKey: `mg${hex()}`, artifactId: `ma_${hex()}`, resumeAt: 0, stageTime: {}, stageSince: now, swept: false, createdAt: now, updatedAt: now, deadline: now + JOB_DEADLINE_MS,

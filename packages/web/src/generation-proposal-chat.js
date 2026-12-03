@@ -218,9 +218,6 @@ export function routeOutcome(decision, { plain = false } = {}) {
   if (decision.route === 'clarify') return { show: { kind: 'clarify', message: decision.clarification?.question || 'Which did you mean?', options: decision.clarification?.options || ['answer'] } };
   if (decision.route === 'unsupported') return { show: { kind: 'unsupported', message: decision.message || 'That isn\'t available here.' } };
   const capability = decision.capability || String(decision.route).replace(/^capability:/, '');
-  // Owner 2026-12-03: there is no approval card any more. Words routed to /motion run the /motion line, which makes the explainer video card
-  // directly (learn-slash.js); the server's proposal flow for Motion is no longer reached from here.
-  if (capability === 'motion') return { direct: { command: 'motion', args: String(decision.args ?? '') } };
   if (decision.flow === 'proposal') return decision.token ? { send: true, token: decision.token } : { show: { kind: 'error', message: ROUTE_FAILED } };
   // code-explain is a route the chat turn itself answers (control plane learn-code-explain.js), not a command with a handler here: the turn goes on with its token (where the server has no such route it is an ordinary answer, never an error notice).
   if (capability === 'code-explain') return { send: true, token: decision.token || null };

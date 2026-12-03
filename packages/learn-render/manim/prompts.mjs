@@ -23,7 +23,7 @@ const lengthRule = ({ seconds, stated }) => (stated
   ? `The video lasts about ${seconds} seconds: the narration of all beats together is about ${Math.round(seconds * WORDS_PER_SECOND)} words. Write ${beatsFor(seconds)} beats.`
   : `No length was asked for. Aim for about 20 seconds (about ${Math.round(20 * WORDS_PER_SECOND)} words of narration, 3 to 5 beats). Go shorter, down to 12 seconds, for a simple idea, and longer, up to 30 seconds (about ${Math.round(30 * WORDS_PER_SECOND)} words, at most 6 beats), only when the idea needs it.`);
 
-export const planPrompt = ({ request, context = null, seconds, stated }) => [
+export const planPrompt = ({ request, seconds, stated }) => [
   { role: 'system', content: `You plan a short voiced Manim explainer video in the style of 3Blue1Brown: one clear idea, shown with shapes, formulas, graphs and motion.
 
 ${lengthRule({ seconds, stated })}
@@ -34,8 +34,7 @@ Each beat is one spoken sentence (the narration) and what the picture does while
 - The visuals build on each other: later beats transform or reuse what earlier beats drew instead of starting over.
 - No 3D, no images, no icons, no real people or logos.
 Answer with JSON only: {"title": "...", "theme": "light" | "dark", "beats": [{"narration": "...", "visual": "..."}]}.` },
-  // context: the canvas material the learner selected (Ctrl+K or a selected card); the video explains it.
-  { role: 'user', content: `Request: ${request}${context ? `\n\nThe learner selected this material; the video explains it:\n<<<\n${context}\n>>>` : ''}` },
+  { role: 'user', content: `Request: ${request}` },
 ];
 
 export const KIT_GUIDE = `You write one Manim Community v0.19 scene with the house kit, rh_kit. Exact rules:

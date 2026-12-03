@@ -4,7 +4,7 @@ import './agent/slash-flags-test-on.mjs'; // every slash command on: this test i
 import { scripted } from './inline-ai-test-transport.mjs';
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { createInlineSession, MOTION_HANDOFF } from './inline-ai-session.js';
+import { createInlineSession, PROPOSAL_HANDOFF } from './inline-ai-session.js';
 
 let clock = 0;
 const now = () => (clock += 1);
@@ -117,7 +117,7 @@ const recorder = (route = null) => {
     route: async () => route,
     artifact: async input => { seen.artifact.push(input.args); return { result: 'artifact', primitive: input.command, block: { type: 'flow' } }; },
     generate: async input => { seen.generate.push([input.route, input.prompt]); return { result: { kind: 'note', text: 'x' } }; },
-  }, { handoff: async (line, about) => { seen.motion.push({ line, ...about }); return true; } }); // owner 2026-12-03: /motion goes to Chat as its line, made directly
+  }, { propose: async (command, args, about) => { seen.motion.push({ command, args, ...about }); return true; } });
   return { session, seen };
 };
 const empty = [{ id: 's1', type: 'shape', kind: 'rect', text: '' }];
@@ -126,10 +126,10 @@ const empty = [{ id: 's1', type: 'shape', kind: 'rect', text: '' }];
 // item 4: selected-card context reaches the resolver).
 test('command input: a bare /motion builds its request from the selection, never the token or the canvas title', async () => {
   const { session, seen } = recorder();
-  // Handed to the Chat as its /motion line (LearnPage handoff), which makes the explainer video card directly (owner 2026-12-03); nothing is staged here.
+  // MOT-20b: handed to the Chat's /motion turn (LearnPage), so it is proposed on the shared card there; nothing is staged here.
   assert.equal(await session.submit({ mode: 'explain', prompt: '/motion', prepare: snapshot() }), 'idle');
-  assert.deepEqual(seen.motion, [{ line: '/motion explain the selected canvas material', selection: { id: 'n23', kind: 'shape:ellipse', title: '23', text: '23' }, concept: '23' }]);
-  assert.deepEqual([session.state.notice, session.state.preview, session.state.proposal], [MOTION_HANDOFF, null, null]);
+  assert.deepEqual(seen.motion, [{ command: 'motion', args: 'explain the selected canvas material', selection: { id: 'n23', kind: 'shape:ellipse', title: '23', text: '23' }, concept: '23' }]);
+  assert.deepEqual([session.state.notice, session.state.preview, session.state.proposal], [PROPOSAL_HANDOFF, null, null]);
   const none = recorder();
   assert.equal(await none.session.submit({ mode: 'explain', prompt: '/motion', prepare: snapshot('e', empty) }), 'clarify');
   assert.match(none.session.state.clarify.question, /What should the video explain\?/);
@@ -161,7 +161,7 @@ test('command input: a bare /diagram draws the selection natively; with nothing 
 test('command input: a routed sentence goes as written with the selection as Motion\'s concept; a routed photo searches the selection', async () => {
   const video = recorder({ choice: 'motion', confidence: 0.95, probability: 0.95, ranked: ['motion'] });
   await video.session.submit({ mode: 'explain', prompt: 'Explain this in a video', prepare: snapshot() });
-  assert.deepEqual(video.seen.motion, [{ line: '/motion Explain this in a video', selection: { id: 'n23', kind: 'shape:ellipse', title: '23', text: '23' }, concept: '23' }]);
+  assert.deepEqual(video.seen.motion, [{ command: 'motion', args: 'Explain this in a video', selection: { id: 'n23', kind: 'shape:ellipse', title: '23', text: '23' }, concept: '23' }]);
   const photo = recorder({ choice: 'image', confidence: 0.95, probability: 0.95, ranked: ['image'] });
   await photo.session.submit({ mode: 'explain', prompt: 'Show me a real photo of this', prepare: snapshot() });
   assert.deepEqual(photo.seen.artifact, ['23']);

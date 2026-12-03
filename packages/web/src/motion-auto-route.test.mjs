@@ -1,8 +1,6 @@
 // Owner decision 2026-10-24 (ledger 69b00255): an explicit /motion command in Auto mode requests the Motion review and
 // confirmation flow; ordinary prose that merely mentions motion stays a plain Chat turn; missing information is asked
 // for inside the Motion flow; recognising the command never skips confirmation. Wiring only: no browser, no network, no model.
-// Superseded for new requests by the owner on 2026-12-03 ("we no longer have ANY approval card.. we create card directly"): /motion makes
-// its explainer video card at once; saved proposal cards keep their flow.
 import './agent/slash-flags-test-on.mjs'; // every slash command on: this test is about a command's behaviour, not which ones ship
 import test from 'node:test';
 import assert from 'node:assert/strict';
@@ -26,16 +24,10 @@ test('prose that merely mentions motion, and other commands, keep their routing'
 });
 
 
-// Owner 2026-12-03 ("we no longer have ANY approval card.. we create card directly"): /motion with words starts the explainer video
-// job itself (canvas.startManim); it is never a chat route prompt and never the old Motion video route.
-test('/motion with words starts the explainer video directly: no chat prompt, no /api/learn/video, no held place', async () => {
+test('/motion with words becomes a prompt for the chat route: no request, card, held place or generation here', async () => {
   const calls = [];
-  const out = await runLearnCommand('/motion 15s explain me softmax func', { app: 'demo', motionDev: true, openSearch: () => {},
-    canvas: { startManim: async words => { calls.push(['startManim', words]); return { blockId: 'mv1' }; }, insertBlock: () => calls.push('insertBlock'), reserve: () => calls.push('reserve') },
-    post: async path => { calls.push(path); return {}; } });
-  assert.equal(out.prompt, undefined);
-  assert.equal(out.notice.text, 'Making the explainer video on the canvas.');
-  assert.deepEqual(calls, [['startManim', '15s explain me softmax func']]);
+  assert.deepEqual(await run('/motion 15s explain me softmax func', calls), { prompt: '15s explain me softmax func' });
+  assert.deepEqual(calls, [], 'nothing reaches /api/learn/video or the canvas before the proposal card is confirmed');
 });
 
 test('/motion with no words asks what to explain inside the Motion flow, keeps the line, and runs nothing', async () => {
