@@ -1,24 +1,22 @@
-// The render child's Manim job (child.mjs, job.type 'manim'; design docs/superpowers/specs/2026-12-03-motion-manim-design.md 5.5).
+// The render child's Manim job (child.mjs -> whiteboard/render.mjs, job.style 'manim'; design docs/superpowers/specs/2026-12-03-motion-manim-design.md 5.5).
 // The service has gated the request and written <job>/job.json {source, beats: [{seconds, caption}]} and <job>/audio/bNN.mp3.
 // Inside the sandbox this: writes the scene, the beat lengths and the palette into the private scratch dir; runs the static
 // check (check.py); renders the silent 1080p30 video through the host-owned entry (render_entry.py); checks its length
 // against the beats; lays each beat's narration on its planned start and muxes H.264 + AAC into out/final.mp4; takes the
 // poster (last frame). Every step is timed. Returns the result.json body.
 import { spawnSync } from 'node:child_process';
-import { existsSync, mkdirSync, readFileSync, statSync, writeFileSync } from 'node:fs';
+import { copyFileSync, existsSync, mkdirSync, readFileSync, statSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { FILLS, GROUND, INK, LINES, MUTED, SERIES_INK } from '../../web/src/tutor-diagrams/theme/palette.js';
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 export const FPS = 30;
 export const RENDERER_VERSION = 'manim-1';
 const FRAME = 1 / FPS;
 
-export const paletteModule = () => [
-  '# Generated per job by manim/render.mjs from packages/web/src/tutor-diagrams/theme/palette.js. Do not edit.',
-  `GROUND = ${JSON.stringify(GROUND)}`, `INK = ${JSON.stringify(INK)}`, `MUTED = ${JSON.stringify(MUTED)}`,
-  `FILLS = ${JSON.stringify(FILLS)}`, `SERIES_INK = ${JSON.stringify(SERIES_INK)}`, `LINES = ${JSON.stringify(LINES)}`, ''].join('\n');
+// The kit's palette (rh_palette.py) is generated once in the Manim image from the one palette (manim/palette.mjs, Dockerfile.manim),
+// so this module imports nothing outside learn-render and loads in the Motion image too (whiteboard/render.mjs imports it).
+export const PALETTE_FILE = join(HERE, 'rh_palette.py');
 
 // The beats' audio, each laid at its planned start and padded to its beat, one AAC track as long as the video.
 export function audioFilter(beats) {
@@ -45,7 +43,8 @@ export async function renderManim({ job, dir, out, work, sandbox }) {
   const scene = join(work, 'scene.py'), beatsFile = join(work, 'beats.json'), media = join(work, 'media');
   writeFileSync(scene, job.source);
   writeFileSync(beatsFile, JSON.stringify({ theme: job.theme === 'dark' ? 'dark' : 'light', beats: beats.map(b => ({ seconds: b.seconds, caption: b.caption })) }));
-  writeFileSync(join(work, 'rh_palette.py'), paletteModule());
+  if (!existsSync(PALETTE_FILE)) return fail('renderer_failure', 'this image has no Manim palette (manim/rh_palette.py is generated in the Manim image only)');
+  copyFileSync(PALETTE_FILE, join(work, 'rh_palette.py'));
   const env = { HOME: work, TMPDIR: work, PATH: process.env.PATH || '/usr/local/bin:/usr/bin:/bin', PYTHONDONTWRITEBYTECODE: '1', LANG: 'C.UTF-8' };
 
   const checked = time('static_check', () => run('python3', ['-B', join(HERE, 'check.py'), scene, String(beats.length)], { cwd: work, env, timeout: 30000 }));

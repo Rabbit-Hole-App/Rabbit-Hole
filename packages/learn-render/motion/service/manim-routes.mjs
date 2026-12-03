@@ -1,11 +1,12 @@
-// The /manim routes (design docs/superpowers/specs/2026-12-03-motion-manim-design.md 5.5), served by server.mjs beside Motion's after the same
-// bearer check, sharing its one render slot, sandboxed child, limits and finished-render memory (the same `svc` the /whiteboard routes get):
+// The /manim routes (design docs/superpowers/specs/2026-12-03-motion-manim-design.md 5.5), mounted by whiteboard-routes.mjs (not server.mjs, whose
+// code is Motion's measured renderer hash) after the same bearer check, sharing its one render slot, sandboxed child, limits and finished-render memory:
 //
 //   POST /manim/render                      {job_id, source, theme?: light|dark, beats: [{seconds, caption, mp3_b64}]} (at most 8 MiB) -> 202 {render_id, poll}
 //   GET  /manim/<render_id>                 status and metadata (+ artifact paths when ready); a failure carries error + detail for the repair
 //   GET  /manim/<render_id>/artifacts/<n>   final.mp4 | poster.png
 //
-// The job directory gets job.json {type: 'manim', source, beats: [{seconds, caption}]} and audio/bNN.mp3; the child renders (manim/render.mjs).
+// The job directory gets job.json {type: 'whiteboard', style: 'manim', source, theme, beats: [{seconds, caption}]} and audio/bNN.mp3; child.mjs
+// hands a whiteboard job to whiteboard/render.mjs, which hands style 'manim' to manim/render.mjs.
 // ponytail: no Idempotency-Key and no DELETE yet (MVP1 harness only); add them with MVP2's orchestrator.
 import { randomBytes } from 'node:crypto';
 import { chmodSync, mkdirSync, rmSync, writeFileSync } from 'node:fs';
@@ -60,7 +61,7 @@ export function manimRoutes(svc) {
       for (const d of ['out', 'audio']) mkdirSync(join(dir, d), { recursive: true });
       for (const d of [dir, join(dir, 'out'), join(dir, 'audio')]) chmodSync(d, 0o2770);
       body.beats.forEach((b, i) => writeFileSync(join(dir, 'audio', `b${String(i).padStart(2, '0')}.mp3`), Buffer.from(b.mp3_b64, 'base64'), { mode: 0o640 }));
-      writeFileSync(join(dir, 'job.json'), JSON.stringify({ render_id: id, type: 'manim', job_id: body.job_id, source: body.source, theme: body.theme || 'light', beats: body.beats.map(b => ({ seconds: b.seconds, caption: b.caption })) }), { mode: 0o640 });
+      writeFileSync(join(dir, 'job.json'), JSON.stringify({ render_id: id, type: 'whiteboard', style: 'manim', job_id: body.job_id, source: body.source, theme: body.theme || 'light', beats: body.beats.map(b => ({ seconds: b.seconds, caption: b.caption })) }), { mode: 0o640 });
       prepareLimits(dir, limitMs);
     } catch (error) {
       state.active = null;
