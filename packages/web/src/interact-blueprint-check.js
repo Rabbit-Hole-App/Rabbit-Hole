@@ -8,7 +8,7 @@ import { blueprintRunner } from './interact-blueprint-run.js';
 import {
   FRAME_MS, MAX_PROBLEMS, MIN_MOVE_PX, REL_TOLERANCE, SAMPLE_POSITIONS, SAMPLE_TIMES, SELECT_BUTTON_PAD_PX, SELECT_GAP_PX, SELECT_ROW_PX, STAGE_MIN_HEIGHT, TURN_LIMIT, WINDOW_PAD_PX, WINDOW_TIMES, GRAPH_SAMPLES, KEPT_SAMPLES,
 } from './interact-blueprint-constants.js';
-import { curveOf, defaultsOf, fitWindow, linesAt, outputsOfPart, pointsAt, reachOf, rolesOf, settingsGrid, shownAt, specOf, timesOf, turnsOf, valueText, yRangeOf } from './interact-blueprint-build.js';
+import { stepSeries, curveOf, defaultsOf, fitWindow, linesAt, outputsOfPart, pointsAt, reachOf, rolesOf, settingsGrid, shownAt, specOf, timesOf, turnsOf, valueText, yRangeOf } from './interact-blueprint-build.js';
 import { place } from './interact-templates/blueprint.js';
 import { DRAWN_TEXT_SIZES, LayoutError, figureOptions, layoutById, pickLayout } from './interact-layout.js';
 import { renderTutorDiagram } from './tutor-diagrams/TutorDiagram.js';
@@ -198,14 +198,31 @@ function checkCoverage(blueprint, sampled, graph) {
   blueprint.pictures.main.parts.forEach((part, k) => { if (part.when !== undefined && !ever(part.when)) out.push({ code: 'coverage', path: `pictures.main.parts[${k}].when`, message: `${code(`pictures.main.parts[${k}].when`)} is ${code(part.when)}, which is false at every setting and time the program tried, so ${code(part.id)} is never drawn; make the flag true where the part applies, or remove the part.` }); });
   return out;
 }
-function checkGraph(blueprint, graph) {
+// 'step' or 'line' for each series of the graph: a series is a step line when it is piecewise constant on every curve sampled at the default settings (stepSeries; the halving runs the function in the pinned engine).
+// shortcut: only the default settings' curves are halved (one curve against time, or one per checked time against a control), so a series that is constant in steps only there is drawn as steps everywhere; halve every setting's curves if a card shows it.
+export async function seriesKindsOf(blueprint, sampled, graph) {
+  const panel = blueprint.pictures.panel, over = panel.x.over, defaults = graph.curves.filter(entry => entry.setting.name === 'the defaults'), kinds = [];
+  for (const [k, series] of panel.series.entries()) {
+    let step = defaults.length > 0;
+    for (const entry of defaults) {
+      if (!step) break;
+      const evaluate = async xs => { const run = over === 'time' ? await sampled.runner.run(entry.setting.inputs, xs) : await sampled.runner.sweep(entry.setting.inputs, over, xs, entry.time); return run.rows.map(row => row[series.value]); };
+      step = await stepSeries(graph.xs, entry.ys[k], evaluate);
+    }
+    kinds.push(step ? 'step' : 'line');
+  }
+  return kinds;
+}
+
+// kinds: 'line' or 'step' for each series (seriesKindsOf); a step series is drawn as a staircase by the Program at any number of levels (owner, 2026-12-03), so the turn limit is a smooth line's only
+function checkGraph(blueprint, graph, kinds = []) {
   const out = [], bad = (path, message) => out.push({ code: 'graph', path, message });
   if (!graph.plot) return out;
   const panel = blueprint.pictures.panel, { curves, xs, plot } = graph, turnCount = new Map();
   panel.series.forEach((series, k) => {
     const defaults = curves.filter(entry => entry.setting.name === 'the defaults'), flat = defaults.every(entry => Math.max(...entry.ys[k]) - Math.min(...entry.ys[k]) <= REL_TOLERANCE * Math.max(1, Math.abs(entry.ys[k][0])));
     if (flat) bad(`pictures.panel.series[${k}]`, `${code(`pictures.panel.series[${k}]`)} (${code(series.value)}) is a flat line at the default settings; draw a quantity that changes.`);
-    for (const entry of curves) {
+    for (const entry of kinds[k] === 'step' ? [] : curves) {
       const turns = turnsOf(entry.ys[k]);
       if (turns > (turnCount.get(series.value)?.turns ?? -1)) turnCount.set(series.value, { turns, at: entry });
     }
@@ -304,7 +321,7 @@ export async function checkBlueprint(value, { seeded = null, light = false, lega
   // the correction fixed check 8, then check 9 failed with no correction left). `failed` is the lowest failing check. A check that needs what another failed to produce is skipped: the layout (9) needs a graph check 7 passed.
   const CHECK_OF = { moves: 4, inputs_matter: 5, parts_drawable: 6 };
   const parts = checkParts(blueprint, sampled).map(problem => ({ ...problem, check: CHECK_OF[problem.code] ?? 6 }));
-  const graph = await sampleGraph(blueprint, sampled), graphProblems = checkGraph(blueprint, graph).map(problem => ({ ...problem, check: 7 }));
+  const graph = await sampleGraph(blueprint, sampled), kinds = graph.plot ? await seriesKindsOf(blueprint, sampled, graph) : [], graphProblems = checkGraph(blueprint, graph, kinds).map(problem => ({ ...problem, check: 7 }));
   const claims = [...await checkClaims(blueprint, sampled), ...checkCoverage(blueprint, sampled, graph)].map(problem => ({ ...problem, check: 8 }));
   const layout = graphProblems.length && graph.plot ? null : checkLayout(blueprint, sampled, graph), layoutProblems = (layout?.problems ?? []).map(problem => ({ ...problem, check: 9 }));
   // limitsOff (INTERACT_BLUEPRINT_LIMITS=off, owner 2026-12-02, interact-blueprint-limits.js): check 9 never fails a design; what it would have said is kept as notes, never sent to the model

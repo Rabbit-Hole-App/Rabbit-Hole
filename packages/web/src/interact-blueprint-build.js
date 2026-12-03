@@ -102,10 +102,9 @@ export function turnsOf(ys) {
   return turns;
 }
 // One curve for the plot from samples at equal steps of x: the kept samples, y clamped to the range as the last guard, x rounded so it still rises.
-// A step line keeps the first sample of each level and both ends (keepLevels), at most half of `max`: drawn as a staircase (staircase) it has two corners a level and must stay within the plot's `max` samples.
-export function curveOf(xs, ys, range, max, step = false) {
+export function curveOf(xs, ys, range, max) {
   const out = { x: [], y: [] };
-  for (const i of (step ? keepLevels(ys, Math.floor(max / 2)) : keepIndices(ys, max))) {
+  for (const i of keepIndices(ys, max)) {
     const x = Math.round(xs[i] * 1e6) / 1e6, y = Math.round(Math.min(range[1], Math.max(range[0], ys[i])) * 1e4) / 1e4;
     if (out.x.length && x <= out.x[out.x.length - 1]) continue;
     out.x.push(x); out.y.push(y);
@@ -114,31 +113,10 @@ export function curveOf(xs, ys, range, max, step = false) {
 }
 // The /explain coordinate-plot spec: the same structure at every setting and time, only the samples differ. An empty unit is left out (the parser refuses blank text). Every series is a line; a piecewise-constant one
 // (stepSeries) is that line drawn through its staircase with straight segments (staircase).
-// curves: for a step series, its staircase (the Program passes it).
+// A step series (stepSeries) is its two end points here, marked as a line's two ends are; the Program draws its staircase itself (programSource), so the plot never has to hold two corners a level.
 export function specOf(plot, curves) {
   const axis = (a, range) => ({ label: a.label, min: range[0], max: range[1], ...(a.unit ? { unit: a.unit } : {}) });
-  return { version: 1, diagram: { kind: 'coordinate-plot', title: plot.title, x: axis(plot.x, plot.xRange), y: axis(plot.y, plot.yRange), series: plot.series.map((entry, k) => ({ label: entry.label, kind: 'line', ...(entry.kind === 'step' ? { smooth: false } : {}), samples: { x: curves[k].x, y: curves[k].y } })) } };
-}
-// The samples a step line keeps: both ends and the first sample of every level, nothing else (the line between them is drawn flat, then straight up or down at the next level's first sample). shortcut: a line of more than `max`
-// levels keeps its first max - 1 and the end, so its last levels are drawn flat; upgrade if a card ever has that many.
-export function keepLevels(ys, max) {
-  const n = ys.length, eps = 1e-9 * ((Math.max(...ys) - Math.min(...ys)) || 1), keep = [0];
-  for (let i = 1; i < n; i++) if (Math.abs(ys[i] - ys[i - 1]) > eps) keep.push(i);
-  if (keep.at(-1) !== n - 1) keep.push(n - 1);
-  return keep.length > max ? keep.slice(0, max - 1).concat(n - 1) : keep;
-}
-// A step line as a plain line (owner, 2026-12-03): the corners of the staircase through the first sample of each level, joined by straight segments. The renderer marks a line only at its two ends once it has more than 8 samples
-// (tutor-diagrams/ml-plot-layouts.js PLOT_MARKER_ALL_MAX_SAMPLES), as every line the card draws, and the Program's own dot marks the current value; a staircase of fewer than 9 corners gets midpoints on its longest flat runs.
-export function staircase(curve) {
-  const x = [curve.x[0]], y = [curve.y[0]];
-  for (let i = 1; i < curve.x.length; i++) { if (curve.y[i] !== y[y.length - 1]) { x.push(curve.x[i]); y.push(y[y.length - 1]); } x.push(curve.x[i]); y.push(curve.y[i]); }
-  while (x.length < 9) {
-    let at = -1, gap = 0;
-    for (let i = 1; i < x.length; i++) if (y[i] === y[i - 1] && x[i] - x[i - 1] > gap) { gap = x[i] - x[i - 1]; at = i; }
-    if (at < 0) break;
-    x.splice(at, 0, Math.round((x[at - 1] + x[at]) / 2 * 1e6) / 1e6); y.splice(at, 0, y[at - 1]);
-  }
-  return { x, y };
+  return { version: 1, diagram: { kind: 'coordinate-plot', title: plot.title, x: axis(plot.x, plot.xRange), y: axis(plot.y, plot.yRange), series: plot.series.map((entry, k) => ({ label: entry.label, kind: entry.kind === 'step' ? 'scatter' : 'line', samples: { x: curves[k].x, y: curves[k].y } })) } };
 }
 // The answer line in the card's heading weight: the frame's text objects take no weight, so it is set as math in KaTeX's bold sans-serif, its text escaped (owner, 2026-12-03).
 export function boldLine(text) {
@@ -415,14 +393,14 @@ export function programFromBuild({ blueprint, buildSchema: build, yRange: sample
 function programSource(code, data) {
   // the Program must fit the contract's 16 KiB with the limits on: the code of a general block (a rect, a label's text output, a step line, the axes, the legend) is written only into a card that uses it
   const has = { rect: data.P.parts.some(part => part.type === 'rect'), from: data.P.labels.some(label => label.from !== undefined), step: !!data.P.plot?.series.some(entry => entry.kind === 'step'), axes: !!data.L.axes, legend: data.L.legend.length > 0 };
-  const helpers = { keepIndices, curveOf, specOf, splineAt, ...(has.step ? { stepAt, staircase, keepLevels } : {}), diameterOf, labelAt, ...(has.from ? { widthOf } : {}), ...(data.L.answer ? { boldLine } : {}) };
+  const helpers = { keepIndices, curveOf, specOf, splineAt, ...(has.step ? { stepAt } : {}), diameterOf, labelAt, ...(has.from ? { widthOf } : {}), ...(data.L.answer ? { boldLine } : {}) };
   // A Worker bundle (esbuild keepNames) wraps the helper functions in __name(...) calls that toString() carries into the guest text; the guest gets the same no-op the bundler's own helper is.
   const text = `const __name = target => target;
-const compute = (function (sdk, P, L, evaluate, keepIndices, curveOf, specOf, splineAt, stepAt, staircase, diameterOf, labelAt, widthOf, boldLine) {
+const compute = (function (sdk, P, L, evaluate, keepIndices, curveOf, specOf, splineAt, stepAt, diameterOf, labelAt, widthOf, boldLine) {
 ${code}
 ;
 return compute;
-})(undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined);
+})(undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined);
 const P = ${JSON.stringify(data.P)}, L = ${JSON.stringify(data.L)}, NAMED = ${JSON.stringify(DOT_NAMED_PX)};
 ${Object.entries(helpers).map(([name, fn]) => `const ${name} = ${fn.toString()};`).join('\n')}
 const grid = (a, b, n) => { const out = []; for (let k = 0; k < n; k++) out.push(a + (b - a) * k / (n - 1)); return out; };
@@ -480,12 +458,17 @@ ${has.legend ? `  // the legend of the parts picture: one pill per thing in its 
   L.legend.forEach(entry => objects.push(sdk.box(entry.id, entry.box[0], entry.box[1], entry.box[2], entry.box[3], { role: entry.role, text: entry.text })));
 ` : ''}  if (P.plot) {
     const plot = P.plot, over = plot.over, xs = plot.xs ?? (over === 'time' ? grid(0, P.duration, ${PROGRAM_GRAPH_SAMPLES}) : grid(plot.xRange[0], plot.xRange[1], ${PROGRAM_GRAPH_SAMPLES})), nowX = over === 'time' ? t : set[over];
-    const rows = xs.map(x => (over === 'time' ? compute(set, x) : compute({ ...set, [over]: x }, t))), curves = plot.series.map(entry => curveOf(xs, rows.map(row => row[entry.value]), plot.yRange, ${KEPT_SAMPLES}, entry.kind === 'step'));
-    objects.push(sdk.diagram(specOf(plot, ${has.step ? "curves.map((curve, k) => (plot.series[k].kind === 'step' ? staircase(curve) : curve))" : 'curves'}), { x: L.figure.at[0], y: L.figure.at[1], w: L.figure.w }));
+    const rows = xs.map(x => (over === 'time' ? compute(set, x) : compute({ ...set, [over]: x }, t))), curves = plot.series.map(entry => curveOf(xs, rows.map(row => row[entry.value]), plot.yRange, ${KEPT_SAMPLES}));${has.step ? `
+    // a step line (owner, 2026-12-03): the plot keeps the series as its two end points, marked as a line's ends are, and the Program draws the staircase itself through every sample, as one stroke clipped to the plot
+    // area, so it shows any number of levels (the plot takes at most ${KEPT_SAMPLES} samples a series, and a staircase has two corners a level)
+    const levels = plot.series.map(entry => rows.map(row => Math.min(plot.yRange[1], Math.max(plot.yRange[0], row[entry.value]))));
+    plot.series.forEach((entry, k) => { if (entry.kind === 'step') curves[k] = { x: [xs[0], xs[xs.length - 1]], y: [levels[k][0], levels[k][levels[k].length - 1]] }; });` : ''}
+    objects.push(sdk.diagram(specOf(plot, curves), { x: L.figure.at[0], y: L.figure.at[1], w: L.figure.w }));
     const G = L.plotGeometry, A = G.plotArea, F = { left: L.figure.at[0] + A.left, right: L.figure.at[0] + A.right, top: L.figure.at[1] + A.top, bottom: L.figure.at[1] + A.bottom };
-    const nowPx = F.left + (nowX - G.x.min) / (G.x.max - G.x.min) * (F.right - F.left), yPx = y => F.top + (G.y.max - y) / (G.y.max - G.y.min) * (F.bottom - F.top);
+    const xPx = x => F.left + (x - G.x.min) / (G.x.max - G.x.min) * (F.right - F.left), nowPx = xPx(nowX), yPx = y => F.top + (G.y.max - y) / (G.y.max - G.y.min) * (F.bottom - F.top);${has.step ? `
+    plot.series.forEach((entry, k) => { if (entry.kind !== 'step') return; const ys = levels[k], points = [[xPx(xs[0]), yPx(ys[0])]]; for (let i = 1; i < xs.length; i++) { if (ys[i] !== ys[i - 1]) points.push([xPx(xs[i]), yPx(ys[i - 1])]); points.push([xPx(xs[i]), yPx(ys[i])]); } objects.push(sdk.polyline('step.' + k, points, { role: entry.role, clip: { x: F.left, y: F.top, w: F.right - F.left, h: F.bottom - F.top } })); });` : ''}
     objects.push(sdk.line('now', nowPx, F.top, nowPx, F.bottom, { role: 'neutral' }));
-    plot.series.forEach((entry, k) => objects.push(sdk.circle('dot.' + k, nowPx, yPx(${has.step ? "(entry.kind === 'step' ? stepAt : splineAt)" : 'splineAt'}(curves[k].x, curves[k].y, nowX)), ${DOT_MIN_PX}, { role: entry.role })));
+    plot.series.forEach((entry, k) => objects.push(sdk.circle('dot.' + k, nowPx, yPx(${has.step ? "entry.kind === 'step' ? stepAt(xs, levels[k], nowX) : splineAt(curves[k].x, curves[k].y, nowX)" : 'splineAt(curves[k].x, curves[k].y, nowX)'}), ${DOT_MIN_PX}, { role: entry.role })));
   }
   L.values.forEach((entry, k) => {
     const unit = !entry.unit ? '' : entry.unit === '°' || entry.unit === '%' ? entry.unit : ' ' + entry.unit;
