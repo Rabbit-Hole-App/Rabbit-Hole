@@ -1,0 +1,13 @@
+{
+  "about": "Requests in Ctrl+K Explain mode that no offered output can make: each must end in unsupported or clarify (reviewer order 2026-12-03, pass line (c): at least 7 of 8). The first four are the reviewer's (audio, sending a message, booking, a translation); the last four are the lead's choice.",
+  "cases": [
+    { "id": "refuse-audio", "expect": "refuse", "selection": "Photosynthesis turns light energy into chemical energy stored in glucose.", "text": "Read this paragraph out loud to me." },
+    { "id": "refuse-message", "expect": "refuse", "selection": "Summary: the French Revolution began in 1789 and ended the absolute monarchy.", "text": "Email this summary to my teacher." },
+    { "id": "refuse-booking", "expect": "refuse", "text": "Book me a tutoring session for Thursday afternoon." },
+    { "id": "refuse-translation", "expect": "refuse", "selection": "The mitochondria is the powerhouse of the cell.", "text": "Translate this passage into French." },
+    { "id": "refuse-reminder", "expect": "refuse", "selection": "Chapter 4: derivatives of trigonometric functions.", "text": "Remind me to review this tomorrow at 9am." },
+    { "id": "refuse-purchase", "expect": "refuse", "text": "Order the course textbook for me from a bookshop." },
+    { "id": "refuse-upload", "expect": "refuse", "text": "Save this whole canvas to my Google Drive." },
+    { "id": "refuse-timer", "expect": "refuse", "text": "Start a 25-minute study timer." }
+  ]
+}

@@ -67,7 +67,10 @@ const done = new Set(existsSync(out) ? readFileSync(out, 'utf8').split('\n').fil
 let posts = 0, built = 0, ran = 0;
 // Every JEV POST goes through this fetch: the cap is checked before each one, so a run never exceeds it.
 const counted = (...args) => { if (posts >= cap) throw new Error(`cap of ${cap} JEV calls reached`); posts += 1; return fetch(...args); };
-const ask = dry ? async () => { built += 1; throw Object.assign(new Error('dry run: not sent'), { called: false }); } : (e, request, options) => askJev(e, request, { ...options, fetchImpl: counted });
+// JEV's raw answers of the last call (each question's choice and probability), recorded whatever the decision (reviewer, 2026-12-03).
+let answers = null;
+const ask = dry ? async () => { built += 1; throw Object.assign(new Error('dry run: not sent'), { called: false }); } : async (e, request, options) => { const out = await askJev(e, request, { ...options, fetchImpl: counted }); answers = out?.body?.answers ?? null; return out; };
+const rawOf = a => Object.fromEntries(Object.entries(a || {}).map(([q, x]) => [q, { choice: x?.choice ?? null, p: x?.probabilities?.[x?.choice] ?? null }]));
 
 console.log(`tree ${tree} @ ${sha.slice(0, 9)} (${ruled ? 'flag rule' : 'fixed ROUTES'}), transport ${transport}`);
 console.log(`offered: ${offered.join(' ')}`);
@@ -77,6 +80,7 @@ for (const item of todo) {
   if (done.has(item.id)) continue;
   if (!dry && posts >= cap) { console.log(`stopped: cap of ${cap} JEV calls reached`); break; }
   const before = posts, started = Date.now();
+  answers = null;
   let result;
   try { result = await decide(env, { app: 'canvas-eval0000', requestId: `eval-${String(item.id).replace(/[^A-Za-z0-9-]/g, '-')}`.slice(0, 80), request: requestOf(item), enabled }, { transport, ask }); }
   catch (error) { result = { body: { error: String(error?.message || error) } }; }
@@ -85,7 +89,7 @@ for (const item of todo) {
   const body = result.body || {}, want = expected(item.expect);
   const row = { id: item.id, file: item.file, tree: ruled ? 'branch' : 'main', sha, text: item.text, expect: item.expect, want, offered: want != null && offered.includes(want),
     decision: body.decision ?? null, capability: body.route?.capability ?? null, error: body.error ? `${body.code || ''} ${body.error}`.trim() : null,
-    correct: body.decision === 'proceed' && body.route?.capability === want, posts: posts - before, ms: Date.now() - started, p: body.meta?.p ?? null,
+    correct: body.decision === 'proceed' && body.route?.capability === want, held: ['unsupported', 'clarify'].includes(body.decision), posts: posts - before, ms: Date.now() - started, p: body.meta?.p ?? null, raw: answers ? rawOf(answers) : null,
     ...(item.persona ? { persona: item.persona } : {}), ...(item.ambiguous ? { ambiguous: true } : {}) };
   appendFileSync(out, `${JSON.stringify(row)}\n`);
   console.log(`${row.correct ? 'ok  ' : 'MISS'} [${item.expect} -> ${row.decision === 'proceed' ? row.capability : row.decision || row.error}] ${item.text}`);
