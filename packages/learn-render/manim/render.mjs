@@ -34,7 +34,8 @@ function run(cmd, args, opts = {}) {
   return r;
 }
 
-const probeSeconds = (file, stream) => Number(JSON.parse(run('ffprobe', ['-v', 'error', '-select_streams', stream, '-show_entries', 'stream=duration', '-of', 'json', file]).stdout || '{}').streams?.[0]?.duration);
+const probeStream = (file, stream) => JSON.parse(run('ffprobe', ['-v', 'error', '-select_streams', stream, '-show_entries', 'stream=duration,width,height', '-of', 'json', file]).stdout || '{}').streams?.[0] ?? {};
+const probeSeconds = (file, stream) => Number(probeStream(file, stream).duration);
 
 export async function renderManim({ job, dir, out, work, sandbox }) {
   const t0 = performance.now(), timings = {};
@@ -66,15 +67,16 @@ export async function renderManim({ job, dir, out, work, sandbox }) {
   if (muxed.status !== 0 || !existsSync(final)) return fail('mux_failed', tail(muxed.stderr));
   time('poster', () => run('ffmpeg', ['-v', 'error', '-y', '-sseof', '-0.2', '-i', final, '-frames:v', '1', join(out, 'poster.png')], { timeout: 60000 }));
 
-  const v = probeSeconds(final, 'v:0'), a = probeSeconds(final, 'a:0');
+  const vs = probeStream(final, 'v:0'), v = Number(vs.duration), a = probeSeconds(final, 'a:0');
   const checks = [
+    { name: 'size_16_9', ok: vs.width === 1920 && vs.height === 1080, detail: `video ${vs.width}x${vs.height} (want 1920x1080, 16:9)` },
     { name: 'video_length', ok: Math.abs(v - total) <= FRAME + 0.1, detail: `video ${v}s, beats ${total.toFixed(3)}s (within one frame + 0.1 s)` },
     { name: 'audio_length', ok: Math.abs(a - total) <= 0.1, detail: `audio ${a}s, beats ${total.toFixed(3)}s (within 0.1 s)` },
   ];
   const ok = checks.every(c => c.ok);
   return {
     status: ok ? 'ready' : 'failed', ...(ok ? {} : { error: 'final_validation_failed', detail: checks.filter(c => !c.ok).map(c => c.detail).join('; ') }),
-    duration_seconds: v, fps: FPS, width: 1920, height: 1080, output_bytes: statSync(final).size,
+    duration_seconds: v, fps: FPS, width: vs.width, height: vs.height, output_bytes: statSync(final).size,
     final_validation: { ok, checks }, sandbox,
     timings: { ...timings, total: +((performance.now() - t0) / 1000).toFixed(2) },
     renderer: { name: 'manim', version: RENDERER_VERSION, manim: run('python3', ['-c', 'import manim; print(manim.__version__)'], { env }).stdout.trim() },
