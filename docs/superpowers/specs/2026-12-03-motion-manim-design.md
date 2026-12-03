@@ -189,8 +189,11 @@ Today Motion calls Anthropic directly (`motion/orchestrator-main.mjs:28`, `apiCa
 `claude-opus-5-5` (`motion/model-config.js`).
 
 - The control plane already sends Anthropic-shaped requests to Gemini's OpenAI-compatible endpoint (`ask.js` `geminiChat`,
-  `toOpenAI`/`fromOpenAI`), but only for the chat model `gemini-3.5-flash-lite` at `medium` reasoning. Generalise it to
-  take the model id and the reasoning effort, and route `gemini-*` model ids to it, rather than writing a second client.
+  `toOpenAI`/`fromOpenAI`), but only for the chat model `gemini-3.5-flash-lite` at `medium` reasoning. Move that request
+  and response mapping into a small module both `ask.js` and the orchestrator can import (the orchestrator deliberately
+  does not import `ask.js`), taking the model id and the reasoning effort, and route `gemini-*` model ids to it.
+- First check, with one small call, that Hydrogen at `high` handles the Director's tool or JSON-schema output through
+  that endpoint. If it does not, write a native Gemini (`generateContent`) client instead. Never fall back to Claude.
 - `ROLE_DEFAULTS` move to `gemini-4-hydrogen` with `high` reasoning for the Director, the Author and both reviewers. The
   MVP1 harness uses Hydrogen from day one; switching the existing Remotion and HyperFrames paths is part of MVP2.
 - A `gemini-4-hydrogen` price row in `packages/control-plane/src/pricing-registry.js`, so the spend guard can admit and
@@ -216,12 +219,15 @@ data on the Motion job record. A small script compares the `timings.json` of sev
   for one request. It reads `GEMINI_API_KEY` and the ElevenLabs key by name from `small-deploy/.env` (never printed), and
   sends the render job to `rabbit-hole-manim-renderer-dev`.
 - Output folder: `final.mp4`, `scene.py`, brief and storyboard JSON, the beat audio, `timings.json`, the model calls.
-- The MP4 goes onto a canvas through the existing video file card: MP4 upload is shipped
-  (`packages/web/src/file-capabilities.js:36`, H.264/AAC plays in the browser). The owner receives the canvas URL.
-  Which app hosts that canvas (the owner's local app or the dev clone) is the builder's call; it must not need a code
-  change in `packages/web`.
-- No review and no billing in MVP1 (they come with MVP2). The one Author repair is in, so that a broken first version
-  can still produce a video.
+- The MP4 goes onto a canvas as the existing video file card (`packages/web/src/file-capabilities.js:36`, H.264/AAC
+  plays in the browser). Today a video card reaches a canvas only through the browser's drop route. The harness therefore
+  creates a **new** canvas for the proof on the owner's local app and adds the card there through the existing upload
+  route (`/api/learn/files`) and board save (`learn-boards.js` PUT). It never writes to an existing board, so it cannot
+  overwrite one the owner has open. If those routes refuse a scripted card, the harness hands over the MP4 and the canvas
+  link and the owner drops the file. No code change in `packages/web`. The owner receives the canvas URL.
+- No review and no billing in MVP1 (they come with MVP2). ElevenLabs and Gemini are called directly by the harness
+  without the spend guard; every call's cost is still recorded in `timings.json`. The one Author repair is in, so that a
+  broken first version can still produce a video.
 
 ### 5.9 MVP2: inside `/motion`
 
@@ -235,8 +241,19 @@ data on the Motion job record. A small script compares the `timings.json` of sev
   (`motion/orchestrator.mjs:566`), so the check must cover the per-request renderer.
 - **Review:** the existing reviewers on Hydrogen see the 480p preview. Whether Gemini can take the MP4 with its audio
   through the OpenAI-compatible endpoint, or only keyframes, is unverified; the builder checks it.
-- **Card, billing, spend:** the existing video block, hold and settlement; the card label shows the style.
+- **Proposal card:** for Manim, Audio is on and locked (the field exists today, default off, "Narration coming soon",
+  `generation-confirmation-schema.js:107`), and only 16:9 is offered; other ratios are refused with a visible line.
+- **Billing and spend:** the existing rule, unchanged numbers: the learner is charged the measured cost in credits,
+  capped at the existing maximum, with the existing hold. Manim's own costs (Gemini, ElevenLabs, render) flow into the
+  same measured cost. No new price numbers.
+- **Readiness:** the readiness allowlist (`motion-ready-policy.js`, `MOTION_RENDERER_CONFIG`) gets its own measured
+  entries for `manim`. Measuring them needs paid runs, each batch with the owner's GO.
+- **Order inside MVP2:** Manim in `/motion` first; then moving the existing Remotion and HyperFrames roles to Hydrogen
+  (D2) as its own step, because their readiness evidence and the per-job route estimate (`spend-bound.mjs` `routeBudget`)
+  were measured on Claude Opus and need paid re-validation runs.
+- **Card:** the existing video block; the card label shows the style.
 - **Production:** the production Fly app, its secrets and the orchestrator configuration that names it.
+- MVP2's detailed design is updated after MVP1, with MVP1's measured timings and costs.
 
 ### 5.10 Calls made in this design (not owner decisions; the owner can reverse them)
 
@@ -279,7 +296,7 @@ All four repos are MIT licensed. Ported code keeps its copyright notice in a thi
 - **MVP1 acceptance:** one real request end to end, with the owner's GO for the paid run; the owner watches the voiced
   video on a canvas; `timings.json` is reported with the stage table.
 - **MVP2 acceptance:** on a preview, a Manim request through `/motion` (router choice visible on the card) and a request
-  with no style (current pipeline unchanged).
+  with no style, which still uses the current animated pipeline.
 - Claude runs no browser checks (CLAUDE.md, owner 2026-10-21); the owner checks the canvas.
 
 ## 9. Left to the builder
