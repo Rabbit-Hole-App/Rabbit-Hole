@@ -6,6 +6,7 @@ import { planFromBlueprint } from '../../web/src/interact-blueprint-plan.js';
 import { planHash } from '../../web/src/interact-plan.js';
 import { buildTemplate } from '../src/interact-template.js';
 import { buildCard } from '../src/interact-blueprint-build-call.js';
+import { InteractModelError } from '../src/interact-model-adapters.js';
 import { designCapabilities } from '../src/interact-design.js';
 
 const modes = [
@@ -103,24 +104,86 @@ test('rejects comparisons that cannot be performed or seen', async () => {
   assert.match(result.validate.problems.join(' '), /distance visibly readable/);
 });
 
-test('uses the existing Build call to assess the question and the learner comparison', async () => {
+async function runTeachingReview(answers) {
   const blueprint = design(true, false);
   const question = 'Show me how the strength of a push changes the distance travelled.';
   const job = { id: 'quality-test', prompt: question, depth: 'balanced' };
   const capabilities = await designCapabilities(env, { evidence: [] });
-  let asked = 0;
-  const assessment = { verdict: 'revise_design', reason: 'The visible outcome must answer the question.' };
+  const requests = [];
   const ctx = { env, capabilities, interact: async (role, request) => {
-    asked++;
+    const output = answers[requests.length];
+    requests.push(request.input);
     assert.equal(role, 'blueprint_build');
     assert.ok(request.schema.required.includes('teachingReview'));
     assert.ok(request.input.includes(question));
     assert.ok(request.input.includes('increases'));
-    const output = { ...placement, teachingReview: assessment };
+    assert.ok(output, 'the Build role has at most one repair opportunity');
+    if (output instanceof Error) throw output;
     return { output, raw: JSON.stringify(output) };
   } };
-  const result = await buildCard(job, ctx, blueprint, { learningGoal: blueprint.lesson.goal });
-  assert.equal(asked, 1);
-  assert.match(result.stop, /visible outcome/);
-  assert.equal(result.record.first.raw.includes('revise_design'), true);
+  return { ...await buildCard(job, ctx, blueprint, { learningGoal: blueprint.lesson.goal }), requests };
+}
+
+test('records a revise_design judgment and delivers the validated layout', async () => {
+  const teachingReview = { verdict: 'revise_design', reason: 'The visible outcome must answer the question.' };
+  const result = await runTeachingReview([{ ...placement, teachingReview }]);
+  assert.equal(result.requests.length, 1);
+  assert.ok(result.plan);
+  assert.deepEqual(result.record.first.teachingReview, teachingReview);
+  assert.equal(result.record.first.checks.frames.ok, true);
+});
+
+test('uses one layout repair and delivers a valid answer that still has an advisory verdict', async () => {
+  const teachingReview = { verdict: 'revise_layout', reason: 'The distance label should sit closer to the track.' };
+  const repairedReview = { verdict: 'revise_layout', reason: 'The layout could make the comparison more prominent.' };
+  const repaired = { ...placement, changes: ['Moved the distance label.'], teachingReview: repairedReview };
+  const result = await runTeachingReview([{ ...placement, teachingReview }, repaired]);
+  assert.equal(result.requests.length, 2);
+  assert.ok(result.requests[1].includes(teachingReview.reason));
+  assert.ok(result.plan);
+  assert.deepEqual(result.record.final.changes, repaired.changes);
+  assert.deepEqual(result.record.repairAttempt.teachingReview, repairedReview);
+});
+
+function removesEvidence(teachingReview) {
+  const broken = structuredClone(placement);
+  broken.pictures.main.dropped.push({ id: 'cart', why: 'Removes the evidence for this test.' });
+  broken.texts.values.shift();
+  return { ...broken, teachingReview };
+}
+
+test('keeps the first checked layout when a judgment-only repair fails deterministic checks', async () => {
+  const teachingReview = { verdict: 'revise_layout', reason: 'The cart needs more room.' };
+  const result = await runTeachingReview([{ ...placement, teachingReview }, removesEvidence(teachingReview)]);
+  assert.equal(result.requests.length, 2);
+  assert.equal(result.record.repair, 'failed');
+  assert.match(result.record.repairAttempt.problems.join(' '), /distance visibly readable/);
+  assert.ok(result.plan);
+  assert.deepEqual(result.record.final.pictures.main.dropped, []);
+});
+
+test('keeps the checked layout when the optional repair cannot be admitted', async () => {
+  const teachingReview = { verdict: 'revise_layout', reason: 'The cart needs more room.' };
+  const refusals = [
+    new InteractModelError('spend_refused', 'Repair budget was refused.', { sent: false }),
+    Object.assign(new Error('The deadline for calls passed.'), { stopReason: 'deadline' }),
+  ];
+  for (const refusal of refusals) {
+    const result = await runTeachingReview([{ ...placement, teachingReview }, refusal]);
+    assert.equal(result.requests.length, 2);
+    assert.equal(result.record.repair, 'failed');
+    assert.deepEqual(result.record.repairAttempt.problems, [refusal.message]);
+    assert.ok(result.plan);
+  }
+});
+
+test('still repairs deterministic failures and refuses a card that fails twice', async () => {
+  const teachingReview = { verdict: 'revise_design', reason: 'The lesson could use a different comparison.' };
+  const broken = removesEvidence(teachingReview);
+  const result = await runTeachingReview([broken, broken]);
+  assert.equal(result.requests.length, 2);
+  assert.match(result.requests[1], /distance visibly readable/);
+  assert.equal(result.plan, undefined);
+  assert.match(result.stop, /distance visibly readable/);
+  assert.deepEqual(result.record.first.teachingReview, teachingReview);
 });

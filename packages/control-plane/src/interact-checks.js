@@ -487,7 +487,7 @@ export function headlessCaptureCard(env, { limits } = {}) {
       const out = runProgram(engine, { source: program.source, request, sdkVersion: program.sdkVersion }, limits ?? (blueprintLimitsOff(env) ? runtimeLimits(true) : LIMITS)); // INTERACT_BLUEPRINT_LIMITS=off: a sealed Program up to 65,536 bytes runs
       if (!out.ok) return { error: { code: out.code, diagnostic: out.detail } };
       const bodySize = composition.main.layout ? LAYOUT_BODY_SIZE : undefined; // a card with a scene layout draws its body text at 14 px, and so does the overlap estimate
-      const parsed = fitGuestLabels(parseGuestResult(out.value, program.manifest, program.sdkVersion), program.sdkVersion, bodySize);
+      const parsed = fitGuestLabels(parseGuestResult(out.value, program.manifest, program.sdkVersion, { allowPlotBreaks: true }), program.sdkVersion, bodySize);
       if (!parsed.ok) return { error: { code: parsed.error.code, diagnostic: parsed.issue } };
       const { frame, quantities } = parsed.value;
       return { quantities, readouts: Object.fromEntries(frame.readouts.map(r => [r.id, r.value])), texts: frame.objects.filter(o => o.kind === 'text' && o.text).map(o => o.text), labels: frame.objects.filter(o => (o.kind === 'text' || o.kind === 'box') && o.text).map(o => ({ id: o.id, text: String(o.text).slice(0, 160) })), objects: traceObjects(frame.objects), frame: { ...traceFrame(frame), ...(bodySize ? { bodySize } : {}) }, frameHash: await sha256Hex(canonicalJson(frame.objects)), ...(parsed.fitted?.length ? { fitted: parsed.fitted } : {}), inputs, time };

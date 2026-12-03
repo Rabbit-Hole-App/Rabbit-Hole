@@ -4,7 +4,7 @@ import { fitFrame } from './frame-fit.js';
 import { RASTER_LIMITS, rasterProblem } from '../raster-pixels.js';
 import { ROLES } from '../scene-vocab.js';
 import { IMAGE_FIXTURE_IDS } from './sdk-image.js';
-import { parseTutorDiagram } from '../tutor-diagrams/spec.js';
+import { parseInteractiveDiagram, parseTutorDiagram } from '../tutor-diagrams/spec.js';
 import { CYCLIC_CAPABILITY, CYCLIC_SDK_VERSION, FIGURES_CAPABILITY, FIGURES_SDK_VERSION, HEAT_GRID_SDK_VERSION, MEDIUM_CAPABILITY, MEDIUM_SDK_VERSION, PROPS_CAPABILITY, PROPS_SDK_VERSION, RASTER_CAPABILITY, RASTER_SDK_VERSION } from './stamps.js';
 
 // The frozen artifact and frame contract of the generic /explain sandbox (plan section 5.2, Task 2).
@@ -311,22 +311,23 @@ const axisRange = z.object({ label: plain(40), min: finite(1e9), max: finite(1e9
 const plotPoint = z.object({ x: finite(1e9), y: finite(1e9) }).strict();
 const plotSeries = z.object({ label: plain(40), kind: z.enum(['line', 'scatter', 'step']), points: z.array(plotPoint).max(FIGURE_LIMITS.points) }).strict()
   .refine(series => series.kind === 'scatter' || series.points.length >= 2, { message: 'a line or step series needs at least two points', path: ['points'] });
-// The spec is the written card's own diagram JSON: parseTutorDiagram is its validator (a bad spec is invalid_output, never drawn), and it counts as one object.
-const diagramSpec = z.unknown().superRefine((spec, context) => {
-  if (spec === null || typeof spec !== 'object' || Array.isArray(spec)) return context.addIssue({ code: 'custom', message: 'a diagram spec is the diagram JSON object' });
+// A diagram counts as one object. Only callers evaluating a composed interactive card can enable plot breaks.
+function diagramSpecProblem(spec, allowPlotBreaks) {
+  if (spec === null || typeof spec !== 'object' || Array.isArray(spec)) return 'a diagram spec is the diagram JSON object';
   let text;
-  try { text = JSON.stringify(spec); } catch { return context.addIssue({ code: 'custom', message: 'a diagram spec must be plain JSON' }); }
-  if (utf8(text) > FIGURE_LIMITS.specBytes) return context.addIssue({ code: 'custom', message: `a diagram spec is at most ${FIGURE_LIMITS.specBytes} bytes` });
-  try { parseTutorDiagram(spec); } catch (error) { context.addIssue({ code: 'custom', message: `the diagram spec is not valid: ${String(error?.issues?.[0]?.message ?? error?.message ?? error).slice(0, 160)}` }); }
-  return undefined;
-});
+  try { text = JSON.stringify(spec); } catch { return 'a diagram spec must be plain JSON'; }
+  if (utf8(text) > FIGURE_LIMITS.specBytes) return `a diagram spec is at most ${FIGURE_LIMITS.specBytes} bytes`;
+  const parse = allowPlotBreaks ? parseInteractiveDiagram : parseTutorDiagram;
+  try { parse(spec); } catch (error) { return `the diagram spec is not valid: ${String(error?.issues?.[0]?.message ?? error?.message ?? error).slice(0, 160)}`; }
+  return null;
+}
 const frameObject = z.discriminatedUnion('kind', [
   z.object({
     kind: z.literal('axis'), id, x: coordinate, y: coordinate, length: size, orientation: z.enum(['x', 'y']), min: finite(1e9), max: finite(1e9),
     ticks: z.array(finite(1e9)).min(1).max(FIGURE_LIMITS.ticks).optional(), label: plain(40), unit: maybePlain(16).optional(), ...style,
   }).strict(),
   z.object({ kind: z.literal('plot'), id, x: coordinate, y: coordinate, w: size, h: size, axes: z.object({ x: axisRange, y: axisRange }).strict(), series: z.array(plotSeries).min(1).max(FIGURE_LIMITS.series), ...style }).strict(),
-  z.object({ kind: z.literal('diagram'), id, x: coordinate, y: coordinate, w: size, spec: diagramSpec, ...style }).strict(),
+  z.object({ kind: z.literal('diagram'), id, x: coordinate, y: coordinate, w: size, spec: z.unknown(), ...style }).strict(),
   z.object({ kind: z.literal('box'), id, x: coordinate, y: coordinate, w: size, h: size, ...labelled, ...style, rotation: finite(360).default(0) }).strict(),
   z.object({ kind: z.literal('circle'), id, x: coordinate, y: coordinate, w: size, ...labelled, ...style, rotation: finite(360).default(0) }).strict(), // w is the diameter
   z.object({ kind: z.literal('text'), id, x: coordinate, y: coordinate, ...labelled, align: z.enum(['start', 'middle']).default('start'), ...style }).strict(),
@@ -369,7 +370,7 @@ export function figureProblem(object, frame) {
   return object.x >= 0 && object.y >= 0 && object.y < frame.height && object.x + object.w <= frame.width ? null : 'the diagram must start inside the frame and fit its width';
 }
 
-const frameSchema = max => z.object({
+const frameSchema = (max, allowPlotBreaks = false) => z.object({
   width: z.number().positive().max(4096).default(960), height: z.number().positive().max(4096).default(540),
   objects: z.array(frameObject).max(max),
   readouts: z.array(z.object({ id: name, value: finite(1e12).or(plain(40)) }).strict()).max(CONTRACT_LIMITS.readouts).default([]), // a string is a state readout's label (manifest readout kind 'state')
@@ -408,6 +409,10 @@ const frameSchema = max => z.object({
       const problem = figureProblem(object, frame);
       if (problem) context.addIssue({ code: 'custom', message: problem, path: ['objects', index] });
     }
+    if (object.kind === 'diagram') {
+      const problem = diagramSpecProblem(object.spec, allowPlotBreaks);
+      if (problem) context.addIssue({ code: 'custom', message: problem, path: ['objects', index, 'spec'] });
+    }
     if (object.kind === 'text' && !object.text && !object.runs) context.addIssue({ code: 'custom', message: 'a text object needs text or runs', path: ['objects', index] });
     if ('text' in object && object.text && object.runs) context.addIssue({ code: 'custom', message: 'give text or runs, not both', path: ['objects', index] });
   });
@@ -417,12 +422,13 @@ const frameSchema = max => z.object({
   if (heatCells > CONTRACT_LIMITS.heatCells) context.addIssue({ code: 'custom', message: `at most ${CONTRACT_LIMITS.heatCells} heat cells in total`, path: ['objects'] });
 });
 export const Frame = frameSchema(CONTRACT_LIMITS.objects);
-// The schema of a card's approved object budget (manifest.frameObjects, up to FRAME_OBJECTS_HARD_MAX); the default budget is Frame itself. One schema per budget.
-const framesByBudget = new Map([[CONTRACT_LIMITS.objects, Frame]]), FRAMES = new Set([Frame]); // FRAMES: every frame schema, so parseOutput fits any of them
-const frameFor = budget => {
+// The schema of a card's approved object budget and figure mode. FRAMES lets parseOutput fit either mode.
+const framesByBudget = new Map([[CONTRACT_LIMITS.objects, Frame]]), interactiveFramesByBudget = new Map(), FRAMES = new Set([Frame]);
+const frameFor = (budget, allowPlotBreaks) => {
   const max = Number.isInteger(budget) && budget >= CONTRACT_LIMITS.objects && budget <= FRAME_OBJECTS_HARD_MAX ? budget : CONTRACT_LIMITS.objects;
-  if (!framesByBudget.has(max)) { const made = frameSchema(max); framesByBudget.set(max, made); FRAMES.add(made); }
-  return framesByBudget.get(max);
+  const frames = allowPlotBreaks ? interactiveFramesByBudget : framesByBudget;
+  if (!frames.has(max)) { const made = frameSchema(max, allowPlotBreaks); frames.set(max, made); FRAMES.add(made); }
+  return frames.get(max);
 };
 
 export const Quantities = z.record(name, finite(1e12)).refine(record => Object.keys(record).length <= CONTRACT_LIMITS.quantities, 'too many quantities');
@@ -430,7 +436,7 @@ export const Quantities = z.record(name, finite(1e12)).refine(record => Object.k
 const guestResultSchema = frame => z.object({ frame, quantities: Quantities.default({}) }).strict();
 export const GuestResult = guestResultSchema(Frame);
 const guestsByBudget = new Map([[Frame, GuestResult]]), GUESTS = new Set([GuestResult]);
-const guestResultFor = budget => { const frame = frameFor(budget); if (!guestsByBudget.has(frame)) { const made = guestResultSchema(frame); guestsByBudget.set(frame, made); GUESTS.add(made); } return guestsByBudget.get(frame); };
+const guestResultFor = (budget, allowPlotBreaks) => { const frame = frameFor(budget, allowPlotBreaks); if (!guestsByBudget.has(frame)) { const made = guestResultSchema(frame); guestsByBudget.set(frame, made); GUESTS.add(made); } return guestsByBudget.get(frame); };
 export const EvaluateResponse = z.object({
   requestId: z.string().min(1).max(64), frame: Frame, quantities: Quantities,
   metrics: z.object({ ms: z.number().min(0), outputBytes: z.number().int().min(0).optional() }).strict(),
@@ -555,11 +561,11 @@ function parseOutput(schema, raw) {
   const parsed = parseWith(schema, raw, 'invalid_output');
   return parsed.ok && fitted.length ? { ...parsed, fitted } : parsed;
 }
-export const parseFrame = (raw, manifest = null) => parseOutput(frameFor(manifest?.frameObjects), raw); // manifest: the card's approved object budget (manifest.frameObjects), default 60
+export const parseFrame = (raw, manifest = null, { allowPlotBreaks = false } = {}) => parseOutput(frameFor(manifest?.frameObjects, allowPlotBreaks), raw);
 // With a schema 2 manifest, every frame must also have exactly the declared viewport and draw every declared target under its own id
 // (stable ids: a learner can always select what the card offers). The Frame's object and point limits apply to every result as before.
-export function parseGuestResult(raw, manifest = null, sdkVersion = null) {
-  const result = parseOutput(guestResultFor(manifest?.frameObjects), raw);
+export function parseGuestResult(raw, manifest = null, sdkVersion = null, { allowPlotBreaks = false } = {}) {
+  const result = parseOutput(guestResultFor(manifest?.frameObjects, allowPlotBreaks), raw);
   if (!result.ok) return result;
   const { width, height, objects } = result.value.frame;
   const invalid = issue => ({ ok: false, error: new RuntimeError('invalid_output'), issue });

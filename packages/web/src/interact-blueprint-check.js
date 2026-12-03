@@ -1,7 +1,7 @@
 // The blueprint checker (Brief 38 spec section 5): code only, no model. checkBlueprint(value) -> { ok, problems, notes, measured, failed }. Each problem is { code, path, message, check }; the message is one sentence
 // that names the field and that the model can act on, built from the blueprint's own ids and numbers (no subject word lives here). At most 12 problems are returned. The checks run in order and a later group runs
 // only when the earlier ones pass. The model's function runs only in the pinned QuickJS engine (interact-blueprint-run.js). Texts that go into an /explain spec are counted by /explain's own parser
-// (parseTutorDiagram, which applies its shownLength inside); a picture's room is measured with the renderer (renderTutorDiagram with figureOptions) and the card's own texts with the layout module (arrangeText).
+// (the interactive diagram parser shares its text limits); a picture's room is measured with the diagram renderer and figureOptions, and the card's own texts with the layout module (arrangeText).
 import { checkForm } from './interact-blueprint-form.js';
 import { FORM_LIMITS_OFF, LIMITS } from './interact-blueprint.js';
 import { checkLearningEvidence } from './interact-blueprint-evidence.js';
@@ -14,8 +14,8 @@ import { curveOf, defaultsOf, fitWindow, linesAt, outputsOfPart, pointsOf, reach
 import { landmarkCurve, landmarkGrid, landmarkSpec, plotTurns } from './interact-plot-samples.js';
 import { place } from './interact-templates/blueprint.js';
 import { DRAWN_TEXT_SIZES, LayoutError, figureOptions, layoutById, pickLayout } from './interact-layout.js';
-import { renderTutorDiagram } from './tutor-diagrams/TutorDiagram.js';
-import { parseTutorDiagram } from './tutor-diagrams/spec.js';
+import { renderInteractiveDiagram } from './tutor-diagrams/TutorDiagram.js';
+import { parseInteractiveDiagram } from './tutor-diagrams/spec.js';
 import { textWidth } from './tutor-diagrams/primitives.js';
 
 const code = text => `\`${text}\``;
@@ -269,10 +269,10 @@ function checkGraph(blueprint, graph) {
   if (out.length) return out;
   for (const entry of curves) {
     const spec = sampledPlotSpec(graph, entry);
-    try { parseTutorDiagram(spec); } catch (error) {
+    try { parseInteractiveDiagram(spec); } catch (error) {
       let message = String(error.message);
       try { const issues = JSON.parse(message); message = issues.map(issue => `${issue.path.slice(1).join('.')}: ${issue.message}`).slice(0, 2).join('; '); } catch { /* not JSON */ }
-      return [{ code: 'graph', path: 'pictures.panel', message: `The graph is refused by the /explain parser at ${describe(entry.setting, entry.time)}: ${message}.` }];
+      return [{ code: 'graph', path: 'pictures.panel', message: `The graph is refused by the diagram parser at ${describe(entry.setting, entry.time)}: ${message}.` }];
     }
   }
   return out;
@@ -315,7 +315,7 @@ function measure(blueprint, sampled, graph) {
 function renderPlot(blueprint, graph, height, figureParts = { legend: 'always' }) {
   const answers = { ...blueprint.layout, figureParts }, figure = figureOptions(answers, height ? { height } : undefined), { box } = figure.options;
   const entries = [graph.curves.find(entry => entry.setting.name === 'the defaults'), graph.curves.at(-1), graph.curves.at(-2)].filter(Boolean);
-  const rendered = entries.map(entry => renderTutorDiagram(sampledPlotSpec(graph, entry), box.width, figure.options));
+  const rendered = entries.map(entry => renderInteractiveDiagram(sampledPlotSpec(graph, entry), box.width, figure.options));
   const [first] = rendered, min = { width: Math.max(...rendered.map(r => r.min.width)), height: Math.max(...rendered.map(r => r.min.height)) };
   const result = { geometry: { min, plotArea: first.geometry.plotArea, x: { min: first.geometry.x.min, max: first.geometry.x.max }, y: { min: first.geometry.y.min, max: first.geometry.y.max } }, box };
   // brief 44: a graph that is too tall for its box by no more than its title's height is asked of the renderer again with parts.title false; if that fits, the graph is drawn without its title (figureParts is carried in the measured data for Build)

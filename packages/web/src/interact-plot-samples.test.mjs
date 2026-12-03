@@ -6,11 +6,12 @@ import { programFromBuild } from './interact-blueprint-build.js';
 import { sample, sampleGraph, sampledPlotSpec } from './interact-blueprint-check.js';
 import { getEngine } from './interact-blueprint-run.js';
 import { KEPT_SAMPLES } from './interact-blueprint-constants.js';
-import { parseFrame } from './explain-program/contract.js';
+import { parseFrame, parseGuestResult } from './explain-program/contract.js';
+import { normalizeFrame } from './explain-program/frame.js';
 import { runProgram } from './explain-program/runtime.js';
 import { seriesAt } from './tutor-diagrams/derived.js';
-import { renderTutorDiagram } from './tutor-diagrams/TutorDiagram.js';
-import { parseTutorDiagram } from './tutor-diagrams/spec.js';
+import { renderInteractiveDiagram, renderTutorDiagram } from './tutor-diagrams/TutorDiagram.js';
+import { parseInteractiveDiagram, parseTutorDiagram } from './tutor-diagrams/spec.js';
 
 // First five positive heights of critical-line zeros of the Riemann zeta function.
 // The computation below uses Euler–Maclaurin summation, with no root comparisons.
@@ -62,16 +63,17 @@ function card(landmarks, math) {
 }
 
 const engine = await getEngine();
+const interactive = { allowPlotBreaks: true };
 function run(source, inputs) {
   const result = runProgram(engine, { source, sdkVersion: 'sdk-8', request: { requestId: 'plot-test', inputs, time: 0, seed: 1, state: null } });
   assert.ok(result.ok, result.detail);
   const frame = result.value.frame;
-  const parsed = parseFrame(frame);
-  assert.ok(parsed.ok, JSON.stringify(parsed.error ?? parsed.problems));
-  return frame.objects;
+  const parsed = parseFrame(frame, null, interactive);
+  assert.ok(parsed.ok, parsed.issue);
+  return frame;
 }
 const plotObject = objects => objects.find(object => object.kind === 'diagram');
-const samplesOf = objects => plotObject(objects).spec.diagram.series[0].samples;
+const samplesOf = ({ objects }) => plotObject(objects).spec.diagram.series[0].samples;
 
 test('the compiled Blueprint curve preserves the five computed zero minima at their declared heights', async () => {
   const code = zetaMagnitude.toString() + '\nfunction compute({ real, height }) { return { x: real, y: height / 25, magnitude: zetaMagnitude(real, height) }; }';
@@ -107,22 +109,30 @@ test('a declared jump yields two rendered branches and no interpolated value in 
   const graph = await sampleGraph(fixture.blueprint, await sample(fixture.blueprint));
   assert.deepEqual(graph.out, []);
   const written = programFromBuild({ ...fixture, yRange: graph.yRange });
-  const objects = run(written.source, { real: 0.5, height: 21 });
-  const samples = samplesOf(objects);
+  const frame = run(written.source, { real: 0.5, height: 21 });
+  const { objects } = frame, samples = samplesOf(frame);
   assert.equal(samples.y[samples.x.indexOf(17.6)], 0, 'the minimum is retained');
   assert.equal(samples.breaks.length, 1);
   const [right] = samples.breaks;
   assert.ok(samples.x[right - 1] < 21 && samples.x[right] > 21, 'each branch ends before the break');
   assert.equal(objects.some(object => object.id === 'dot.0'), false, 'the playhead omits the value marker in the break');
   const { spec, w } = plotObject(objects);
+  const manifest = { capabilities: ['figures'], readouts: [], targets: [] };
+  const rejectsBreaks = error => error.issues?.some(issue => issue.code === 'unrecognized_keys' && issue.keys.includes('breaks'));
+  assert.throws(() => parseTutorDiagram(spec), rejectsBreaks);
+  assert.throws(() => renderTutorDiagram(spec, w), rejectsBreaks);
+  assert.match(parseFrame(frame).issue, /Unrecognized key: "breaks"/);
+  assert.match(parseGuestResult({ frame }, manifest, 'sdk-8').issue, /Unrecognized key: "breaks"/);
+  assert.ok(parseGuestResult({ frame }, manifest, 'sdk-8', interactive).ok);
+  assert.equal(normalizeFrame(frame, null, interactive).state.objects.find(object => object.type === 'figure').allowPlotBreaks, true);
   assert.match(seriesAt(spec.diagram.series[0], 21).error, /lies in a break/);
-  const svg = renderToStaticMarkup(renderTutorDiagram(spec, w).element);
+  const svg = renderToStaticMarkup(renderInteractiveDiagram(spec, w).element);
   const drawnPath = svg.match(/<path[^>]* d="([^"]+)"[^>]* data-tutor-plot-series="Magnitude"/)?.[1];
   assert.equal((drawnPath?.match(/M/g) ?? []).length, 2, 'the renderer moves without drawing across the break');
 
   const malformed = structuredClone(spec);
   malformed.diagram.series[0].samples.breaks = [23, 24];
-  assert.throws(() => parseTutorDiagram(malformed), /Breaks must leave at least two samples/);
+  assert.throws(() => parseInteractiveDiagram(malformed), /Breaks must leave at least two samples/);
   fixture.blueprint.pictures.panel.x.landmarks.push({ x: 35, kind: 'gap' });
   const refused = await sampleGraph(fixture.blueprint, {});
   assert.match(refused.out[0].message, /gap must be strictly inside/);

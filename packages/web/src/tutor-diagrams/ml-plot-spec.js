@@ -3,7 +3,7 @@
 import { checkDerived, fillDerived } from './derived.js';
 import { titleWithUnit } from './axis-title.js';
 
-export function createShapes({ z, titled, text, id, numeric, unit, axes }) {
+export function createShapes({ z, titled, text, id, numeric, unit, axes }, { allowPlotBreaks = false } = {}) {
   const coordinate = z.strictObject({ x: numeric, y: numeric });
   const named = { label: text(60) };
   // VAR-1: `derive` ('series.<i>:on' | ':mean' | ':median' | ':min' | ':max' | ':centroid', derived.js) says a number is computed from a series: the author gives x only for a point,
@@ -32,8 +32,8 @@ export function createShapes({ z, titled, text, id, numeric, unit, axes }) {
       z.strictObject({ values: sampleValues, divisor: numeric.positive() }),
     ]),
     y: sampleValues, divisor, showValues: z.boolean().optional(),
-    // Indices of the first sample in each new line segment.
-    breaks: z.array(z.number().int().min(2).max(23)).min(1).max(4).optional(),
+    // Only compiled interactive plots carry the first sample index of each new segment.
+    ...(allowPlotBreaks ? { breaks: z.array(z.number().int().min(2).max(23)).min(1).max(4).optional() } : {}),
   });
   const circleSamples = z.strictObject({ radius: numeric.positive(), count: z.number().int().min(3).max(25) });
   return [
