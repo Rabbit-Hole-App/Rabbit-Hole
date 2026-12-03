@@ -20,7 +20,7 @@ const GEMINI_URL = 'https://generativelanguage.googleapis.com/v1beta/openai/chat
 const PRICE = { input: 1.5, output: 7.5 };
 const FLY_PER_HOUR = 0.0917; // performance-2x 4 GB, per second (design section 7)
 export const PAD_S = 0.3, FPS = 30, MIN_S = 5, MAX_S = 30;
-const REPAIRABLE = new Set(['static_check', 'scene_error', 'length_mismatch', 'check_failed']);
+const REPAIRABLE = new Set(['static_check', 'scene_error', 'scene_timeout', 'length_mismatch', 'check_failed']);
 
 // Seconds of a beat: its narration plus the pad, rounded up to whole frames so picture and sound cut on the same frame.
 export const beatSeconds = audio => Math.ceil((audio + PAD_S) * FPS - 1e-9) / FPS;

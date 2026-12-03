@@ -25,7 +25,7 @@ with tempconfig({
     "media_dir": media_dir, "video_dir": os.path.join(media_dir, "video"), "images_dir": os.path.join(media_dir, "images"),
     "partial_movie_dir": os.path.join(media_dir, "partial"), "tex_dir": os.path.join(media_dir, "tex"),
     "text_dir": os.path.join(media_dir, "text"), "output_file": "scene", "format": "mp4", "write_to_movie": True,
-    "save_last_frame": False, "background_color": GROUND, "verbosity": "WARNING", "progress_bar": "none",
+    "save_last_frame": False, "background_color": GROUND, "verbosity": "INFO", "progress_bar": "none",
 }):
     scene_class = runpy.run_path(scene_file).get("RHMotion")
     if scene_class is None:

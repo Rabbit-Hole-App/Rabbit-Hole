@@ -30,8 +30,8 @@ const tail = (s, n = 3500) => String(s || '').trim().slice(-n);
 
 function run(cmd, args, opts = {}) {
   const r = spawnSync(cmd, args, { encoding: 'utf8', maxBuffer: 16 * 1024 * 1024, ...opts });
-  if (r.error) throw r.error;
-  return r;
+  if (r.error && r.error.code !== 'ETIMEDOUT') throw r.error;
+  return r; // a timeout comes back with its output so far (r.error.code ETIMEDOUT)
 }
 
 const probeStream = (file, stream) => JSON.parse(run('ffprobe', ['-v', 'error', '-select_streams', stream, '-show_entries', 'stream=duration,width,height', '-of', 'json', file]).stdout || '{}').streams?.[0] ?? {};
@@ -53,8 +53,12 @@ export async function renderManim({ job, dir, out, work, sandbox }) {
   try { findings = JSON.parse(checked.stdout).findings; } catch { return fail('check_failed', tail(checked.stderr)); }
   if (findings.length) return fail('static_check', findings.join('\n'), { findings });
 
-  const rendered = time('manim_render', () => run('python3', ['-B', join(HERE, 'render_entry.py'), scene, beatsFile, media], { cwd: work, env, timeout: 360000 }));
+  // A sound scene renders in about its own length (14.4 s for 14.1 s, 2026-12-03); anything far slower is a scene problem for the repair.
+  const limitS = Math.round(60 + 4 * total);
+  const rendered = time('manim_render', () => run('python3', ['-B', join(HERE, 'render_entry.py'), scene, beatsFile, media], { cwd: work, env, timeout: limitS * 1000 }));
   const silent = join(media, 'video', 'scene.mp4');
+  if (rendered.error) return fail('scene_timeout', `Manim did not finish within ${limitS} s (a scene this long renders in about ${Math.round(total)} s): something in it is far too slow to draw. The last lines it wrote:
+${tail(rendered.stderr || rendered.stdout, 2500)}`);
   if (rendered.status !== 0 || !existsSync(silent)) return fail('scene_error', tail(rendered.stderr || rendered.stdout) || `manim exited ${rendered.status ?? rendered.signal}`);
   const videoSeconds = probeSeconds(silent, 'v:0');
   if (!(Math.abs(videoSeconds - total) <= FRAME + 0.1)) return fail('length_mismatch', `the silent video is ${videoSeconds}s, the beats add up to ${total.toFixed(3)}s`);
@@ -62,7 +66,7 @@ export async function renderManim({ job, dir, out, work, sandbox }) {
   const final = join(out, 'final.mp4');
   const audioIn = beats.flatMap((_, i) => ['-i', join(dir, 'audio', `b${String(i).padStart(2, '0')}.mp3`)]);
   const muxed = time('audio_mux', () => run('ffmpeg', ['-v', 'error', '-y', '-i', silent, ...audioIn, '-filter_complex', audioFilter(beats), '-map', '0:v:0', '-map', '[aout]',
-    '-c:v', 'libx264', '-preset', 'medium', '-crf', '20', '-pix_fmt', 'yuv420p', '-colorspace', 'bt709', '-color_primaries', 'bt709', '-color_trc', 'bt709',
+    '-c:v', 'copy', // Manim already wrote H.264 yuv420p; re-encoding cost 7 s of a 22 s job (first sandbox run, 2026-12-03)
     '-c:a', 'aac', '-b:a', '160k', '-t', total.toFixed(3), '-movflags', '+faststart', final], { timeout: 180000 }));
   if (muxed.status !== 0 || !existsSync(final)) return fail('mux_failed', tail(muxed.stderr));
   time('poster', () => run('ffmpeg', ['-v', 'error', '-y', '-sseof', '-0.2', '-i', final, '-frames:v', '1', join(out, 'poster.png')], { timeout: 60000 }));
