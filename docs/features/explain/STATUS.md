@@ -4,6 +4,18 @@ Written by the lead session at 2026-11-24 11:40 PT (same-JSON section rewritten 
 
 Main on the remote: **f9d50be5e491657030c1e0a673318d65cf8454e6** (release 175, M3a for planned requests, 2026-12-03 11:31 AM PT; a fast-forward from release 174 a8dae8894).
 
+## The owner's order of 2026-12-03: numbers that differ on every ask, without a function per reference
+
+Decision recorded in same-json/DECISIONS.md (replaces spec task 5 part 4). Each stage: its own branch off main f9d50be5e, its own measurement and REPORT.md, release prepared and withheld; a stage that misses twice is parked.
+
+| Stage | State (2026-12-03) | Evidence |
+|---|---|---|
+| 1. The switch (declare the class none / kind-derived references) | in progress | checks/switch/REPORT.md (to come) |
+| 2a. min, max and on-series points written with `derive` (data only) | in progress | checks/derive-annotations/REPORT.md (to come) |
+| 2b. the formula sampler on against off (measure only) | in progress | checks/formula-sampler/REPORT.md (to come) |
+| 2c. softmax and normalise (report only) | in progress | a table in checks/switch/REPORT.md |
+| 3. plain arithmetic: a design note, no code | in progress | checks/relations/DESIGN.md (to come) |
+
 ## Same-JSON sprint closed, 2026-12-03
 
 Closed by the reviewer on 2026-12-03. **Nothing starts until the owner says which:** no same-JSON item, R3, LEAK-1, NULL-1, FRAC-1 or SAMP-2.
