@@ -8,7 +8,7 @@
 //   { kind: 'creation', mode: 'explain', anchor: { x, y } (world), region: '<compact subject+style summary>', prompt, slash?, context }
 // Response: { decision, message?, route?: { capability, outcome }, missing?: [...], paid, token? }
 import { SLASH, primitive, toolOf, typedOf, unavailableCommand } from './agent/slash.js';
-import { CHAT_CAPABILITIES, INLINE_ROUTES, INLINE_SLASH, NATIVE_OUTPUTS, PROMPT_MAX, commandInput, explicitCommand, inlineRoutesWith, isPlainExplain, promptTooLong, selectionSummary, unavailableText } from './inline-ai-route.js';
+import { CHAT_CAPABILITIES, INLINE_ROUTES, INLINE_SLASH, NATIVE_OUTPUTS, PROMPT_MAX, ROUTE_THRESHOLDS, commandInput, explicitCommand, inlineRoutesWith, isPlainExplain, promptTooLong, selectionSummary, unavailableText } from './inline-ai-route.js';
 
 export { INLINE_SLASH };
 export const DECISIONS = Object.freeze(['proceed', 'clarify', 'invalid', 'unsupported', 'blocked']);
@@ -137,7 +137,10 @@ export function settle(fixed, verdict, enabled = DEFAULT_ENABLED, routes = CAPAB
   // A refine's "it" is the result shown: a question about what "it" means, or what it is about, is already answered.
   const refined = fixed?.revising && verdict.decision === 'clarify' && missing.every(id => id === 'target' || id === 'subject');
   if (verdict.decision === 'clarify' && !refined) return { decision: 'clarify', message: verdict.message || clarifyText(missing), missing: missing.length ? missing : ['subject'], paid: false };
-  if (verdict.decision === 'unsupported') return { decision: 'unsupported', message: verdict.message || MESSAGES.unsupported, paid: false };
+  // "unsupported" stands only when the route question found nothing: a confident pick of an offered, enabled output proceeds
+  // with it (reviewer, 2026-12-03). Not where no route question was asked (a fixed route, Edit mode).
+  const picked = !fixed?.capability && Object.hasOwn(routes, verdict.capability) && enabled.includes(verdict.capability) && verdict.p?.route >= ROUTE_THRESHOLDS.probability;
+  if (verdict.decision === 'unsupported' && !picked) return { decision: 'unsupported', message: verdict.message || MESSAGES.unsupported, paid: false };
   if (capability === 'several') return { decision: 'clarify', message: MESSAGES.several, missing: ['format'], paid: false };
   if (capability !== 'edit' && !Object.hasOwn(routes, capability)) return { decision: 'unsupported', message: verdict.message || MESSAGES.unsupported, paid: false };
   if (capability !== 'edit' && !enabled.includes(capability)) return { decision: 'unsupported', message: unavailableText(capability).text, paid: false };

@@ -4,7 +4,7 @@ import './agent/slash-flags-test-on.mjs'; // every slash command on: this test i
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { CAPABILITIES, MESSAGES, checkDecision, checkRequest, fixedRoute, generationPrompt, paidOf, settle, summaryOf } from './inline-ai-decide.js';
-import { PROMPT_MAX, inlineRoutesWith } from './inline-ai-route.js';
+import { PROMPT_MAX, ROUTE_THRESHOLDS, inlineRoutesWith } from './inline-ai-route.js';
 
 const context = { target: { ids: ['n1'], objects: [{ id: 'n1', type: 'shape', kind: 'rect', text: 'Photosynthesis' }] } };
 const pick = (prompt, extra = {}) => ({ kind: 'selection', mode: 'explain', targetIds: ['n1'], prompt, context, ...extra });
@@ -101,6 +101,21 @@ test('settle: only proceed can carry a route; blocked and invalid use fixed word
   // A guarded route proceeds only where the server offers it.
   assert.equal(settle(null, { decision: 'proceed', capability: 'explain' }, ['note', 'explain']).decision, 'unsupported');
   assert.equal(settle(null, { decision: 'proceed', capability: 'explain' }, ['note', 'explain'], inlineRoutesWith(['explain'])).decision, 'proceed');
+});
+
+test('settle: "unsupported" gives way only to a confident route pick of an offered, enabled output', () => {
+  const at = ROUTE_THRESHOLDS.probability, routes = inlineRoutesWith(['explain']), enabled = ['note', 'shapes', 'equation', 'youtube', 'explain'];
+  const unsupported = (capability, route, more = {}) => settle(more.fixed ?? null, { decision: more.decision ?? 'unsupported', capability, p: { route } }, more.enabled ?? enabled, more.routes ?? routes).decision;
+  assert.equal(settle(null, { decision: 'unsupported', capability: 'youtube', p: { route: at } }, enabled, routes).route.capability, 'youtube');
+  assert.deepEqual(settle(null, { decision: 'unsupported', capability: 'shapes', p: { route: 1 } }, enabled, routes).route, { capability: 'shapes', outcome: 'diagram' });
+  for (const capability of ['none', 'several', 'edit']) assert.equal(unsupported(capability, 1), 'unsupported', capability);
+  assert.equal(unsupported('youtube', at - 0.01), 'unsupported'); // below the threshold
+  assert.equal(settle(null, { decision: 'unsupported', capability: 'youtube' }, enabled, routes).decision, 'unsupported'); // no probability (the model validator)
+  assert.equal(unsupported('3d', 1), 'unsupported'); // offered, not enabled on this page
+  assert.equal(unsupported('explain', 1, { routes: CAPABILITIES }), 'unsupported'); // not offered by this server
+  assert.equal(unsupported('shapes', 1, { fixed: { capability: 'edit' } }), 'unsupported'); // Edit mode: no route question
+  assert.equal(unsupported(undefined, null, { fixed: fixedRoute(pick('/diagram the plot of a novel')) }), 'unsupported'); // a fixed route
+  for (const decision of ['blocked', 'invalid', 'clarify']) assert.equal(unsupported('shapes', 1, { decision }), decision);
 });
 
 test('slash through validation: a fixed route still takes the validator\'s decision, and keeps its own route', () => {
