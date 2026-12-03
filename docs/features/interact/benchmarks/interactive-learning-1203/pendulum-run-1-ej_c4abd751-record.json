@@ -1,0 +1,1670 @@
+{
+ "event": "interact_blueprint",
+ "jobId": "ej_c4abd751c8324be2afc5ecbd4d632e6b",
+ "record": {
+  "kind": "blueprint",
+  "version": 2,
+  "jobId": "ej_c4abd751c8324be2afc5ecbd4d632e6b",
+  "prompt": "what changes a pendulum swing",
+  "depth": "detailed",
+  "model": "gemini-4-hydrogen",
+  "effort": "high",
+  "designEffort": "medium",
+  "limits": "off",
+  "quantities": {
+   "raw": "{\n  \"relationship\": {\n    \"statement\": \"A simple pendulum's period increases with the square root of its length and decreases with gravity, while remaining independent of bob mass. Larger release angles widen the swing and raise peak speed, only slightly lengthening the period beyond small angles.\",\n    \"formula\": \"T = 2\\\\pi\\\\sqrt{\\\\frac{L}{g}}\",\n    \"assumptions\": [\n      \"Pivot is frictionless and there is no air resistance.\",\n      \"The rod is massless and rigid, with point-like bob mass.\",\n      \"Earth gravity is held fixed at g = 9.81 m/s^2.\"\n    ]\n  },\n  \"quantities\": [\n    {\n      \"id\": \"length\",\n      \"label\": \"String length\",\n      \"unit\": \"m\",\n      \"role\": \"control\",\n      \"meaning\": \"Distance from the pivot to the center of the pendulum bob\"\n    },\n    {\n      \"id\": \"mass\",\n      \"label\": \"Bob mass\",\n      \"unit\": \"kg\",\n      \"role\": \"control\",\n      \"meaning\": \"Mass of the hanging bob, testing whether inertia alters the swing\"\n    },\n    {\n      \"id\": \"releaseAngle\",\n      \"label\": \"Release angle\",\n      \"unit\": \"deg\",\n      \"role\": \"control\",\n      \"meaning\": \"Initial angle from vertical where the pendulum is released from rest\"\n    },\n    {\n      \"id\": \"gravity\",\n      \"label\": \"Gravity\",\n      \"unit\": \"m/s^2\",\n      \"role\": \"fixed\",\n      \"meaning\": \"Gravitational acceleration pulling the bob downward\"\n    },\n    {\n      \"id\": \"period\",\n      \"label\": \"Period\",\n      \"unit\": \"s\",\n      \"role\": \"result\",\n      \"meaning\": \"Time required for one complete back-and-forth swing\"\n    },\n    {\n      \"id\": \"frequency\",\n      \"label\": \"Frequency\",\n      \"unit\": \"Hz\",\n      \"role\": \"result\",\n      \"meaning\": \"Number of complete back-and-forth swings per second\"\n    },\n    {\n      \"id\": \"maxSpeed\",\n      \"label\": \"Peak speed\",\n      \"unit\": \"m/s\",\n      \"role\": \"result\",\n      \"meaning\": \"Maximum speed of the bob as it passes through the lowest point\"\n    },\n    {\n      \"id\": \"angle\",\n      \"label\": \"Current angle\",\n      \"unit\": \"deg\",\n      \"role\": \"result\",\n      \"meaning\": \"Instantaneous angle of the pendulum from vertical over time\"\n    }\n  ],\n  \"learningGoal\": \"Predict how changing length, mass, and release angle affects swing period and peak speed by observing the live pendulum motion, period readout, and angle-time plot.\",\n  \"playbackReason\": \"Play the pendulum oscillation over time to watch the bob sweep through full cycles and trace its angle-time wave, directly showing how period and swing width respond to parameter changes.\",\n  \"controlCandidates\": [\n    {\n      \"id\": \"length\",\n      \"priority\": \"required\",\n      \"reason\": \"Adjusting string length directly changes the swing period and frequency shown in the live readouts and angle-time wave.\"\n    },\n    {\n      \"id\": \"mass\",\n      \"priority\": \"required\",\n      \"reason\": \"Changing bob mass tests the common misconception about weight, showing that period and angle wave stay unchanged while bob size scales.\"\n    },\n    {\n      \"id\": \"releaseAngle\",\n      \"priority\": \"useful\",\n      \"reason\": \"Varying the release angle widens the swing arc and raises peak speed while showing that period stays nearly constant at small angles.\"\n    }\n  ]\n}",
+   "first": {
+    "raw": "{\n  \"relationship\": {\n    \"statement\": \"A simple pendulum's period increases with the square root of its length and decreases with gravity, while remaining independent of bob mass. Larger release angles widen the swing and raise peak speed, only slightly lengthening the period beyond small angles.\",\n    \"formula\": \"T = 2\\\\pi\\\\sqrt{\\\\frac{L}{g}}\",\n    \"assumptions\": [\n      \"Pivot is frictionless and there is no air resistance.\",\n      \"The rod is massless and rigid, with point-like bob mass.\",\n      \"Earth gravity is held fixed at g = 9.81 m/s^2.\"\n    ]\n  },\n  \"quantities\": [\n    {\n      \"id\": \"length\",\n      \"label\": \"String length\",\n      \"unit\": \"m\",\n      \"role\": \"control\",\n      \"meaning\": \"Distance from the pivot to the center of the pendulum bob\"\n    },\n    {\n      \"id\": \"mass\",\n      \"label\": \"Bob mass\",\n      \"unit\": \"kg\",\n      \"role\": \"control\",\n      \"meaning\": \"Mass of the hanging bob, testing whether inertia alters the swing\"\n    },\n    {\n      \"id\": \"releaseAngle\",\n      \"label\": \"Release angle\",\n      \"unit\": \"deg\",\n      \"role\": \"control\",\n      \"meaning\": \"Initial angle from vertical where the pendulum is released from rest\"\n    },\n    {\n      \"id\": \"gravity\",\n      \"label\": \"Gravity\",\n      \"unit\": \"m/s^2\",\n      \"role\": \"fixed\",\n      \"meaning\": \"Gravitational acceleration pulling the bob downward\"\n    },\n    {\n      \"id\": \"period\",\n      \"label\": \"Period\",\n      \"unit\": \"s\",\n      \"role\": \"result\",\n      \"meaning\": \"Time required for one complete back-and-forth swing\"\n    },\n    {\n      \"id\": \"frequency\",\n      \"label\": \"Frequency\",\n      \"unit\": \"Hz\",\n      \"role\": \"result\",\n      \"meaning\": \"Number of complete back-and-forth swings per second\"\n    },\n    {\n      \"id\": \"maxSpeed\",\n      \"label\": \"Peak speed\",\n      \"unit\": \"m/s\",\n      \"role\": \"result\",\n      \"meaning\": \"Maximum speed of the bob as it passes through the lowest point\"\n    },\n    {\n      \"id\": \"angle\",\n      \"label\": \"Current angle\",\n      \"unit\": \"deg\",\n      \"role\": \"result\",\n      \"meaning\": \"Instantaneous angle of the pendulum from vertical over time\"\n    }\n  ],\n  \"learningGoal\": \"Predict how changing length, mass, and release angle affects swing period and peak speed by observing the live pendulum motion, period readout, and angle-time plot.\",\n  \"playbackReason\": \"Play the pendulum oscillation over time to watch the bob sweep through full cycles and trace its angle-time wave, directly showing how period and swing width respond to parameter changes.\",\n  \"controlCandidates\": [\n    {\n      \"id\": \"length\",\n      \"priority\": \"required\",\n      \"reason\": \"Adjusting string length directly changes the swing period and frequency shown in the live readouts and angle-time wave.\"\n    },\n    {\n      \"id\": \"mass\",\n      \"priority\": \"required\",\n      \"reason\": \"Changing bob mass tests the common misconception about weight, showing that period and angle wave stay unchanged while bob size scales.\"\n    },\n    {\n      \"id\": \"releaseAngle\",\n      \"priority\": \"useful\",\n      \"reason\": \"Varying the release angle widens the swing arc and raises peak speed while showing that period stays nearly constant at small angles.\"\n    }\n  ]\n}"
+   },
+   "corrected": null,
+   "final": "first"
+  },
+  "learningGoal": "Predict how changing length, mass, and release angle affects swing period and peak speed by observing the live pendulum motion, period readout, and angle-time plot.",
+  "playbackReason": "Play the pendulum oscillation over time to watch the bob sweep through full cycles and trace its angle-time wave, directly showing how period and swing width respond to parameter changes.",
+  "controlSelection": {
+   "candidates": [
+    {
+     "id": "length",
+     "priority": "required",
+     "reason": "Adjusting string length directly changes the swing period and frequency shown in the live readouts and angle-time wave."
+    },
+    {
+     "id": "mass",
+     "priority": "required",
+     "reason": "Changing bob mass tests the common misconception about weight, showing that period and angle wave stay unchanged while bob size scales."
+    },
+    {
+     "id": "releaseAngle",
+     "priority": "useful",
+     "reason": "Varying the release angle widens the swing arc and raises peak speed while showing that period stays nearly constant at small angles."
+    }
+   ],
+   "selected": [
+    {
+     "id": "length",
+     "priority": "required",
+     "reason": "Adjusting string length directly changes the swing period and frequency shown in the live readouts and angle-time wave."
+    },
+    {
+     "id": "mass",
+     "priority": "required",
+     "reason": "Changing bob mass tests the common misconception about weight, showing that period and angle wave stay unchanged while bob size scales."
+    },
+    {
+     "id": "releaseAngle",
+     "priority": "useful",
+     "reason": "Varying the release angle widens the swing arc and raises peak speed while showing that period stays nearly constant at small angles."
+    }
+   ]
+  },
+  "settled": {
+   "relationship": {
+    "statement": "A simple pendulum's period increases with the square root of its length and decreases with gravity, while remaining independent of bob mass. Larger release angles widen the swing and raise peak speed, only slightly lengthening the period beyond small angles.",
+    "formula": "T = 2\\pi\\sqrt{\\frac{L}{g}}",
+    "assumptions": [
+     "Pivot is frictionless and there is no air resistance.",
+     "The rod is massless and rigid, with point-like bob mass.",
+     "Earth gravity is held fixed at g = 9.81 m/s^2."
+    ]
+   },
+   "quantities": [
+    {
+     "id": "length",
+     "label": "String length",
+     "unit": "m",
+     "role": "control",
+     "meaning": "Distance from the pivot to the center of the pendulum bob"
+    },
+    {
+     "id": "mass",
+     "label": "Bob mass",
+     "unit": "kg",
+     "role": "control",
+     "meaning": "Mass of the hanging bob, testing whether inertia alters the swing"
+    },
+    {
+     "id": "releaseAngle",
+     "label": "Release angle",
+     "unit": "deg",
+     "role": "control",
+     "meaning": "Initial angle from vertical where the pendulum is released from rest"
+    },
+    {
+     "id": "gravity",
+     "label": "Gravity",
+     "unit": "m/s^2",
+     "role": "fixed",
+     "meaning": "Gravitational acceleration pulling the bob downward"
+    },
+    {
+     "id": "period",
+     "label": "Period",
+     "unit": "s",
+     "role": "result",
+     "meaning": "Time required for one complete back-and-forth swing"
+    },
+    {
+     "id": "frequency",
+     "label": "Frequency",
+     "unit": "Hz",
+     "role": "result",
+     "meaning": "Number of complete back-and-forth swings per second"
+    },
+    {
+     "id": "maxSpeed",
+     "label": "Peak speed",
+     "unit": "m/s",
+     "role": "result",
+     "meaning": "Maximum speed of the bob as it passes through the lowest point"
+    },
+    {
+     "id": "angle",
+     "label": "Current angle",
+     "unit": "deg",
+     "role": "result",
+     "meaning": "Instantaneous angle of the pendulum from vertical over time"
+    }
+   ]
+  },
+  "planChecks": {
+   "first": {
+    "ok": true,
+    "problems": []
+   },
+   "corrected": null
+  },
+  "blueprint": {
+   "first": {
+    "raw": "{\"version\": 1, \"relationship\": {\"statement\": \"A simple pendulum's period increases with the square root of its length and decreases with gravity, while remaining independent of bob mass. Larger release angles widen the swing and raise peak speed, only slightly lengthening the period beyond small angles.\", \"formula\": \"T = 2\\\\pi\\\\sqrt{\\\\frac{L}{g}}\", \"assumptions\": [\"Pivot is frictionless and there is no air resistance.\", \"The rod is massless and rigid, with point-like bob mass.\", \"Earth gravity is held fixed at g = 9.81 m/s^2.\"]}, \"quantities\": [{\"id\": \"length\", \"label\": \"String length\", \"unit\": \"m\", \"role\": \"control\", \"meaning\": \"Distance from the pivot to the center of the pendulum bob\"}, {\"id\": \"mass\", \"label\": \"Bob mass\", \"unit\": \"kg\", \"role\": \"control\", \"meaning\": \"Mass of the hanging bob, testing whether inertia alters the swing\"}, {\"id\": \"releaseAngle\", \"label\": \"Release angle\", \"unit\": \"deg\", \"role\": \"control\", \"meaning\": \"Initial angle from vertical where the pendulum is released from rest\"}, {\"id\": \"gravity\", \"label\": \"Gravity\", \"unit\": \"m/s^2\", \"role\": \"fixed\", \"meaning\": \"Gravitational acceleration pulling the bob downward\"}, {\"id\": \"period\", \"label\": \"Period\", \"unit\": \"s\", \"role\": \"result\", \"meaning\": \"Time required for one complete back-and-forth swing\"}, {\"id\": \"frequency\", \"label\": \"Frequency\", \"unit\": \"Hz\", \"role\": \"result\", \"meaning\": \"Number of complete back-and-forth swings per second\"}, {\"id\": \"maxSpeed\", \"label\": \"Peak speed\", \"unit\": \"m/s\", \"role\": \"result\", \"meaning\": \"Maximum speed of the bob as it passes through the lowest point\"}, {\"id\": \"angle\", \"label\": \"Current angle\", \"unit\": \"deg\", \"role\": \"result\", \"meaning\": \"Instantaneous angle of the pendulum from vertical over time\"}], \"things\": [{\"id\": \"pendulum\", \"label\": \"Pendulum\"}, {\"id\": \"velocity\", \"label\": \"Velocity\"}], \"inputs\": [{\"type\": \"number\", \"id\": \"length\", \"label\": \"String length\", \"unit\": \"m\", \"min\": 0.6, \"max\": 2.5, \"default\": 1.2, \"step\": 0.1}, {\"type\": \"number\", \"id\": \"mass\", \"label\": \"Bob mass\", \"unit\": \"kg\", \"min\": 0.5, \"max\": 5, \"default\": 2, \"step\": 0.5}, {\"type\": \"number\", \"id\": \"releaseAngle\", \"label\": \"Release angle\", \"unit\": \"deg\", \"min\": 5, \"max\": 45, \"default\": 20, \"step\": 1}], \"time\": {\"mode\": \"continuous\", \"duration\": 6, \"label\": \"Time\", \"unit\": \"s\"}, \"math\": {\"code\": \"function compute(inputs, t) { var g = 9.81; var L = inputs.length; var m = inputs.mass; var theta0Deg = inputs.releaseAngle; var theta0 = theta0Deg * Math.PI / 180; var t0 = 2 * Math.PI * Math.sqrt(L / g); var period = t0 * (1 + (1 / 16) * theta0 * theta0 + (11 / 3072) * Math.pow(theta0, 4)); var frequency = 1 / period; var maxSpeed = Math.sqrt(2 * g * L * (1 - Math.cos(theta0))); var phase = (2 * Math.PI * t) / period; var theta = theta0 * Math.cos(phase); var angle = theta * 180 / Math.PI; var bobX = L * Math.sin(theta); var bobY = -L * Math.cos(theta); var bobSize = 0.25 + 0.7 * (m - 0.5) / 4.5; var vSigned = -maxSpeed * Math.sin(phase); var velEndX = bobX + 0.22 * vSigned * Math.cos(theta); var velEndY = bobY + 0.22 * vSigned * Math.sin(theta); var isLongString = L >= 1.5; var isWideSwing = theta0Deg >= 30; return { period: period, frequency: frequency, maxSpeed: maxSpeed, angle: angle, bobX: bobX, bobY: bobY, bobSize: bobSize, velEndX: velEndX, velEndY: velEndY, isLongString: isLongString, isWideSwing: isWideSwing }; }\", \"outputs\": [{\"id\": \"period\", \"unit\": \"s\", \"meaning\": \"Time required for one complete back-and-forth swing\", \"kind\": \"number\"}, {\"id\": \"frequency\", \"unit\": \"Hz\", \"meaning\": \"Number of complete back-and-forth swings per second\", \"kind\": \"number\"}, {\"id\": \"maxSpeed\", \"unit\": \"m/s\", \"meaning\": \"Maximum speed of the bob at the lowest point\", \"kind\": \"number\"}, {\"id\": \"angle\", \"unit\": \"deg\", \"meaning\": \"Instantaneous angle from vertical\", \"kind\": \"number\"}, {\"id\": \"bobX\", \"unit\": \"m\", \"meaning\": \"Horizontal position of the bob\", \"kind\": \"number\"}, {\"id\": \"bobY\", \"unit\": \"m\", \"meaning\": \"Vertical position of the bob\", \"kind\": \"number\"}, {\"id\": \"bobSize\", \"unit\": \"\", \"meaning\": \"Scaled bob radius indicator\", \"kind\": \"number\"}, {\"id\": \"velEndX\", \"unit\": \"m\", \"meaning\": \"Horizontal tip of the velocity arrow\", \"kind\": \"number\"}, {\"id\": \"velEndY\", \"unit\": \"m\", \"meaning\": \"Vertical tip of the velocity arrow\", \"kind\": \"number\"}, {\"id\": \"isLongString\", \"unit\": \"\", \"meaning\": \"True when string length is 1.5 m or longer\", \"kind\": \"flag\"}, {\"id\": \"isWideSwing\", \"unit\": \"\", \"meaning\": \"True when release angle is 30 deg or larger\", \"kind\": \"flag\"}]}, \"pictures\": {\"main\": {\"type\": \"parts\", \"unit\": \"m\", \"parts\": [{\"type\": \"line\", \"id\": \"support\", \"from\": [-0.8, 0], \"to\": [0.8, 0]}, {\"type\": \"line\", \"id\": \"verticalRef\", \"from\": [0, 0], \"to\": [0, -2.6]}, {\"type\": \"trace\", \"id\": \"bobTrace\", \"at\": [\"bobX\", \"bobY\"], \"of\": \"pendulum\"}, {\"type\": \"line\", \"id\": \"rod\", \"from\": [0, 0], \"to\": [\"bobX\", \"bobY\"], \"of\": \"pendulum\"}, {\"type\": \"dot\", \"id\": \"pivotDot\", \"at\": [0, 0], \"size\": \"small\"}, {\"type\": \"label\", \"id\": \"pivotLabel\", \"near\": \"pivotDot\", \"text\": \"Pivot\"}, {\"type\": \"dot\", \"id\": \"bob\", \"at\": [\"bobX\", \"bobY\"], \"size\": \"bobSize\", \"of\": \"pendulum\"}, {\"type\": \"arrow\", \"id\": \"velArrow\", \"from\": [\"bobX\", \"bobY\"], \"to\": [\"velEndX\", \"velEndY\"], \"label\": \"v\", \"of\": \"velocity\"}]}, \"panel\": {\"type\": \"kind\", \"kind\": \"coordinate-plot\", \"title\": \"Pendulum angle over time\", \"x\": {\"over\": \"time\", \"label\": \"Time\", \"unit\": \"s\", \"interactive\": true}, \"y\": {\"label\": \"Angle\", \"unit\": \"deg\"}, \"series\": [{\"value\": \"angle\", \"label\": \"Angle\", \"of\": \"pendulum\", \"style\": \"line\"}]}}, \"values\": [{\"value\": \"period\", \"label\": \"Period\", \"unit\": \"s\", \"decimals\": 2, \"of\": \"pendulum\"}, {\"value\": \"maxSpeed\", \"label\": \"Peak speed\", \"unit\": \"m/s\", \"decimals\": 2, \"of\": \"velocity\"}, {\"value\": \"frequency\", \"label\": \"Frequency\", \"unit\": \"Hz\", \"decimals\": 2, \"of\": \"pendulum\"}, {\"value\": \"angle\", \"label\": \"Angle\", \"unit\": \"deg\", \"decimals\": 1, \"of\": \"pendulum\"}], \"explanation\": {\"always\": [\"Mass scales bob size, not period\"], \"cases\": [{\"when\": \"isLongString\", \"text\": \"Longer string slows the swing\"}, {\"when\": \"isWideSwing\", \"text\": \"Wide arc raises peak speed\"}], \"otherwise\": \"Short string gives a quick swing\"}, \"layout\": {\"pictureCount\": \"two\", \"runs\": \"compact\", \"panelRole\": \"records-main\"}, \"claims\": [{\"type\": \"increases\", \"value\": \"period\", \"with\": \"length\"}, {\"type\": \"unchanged\", \"value\": \"period\", \"when\": \"mass\"}, {\"type\": \"decreases\", \"value\": \"frequency\", \"with\": \"length\"}, {\"type\": \"increases\", \"value\": \"maxSpeed\", \"with\": \"releaseAngle\"}, {\"type\": \"increases\", \"value\": \"maxSpeed\", \"with\": \"length\"}, {\"type\": \"unchanged\", \"value\": \"maxSpeed\", \"when\": \"mass\"}], \"lesson\": {\"title\": \"What Changes a Pendulum Swing?\", \"description\": \"Adjust string length, bob mass, and release angle, then play the swing. Watch the pendulum arc, velocity arrow, live readouts, and angle wave to see what controls the period.\", \"instructions\": \"Change String length from 0.6 m to 2.5 m and compare Period and the wave spacing. Next, vary Bob mass from 0.5 kg to 5.0 kg to see if Period changes. Finally, raise Release angle to compare swing width and Peak speed.\", \"goal\": \"Longer strings lengthen the period, larger release angles widen the arc and raise peak speed, and bob mass does not change the period.\", \"evidence\": [{\"control\": \"length\", \"from\": 0.6, \"to\": 2.5, \"output\": \"period\", \"expect\": \"increases\"}, {\"control\": \"mass\", \"from\": 0.5, \"to\": 5, \"output\": \"period\", \"expect\": \"same\"}, {\"control\": \"releaseAngle\", \"from\": 5, \"to\": 45, \"output\": \"maxSpeed\", \"expect\": \"increases\"}, {\"control\": \"time\", \"from\": 0, \"to\": 1.1, \"output\": \"angle\", \"expect\": \"changes\"}]}}"
+   },
+   "corrected": null,
+   "final": "first"
+  },
+  "checks": {
+   "first": {
+    "ok": true,
+    "failed": 0,
+    "problems": [],
+    "notes": [],
+    "measured": {
+     "reach": {
+      "minX": -1.8999502108767086,
+      "maxX": 1.8995371616258712,
+      "minY": -2.6183180161383355,
+      "maxY": 0
+     },
+     "yRange": [
+      -60,
+      60
+     ],
+     "valueTexts": [
+      "Period: 2.21 s",
+      "Peak speed: 1.19 m/s",
+      "Frequency: 0.45 Hz",
+      "Angle: -10.6 deg"
+     ],
+     "variants": [
+      [
+       "Mass scales bob size, not period",
+       "Short string gives a quick swing"
+      ],
+      [
+       "Mass scales bob size, not period",
+       "Longer string slows the swing"
+      ],
+      [
+       "Mass scales bob size, not period",
+       "Wide arc raises peak speed"
+      ]
+     ],
+     "plot": {
+      "geometry": {
+       "min": {
+        "width": 218,
+        "height": 277
+       },
+       "plotArea": {
+        "left": 74,
+        "right": 280,
+        "top": 56,
+        "bottom": 198
+       },
+       "x": {
+        "min": 0,
+        "max": 6
+       },
+       "y": {
+        "min": -60,
+        "max": 60
+       }
+      }
+     },
+     "facts": {
+      "turns": {
+       "angle": 7
+      }
+     },
+     "learningEvidence": [
+      {
+       "control": "length",
+       "output": "period",
+       "expect": "increases",
+       "from": 0.6,
+       "to": 2.5,
+       "values": [
+        1.565808745744492,
+        3.1961937182177724
+       ],
+       "cases": [
+        {
+         "inputs": {
+          "length": 0.6,
+          "mass": 2,
+          "releaseAngle": 20
+         },
+         "time": 0
+        },
+        {
+         "inputs": {
+          "length": 2.5,
+          "mass": 2,
+          "releaseAngle": 20
+         },
+         "time": 0
+        }
+       ]
+      },
+      {
+       "control": "mass",
+       "output": "period",
+       "expect": "same",
+       "from": 0.5,
+       "to": 5,
+       "values": [
+        2.214387964314266,
+        2.214387964314266
+       ],
+       "cases": [
+        {
+         "inputs": {
+          "length": 1.2,
+          "mass": 0.5,
+          "releaseAngle": 20
+         },
+         "time": 0
+        },
+        {
+         "inputs": {
+          "length": 1.2,
+          "mass": 5,
+          "releaseAngle": 20
+         },
+         "time": 0
+        }
+       ]
+      },
+      {
+       "control": "releaseAngle",
+       "output": "maxSpeed",
+       "expect": "increases",
+       "from": 5,
+       "to": 45,
+       "values": [
+        0.29931927456804863,
+        2.626000370095923
+       ],
+       "cases": [
+        {
+         "inputs": {
+          "length": 1.2,
+          "mass": 2,
+          "releaseAngle": 5
+         },
+         "time": 0
+        },
+        {
+         "inputs": {
+          "length": 1.2,
+          "mass": 2,
+          "releaseAngle": 45
+         },
+         "time": 0
+        }
+       ]
+      },
+      {
+       "control": "time",
+       "output": "angle",
+       "expect": "changes",
+       "from": 0,
+       "to": 1.1,
+       "values": [
+        20,
+        -19.995833456263814
+       ],
+       "cases": [
+        {
+         "inputs": {
+          "length": 1.2,
+          "mass": 2,
+          "releaseAngle": 20
+         },
+         "time": 0
+        },
+        {
+         "inputs": {
+          "length": 1.2,
+          "mass": 2,
+          "releaseAngle": 20
+         },
+         "time": 1.1
+        }
+       ]
+      }
+     ]
+    },
+    "blueprint": {
+     "version": 1,
+     "relationship": {
+      "statement": "A simple pendulum's period increases with the square root of its length and decreases with gravity, while remaining independent of bob mass. Larger release angles widen the swing and raise peak speed, only slightly lengthening the period beyond small angles.",
+      "formula": "T = 2\\pi\\sqrt{\\frac{L}{g}}",
+      "assumptions": [
+       "Pivot is frictionless and there is no air resistance.",
+       "The rod is massless and rigid, with point-like bob mass.",
+       "Earth gravity is held fixed at g = 9.81 m/s^2."
+      ]
+     },
+     "quantities": [
+      {
+       "id": "length",
+       "label": "String length",
+       "unit": "m",
+       "role": "control",
+       "meaning": "Distance from the pivot to the center of the pendulum bob"
+      },
+      {
+       "id": "mass",
+       "label": "Bob mass",
+       "unit": "kg",
+       "role": "control",
+       "meaning": "Mass of the hanging bob, testing whether inertia alters the swing"
+      },
+      {
+       "id": "releaseAngle",
+       "label": "Release angle",
+       "unit": "deg",
+       "role": "control",
+       "meaning": "Initial angle from vertical where the pendulum is released from rest"
+      },
+      {
+       "id": "gravity",
+       "label": "Gravity",
+       "unit": "m/s^2",
+       "role": "fixed",
+       "meaning": "Gravitational acceleration pulling the bob downward"
+      },
+      {
+       "id": "period",
+       "label": "Period",
+       "unit": "s",
+       "role": "result",
+       "meaning": "Time required for one complete back-and-forth swing"
+      },
+      {
+       "id": "frequency",
+       "label": "Frequency",
+       "unit": "Hz",
+       "role": "result",
+       "meaning": "Number of complete back-and-forth swings per second"
+      },
+      {
+       "id": "maxSpeed",
+       "label": "Peak speed",
+       "unit": "m/s",
+       "role": "result",
+       "meaning": "Maximum speed of the bob as it passes through the lowest point"
+      },
+      {
+       "id": "angle",
+       "label": "Current angle",
+       "unit": "deg",
+       "role": "result",
+       "meaning": "Instantaneous angle of the pendulum from vertical over time"
+      }
+     ],
+     "things": [
+      {
+       "id": "pendulum",
+       "label": "Pendulum"
+      },
+      {
+       "id": "velocity",
+       "label": "Velocity"
+      }
+     ],
+     "inputs": [
+      {
+       "type": "number",
+       "id": "length",
+       "label": "String length",
+       "unit": "m",
+       "min": 0.6,
+       "max": 2.5,
+       "default": 1.2,
+       "step": 0.1
+      },
+      {
+       "type": "number",
+       "id": "mass",
+       "label": "Bob mass",
+       "unit": "kg",
+       "min": 0.5,
+       "max": 5,
+       "default": 2,
+       "step": 0.5
+      },
+      {
+       "type": "number",
+       "id": "releaseAngle",
+       "label": "Release angle",
+       "unit": "deg",
+       "min": 5,
+       "max": 45,
+       "default": 20,
+       "step": 1
+      }
+     ],
+     "time": {
+      "mode": "continuous",
+      "duration": 6,
+      "label": "Time",
+      "unit": "s"
+     },
+     "math": {
+      "code": "function compute(inputs, t) { var g = 9.81; var L = inputs.length; var m = inputs.mass; var theta0Deg = inputs.releaseAngle; var theta0 = theta0Deg * Math.PI / 180; var t0 = 2 * Math.PI * Math.sqrt(L / g); var period = t0 * (1 + (1 / 16) * theta0 * theta0 + (11 / 3072) * Math.pow(theta0, 4)); var frequency = 1 / period; var maxSpeed = Math.sqrt(2 * g * L * (1 - Math.cos(theta0))); var phase = (2 * Math.PI * t) / period; var theta = theta0 * Math.cos(phase); var angle = theta * 180 / Math.PI; var bobX = L * Math.sin(theta); var bobY = -L * Math.cos(theta); var bobSize = 0.25 + 0.7 * (m - 0.5) / 4.5; var vSigned = -maxSpeed * Math.sin(phase); var velEndX = bobX + 0.22 * vSigned * Math.cos(theta); var velEndY = bobY + 0.22 * vSigned * Math.sin(theta); var isLongString = L >= 1.5; var isWideSwing = theta0Deg >= 30; return { period: period, frequency: frequency, maxSpeed: maxSpeed, angle: angle, bobX: bobX, bobY: bobY, bobSize: bobSize, velEndX: velEndX, velEndY: velEndY, isLongString: isLongString, isWideSwing: isWideSwing }; }",
+      "outputs": [
+       {
+        "id": "period",
+        "unit": "s",
+        "meaning": "Time required for one complete back-and-forth swing",
+        "kind": "number"
+       },
+       {
+        "id": "frequency",
+        "unit": "Hz",
+        "meaning": "Number of complete back-and-forth swings per second",
+        "kind": "number"
+       },
+       {
+        "id": "maxSpeed",
+        "unit": "m/s",
+        "meaning": "Maximum speed of the bob at the lowest point",
+        "kind": "number"
+       },
+       {
+        "id": "angle",
+        "unit": "deg",
+        "meaning": "Instantaneous angle from vertical",
+        "kind": "number"
+       },
+       {
+        "id": "bobX",
+        "unit": "m",
+        "meaning": "Horizontal position of the bob",
+        "kind": "number"
+       },
+       {
+        "id": "bobY",
+        "unit": "m",
+        "meaning": "Vertical position of the bob",
+        "kind": "number"
+       },
+       {
+        "id": "bobSize",
+        "unit": "",
+        "meaning": "Scaled bob radius indicator",
+        "kind": "number"
+       },
+       {
+        "id": "velEndX",
+        "unit": "m",
+        "meaning": "Horizontal tip of the velocity arrow",
+        "kind": "number"
+       },
+       {
+        "id": "velEndY",
+        "unit": "m",
+        "meaning": "Vertical tip of the velocity arrow",
+        "kind": "number"
+       },
+       {
+        "id": "isLongString",
+        "unit": "",
+        "meaning": "True when string length is 1.5 m or longer",
+        "kind": "flag"
+       },
+       {
+        "id": "isWideSwing",
+        "unit": "",
+        "meaning": "True when release angle is 30 deg or larger",
+        "kind": "flag"
+       }
+      ]
+     },
+     "pictures": {
+      "main": {
+       "type": "parts",
+       "unit": "m",
+       "parts": [
+        {
+         "type": "line",
+         "id": "support",
+         "from": [
+          -0.8,
+          0
+         ],
+         "to": [
+          0.8,
+          0
+         ]
+        },
+        {
+         "type": "line",
+         "id": "verticalRef",
+         "from": [
+          0,
+          0
+         ],
+         "to": [
+          0,
+          -2.6
+         ]
+        },
+        {
+         "type": "trace",
+         "id": "bobTrace",
+         "at": [
+          "bobX",
+          "bobY"
+         ],
+         "of": "pendulum"
+        },
+        {
+         "type": "line",
+         "id": "rod",
+         "from": [
+          0,
+          0
+         ],
+         "to": [
+          "bobX",
+          "bobY"
+         ],
+         "of": "pendulum"
+        },
+        {
+         "type": "dot",
+         "id": "pivotDot",
+         "at": [
+          0,
+          0
+         ],
+         "size": "small"
+        },
+        {
+         "type": "label",
+         "id": "pivotLabel",
+         "near": "pivotDot",
+         "text": "Pivot"
+        },
+        {
+         "type": "dot",
+         "id": "bob",
+         "at": [
+          "bobX",
+          "bobY"
+         ],
+         "size": "bobSize",
+         "of": "pendulum"
+        },
+        {
+         "type": "arrow",
+         "id": "velArrow",
+         "from": [
+          "bobX",
+          "bobY"
+         ],
+         "to": [
+          "velEndX",
+          "velEndY"
+         ],
+         "label": "v",
+         "of": "velocity"
+        }
+       ]
+      },
+      "panel": {
+       "type": "kind",
+       "kind": "coordinate-plot",
+       "title": "Pendulum angle over time",
+       "x": {
+        "over": "time",
+        "label": "Time",
+        "unit": "s",
+        "interactive": true
+       },
+       "y": {
+        "label": "Angle",
+        "unit": "deg"
+       },
+       "series": [
+        {
+         "value": "angle",
+         "label": "Angle",
+         "of": "pendulum",
+         "style": "line"
+        }
+       ]
+      }
+     },
+     "values": [
+      {
+       "value": "period",
+       "label": "Period",
+       "unit": "s",
+       "decimals": 2,
+       "of": "pendulum"
+      },
+      {
+       "value": "maxSpeed",
+       "label": "Peak speed",
+       "unit": "m/s",
+       "decimals": 2,
+       "of": "velocity"
+      },
+      {
+       "value": "frequency",
+       "label": "Frequency",
+       "unit": "Hz",
+       "decimals": 2,
+       "of": "pendulum"
+      },
+      {
+       "value": "angle",
+       "label": "Angle",
+       "unit": "deg",
+       "decimals": 1,
+       "of": "pendulum"
+      }
+     ],
+     "explanation": {
+      "always": [
+       "Mass scales bob size, not period"
+      ],
+      "cases": [
+       {
+        "when": "isLongString",
+        "text": "Longer string slows the swing"
+       },
+       {
+        "when": "isWideSwing",
+        "text": "Wide arc raises peak speed"
+       }
+      ],
+      "otherwise": "Short string gives a quick swing"
+     },
+     "layout": {
+      "pictureCount": "two",
+      "runs": "compact",
+      "panelRole": "records-main"
+     },
+     "claims": [
+      {
+       "type": "increases",
+       "value": "period",
+       "with": "length"
+      },
+      {
+       "type": "unchanged",
+       "value": "period",
+       "when": "mass"
+      },
+      {
+       "type": "decreases",
+       "value": "frequency",
+       "with": "length"
+      },
+      {
+       "type": "increases",
+       "value": "maxSpeed",
+       "with": "releaseAngle"
+      },
+      {
+       "type": "increases",
+       "value": "maxSpeed",
+       "with": "length"
+      },
+      {
+       "type": "unchanged",
+       "value": "maxSpeed",
+       "when": "mass"
+      }
+     ],
+     "lesson": {
+      "title": "What Changes a Pendulum Swing?",
+      "description": "Adjust string length, bob mass, and release angle, then play the swing. Watch the pendulum arc, velocity arrow, live readouts, and angle wave to see what controls the period.",
+      "instructions": "Change String length from 0.6 m to 2.5 m and compare Period and the wave spacing. Next, vary Bob mass from 0.5 kg to 5.0 kg to see if Period changes. Finally, raise Release angle to compare swing width and Peak speed.",
+      "goal": "Longer strings lengthen the period, larger release angles widen the arc and raise peak speed, and bob mass does not change the period.",
+      "evidence": [
+       {
+        "control": "length",
+        "from": 0.6,
+        "to": 2.5,
+        "output": "period",
+        "expect": "increases"
+       },
+       {
+        "control": "mass",
+        "from": 0.5,
+        "to": 5,
+        "output": "period",
+        "expect": "same"
+       },
+       {
+        "control": "releaseAngle",
+        "from": 5,
+        "to": 45,
+        "output": "maxSpeed",
+        "expect": "increases"
+       },
+       {
+        "control": "time",
+        "from": 0,
+        "to": 1.1,
+        "output": "angle",
+        "expect": "changes"
+       }
+      ]
+     }
+    }
+   },
+   "corrected": null
+  },
+  "passed": true,
+  "problems": [],
+  "calls": [
+   {
+    "kind": "quantities",
+    "role": "blueprint_quantities",
+    "effort": "high",
+    "ok": true,
+    "seconds": 21.143,
+    "finish": "complete",
+    "served": "gemini-4-hydrogen",
+    "tokens": {
+     "input": 1780,
+     "thinking": 3392,
+     "output": 875,
+     "billed": 4267
+    },
+    "costUsd": 0.034673
+   },
+   {
+    "kind": "blueprint",
+    "role": "blueprint_design",
+    "effort": "medium",
+    "ok": true,
+    "seconds": 31.393,
+    "finish": "complete",
+    "served": "gemini-4-hydrogen",
+    "tokens": {
+     "input": 11848,
+     "thinking": 5175,
+     "output": 2479,
+     "billed": 7654
+    },
+    "costUsd": 0.075177
+   }
+  ],
+  "seconds": 54.463,
+  "costUsd": 0.10985,
+  "learningEvidence": [
+   {
+    "control": "length",
+    "output": "period",
+    "expect": "increases",
+    "from": 0.6,
+    "to": 2.5,
+    "values": [
+     1.565808745744492,
+     3.1961937182177724
+    ],
+    "cases": [
+     {
+      "inputs": {
+       "length": 0.6,
+       "mass": 2,
+       "releaseAngle": 20
+      },
+      "time": 0
+     },
+     {
+      "inputs": {
+       "length": 2.5,
+       "mass": 2,
+       "releaseAngle": 20
+      },
+      "time": 0
+     }
+    ]
+   },
+   {
+    "control": "mass",
+    "output": "period",
+    "expect": "same",
+    "from": 0.5,
+    "to": 5,
+    "values": [
+     2.214387964314266,
+     2.214387964314266
+    ],
+    "cases": [
+     {
+      "inputs": {
+       "length": 1.2,
+       "mass": 0.5,
+       "releaseAngle": 20
+      },
+      "time": 0
+     },
+     {
+      "inputs": {
+       "length": 1.2,
+       "mass": 5,
+       "releaseAngle": 20
+      },
+      "time": 0
+     }
+    ]
+   },
+   {
+    "control": "releaseAngle",
+    "output": "maxSpeed",
+    "expect": "increases",
+    "from": 5,
+    "to": 45,
+    "values": [
+     0.29931927456804863,
+     2.626000370095923
+    ],
+    "cases": [
+     {
+      "inputs": {
+       "length": 1.2,
+       "mass": 2,
+       "releaseAngle": 5
+      },
+      "time": 0
+     },
+     {
+      "inputs": {
+       "length": 1.2,
+       "mass": 2,
+       "releaseAngle": 45
+      },
+      "time": 0
+     }
+    ]
+   },
+   {
+    "control": "time",
+    "output": "angle",
+    "expect": "changes",
+    "from": 0,
+    "to": 1.1,
+    "values": [
+     20,
+     -19.995833456263814
+    ],
+    "cases": [
+     {
+      "inputs": {
+       "length": 1.2,
+       "mass": 2,
+       "releaseAngle": 20
+      },
+      "time": 0
+     },
+     {
+      "inputs": {
+       "length": 1.2,
+       "mass": 2,
+       "releaseAngle": 20
+      },
+      "time": 1.1
+     }
+    ]
+   }
+  ],
+  "build": {
+   "calls": [
+    {
+     "kind": "build",
+     "role": "blueprint_build",
+     "effort": "high",
+     "ok": true,
+     "seconds": 65.095,
+     "finish": "complete",
+     "served": "gemini-4-hydrogen",
+     "tokens": {
+      "input": 10528,
+      "thinking": 12610,
+      "output": 1046,
+      "billed": 13656
+     },
+     "costUsd": 0.118212
+    }
+   ],
+   "repair": "none",
+   "first": {
+    "raw": "{\n  \"version\": 1,\n  \"layout\": \"side-by-side\",\n  \"pictures\": {\n    \"main\": {\n      \"type\": \"parts\",\n      \"mapping\": {\n        \"pxPerUnit\": 64,\n        \"originPx\": [164, 72]\n      },\n      \"fixedParts\": [\n        {\n          \"id\": \"support\",\n          \"from\": [-0.8, 0],\n          \"to\": [0.8, 0]\n        },\n        {\n          \"id\": \"verticalRef\",\n          \"from\": [0, 0],\n          \"to\": [0, -2.6]\n        },\n        {\n          \"id\": \"bobTrace\",\n          \"at\": [\"bobX\", \"bobY\"]\n        },\n        {\n          \"id\": \"rod\",\n          \"from\": [0, 0],\n          \"to\": [\"bobX\", \"bobY\"]\n        },\n        {\n          \"id\": \"pivotDot\",\n          \"at\": [0, 0],\n          \"size\": \"small\"\n        },\n        {\n          \"id\": \"bob\",\n          \"at\": [\"bobX\", \"bobY\"],\n          \"size\": \"bobSize\"\n        }\n      ],\n      \"labels\": [\n        {\n          \"id\": \"pivotLabel\",\n          \"near\": \"pivotDot\",\n          \"side\": \"above\",\n          \"text\": \"Pivot\"\n        }\n      ],\n      \"arrows\": [\n        {\n          \"id\": \"velArrow\",\n          \"lengthFactor\": 1,\n          \"startAtEdge\": true\n        }\n      ],\n      \"dropped\": []\n    },\n    \"panel\": {\n      \"type\": \"kind\",\n      \"kind\": \"coordinate-plot\",\n      \"parts\": {\n        \"title\": true,\n        \"legend\": \"auto\"\n      },\n      \"texts\": {\n        \"title\": \"Pendulum angle over time\",\n        \"labels\": [\"Angle\"]\n      }\n    }\n  },\n  \"texts\": {\n    \"arrangement\": \"columns\",\n    \"values\": [\n      {\n        \"id\": \"period\",\n        \"label\": \"Period\",\n        \"decimals\": 2\n      },\n      {\n        \"id\": \"maxSpeed\",\n        \"label\": \"Peak v\",\n        \"decimals\": 2\n      },\n      {\n        \"id\": \"frequency\",\n        \"label\": \"Freq\",\n        \"decimals\": 2\n      },\n      {\n        \"id\": \"angle\",\n        \"label\": \"Angle\",\n        \"decimals\": 1\n      }\n    ],\n    \"formula\": \"T = 2\\\\pi\\\\sqrt{\\\\frac{L}{g}}\",\n    \"explanation\": {\n      \"always\": [\"Mass scales bob size, not period\"],\n      \"cases\": [\n        {\n          \"when\": \"isLongString\",\n          \"text\": \"Longer string slows the swing\"\n        },\n        {\n          \"when\": \"isWideSwing\",\n          \"text\": \"Wide arc raises peak speed\"\n        }\n      ],\n      \"otherwise\": \"Short string gives a quick swing\"\n    }\n  },\n  \"time\": {\n    \"duration\": 6\n  },\n  \"changes\": [\n    \"Used side-by-side layout with columns text arrangement so both pictures have full height and value boxes get 200 px width.\",\n    \"Set main picture mapping to 64 px/m with origin at [164, 72] so the full swing arc, velocity arrow, and Pivot label fit inside [12, 12, 304, 299.2].\",\n    \"Placed pivotLabel above pivotDot so it stays clear of the support line, vertical reference, and pendulum rod.\",\n    \"Enabled startAtEdge on velArrow so its arrowhead starts outside the scaled bob circle.\",\n    \"Shortened value labels Peak speed to Peak v and Frequency to Freq so all four readouts fit within the 150 px text room of the 200 px value column.\"\n  ],\n  \"teachingReview\": {\n    \"verdict\": \"pass\",\n    \"reason\": \"Side-by-side layout keeps the pendulum arc, velocity arrow, and angle-time plot clear while retaining all 4 readouts (Period, Peak v, Freq, Angle), formula, and rules to test length, mass, and release angle effects.\"\n  }\n}",
+    "problems": [],
+    "checks": {
+     "written": true,
+     "bytes": 15522,
+     "validate": {
+      "ok": true,
+      "problems": []
+     },
+     "frames": {
+      "ok": true,
+      "firstSentence": null,
+      "passed": 16,
+      "total": 16
+     },
+     "dropped": {
+      "labels": 0,
+      "arrows": 14
+     },
+     "error": null
+    }
+   },
+   "repairAttempt": null,
+   "final": {
+    "version": 1,
+    "layout": "side-by-side",
+    "pictures": {
+     "main": {
+      "type": "parts",
+      "mapping": {
+       "pxPerUnit": 64,
+       "originPx": [
+        164,
+        72
+       ]
+      },
+      "fixedParts": [
+       {
+        "id": "support",
+        "from": [
+         -0.8,
+         0
+        ],
+        "to": [
+         0.8,
+         0
+        ]
+       },
+       {
+        "id": "verticalRef",
+        "from": [
+         0,
+         0
+        ],
+        "to": [
+         0,
+         -2.6
+        ]
+       },
+       {
+        "id": "bobTrace",
+        "at": [
+         "bobX",
+         "bobY"
+        ]
+       },
+       {
+        "id": "rod",
+        "from": [
+         0,
+         0
+        ],
+        "to": [
+         "bobX",
+         "bobY"
+        ]
+       },
+       {
+        "id": "pivotDot",
+        "at": [
+         0,
+         0
+        ],
+        "size": "small"
+       },
+       {
+        "id": "bob",
+        "at": [
+         "bobX",
+         "bobY"
+        ],
+        "size": "bobSize"
+       }
+      ],
+      "labels": [
+       {
+        "id": "pivotLabel",
+        "near": "pivotDot",
+        "side": "above",
+        "text": "Pivot"
+       }
+      ],
+      "arrows": [
+       {
+        "id": "velArrow",
+        "lengthFactor": 1,
+        "startAtEdge": true
+       }
+      ],
+      "dropped": []
+     },
+     "panel": {
+      "type": "kind",
+      "kind": "coordinate-plot",
+      "parts": {
+       "title": true,
+       "legend": "auto"
+      },
+      "texts": {
+       "title": "Pendulum angle over time",
+       "labels": [
+        "Angle"
+       ]
+      }
+     }
+    },
+    "texts": {
+     "arrangement": "columns",
+     "values": [
+      {
+       "id": "period",
+       "label": "Period",
+       "decimals": 2
+      },
+      {
+       "id": "maxSpeed",
+       "label": "Peak v",
+       "decimals": 2
+      },
+      {
+       "id": "frequency",
+       "label": "Freq",
+       "decimals": 2
+      },
+      {
+       "id": "angle",
+       "label": "Angle",
+       "decimals": 1
+      }
+     ],
+     "formula": "T = 2\\pi\\sqrt{\\frac{L}{g}}",
+     "explanation": {
+      "always": [
+       "Mass scales bob size, not period"
+      ],
+      "cases": [
+       {
+        "when": "isLongString",
+        "text": "Longer string slows the swing"
+       },
+       {
+        "when": "isWideSwing",
+        "text": "Wide arc raises peak speed"
+       }
+      ],
+      "otherwise": "Short string gives a quick swing"
+     }
+    },
+    "time": {
+     "duration": 6
+    },
+    "changes": [
+     "Used side-by-side layout with columns text arrangement so both pictures have full height and value boxes get 200 px width.",
+     "Set main picture mapping to 64 px/m with origin at [164, 72] so the full swing arc, velocity arrow, and Pivot label fit inside [12, 12, 304, 299.2].",
+     "Placed pivotLabel above pivotDot so it stays clear of the support line, vertical reference, and pendulum rod.",
+     "Enabled startAtEdge on velArrow so its arrowhead starts outside the scaled bob circle.",
+     "Shortened value labels Peak speed to Peak v and Frequency to Freq so all four readouts fit within the 150 px text room of the 200 px value column."
+    ],
+    "teachingReview": {
+     "verdict": "pass",
+     "reason": "Side-by-side layout keeps the pendulum arc, velocity arrow, and angle-time plot clear while retaining all 4 readouts (Period, Peak v, Freq, Angle), formula, and rules to test length, mass, and release angle effects."
+    }
+   },
+   "seconds": 70.388,
+   "costUsd": 0.118212,
+   "problems": [],
+   "measurements": {
+    "outputs": {
+     "period": [
+      1.55,
+      3.3
+     ],
+     "frequency": [
+      0.303,
+      0.643
+     ],
+     "maxSpeed": [
+      0.212,
+      3.79
+     ],
+     "angle": [
+      -45,
+      45
+     ],
+     "bobX": [
+      -1.77,
+      1.77
+     ],
+     "bobY": [
+      -2.5,
+      -0.564
+     ],
+     "bobSize": [
+      0.25,
+      0.95
+     ],
+     "velEndX": [
+      -1.9,
+      1.9
+     ],
+     "velEndY": [
+      -2.62,
+      -0.545
+     ]
+    },
+    "flags": {
+     "isLongString": "both",
+     "isWideSwing": "both"
+    },
+    "reach": {
+     "bobTrace": [
+      -1.77,
+      1.77,
+      -2.5,
+      -0.564
+     ],
+     "rod": [
+      -1.77,
+      1.77,
+      -2.5,
+      0
+     ],
+     "bob": [
+      -1.77,
+      1.77,
+      -2.5,
+      -0.564
+     ],
+     "velArrow": [
+      -1.9,
+      1.9,
+      -2.62,
+      -0.545
+     ]
+    },
+    "widths": {
+     "labels": {
+      "pivotLabel": 43.4,
+      "velArrow": 9.52
+     },
+     "values": [
+      112,
+      173,
+      155,
+      131
+     ],
+     "explanation": {
+      "always": [
+       270
+      ],
+      "cases": [
+       254,
+       226
+      ],
+      "otherwise": 270
+     },
+     "formula": 53.7,
+     "kind": {
+      "title": [
+       24,
+       211
+      ],
+      "lines": [
+       [
+        5,
+        43.4
+       ]
+      ]
+     }
+    },
+    "turns": {
+     "angle": 7
+    },
+    "kinds": {}
+   },
+   "checks": {
+    "written": true,
+    "bytes": 15522,
+    "validate": {
+     "ok": true,
+     "problems": []
+    },
+    "frames": {
+     "ok": true,
+     "firstSentence": null,
+     "passed": 16,
+     "total": 16
+    },
+    "dropped": {
+     "labels": 0,
+     "arrows": 14
+    },
+    "error": null
+   }
+  }
+ },
+ "final": {
+  "version": 1,
+  "relationship": {
+   "statement": "A simple pendulum's period increases with the square root of its length and decreases with gravity, while remaining independent of bob mass. Larger release angles widen the swing and raise peak speed, only slightly lengthening the period beyond small angles.",
+   "formula": "T = 2\\pi\\sqrt{\\frac{L}{g}}",
+   "assumptions": [
+    "Pivot is frictionless and there is no air resistance.",
+    "The rod is massless and rigid, with point-like bob mass.",
+    "Earth gravity is held fixed at g = 9.81 m/s^2."
+   ]
+  },
+  "quantities": [
+   {
+    "id": "length",
+    "label": "String length",
+    "unit": "m",
+    "role": "control",
+    "meaning": "Distance from the pivot to the center of the pendulum bob"
+   },
+   {
+    "id": "mass",
+    "label": "Bob mass",
+    "unit": "kg",
+    "role": "control",
+    "meaning": "Mass of the hanging bob, testing whether inertia alters the swing"
+   },
+   {
+    "id": "releaseAngle",
+    "label": "Release angle",
+    "unit": "deg",
+    "role": "control",
+    "meaning": "Initial angle from vertical where the pendulum is released from rest"
+   },
+   {
+    "id": "gravity",
+    "label": "Gravity",
+    "unit": "m/s^2",
+    "role": "fixed",
+    "meaning": "Gravitational acceleration pulling the bob downward"
+   },
+   {
+    "id": "period",
+    "label": "Period",
+    "unit": "s",
+    "role": "result",
+    "meaning": "Time required for one complete back-and-forth swing"
+   },
+   {
+    "id": "frequency",
+    "label": "Frequency",
+    "unit": "Hz",
+    "role": "result",
+    "meaning": "Number of complete back-and-forth swings per second"
+   },
+   {
+    "id": "maxSpeed",
+    "label": "Peak speed",
+    "unit": "m/s",
+    "role": "result",
+    "meaning": "Maximum speed of the bob as it passes through the lowest point"
+   },
+   {
+    "id": "angle",
+    "label": "Current angle",
+    "unit": "deg",
+    "role": "result",
+    "meaning": "Instantaneous angle of the pendulum from vertical over time"
+   }
+  ],
+  "things": [
+   {
+    "id": "pendulum",
+    "label": "Pendulum"
+   },
+   {
+    "id": "velocity",
+    "label": "Velocity"
+   }
+  ],
+  "inputs": [
+   {
+    "type": "number",
+    "id": "length",
+    "label": "String length",
+    "unit": "m",
+    "min": 0.6,
+    "max": 2.5,
+    "default": 1.2,
+    "step": 0.1
+   },
+   {
+    "type": "number",
+    "id": "mass",
+    "label": "Bob mass",
+    "unit": "kg",
+    "min": 0.5,
+    "max": 5,
+    "default": 2,
+    "step": 0.5
+   },
+   {
+    "type": "number",
+    "id": "releaseAngle",
+    "label": "Release angle",
+    "unit": "deg",
+    "min": 5,
+    "max": 45,
+    "default": 20,
+    "step": 1
+   }
+  ],
+  "time": {
+   "mode": "continuous",
+   "duration": 6,
+   "label": "Time",
+   "unit": "s"
+  },
+  "math": {
+   "code": "function compute(inputs, t) { var g = 9.81; var L = inputs.length; var m = inputs.mass; var theta0Deg = inputs.releaseAngle; var theta0 = theta0Deg * Math.PI / 180; var t0 = 2 * Math.PI * Math.sqrt(L / g); var period = t0 * (1 + (1 / 16) * theta0 * theta0 + (11 / 3072) * Math.pow(theta0, 4)); var frequency = 1 / period; var maxSpeed = Math.sqrt(2 * g * L * (1 - Math.cos(theta0))); var phase = (2 * Math.PI * t) / period; var theta = theta0 * Math.cos(phase); var angle = theta * 180 / Math.PI; var bobX = L * Math.sin(theta); var bobY = -L * Math.cos(theta); var bobSize = 0.25 + 0.7 * (m - 0.5) / 4.5; var vSigned = -maxSpeed * Math.sin(phase); var velEndX = bobX + 0.22 * vSigned * Math.cos(theta); var velEndY = bobY + 0.22 * vSigned * Math.sin(theta); var isLongString = L >= 1.5; var isWideSwing = theta0Deg >= 30; return { period: period, frequency: frequency, maxSpeed: maxSpeed, angle: angle, bobX: bobX, bobY: bobY, bobSize: bobSize, velEndX: velEndX, velEndY: velEndY, isLongString: isLongString, isWideSwing: isWideSwing }; }",
+   "outputs": [
+    {
+     "id": "period",
+     "unit": "s",
+     "meaning": "Time required for one complete back-and-forth swing",
+     "kind": "number"
+    },
+    {
+     "id": "frequency",
+     "unit": "Hz",
+     "meaning": "Number of complete back-and-forth swings per second",
+     "kind": "number"
+    },
+    {
+     "id": "maxSpeed",
+     "unit": "m/s",
+     "meaning": "Maximum speed of the bob at the lowest point",
+     "kind": "number"
+    },
+    {
+     "id": "angle",
+     "unit": "deg",
+     "meaning": "Instantaneous angle from vertical",
+     "kind": "number"
+    },
+    {
+     "id": "bobX",
+     "unit": "m",
+     "meaning": "Horizontal position of the bob",
+     "kind": "number"
+    },
+    {
+     "id": "bobY",
+     "unit": "m",
+     "meaning": "Vertical position of the bob",
+     "kind": "number"
+    },
+    {
+     "id": "bobSize",
+     "unit": "",
+     "meaning": "Scaled bob radius indicator",
+     "kind": "number"
+    },
+    {
+     "id": "velEndX",
+     "unit": "m",
+     "meaning": "Horizontal tip of the velocity arrow",
+     "kind": "number"
+    },
+    {
+     "id": "velEndY",
+     "unit": "m",
+     "meaning": "Vertical tip of the velocity arrow",
+     "kind": "number"
+    },
+    {
+     "id": "isLongString",
+     "unit": "",
+     "meaning": "True when string length is 1.5 m or longer",
+     "kind": "flag"
+    },
+    {
+     "id": "isWideSwing",
+     "unit": "",
+     "meaning": "True when release angle is 30 deg or larger",
+     "kind": "flag"
+    }
+   ]
+  },
+  "pictures": {
+   "main": {
+    "type": "parts",
+    "unit": "m",
+    "parts": [
+     {
+      "type": "line",
+      "id": "support",
+      "from": [
+       -0.8,
+       0
+      ],
+      "to": [
+       0.8,
+       0
+      ]
+     },
+     {
+      "type": "line",
+      "id": "verticalRef",
+      "from": [
+       0,
+       0
+      ],
+      "to": [
+       0,
+       -2.6
+      ]
+     },
+     {
+      "type": "trace",
+      "id": "bobTrace",
+      "at": [
+       "bobX",
+       "bobY"
+      ],
+      "of": "pendulum"
+     },
+     {
+      "type": "line",
+      "id": "rod",
+      "from": [
+       0,
+       0
+      ],
+      "to": [
+       "bobX",
+       "bobY"
+      ],
+      "of": "pendulum"
+     },
+     {
+      "type": "dot",
+      "id": "pivotDot",
+      "at": [
+       0,
+       0
+      ],
+      "size": "small"
+     },
+     {
+      "type": "label",
+      "id": "pivotLabel",
+      "near": "pivotDot",
+      "text": "Pivot"
+     },
+     {
+      "type": "dot",
+      "id": "bob",
+      "at": [
+       "bobX",
+       "bobY"
+      ],
+      "size": "bobSize",
+      "of": "pendulum"
+     },
+     {
+      "type": "arrow",
+      "id": "velArrow",
+      "from": [
+       "bobX",
+       "bobY"
+      ],
+      "to": [
+       "velEndX",
+       "velEndY"
+      ],
+      "label": "v",
+      "of": "velocity"
+     }
+    ]
+   },
+   "panel": {
+    "type": "kind",
+    "kind": "coordinate-plot",
+    "title": "Pendulum angle over time",
+    "x": {
+     "over": "time",
+     "label": "Time",
+     "unit": "s",
+     "interactive": true
+    },
+    "y": {
+     "label": "Angle",
+     "unit": "deg"
+    },
+    "series": [
+     {
+      "value": "angle",
+      "label": "Angle",
+      "of": "pendulum",
+      "style": "line"
+     }
+    ]
+   }
+  },
+  "values": [
+   {
+    "value": "period",
+    "label": "Period",
+    "unit": "s",
+    "decimals": 2,
+    "of": "pendulum"
+   },
+   {
+    "value": "maxSpeed",
+    "label": "Peak speed",
+    "unit": "m/s",
+    "decimals": 2,
+    "of": "velocity"
+   },
+   {
+    "value": "frequency",
+    "label": "Frequency",
+    "unit": "Hz",
+    "decimals": 2,
+    "of": "pendulum"
+   },
+   {
+    "value": "angle",
+    "label": "Angle",
+    "unit": "deg",
+    "decimals": 1,
+    "of": "pendulum"
+   }
+  ],
+  "explanation": {
+   "always": [
+    "Mass scales bob size, not period"
+   ],
+   "cases": [
+    {
+     "when": "isLongString",
+     "text": "Longer string slows the swing"
+    },
+    {
+     "when": "isWideSwing",
+     "text": "Wide arc raises peak speed"
+    }
+   ],
+   "otherwise": "Short string gives a quick swing"
+  },
+  "layout": {
+   "pictureCount": "two",
+   "runs": "compact",
+   "panelRole": "records-main"
+  },
+  "claims": [
+   {
+    "type": "increases",
+    "value": "period",
+    "with": "length"
+   },
+   {
+    "type": "unchanged",
+    "value": "period",
+    "when": "mass"
+   },
+   {
+    "type": "decreases",
+    "value": "frequency",
+    "with": "length"
+   },
+   {
+    "type": "increases",
+    "value": "maxSpeed",
+    "with": "releaseAngle"
+   },
+   {
+    "type": "increases",
+    "value": "maxSpeed",
+    "with": "length"
+   },
+   {
+    "type": "unchanged",
+    "value": "maxSpeed",
+    "when": "mass"
+   }
+  ],
+  "lesson": {
+   "title": "What Changes a Pendulum Swing?",
+   "description": "Adjust string length, bob mass, and release angle, then play the swing. Watch the pendulum arc, velocity arrow, live readouts, and angle wave to see what controls the period.",
+   "instructions": "Change String length from 0.6 m to 2.5 m and compare Period and the wave spacing. Next, vary Bob mass from 0.5 kg to 5.0 kg to see if Period changes. Finally, raise Release angle to compare swing width and Peak speed.",
+   "goal": "Longer strings lengthen the period, larger release angles widen the arc and raise peak speed, and bob mass does not change the period.",
+   "evidence": [
+    {
+     "control": "length",
+     "from": 0.6,
+     "to": 2.5,
+     "output": "period",
+     "expect": "increases"
+    },
+    {
+     "control": "mass",
+     "from": 0.5,
+     "to": 5,
+     "output": "period",
+     "expect": "same"
+    },
+    {
+     "control": "releaseAngle",
+     "from": 5,
+     "to": 45,
+     "output": "maxSpeed",
+     "expect": "increases"
+    },
+    {
+     "control": "time",
+     "from": 0,
+     "to": 1.1,
+     "output": "angle",
+     "expect": "changes"
+    }
+   ]
+  }
+ }
+}

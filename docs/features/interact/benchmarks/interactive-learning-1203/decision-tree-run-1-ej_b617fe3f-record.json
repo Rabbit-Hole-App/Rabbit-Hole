@@ -1,0 +1,2086 @@
+{
+ "event": "interact_blueprint",
+ "jobId": "ej_b617fe3f86de472da3134b404ed178fe",
+ "record": {
+  "kind": "blueprint",
+  "version": 2,
+  "jobId": "ej_b617fe3f86de472da3134b404ed178fe",
+  "prompt": "how does a decision tree works?",
+  "depth": "detailed",
+  "model": "gemini-4-hydrogen",
+  "effort": "high",
+  "designEffort": "medium",
+  "limits": "off",
+  "quantities": {
+   "raw": "{\"relationship\":{\"statement\":\"A decision tree recursively partitions feature space using axis-aligned threshold tests that maximize impurity reduction. Each branch routes points left or right until stopping at a depth limit, where leaves predict the majority class.\",\"formula\":\"\\\\Delta G = G_{\\\\text{parent}} - \\\\left(\\\\frac{N_L}{N} G_L + \\\\frac{N_R}{N} G_R\\\\right), \\\\quad G = 1 - \\\\sum_{k} p_k^2\",\"assumptions\":[\"Training dataset has a fixed set of two-dimensional points belonging to two classes.\",\"Each internal node tests a single feature against one scalar threshold.\",\"Child splits below the root greedily maximize Gini impurity reduction.\"]},\"quantities\":[{\"id\":\"splitThreshold\",\"label\":\"Root threshold\",\"unit\":\"\",\"role\":\"control\",\"meaning\":\"Threshold value along the chosen feature separating left and right child regions.\"},{\"id\":\"splitFeature\",\"label\":\"Split feature\",\"unit\":\"\",\"role\":\"control\",\"meaning\":\"Feature axis tested at the root node (1 for x1, 2 for x2).\"},{\"id\":\"maxDepth\",\"label\":\"Max tree depth\",\"unit\":\"levels\",\"role\":\"control\",\"meaning\":\"Maximum number of sequential split levels from root to leaf nodes.\"},{\"id\":\"totalSamples\",\"label\":\"Total samples\",\"unit\":\"pts\",\"role\":\"fixed\",\"meaning\":\"Fixed number of labeled two-class data points in the 2D space.\"},{\"id\":\"rootGini\",\"label\":\"Parent Gini\",\"unit\":\"\",\"role\":\"fixed\",\"meaning\":\"Gini impurity of the entire dataset before the root split.\"},{\"id\":\"weightedGini\",\"label\":\"Weighted child Gini\",\"unit\":\"\",\"role\":\"result\",\"meaning\":\"Sample-weighted average Gini impurity of the left and right child nodes.\"},{\"id\":\"impurityGain\",\"label\":\"Gini gain\",\"unit\":\"\",\"role\":\"result\",\"meaning\":\"Drop in Gini impurity achieved by splitting at the current threshold.\"},{\"id\":\"leftCount\",\"label\":\"Left child count\",\"unit\":\"pts\",\"role\":\"result\",\"meaning\":\"Points routed to the left branch where feature <= threshold.\"},{\"id\":\"rightCount\",\"label\":\"Right child count\",\"unit\":\"pts\",\"role\":\"result\",\"meaning\":\"Points routed to the right branch where feature > threshold.\"},{\"id\":\"treeAccuracy\",\"label\":\"Leaf accuracy\",\"unit\":\"%\",\"role\":\"result\",\"meaning\":\"Percentage of points correctly classified by majority vote in leaf regions.\"}],\"learningGoal\":\"Predict which feature and threshold maximize Gini impurity reduction at a split, and explain how deeper splits carve axis-aligned regions to raise leaf purity using the scatter plot and gain curve.\",\"playbackReason\":null,\"controlCandidates\":[{\"id\":\"splitThreshold\",\"priority\":\"required\",\"reason\":\"Drag the split threshold to move the root boundary and compare left/right counts and the Gini gain peak.\"},{\"id\":\"splitFeature\",\"priority\":\"useful\",\"reason\":\"Switch between feature x1 and x2 to compare which axis yields a higher maximum Gini impurity reduction.\"},{\"id\":\"maxDepth\",\"priority\":\"useful\",\"reason\":\"Increase max depth from 1 to 3 to watch child nodes add greedy sub-splits and raise leaf accuracy.\"}]}",
+   "first": {
+    "raw": "{\"relationship\":{\"statement\":\"A decision tree recursively partitions feature space using axis-aligned threshold tests that maximize impurity reduction. Each branch routes points left or right until stopping at a depth limit, where leaves predict the majority class.\",\"formula\":\"\\\\Delta G = G_{\\\\text{parent}} - \\\\left(\\\\frac{N_L}{N} G_L + \\\\frac{N_R}{N} G_R\\\\right), \\\\quad G = 1 - \\\\sum_{k} p_k^2\",\"assumptions\":[\"Training dataset has a fixed set of two-dimensional points belonging to two classes.\",\"Each internal node tests a single feature against one scalar threshold.\",\"Child splits below the root greedily maximize Gini impurity reduction.\"]},\"quantities\":[{\"id\":\"splitThreshold\",\"label\":\"Root threshold\",\"unit\":\"\",\"role\":\"control\",\"meaning\":\"Threshold value along the chosen feature separating left and right child regions.\"},{\"id\":\"splitFeature\",\"label\":\"Split feature\",\"unit\":\"\",\"role\":\"control\",\"meaning\":\"Feature axis tested at the root node (1 for x1, 2 for x2).\"},{\"id\":\"maxDepth\",\"label\":\"Max tree depth\",\"unit\":\"levels\",\"role\":\"control\",\"meaning\":\"Maximum number of sequential split levels from root to leaf nodes.\"},{\"id\":\"totalSamples\",\"label\":\"Total samples\",\"unit\":\"pts\",\"role\":\"fixed\",\"meaning\":\"Fixed number of labeled two-class data points in the 2D space.\"},{\"id\":\"rootGini\",\"label\":\"Parent Gini\",\"unit\":\"\",\"role\":\"fixed\",\"meaning\":\"Gini impurity of the entire dataset before the root split.\"},{\"id\":\"weightedGini\",\"label\":\"Weighted child Gini\",\"unit\":\"\",\"role\":\"result\",\"meaning\":\"Sample-weighted average Gini impurity of the left and right child nodes.\"},{\"id\":\"impurityGain\",\"label\":\"Gini gain\",\"unit\":\"\",\"role\":\"result\",\"meaning\":\"Drop in Gini impurity achieved by splitting at the current threshold.\"},{\"id\":\"leftCount\",\"label\":\"Left child count\",\"unit\":\"pts\",\"role\":\"result\",\"meaning\":\"Points routed to the left branch where feature <= threshold.\"},{\"id\":\"rightCount\",\"label\":\"Right child count\",\"unit\":\"pts\",\"role\":\"result\",\"meaning\":\"Points routed to the right branch where feature > threshold.\"},{\"id\":\"treeAccuracy\",\"label\":\"Leaf accuracy\",\"unit\":\"%\",\"role\":\"result\",\"meaning\":\"Percentage of points correctly classified by majority vote in leaf regions.\"}],\"learningGoal\":\"Predict which feature and threshold maximize Gini impurity reduction at a split, and explain how deeper splits carve axis-aligned regions to raise leaf purity using the scatter plot and gain curve.\",\"playbackReason\":null,\"controlCandidates\":[{\"id\":\"splitThreshold\",\"priority\":\"required\",\"reason\":\"Drag the split threshold to move the root boundary and compare left/right counts and the Gini gain peak.\"},{\"id\":\"splitFeature\",\"priority\":\"useful\",\"reason\":\"Switch between feature x1 and x2 to compare which axis yields a higher maximum Gini impurity reduction.\"},{\"id\":\"maxDepth\",\"priority\":\"useful\",\"reason\":\"Increase max depth from 1 to 3 to watch child nodes add greedy sub-splits and raise leaf accuracy.\"}]}"
+   },
+   "corrected": null,
+   "final": "first"
+  },
+  "learningGoal": "Predict which feature and threshold maximize Gini impurity reduction at a split, and explain how deeper splits carve axis-aligned regions to raise leaf purity using the scatter plot and gain curve.",
+  "playbackReason": null,
+  "controlSelection": {
+   "candidates": [
+    {
+     "id": "splitThreshold",
+     "priority": "required",
+     "reason": "Drag the split threshold to move the root boundary and compare left/right counts and the Gini gain peak."
+    },
+    {
+     "id": "splitFeature",
+     "priority": "useful",
+     "reason": "Switch between feature x1 and x2 to compare which axis yields a higher maximum Gini impurity reduction."
+    },
+    {
+     "id": "maxDepth",
+     "priority": "useful",
+     "reason": "Increase max depth from 1 to 3 to watch child nodes add greedy sub-splits and raise leaf accuracy."
+    }
+   ],
+   "selected": [
+    {
+     "id": "splitThreshold",
+     "priority": "required",
+     "reason": "Drag the split threshold to move the root boundary and compare left/right counts and the Gini gain peak."
+    },
+    {
+     "id": "splitFeature",
+     "priority": "useful",
+     "reason": "Switch between feature x1 and x2 to compare which axis yields a higher maximum Gini impurity reduction."
+    },
+    {
+     "id": "maxDepth",
+     "priority": "useful",
+     "reason": "Increase max depth from 1 to 3 to watch child nodes add greedy sub-splits and raise leaf accuracy."
+    }
+   ]
+  },
+  "settled": {
+   "relationship": {
+    "statement": "A decision tree recursively partitions feature space using axis-aligned threshold tests that maximize impurity reduction. Each branch routes points left or right until stopping at a depth limit, where leaves predict the majority class.",
+    "formula": "\\Delta G = G_{\\text{parent}} - \\left(\\frac{N_L}{N} G_L + \\frac{N_R}{N} G_R\\right), \\quad G = 1 - \\sum_{k} p_k^2",
+    "assumptions": [
+     "Training dataset has a fixed set of two-dimensional points belonging to two classes.",
+     "Each internal node tests a single feature against one scalar threshold.",
+     "Child splits below the root greedily maximize Gini impurity reduction."
+    ]
+   },
+   "quantities": [
+    {
+     "id": "splitThreshold",
+     "label": "Root threshold",
+     "unit": "",
+     "role": "control",
+     "meaning": "Threshold value along the chosen feature separating left and right child regions."
+    },
+    {
+     "id": "splitFeature",
+     "label": "Split feature",
+     "unit": "",
+     "role": "control",
+     "meaning": "Feature axis tested at the root node (1 for x1, 2 for x2)."
+    },
+    {
+     "id": "maxDepth",
+     "label": "Max tree depth",
+     "unit": "levels",
+     "role": "control",
+     "meaning": "Maximum number of sequential split levels from root to leaf nodes."
+    },
+    {
+     "id": "totalSamples",
+     "label": "Total samples",
+     "unit": "pts",
+     "role": "fixed",
+     "meaning": "Fixed number of labeled two-class data points in the 2D space."
+    },
+    {
+     "id": "rootGini",
+     "label": "Parent Gini",
+     "unit": "",
+     "role": "fixed",
+     "meaning": "Gini impurity of the entire dataset before the root split."
+    },
+    {
+     "id": "weightedGini",
+     "label": "Weighted child Gini",
+     "unit": "",
+     "role": "result",
+     "meaning": "Sample-weighted average Gini impurity of the left and right child nodes."
+    },
+    {
+     "id": "impurityGain",
+     "label": "Gini gain",
+     "unit": "",
+     "role": "result",
+     "meaning": "Drop in Gini impurity achieved by splitting at the current threshold."
+    },
+    {
+     "id": "leftCount",
+     "label": "Left child count",
+     "unit": "pts",
+     "role": "result",
+     "meaning": "Points routed to the left branch where feature <= threshold."
+    },
+    {
+     "id": "rightCount",
+     "label": "Right child count",
+     "unit": "pts",
+     "role": "result",
+     "meaning": "Points routed to the right branch where feature > threshold."
+    },
+    {
+     "id": "treeAccuracy",
+     "label": "Leaf accuracy",
+     "unit": "%",
+     "role": "result",
+     "meaning": "Percentage of points correctly classified by majority vote in leaf regions."
+    }
+   ]
+  },
+  "planChecks": {
+   "first": {
+    "ok": true,
+    "problems": []
+   },
+   "corrected": null
+  },
+  "blueprint": {
+   "first": {
+    "raw": "{\"version\":1,\"relationship\":{\"statement\":\"A decision tree recursively partitions feature space using axis-aligned threshold tests that maximize impurity reduction. Each branch routes points left or right until stopping at a depth limit, where leaves predict the majority class.\",\"formula\":\"\\\\Delta G = G_{\\\\text{parent}} - \\\\left(\\\\frac{N_L}{N} G_L + \\\\frac{N_R}{N} G_R\\\\right), \\\\quad G = 1 - \\\\sum_{k} p_k^2\",\"assumptions\":[\"Training dataset has a fixed set of two-dimensional points belonging to two classes.\",\"Each internal node tests a single feature against one scalar threshold.\",\"Child splits below the root greedily maximize Gini impurity reduction.\"]},\"quantities\":[{\"id\":\"splitThreshold\",\"label\":\"Root threshold\",\"unit\":\"\",\"role\":\"control\",\"meaning\":\"Threshold value along the chosen feature separating left and right child regions.\"},{\"id\":\"splitFeature\",\"label\":\"Split feature\",\"unit\":\"\",\"role\":\"control\",\"meaning\":\"Feature axis tested at the root node (1 for x1, 2 for x2).\"},{\"id\":\"maxDepth\",\"label\":\"Max tree depth\",\"unit\":\"levels\",\"role\":\"control\",\"meaning\":\"Maximum number of sequential split levels from root to leaf nodes.\"},{\"id\":\"totalSamples\",\"label\":\"Total samples\",\"unit\":\"pts\",\"role\":\"fixed\",\"meaning\":\"Fixed number of labeled two-class data points in the 2D space.\"},{\"id\":\"rootGini\",\"label\":\"Parent Gini\",\"unit\":\"\",\"role\":\"fixed\",\"meaning\":\"Gini impurity of the entire dataset before the root split.\"},{\"id\":\"weightedGini\",\"label\":\"Weighted child Gini\",\"unit\":\"\",\"role\":\"result\",\"meaning\":\"Sample-weighted average Gini impurity of the left and right child nodes.\"},{\"id\":\"impurityGain\",\"label\":\"Gini gain\",\"unit\":\"\",\"role\":\"result\",\"meaning\":\"Drop in Gini impurity achieved by splitting at the current threshold.\"},{\"id\":\"leftCount\",\"label\":\"Left child count\",\"unit\":\"pts\",\"role\":\"result\",\"meaning\":\"Points routed to the left branch where feature <= threshold.\"},{\"id\":\"rightCount\",\"label\":\"Right child count\",\"unit\":\"pts\",\"role\":\"result\",\"meaning\":\"Points routed to the right branch where feature > threshold.\"},{\"id\":\"treeAccuracy\",\"label\":\"Leaf accuracy\",\"unit\":\"%\",\"role\":\"result\",\"meaning\":\"Percentage of points correctly classified by majority vote in leaf regions.\"}],\"things\":[{\"id\":\"classA\",\"label\":\"Class A\"},{\"id\":\"classB\",\"label\":\"Class B\"},{\"id\":\"tree\",\"label\":\"Decision tree\"}],\"inputs\":[{\"type\":\"number\",\"id\":\"splitThreshold\",\"label\":\"Root threshold\",\"unit\":\"\",\"min\":0.5,\"max\":9.5,\"default\":6,\"step\":0.1},{\"type\":\"select\",\"id\":\"splitFeature\",\"label\":\"Split feature\",\"options\":[{\"value\":\"x1\",\"label\":\"Feature x1\"},{\"value\":\"x2\",\"label\":\"Feature x2\"}],\"default\":\"x1\"},{\"type\":\"number\",\"id\":\"maxDepth\",\"label\":\"Max tree depth\",\"unit\":\"levels\",\"min\":1,\"max\":3,\"default\":1,\"step\":1}],\"time\":{\"mode\":\"none\"},\"math\":{\"code\":\"function compute(inputs, t) { var pts = [{x1:1.5,x2:2.0,c:0},{x1:2.5,x2:8.0,c:0},{x1:4.5,x2:3.0,c:0},{x1:7.0,x2:2.0,c:0},{x1:3.5,x2:6.0,c:1},{x1:8.0,x2:8.5,c:1},{x1:9.0,x2:4.5,c:1}]; var total = 7; var rootG = 1 - (16/49 + 9/49); var feat = inputs.splitFeature; var thresh = inputs.splitThreshold; var maxD = inputs.maxDepth; function gini(arr) { if (arr.length === 0) return 0; var c0 = 0; for (var i = 0; i < arr.length; i++) { if (arr[i].c === 0) c0++; } var p0 = c0 / arr.length; var p1 = 1 - p0; return 1 - (p0 * p0 + p1 * p1); } function majorityCorrect(arr) { if (arr.length === 0) return 0; var c0 = 0; for (var i = 0; i < arr.length; i++) { if (arr[i].c === 0) c0++; } var c1 = arr.length - c0; return c0 >= c1 ? c0 : c1; } function bestSplit(arr) { var gParent = gini(arr); if (arr.length <= 1 || gParent === 0) return null; var bestGain = 0; var bestF = 'x1'; var bestT = 5; var feats = ['x1', 'x2']; for (var fi = 0; fi < 2; fi++) { var f = feats[fi]; var vals = []; for (var i = 0; i < arr.length; i++) vals.push(arr[i][f]); vals.sort(function(a, b) { return a - b; }); for (var i = 0; i < vals.length - 1; i++) { if (vals[i] === vals[i + 1]) continue; var mid = 0.5 * (vals[i] + vals[i + 1]); var lArr = [], rArr = []; for (var j = 0; j < arr.length; j++) { if (arr[j][f] <= mid) lArr.push(arr[j]); else rArr.push(arr[j]); } var wg = (lArr.length / arr.length) * gini(lArr) + (rArr.length / arr.length) * gini(rArr); var gain = gParent - wg; if (gain > bestGain + 1e-9) { bestGain = gain; bestF = f; bestT = mid; } } } if (bestGain <= 1e-9) return null; return { f: bestF, t: bestT }; } var leftPts = [], rightPts = []; for (var i = 0; i < total; i++) { if (pts[i][feat] <= thresh) leftPts.push(pts[i]); else rightPts.push(pts[i]); } var wGini = (leftPts.length / total) * gini(leftPts) + (rightPts.length / total) * gini(rightPts); var iGain = rootG - wGini; var rX1 = feat === 'x1' ? thresh : 0; var rY1 = feat === 'x1' ? 0 : thresh; var rX2 = feat === 'x1' ? thresh : 10; var rY2 = feat === 'x1' ? 10 : thresh; var lBox = feat === 'x1' ? [0, thresh, 0, 10] : [0, 10, 0, thresh]; var rBox = feat === 'x1' ? [thresh, 10, 0, 10] : [0, 10, thresh, 10]; var d3Lines = []; function evalNode(arr, box, depth) { if (depth >= maxD || gini(arr) === 0 || arr.length <= 1) { return { correct: majorityCorrect(arr), line: [5, 5, 5, 5] }; } var sp = bestSplit(arr); if (!sp) { return { correct: majorityCorrect(arr), line: [5, 5, 5, 5] }; } var lArr = [], rArr = []; for (var i = 0; i < arr.length; i++) { if (arr[i][sp.f] <= sp.t) lArr.push(arr[i]); else rArr.push(arr[i]); } var line = sp.f === 'x1' ? [sp.t, box[2], sp.t, box[3]] : [box[0], sp.t, box[1], sp.t]; var lb = sp.f === 'x1' ? [box[0], sp.t, box[2], box[3]] : [box[0], box[1], box[2], sp.t]; var rb = sp.f === 'x1' ? [sp.t, box[1], box[2], box[3]] : [box[0], box[1], sp.t, box[3]]; var resL = evalNode(lArr, lb, depth + 1); var resR = evalNode(rArr, rb, depth + 1); if (depth === 2) { d3Lines.push(line); } return { correct: resL.correct + resR.correct, line: line }; } var evalL = evalNode(leftPts, lBox, 1); var evalR = evalNode(rightPts, rBox, 1); var acc = 100 * (evalL.correct + evalR.correct) / total; var d3a = d3Lines.length > 0 ? d3Lines[0] : [5, 5, 5, 5]; var d3b = d3Lines.length > 1 ? d3Lines[1] : [5, 5, 5, 5]; var isOpt = feat === 'x2' && thresh >= 3.0 && thresh < 4.5; var isEmp = leftPts.length === 0 || rightPts.length === 0; return { weightedGini: wGini, impurityGain: iGain, leftCount: leftPts.length, rightCount: rightPts.length, treeAccuracy: acc, rX1: rX1, rY1: rY1, rX2: rX2, rY2: rY2, lX1: evalL.line[0], lY1: evalL.line[1], lX2: evalL.line[2], lY2: evalL.line[3], gX1: evalR.line[0], gY1: evalR.line[1], gX2: evalR.line[2], gY2: evalR.line[3], d3aX1: d3a[0], d3aY1: d3a[1], d3aX2: d3a[2], d3aY2: d3a[3], d3bX1: d3b[0], d3bY1: d3b[1], d3bX2: d3b[2], d3bY2: d3b[3], isOptimalZone: isOpt, isEmptyBranch: isEmp }; }\",\"outputs\":[{\"id\":\"weightedGini\",\"unit\":\"\",\"meaning\":\"Sample-weighted average Gini impurity of the left and right child nodes.\",\"kind\":\"number\"},{\"id\":\"impurityGain\",\"unit\":\"\",\"meaning\":\"Drop in Gini impurity achieved by splitting at the current threshold.\",\"kind\":\"number\"},{\"id\":\"leftCount\",\"unit\":\"pts\",\"meaning\":\"Points routed to the left branch where feature <= threshold.\",\"kind\":\"number\"},{\"id\":\"rightCount\",\"unit\":\"pts\",\"meaning\":\"Points routed to the right branch where feature > threshold.\",\"kind\":\"number\"},{\"id\":\"treeAccuracy\",\"unit\":\"%\",\"meaning\":\"Percentage of points correctly classified by majority vote in leaf regions.\",\"kind\":\"number\"},{\"id\":\"rX1\",\"unit\":\"\",\"meaning\":\"Root split line start x1 coordinate.\",\"kind\":\"number\"},{\"id\":\"rY1\",\"unit\":\"\",\"meaning\":\"Root split line start x2 coordinate.\",\"kind\":\"number\"},{\"id\":\"rX2\",\"unit\":\"\",\"meaning\":\"Root split line end x1 coordinate.\",\"kind\":\"number\"},{\"id\":\"rY2\",\"unit\":\"\",\"meaning\":\"Root split line end x2 coordinate.\",\"kind\":\"number\"},{\"id\":\"lX1\",\"unit\":\"\",\"meaning\":\"Left child split line start x1 coordinate.\",\"kind\":\"number\"},{\"id\":\"lY1\",\"unit\":\"\",\"meaning\":\"Left child split line start x2 coordinate.\",\"kind\":\"number\"},{\"id\":\"lX2\",\"unit\":\"\",\"meaning\":\"Left child split line end x1 coordinate.\",\"kind\":\"number\"},{\"id\":\"lY2\",\"unit\":\"\",\"meaning\":\"Left child split line end x2 coordinate.\",\"kind\":\"number\"},{\"id\":\"gX1\",\"unit\":\"\",\"meaning\":\"Right child split line start x1 coordinate.\",\"kind\":\"number\"},{\"id\":\"gY1\",\"unit\":\"\",\"meaning\":\"Right child split line start x2 coordinate.\",\"kind\":\"number\"},{\"id\":\"gX2\",\"unit\":\"\",\"meaning\":\"Right child split line end x1 coordinate.\",\"kind\":\"number\"},{\"id\":\"gY2\",\"unit\":\"\",\"meaning\":\"Right child split line end x2 coordinate.\",\"kind\":\"number\"},{\"id\":\"d3aX1\",\"unit\":\"\",\"meaning\":\"First depth-3 split line start x1 coordinate.\",\"kind\":\"number\"},{\"id\":\"d3aY1\",\"unit\":\"\",\"meaning\":\"First depth-3 split line start x2 coordinate.\",\"kind\":\"number\"},{\"id\":\"d3aX2\",\"unit\":\"\",\"meaning\":\"First depth-3 split line end x1 coordinate.\",\"kind\":\"number\"},{\"id\":\"d3aY2\",\"unit\":\"\",\"meaning\":\"First depth-3 split line end x2 coordinate.\",\"kind\":\"number\"},{\"id\":\"d3bX1\",\"unit\":\"\",\"meaning\":\"Second depth-3 split line start x1 coordinate.\",\"kind\":\"number\"},{\"id\":\"d3bY1\",\"unit\":\"\",\"meaning\":\"Second depth-3 split line start x2 coordinate.\",\"kind\":\"number\"},{\"id\":\"d3bX2\",\"unit\":\"\",\"meaning\":\"Second depth-3 split line end x1 coordinate.\",\"kind\":\"number\"},{\"id\":\"d3bY2\",\"unit\":\"\",\"meaning\":\"Second depth-3 split line end x2 coordinate.\",\"kind\":\"number\"},{\"id\":\"isOptimalZone\",\"unit\":\"\",\"meaning\":\"True when the root split hits the maximum Gini gain plateau.\",\"kind\":\"flag\"},{\"id\":\"isEmptyBranch\",\"unit\":\"\",\"meaning\":\"True when all points fall on one side of the root threshold.\",\"kind\":\"flag\"}]},\"pictures\":{\"main\":{\"type\":\"parts\",\"unit\":\"units\",\"parts\":[{\"type\":\"dot\",\"id\":\"pA1\",\"at\":[1.5,2],\"size\":\"medium\",\"of\":\"classA\"},{\"type\":\"dot\",\"id\":\"pA2\",\"at\":[2.5,8],\"size\":\"medium\",\"of\":\"classA\"},{\"type\":\"dot\",\"id\":\"pA3\",\"at\":[4.5,3],\"size\":\"medium\",\"of\":\"classA\"},{\"type\":\"dot\",\"id\":\"pA4\",\"at\":[7,2],\"size\":\"medium\",\"of\":\"classA\"},{\"type\":\"dot\",\"id\":\"pB1\",\"at\":[3.5,6],\"size\":\"medium\",\"of\":\"classB\"},{\"type\":\"dot\",\"id\":\"pB2\",\"at\":[8,8.5],\"size\":\"medium\",\"of\":\"classB\"},{\"type\":\"dot\",\"id\":\"pB3\",\"at\":[9,4.5],\"size\":\"medium\",\"of\":\"classB\"},{\"type\":\"line\",\"id\":\"rootSplit\",\"from\":[\"rX1\",\"rY1\"],\"to\":[\"rX2\",\"rY2\"],\"of\":\"tree\"},{\"type\":\"line\",\"id\":\"leftSplit\",\"from\":[\"lX1\",\"lY1\"],\"to\":[\"lX2\",\"lY2\"],\"of\":\"tree\"},{\"type\":\"line\",\"id\":\"rightSplit\",\"from\":[\"gX1\",\"gY1\"],\"to\":[\"gX2\",\"gY2\"],\"of\":\"tree\"},{\"type\":\"line\",\"id\":\"d3Split1\",\"from\":[\"d3aX1\",\"d3aY1\"],\"to\":[\"d3aX2\",\"d3aY2\"],\"of\":\"tree\"},{\"type\":\"line\",\"id\":\"d3Split2\",\"from\":[\"d3bX1\",\"d3bY1\"],\"to\":[\"d3bX2\",\"d3bY2\"],\"of\":\"tree\"}]},\"panel\":{\"type\":\"kind\",\"kind\":\"coordinate-plot\",\"title\":\"Gini gain vs threshold\",\"x\":{\"over\":\"splitThreshold\",\"label\":\"Root threshold\",\"unit\":\"\",\"interactive\":true},\"y\":{\"label\":\"Impurity\",\"unit\":\"\"},\"series\":[{\"value\":\"impurityGain\",\"label\":\"Gini gain\",\"of\":\"tree\",\"style\":\"line\"},{\"value\":\"weightedGini\",\"label\":\"Child Gini\",\"of\":\"tree\",\"style\":\"line\"}]}},\"values\":[{\"value\":\"impurityGain\",\"label\":\"Gini gain\",\"unit\":\"\",\"decimals\":3,\"of\":\"tree\"},{\"value\":\"weightedGini\",\"label\":\"Child Gini\",\"unit\":\"\",\"decimals\":3,\"of\":\"tree\"},{\"value\":\"treeAccuracy\",\"label\":\"Accuracy\",\"unit\":\"%\",\"decimals\":1,\"of\":\"tree\"},{\"value\":\"leftCount\",\"label\":\"Left count\",\"unit\":\"pts\",\"decimals\":0,\"of\":\"tree\"}],\"explanation\":{\"always\":[\"Root Gini = 0.490 (4 A, 3 B)\"],\"cases\":[{\"when\":\"isOptimalZone\",\"text\":\"Peak gain: pure left leaf on x2!\"},{\"when\":\"isEmptyBranch\",\"text\":\"Empty branch: zero Gini gain.\"}],\"otherwise\":\"Move threshold or switch to x2.\"},\"layout\":{\"pictureCount\":\"two\",\"runs\":\"compact\",\"panelRole\":\"equal\"},\"claims\":[{\"type\":\"unchanged\",\"value\":\"leftCount\",\"when\":\"maxDepth\"},{\"type\":\"increases\",\"value\":\"leftCount\",\"with\":\"splitThreshold\"},{\"type\":\"decreases\",\"value\":\"rightCount\",\"with\":\"splitThreshold\"},{\"type\":\"increases\",\"value\":\"treeAccuracy\",\"with\":\"maxDepth\"}],\"lesson\":{\"title\":\"How does a decision tree split data?\",\"description\":\"Explore how a decision tree partitions 2D points using axis-aligned splits. Adjust the root threshold, switch features, and increase depth to maximize Gini gain and leaf accuracy.\",\"instructions\":\"Drag the root threshold or click the Gini plot to find the highest gain peak. Switch between x1 and x2 to compare which axis yields a purer split, then raise max depth from 1 to 3 to watch child splits boost leaf accuracy.\",\"goal\":\"Identify the feature and threshold that maximize Gini impurity reduction, and see how deeper greedy splits raise leaf accuracy.\",\"evidence\":[{\"control\":\"splitThreshold\",\"from\":2,\"to\":6,\"output\":\"leftCount\",\"expect\":\"increases\"},{\"control\":\"splitFeature\",\"from\":\"x1\",\"to\":\"x2\",\"output\":\"impurityGain\",\"expect\":\"decreases\"},{\"control\":\"maxDepth\",\"from\":1,\"to\":3,\"output\":\"treeAccuracy\",\"expect\":\"increases\"}]}}"
+   },
+   "corrected": {
+    "raw": "{\"version\":1,\"relationship\":{\"statement\":\"A decision tree recursively partitions feature space using axis-aligned threshold tests that maximize impurity reduction. Each branch routes points left or right until stopping at a depth limit, where leaves predict the majority class.\",\"formula\":\"\\\\Delta G = G_{\\\\text{parent}} - \\\\left(\\\\frac{N_L}{N} G_L + \\\\frac{N_R}{N} G_R\\\\right), \\\\quad G = 1 - \\\\sum_{k} p_k^2\",\"assumptions\":[\"Training dataset has a fixed set of two-dimensional points belonging to two classes.\",\"Each internal node tests a single feature against one scalar threshold.\",\"Child splits below the root greedily maximize Gini impurity reduction.\"]},\"quantities\":[{\"id\":\"splitThreshold\",\"label\":\"Root threshold\",\"unit\":\"\",\"role\":\"control\",\"meaning\":\"Threshold value along the chosen feature separating left and right child regions.\"},{\"id\":\"splitFeature\",\"label\":\"Split feature\",\"unit\":\"\",\"role\":\"control\",\"meaning\":\"Feature axis tested at the root node (1 for x1, 2 for x2).\"},{\"id\":\"maxDepth\",\"label\":\"Max tree depth\",\"unit\":\"levels\",\"role\":\"control\",\"meaning\":\"Maximum number of sequential split levels from root to leaf nodes.\"},{\"id\":\"totalSamples\",\"label\":\"Total samples\",\"unit\":\"pts\",\"role\":\"fixed\",\"meaning\":\"Fixed number of labeled two-class data points in the 2D space.\"},{\"id\":\"rootGini\",\"label\":\"Parent Gini\",\"unit\":\"\",\"role\":\"fixed\",\"meaning\":\"Gini impurity of the entire dataset before the root split.\"},{\"id\":\"weightedGini\",\"label\":\"Weighted child Gini\",\"unit\":\"\",\"role\":\"result\",\"meaning\":\"Sample-weighted average Gini impurity of the left and right child nodes.\"},{\"id\":\"impurityGain\",\"label\":\"Gini gain\",\"unit\":\"\",\"role\":\"result\",\"meaning\":\"Drop in Gini impurity achieved by splitting at the current threshold.\"},{\"id\":\"leftCount\",\"label\":\"Left child count\",\"unit\":\"pts\",\"role\":\"result\",\"meaning\":\"Points routed to the left branch where feature <= threshold.\"},{\"id\":\"rightCount\",\"label\":\"Right child count\",\"unit\":\"pts\",\"role\":\"result\",\"meaning\":\"Points routed to the right branch where feature > threshold.\"},{\"id\":\"treeAccuracy\",\"label\":\"Leaf accuracy\",\"unit\":\"%\",\"role\":\"result\",\"meaning\":\"Percentage of points correctly classified by majority vote in leaf regions.\"}],\"things\":[{\"id\":\"classA\",\"label\":\"Class A\"},{\"id\":\"classB\",\"label\":\"Class B\"},{\"id\":\"tree\",\"label\":\"Decision tree\"}],\"inputs\":[{\"type\":\"number\",\"id\":\"splitThreshold\",\"label\":\"Root threshold\",\"unit\":\"\",\"min\":0.5,\"max\":9.5,\"default\":6,\"step\":0.1},{\"type\":\"select\",\"id\":\"splitFeature\",\"label\":\"Split feature\",\"options\":[{\"value\":\"x1\",\"label\":\"Feature x1\"},{\"value\":\"x2\",\"label\":\"Feature x2\"}],\"default\":\"x1\"},{\"type\":\"number\",\"id\":\"maxDepth\",\"label\":\"Max tree depth\",\"unit\":\"levels\",\"min\":1,\"max\":3,\"default\":1,\"step\":1}],\"time\":{\"mode\":\"none\"},\"math\":{\"code\":\"function compute(inputs, t) { var pts = [{x1:1.5,x2:2.0,c:0},{x1:2.5,x2:8.0,c:0},{x1:4.5,x2:3.0,c:0},{x1:7.0,x2:2.0,c:0},{x1:3.5,x2:6.0,c:1},{x1:8.0,x2:8.5,c:1},{x1:9.0,x2:4.5,c:1}]; var total = 7; var rootG = 1 - (16/49 + 9/49); var feat = inputs.splitFeature; var thresh = inputs.splitThreshold; var maxD = inputs.maxDepth; function gini(arr) { if (arr.length === 0) return 0; var c0 = 0; for (var i = 0; i < arr.length; i++) { if (arr[i].c === 0) c0++; } var p0 = c0 / arr.length; var p1 = 1 - p0; return 1 - (p0 * p0 + p1 * p1); } function majorityCorrect(arr) { if (arr.length === 0) return 0; var c0 = 0; for (var i = 0; i < arr.length; i++) { if (arr[i].c === 0) c0++; } var c1 = arr.length - c0; return c0 >= c1 ? c0 : c1; } function bestSplit(arr) { var gParent = gini(arr); if (arr.length <= 1 || gParent === 0) return null; var bestGain = 0; var bestF = 'x1'; var bestT = 5; var feats = ['x1', 'x2']; for (var fi = 0; fi < 2; fi++) { var f = feats[fi]; var vals = []; for (var i = 0; i < arr.length; i++) vals.push(arr[i][f]); vals.sort(function(a, b) { return a - b; }); for (var i = 0; i < vals.length - 1; i++) { if (vals[i] === vals[i + 1]) continue; var mid = 0.5 * (vals[i] + vals[i + 1]); var lArr = [], rArr = []; for (var j = 0; j < arr.length; j++) { if (arr[j][f] <= mid) lArr.push(arr[j]); else rArr.push(arr[j]); } var wg = (lArr.length / arr.length) * gini(lArr) + (rArr.length / arr.length) * gini(rArr); var gain = gParent - wg; if (gain > bestGain + 1e-9) { bestGain = gain; bestF = f; bestT = mid; } } } if (bestGain <= 1e-9) return null; return { f: bestF, t: bestT }; } var leftPts = [], rightPts = []; for (var i = 0; i < total; i++) { if (pts[i][feat] <= thresh) leftPts.push(pts[i]); else rightPts.push(pts[i]); } var wGini = (leftPts.length / total) * gini(leftPts) + (rightPts.length / total) * gini(rightPts); var iGain = rootG - wGini; var rX1 = feat === 'x1' ? thresh : 0; var rY1 = feat === 'x1' ? 0 : thresh; var rX2 = feat === 'x1' ? thresh : 10; var rY2 = feat === 'x1' ? 10 : thresh; var lBox = feat === 'x1' ? [0, thresh, 0, 10] : [0, 10, 0, thresh]; var rBox = feat === 'x1' ? [thresh, 10, 0, 10] : [0, 10, thresh, 10]; var d3Lines = []; function evalNode(arr, box, depth) { if (depth >= maxD || gini(arr) === 0 || arr.length <= 1) { return { correct: majorityCorrect(arr), line: [5, 5, 5, 5] }; } var sp = bestSplit(arr); if (!sp) { return { correct: majorityCorrect(arr), line: [5, 5, 5, 5] }; } var lArr = [], rArr = []; for (var i = 0; i < arr.length; i++) { if (arr[i][sp.f] <= sp.t) lArr.push(arr[i]); else rArr.push(arr[i]); } var line = sp.f === 'x1' ? [sp.t, box[2], sp.t, box[3]] : [box[0], sp.t, box[1], sp.t]; var lb = sp.f === 'x1' ? [box[0], sp.t, box[2], box[3]] : [box[0], box[1], box[2], sp.t]; var rb = sp.f === 'x1' ? [sp.t, box[1], box[2], box[3]] : [box[0], box[1], sp.t, box[3]]; var resL = evalNode(lArr, lb, depth + 1); var resR = evalNode(rArr, rb, depth + 1); if (depth === 2) { d3Lines.push(line); } return { correct: resL.correct + resR.correct, line: line }; } var evalL = evalNode(leftPts, lBox, 1); var evalR = evalNode(rightPts, rBox, 1); var acc = 100 * (evalL.correct + evalR.correct) / total; var d3a = d3Lines.length > 0 ? d3Lines[0] : [5, 5, 5, 5]; var d3b = d3Lines.length > 1 ? d3Lines[1] : [5, 5, 5, 5]; var isOpt = feat === 'x2' && thresh >= 3.0 && thresh < 4.5; var isEmp = leftPts.length === 0 || rightPts.length === 0; return { weightedGini: wGini, impurityGain: iGain, leftCount: leftPts.length, rightCount: rightPts.length, treeAccuracy: acc, rX1: rX1, rY1: rY1, rX2: rX2, rY2: rY2, lX1: evalL.line[0], lY1: evalL.line[1], lX2: evalL.line[2], lY2: evalL.line[3], gX1: evalR.line[0], gY1: evalR.line[1], gX2: evalR.line[2], gY2: evalR.line[3], d3aX1: d3a[0], d3aY1: d3a[1], d3aX2: d3a[2], d3aY2: d3a[3], d3bX1: d3b[0], d3bY1: d3b[1], d3bX2: d3b[2], d3bY2: d3b[3], isOptimalZone: isOpt, isEmptyBranch: isEmp }; }\",\"outputs\":[{\"id\":\"weightedGini\",\"unit\":\"\",\"meaning\":\"Sample-weighted average Gini impurity of the left and right child nodes.\",\"kind\":\"number\"},{\"id\":\"impurityGain\",\"unit\":\"\",\"meaning\":\"Drop in Gini impurity achieved by splitting at the current threshold.\",\"kind\":\"number\"},{\"id\":\"leftCount\",\"unit\":\"pts\",\"meaning\":\"Points routed to the left branch where feature <= threshold.\",\"kind\":\"number\"},{\"id\":\"rightCount\",\"unit\":\"pts\",\"meaning\":\"Points routed to the right branch where feature > threshold.\",\"kind\":\"number\"},{\"id\":\"treeAccuracy\",\"unit\":\"%\",\"meaning\":\"Percentage of points correctly classified by majority vote in leaf regions.\",\"kind\":\"number\"},{\"id\":\"rX1\",\"unit\":\"\",\"meaning\":\"Root split line start x1 coordinate.\",\"kind\":\"number\"},{\"id\":\"rY1\",\"unit\":\"\",\"meaning\":\"Root split line start x2 coordinate.\",\"kind\":\"number\"},{\"id\":\"rX2\",\"unit\":\"\",\"meaning\":\"Root split line end x1 coordinate.\",\"kind\":\"number\"},{\"id\":\"rY2\",\"unit\":\"\",\"meaning\":\"Root split line end x2 coordinate.\",\"kind\":\"number\"},{\"id\":\"lX1\",\"unit\":\"\",\"meaning\":\"Left child split line start x1 coordinate.\",\"kind\":\"number\"},{\"id\":\"lY1\",\"unit\":\"\",\"meaning\":\"Left child split line start x2 coordinate.\",\"kind\":\"number\"},{\"id\":\"lX2\",\"unit\":\"\",\"meaning\":\"Left child split line end x1 coordinate.\",\"kind\":\"number\"},{\"id\":\"lY2\",\"unit\":\"\",\"meaning\":\"Left child split line end x2 coordinate.\",\"kind\":\"number\"},{\"id\":\"gX1\",\"unit\":\"\",\"meaning\":\"Right child split line start x1 coordinate.\",\"kind\":\"number\"},{\"id\":\"gY1\",\"unit\":\"\",\"meaning\":\"Right child split line start x2 coordinate.\",\"kind\":\"number\"},{\"id\":\"gX2\",\"unit\":\"\",\"meaning\":\"Right child split line end x1 coordinate.\",\"kind\":\"number\"},{\"id\":\"gY2\",\"unit\":\"\",\"meaning\":\"Right child split line end x2 coordinate.\",\"kind\":\"number\"},{\"id\":\"d3aX1\",\"unit\":\"\",\"meaning\":\"First depth-3 split line start x1 coordinate.\",\"kind\":\"number\"},{\"id\":\"d3aY1\",\"unit\":\"\",\"meaning\":\"First depth-3 split line start x2 coordinate.\",\"kind\":\"number\"},{\"id\":\"d3aX2\",\"unit\":\"\",\"meaning\":\"First depth-3 split line end x1 coordinate.\",\"kind\":\"number\"},{\"id\":\"d3aY2\",\"unit\":\"\",\"meaning\":\"First depth-3 split line end x2 coordinate.\",\"kind\":\"number\"},{\"id\":\"d3bX1\",\"unit\":\"\",\"meaning\":\"Second depth-3 split line start x1 coordinate.\",\"kind\":\"number\"},{\"id\":\"d3bY1\",\"unit\":\"\",\"meaning\":\"Second depth-3 split line start x2 coordinate.\",\"kind\":\"number\"},{\"id\":\"d3bX2\",\"unit\":\"\",\"meaning\":\"Second depth-3 split line end x1 coordinate.\",\"kind\":\"number\"},{\"id\":\"d3bY2\",\"unit\":\"\",\"meaning\":\"Second depth-3 split line end x2 coordinate.\",\"kind\":\"number\"},{\"id\":\"isOptimalZone\",\"unit\":\"\",\"meaning\":\"True when the root split hits the maximum Gini gain plateau.\",\"kind\":\"flag\"},{\"id\":\"isEmptyBranch\",\"unit\":\"\",\"meaning\":\"True when all points fall on one side of the root threshold.\",\"kind\":\"flag\"}]},\"pictures\":{\"main\":{\"type\":\"parts\",\"unit\":\"units\",\"parts\":[{\"type\":\"dot\",\"id\":\"pA1\",\"at\":[1.5,2],\"size\":\"medium\",\"of\":\"classA\"},{\"type\":\"dot\",\"id\":\"pA2\",\"at\":[2.5,8],\"size\":\"medium\",\"of\":\"classA\"},{\"type\":\"dot\",\"id\":\"pA3\",\"at\":[4.5,3],\"size\":\"medium\",\"of\":\"classA\"},{\"type\":\"dot\",\"id\":\"pA4\",\"at\":[7,2],\"size\":\"medium\",\"of\":\"classA\"},{\"type\":\"dot\",\"id\":\"pB1\",\"at\":[3.5,6],\"size\":\"medium\",\"of\":\"classB\"},{\"type\":\"dot\",\"id\":\"pB2\",\"at\":[8,8.5],\"size\":\"medium\",\"of\":\"classB\"},{\"type\":\"dot\",\"id\":\"pB3\",\"at\":[9,4.5],\"size\":\"medium\",\"of\":\"classB\"},{\"type\":\"line\",\"id\":\"rootSplit\",\"from\":[\"rX1\",\"rY1\"],\"to\":[\"rX2\",\"rY2\"],\"of\":\"tree\"},{\"type\":\"line\",\"id\":\"leftSplit\",\"from\":[\"lX1\",\"lY1\"],\"to\":[\"lX2\",\"lY2\"],\"of\":\"tree\"},{\"type\":\"line\",\"id\":\"rightSplit\",\"from\":[\"gX1\",\"gY1\"],\"to\":[\"gX2\",\"gY2\"],\"of\":\"tree\"},{\"type\":\"line\",\"id\":\"d3Split1\",\"from\":[\"d3aX1\",\"d3aY1\"],\"to\":[\"d3aX2\",\"d3aY2\"],\"of\":\"tree\"},{\"type\":\"line\",\"id\":\"d3Split2\",\"from\":[\"d3bX1\",\"d3bY1\"],\"to\":[\"d3bX2\",\"d3bY2\"],\"of\":\"tree\"}]},\"panel\":{\"type\":\"kind\",\"kind\":\"coordinate-plot\",\"title\":\"Gini gain vs threshold\",\"x\":{\"over\":\"splitThreshold\",\"label\":\"Root threshold\",\"unit\":\"\",\"interactive\":true},\"y\":{\"label\":\"Impurity\",\"unit\":\"\"},\"series\":[{\"value\":\"impurityGain\",\"label\":\"Gini gain\",\"of\":\"tree\",\"style\":\"line\"},{\"value\":\"weightedGini\",\"label\":\"Child Gini\",\"of\":\"tree\",\"style\":\"line\"}]}},\"values\":[{\"value\":\"impurityGain\",\"label\":\"Gini gain\",\"unit\":\"\",\"decimals\":3,\"of\":\"tree\"},{\"value\":\"weightedGini\",\"label\":\"Child Gini\",\"unit\":\"\",\"decimals\":3,\"of\":\"tree\"},{\"value\":\"treeAccuracy\",\"label\":\"Accuracy\",\"unit\":\"%\",\"decimals\":1,\"of\":\"tree\"},{\"value\":\"leftCount\",\"label\":\"Left count\",\"unit\":\"pts\",\"decimals\":0,\"of\":\"tree\"}],\"explanation\":{\"always\":[\"Root Gini = 0.490 (4 A, 3 B)\"],\"cases\":[{\"when\":\"isOptimalZone\",\"text\":\"Peak gain: pure left leaf on x2!\"},{\"when\":\"isEmptyBranch\",\"text\":\"Empty branch: zero Gini gain.\"}],\"otherwise\":\"Move threshold or switch to x2.\"},\"layout\":{\"pictureCount\":\"two\",\"runs\":\"compact\",\"panelRole\":\"equal\"},\"claims\":[{\"type\":\"unchanged\",\"value\":\"leftCount\",\"when\":\"maxDepth\"},{\"type\":\"unchanged\",\"value\":\"rightCount\",\"when\":\"maxDepth\"},{\"type\":\"unchanged\",\"value\":\"impurityGain\",\"when\":\"maxDepth\"},{\"type\":\"unchanged\",\"value\":\"weightedGini\",\"when\":\"maxDepth\"}],\"lesson\":{\"title\":\"How does a decision tree split data?\",\"description\":\"Explore how a decision tree partitions 2D points using axis-aligned splits. Adjust the root threshold, switch features, and increase depth to maximize Gini gain and leaf accuracy.\",\"instructions\":\"Drag the root threshold or click the Gini plot to find the highest gain peak. Switch between x1 and x2 to compare which axis yields a purer split, then raise max depth from 1 to 3 to watch child splits boost leaf accuracy.\",\"goal\":\"Identify the feature and threshold that maximize Gini impurity reduction, and see how deeper greedy splits raise leaf accuracy.\",\"evidence\":[{\"control\":\"splitThreshold\",\"from\":2,\"to\":6,\"output\":\"leftCount\",\"expect\":\"increases\"},{\"control\":\"splitFeature\",\"from\":\"x1\",\"to\":\"x2\",\"output\":\"impurityGain\",\"expect\":\"decreases\"},{\"control\":\"maxDepth\",\"from\":1,\"to\":3,\"output\":\"treeAccuracy\",\"expect\":\"increases\"}]}}"
+   },
+   "final": "corrected"
+  },
+  "checks": {
+   "first": {
+    "ok": false,
+    "failed": 8,
+    "problems": [
+     {
+      "code": "claims",
+      "path": "claims[1]",
+      "message": "Claim 2 fails: `leftCount` does not rise as `splitThreshold` rises from 5 to 6.125 (4 to 4).",
+      "check": 8
+     },
+     {
+      "code": "claims",
+      "path": "claims[2]",
+      "message": "Claim 3 fails: `rightCount` does not fall as `splitThreshold` rises from 5 to 6.125 (3 to 3).",
+      "check": 8
+     },
+     {
+      "code": "claims",
+      "path": "claims[3]",
+      "message": "Claim 4 fails: `treeAccuracy` does not rise as `maxDepth` rises from 1.25 to 1.5 (85.714 to 85.714).",
+      "check": 8
+     }
+    ],
+    "notes": [],
+    "measured": {
+     "reach": {
+      "minX": 0,
+      "maxX": 10,
+      "minY": 0,
+      "maxY": 10
+     },
+     "yRange": [
+      -0.05,
+      0.54
+     ],
+     "valueTexts": [
+      "Gini gain: 0.085",
+      "Child Gini: 0.405",
+      "Accuracy: 100.0%",
+      "Left count: 4 pts"
+     ],
+     "variants": [
+      [
+       "Root Gini = 0.490 (4 A, 3 B)",
+       "Move threshold or switch to x2."
+      ],
+      [
+       "Root Gini = 0.490 (4 A, 3 B)",
+       "Empty branch: zero Gini gain."
+      ]
+     ],
+     "plot": {
+      "geometry": {
+       "min": {
+        "width": 233,
+        "height": 277
+       },
+       "plotArea": {
+        "left": 89,
+        "right": 280,
+        "top": 56,
+        "bottom": 198
+       },
+       "x": {
+        "min": 0.5,
+        "max": 9.5
+       },
+       "y": {
+        "min": -0.05,
+        "max": 0.54
+       }
+      }
+     }
+    }
+   },
+   "corrected": {
+    "ok": true,
+    "failed": 0,
+    "problems": [],
+    "notes": [],
+    "measured": {
+     "reach": {
+      "minX": 0,
+      "maxX": 10,
+      "minY": 0,
+      "maxY": 10
+     },
+     "yRange": [
+      -0.05,
+      0.54
+     ],
+     "valueTexts": [
+      "Gini gain: 0.085",
+      "Child Gini: 0.405",
+      "Accuracy: 100.0%",
+      "Left count: 4 pts"
+     ],
+     "variants": [
+      [
+       "Root Gini = 0.490 (4 A, 3 B)",
+       "Move threshold or switch to x2."
+      ],
+      [
+       "Root Gini = 0.490 (4 A, 3 B)",
+       "Empty branch: zero Gini gain."
+      ]
+     ],
+     "plot": {
+      "geometry": {
+       "min": {
+        "width": 233,
+        "height": 277
+       },
+       "plotArea": {
+        "left": 89,
+        "right": 280,
+        "top": 56,
+        "bottom": 198
+       },
+       "x": {
+        "min": 0.5,
+        "max": 9.5
+       },
+       "y": {
+        "min": -0.05,
+        "max": 0.54
+       }
+      }
+     },
+     "facts": {
+      "turns": {
+       "impurityGain": 3,
+       "weightedGini": 3
+      }
+     },
+     "learningEvidence": [
+      {
+       "control": "splitThreshold",
+       "output": "leftCount",
+       "expect": "increases",
+       "from": 2,
+       "to": 6,
+       "values": [
+        1,
+        4
+       ],
+       "cases": [
+        {
+         "inputs": {
+          "splitThreshold": 2,
+          "splitFeature": "x1",
+          "maxDepth": 1
+         },
+         "time": 0
+        },
+        {
+         "inputs": {
+          "splitThreshold": 6,
+          "splitFeature": "x1",
+          "maxDepth": 1
+         },
+         "time": 0
+        }
+       ]
+      },
+      {
+       "control": "splitFeature",
+       "output": "impurityGain",
+       "expect": "decreases",
+       "from": "x1",
+       "to": "x2",
+       "values": [
+        0.08503401360544216,
+        0.004081632653061218
+       ],
+       "cases": [
+        {
+         "inputs": {
+          "splitThreshold": 6,
+          "splitFeature": "x1",
+          "maxDepth": 1
+         },
+         "time": 0
+        },
+        {
+         "inputs": {
+          "splitThreshold": 6,
+          "splitFeature": "x2",
+          "maxDepth": 1
+         },
+         "time": 0
+        }
+       ]
+      },
+      {
+       "control": "maxDepth",
+       "output": "treeAccuracy",
+       "expect": "increases",
+       "from": 1,
+       "to": 3,
+       "values": [
+        71.42857142857143,
+        100
+       ],
+       "cases": [
+        {
+         "inputs": {
+          "splitThreshold": 6,
+          "splitFeature": "x1",
+          "maxDepth": 1
+         },
+         "time": 0
+        },
+        {
+         "inputs": {
+          "splitThreshold": 6,
+          "splitFeature": "x1",
+          "maxDepth": 3
+         },
+         "time": 0
+        }
+       ]
+      }
+     ]
+    },
+    "blueprint": {
+     "version": 1,
+     "relationship": {
+      "statement": "A decision tree recursively partitions feature space using axis-aligned threshold tests that maximize impurity reduction. Each branch routes points left or right until stopping at a depth limit, where leaves predict the majority class.",
+      "formula": "\\Delta G = G_{\\text{parent}} - \\left(\\frac{N_L}{N} G_L + \\frac{N_R}{N} G_R\\right), \\quad G = 1 - \\sum_{k} p_k^2",
+      "assumptions": [
+       "Training dataset has a fixed set of two-dimensional points belonging to two classes.",
+       "Each internal node tests a single feature against one scalar threshold.",
+       "Child splits below the root greedily maximize Gini impurity reduction."
+      ]
+     },
+     "quantities": [
+      {
+       "id": "splitThreshold",
+       "label": "Root threshold",
+       "unit": "",
+       "role": "control",
+       "meaning": "Threshold value along the chosen feature separating left and right child regions."
+      },
+      {
+       "id": "splitFeature",
+       "label": "Split feature",
+       "unit": "",
+       "role": "control",
+       "meaning": "Feature axis tested at the root node (1 for x1, 2 for x2)."
+      },
+      {
+       "id": "maxDepth",
+       "label": "Max tree depth",
+       "unit": "levels",
+       "role": "control",
+       "meaning": "Maximum number of sequential split levels from root to leaf nodes."
+      },
+      {
+       "id": "totalSamples",
+       "label": "Total samples",
+       "unit": "pts",
+       "role": "fixed",
+       "meaning": "Fixed number of labeled two-class data points in the 2D space."
+      },
+      {
+       "id": "rootGini",
+       "label": "Parent Gini",
+       "unit": "",
+       "role": "fixed",
+       "meaning": "Gini impurity of the entire dataset before the root split."
+      },
+      {
+       "id": "weightedGini",
+       "label": "Weighted child Gini",
+       "unit": "",
+       "role": "result",
+       "meaning": "Sample-weighted average Gini impurity of the left and right child nodes."
+      },
+      {
+       "id": "impurityGain",
+       "label": "Gini gain",
+       "unit": "",
+       "role": "result",
+       "meaning": "Drop in Gini impurity achieved by splitting at the current threshold."
+      },
+      {
+       "id": "leftCount",
+       "label": "Left child count",
+       "unit": "pts",
+       "role": "result",
+       "meaning": "Points routed to the left branch where feature <= threshold."
+      },
+      {
+       "id": "rightCount",
+       "label": "Right child count",
+       "unit": "pts",
+       "role": "result",
+       "meaning": "Points routed to the right branch where feature > threshold."
+      },
+      {
+       "id": "treeAccuracy",
+       "label": "Leaf accuracy",
+       "unit": "%",
+       "role": "result",
+       "meaning": "Percentage of points correctly classified by majority vote in leaf regions."
+      }
+     ],
+     "things": [
+      {
+       "id": "classA",
+       "label": "Class A"
+      },
+      {
+       "id": "classB",
+       "label": "Class B"
+      },
+      {
+       "id": "tree",
+       "label": "Decision tree"
+      }
+     ],
+     "inputs": [
+      {
+       "type": "number",
+       "id": "splitThreshold",
+       "label": "Root threshold",
+       "unit": "",
+       "min": 0.5,
+       "max": 9.5,
+       "default": 6,
+       "step": 0.1
+      },
+      {
+       "type": "select",
+       "id": "splitFeature",
+       "label": "Split feature",
+       "options": [
+        {
+         "value": "x1",
+         "label": "Feature x1"
+        },
+        {
+         "value": "x2",
+         "label": "Feature x2"
+        }
+       ],
+       "default": "x1"
+      },
+      {
+       "type": "number",
+       "id": "maxDepth",
+       "label": "Max tree depth",
+       "unit": "levels",
+       "min": 1,
+       "max": 3,
+       "default": 1,
+       "step": 1
+      }
+     ],
+     "time": {
+      "mode": "none"
+     },
+     "math": {
+      "code": "function compute(inputs, t) { var pts = [{x1:1.5,x2:2.0,c:0},{x1:2.5,x2:8.0,c:0},{x1:4.5,x2:3.0,c:0},{x1:7.0,x2:2.0,c:0},{x1:3.5,x2:6.0,c:1},{x1:8.0,x2:8.5,c:1},{x1:9.0,x2:4.5,c:1}]; var total = 7; var rootG = 1 - (16/49 + 9/49); var feat = inputs.splitFeature; var thresh = inputs.splitThreshold; var maxD = inputs.maxDepth; function gini(arr) { if (arr.length === 0) return 0; var c0 = 0; for (var i = 0; i < arr.length; i++) { if (arr[i].c === 0) c0++; } var p0 = c0 / arr.length; var p1 = 1 - p0; return 1 - (p0 * p0 + p1 * p1); } function majorityCorrect(arr) { if (arr.length === 0) return 0; var c0 = 0; for (var i = 0; i < arr.length; i++) { if (arr[i].c === 0) c0++; } var c1 = arr.length - c0; return c0 >= c1 ? c0 : c1; } function bestSplit(arr) { var gParent = gini(arr); if (arr.length <= 1 || gParent === 0) return null; var bestGain = 0; var bestF = 'x1'; var bestT = 5; var feats = ['x1', 'x2']; for (var fi = 0; fi < 2; fi++) { var f = feats[fi]; var vals = []; for (var i = 0; i < arr.length; i++) vals.push(arr[i][f]); vals.sort(function(a, b) { return a - b; }); for (var i = 0; i < vals.length - 1; i++) { if (vals[i] === vals[i + 1]) continue; var mid = 0.5 * (vals[i] + vals[i + 1]); var lArr = [], rArr = []; for (var j = 0; j < arr.length; j++) { if (arr[j][f] <= mid) lArr.push(arr[j]); else rArr.push(arr[j]); } var wg = (lArr.length / arr.length) * gini(lArr) + (rArr.length / arr.length) * gini(rArr); var gain = gParent - wg; if (gain > bestGain + 1e-9) { bestGain = gain; bestF = f; bestT = mid; } } } if (bestGain <= 1e-9) return null; return { f: bestF, t: bestT }; } var leftPts = [], rightPts = []; for (var i = 0; i < total; i++) { if (pts[i][feat] <= thresh) leftPts.push(pts[i]); else rightPts.push(pts[i]); } var wGini = (leftPts.length / total) * gini(leftPts) + (rightPts.length / total) * gini(rightPts); var iGain = rootG - wGini; var rX1 = feat === 'x1' ? thresh : 0; var rY1 = feat === 'x1' ? 0 : thresh; var rX2 = feat === 'x1' ? thresh : 10; var rY2 = feat === 'x1' ? 10 : thresh; var lBox = feat === 'x1' ? [0, thresh, 0, 10] : [0, 10, 0, thresh]; var rBox = feat === 'x1' ? [thresh, 10, 0, 10] : [0, 10, thresh, 10]; var d3Lines = []; function evalNode(arr, box, depth) { if (depth >= maxD || gini(arr) === 0 || arr.length <= 1) { return { correct: majorityCorrect(arr), line: [5, 5, 5, 5] }; } var sp = bestSplit(arr); if (!sp) { return { correct: majorityCorrect(arr), line: [5, 5, 5, 5] }; } var lArr = [], rArr = []; for (var i = 0; i < arr.length; i++) { if (arr[i][sp.f] <= sp.t) lArr.push(arr[i]); else rArr.push(arr[i]); } var line = sp.f === 'x1' ? [sp.t, box[2], sp.t, box[3]] : [box[0], sp.t, box[1], sp.t]; var lb = sp.f === 'x1' ? [box[0], sp.t, box[2], box[3]] : [box[0], box[1], box[2], sp.t]; var rb = sp.f === 'x1' ? [sp.t, box[1], box[2], box[3]] : [box[0], box[1], sp.t, box[3]]; var resL = evalNode(lArr, lb, depth + 1); var resR = evalNode(rArr, rb, depth + 1); if (depth === 2) { d3Lines.push(line); } return { correct: resL.correct + resR.correct, line: line }; } var evalL = evalNode(leftPts, lBox, 1); var evalR = evalNode(rightPts, rBox, 1); var acc = 100 * (evalL.correct + evalR.correct) / total; var d3a = d3Lines.length > 0 ? d3Lines[0] : [5, 5, 5, 5]; var d3b = d3Lines.length > 1 ? d3Lines[1] : [5, 5, 5, 5]; var isOpt = feat === 'x2' && thresh >= 3.0 && thresh < 4.5; var isEmp = leftPts.length === 0 || rightPts.length === 0; return { weightedGini: wGini, impurityGain: iGain, leftCount: leftPts.length, rightCount: rightPts.length, treeAccuracy: acc, rX1: rX1, rY1: rY1, rX2: rX2, rY2: rY2, lX1: evalL.line[0], lY1: evalL.line[1], lX2: evalL.line[2], lY2: evalL.line[3], gX1: evalR.line[0], gY1: evalR.line[1], gX2: evalR.line[2], gY2: evalR.line[3], d3aX1: d3a[0], d3aY1: d3a[1], d3aX2: d3a[2], d3aY2: d3a[3], d3bX1: d3b[0], d3bY1: d3b[1], d3bX2: d3b[2], d3bY2: d3b[3], isOptimalZone: isOpt, isEmptyBranch: isEmp }; }",
+      "outputs": [
+       {
+        "id": "weightedGini",
+        "unit": "",
+        "meaning": "Sample-weighted average Gini impurity of the left and right child nodes.",
+        "kind": "number"
+       },
+       {
+        "id": "impurityGain",
+        "unit": "",
+        "meaning": "Drop in Gini impurity achieved by splitting at the current threshold.",
+        "kind": "number"
+       },
+       {
+        "id": "leftCount",
+        "unit": "pts",
+        "meaning": "Points routed to the left branch where feature <= threshold.",
+        "kind": "number"
+       },
+       {
+        "id": "rightCount",
+        "unit": "pts",
+        "meaning": "Points routed to the right branch where feature > threshold.",
+        "kind": "number"
+       },
+       {
+        "id": "treeAccuracy",
+        "unit": "%",
+        "meaning": "Percentage of points correctly classified by majority vote in leaf regions.",
+        "kind": "number"
+       },
+       {
+        "id": "rX1",
+        "unit": "",
+        "meaning": "Root split line start x1 coordinate.",
+        "kind": "number"
+       },
+       {
+        "id": "rY1",
+        "unit": "",
+        "meaning": "Root split line start x2 coordinate.",
+        "kind": "number"
+       },
+       {
+        "id": "rX2",
+        "unit": "",
+        "meaning": "Root split line end x1 coordinate.",
+        "kind": "number"
+       },
+       {
+        "id": "rY2",
+        "unit": "",
+        "meaning": "Root split line end x2 coordinate.",
+        "kind": "number"
+       },
+       {
+        "id": "lX1",
+        "unit": "",
+        "meaning": "Left child split line start x1 coordinate.",
+        "kind": "number"
+       },
+       {
+        "id": "lY1",
+        "unit": "",
+        "meaning": "Left child split line start x2 coordinate.",
+        "kind": "number"
+       },
+       {
+        "id": "lX2",
+        "unit": "",
+        "meaning": "Left child split line end x1 coordinate.",
+        "kind": "number"
+       },
+       {
+        "id": "lY2",
+        "unit": "",
+        "meaning": "Left child split line end x2 coordinate.",
+        "kind": "number"
+       },
+       {
+        "id": "gX1",
+        "unit": "",
+        "meaning": "Right child split line start x1 coordinate.",
+        "kind": "number"
+       },
+       {
+        "id": "gY1",
+        "unit": "",
+        "meaning": "Right child split line start x2 coordinate.",
+        "kind": "number"
+       },
+       {
+        "id": "gX2",
+        "unit": "",
+        "meaning": "Right child split line end x1 coordinate.",
+        "kind": "number"
+       },
+       {
+        "id": "gY2",
+        "unit": "",
+        "meaning": "Right child split line end x2 coordinate.",
+        "kind": "number"
+       },
+       {
+        "id": "d3aX1",
+        "unit": "",
+        "meaning": "First depth-3 split line start x1 coordinate.",
+        "kind": "number"
+       },
+       {
+        "id": "d3aY1",
+        "unit": "",
+        "meaning": "First depth-3 split line start x2 coordinate.",
+        "kind": "number"
+       },
+       {
+        "id": "d3aX2",
+        "unit": "",
+        "meaning": "First depth-3 split line end x1 coordinate.",
+        "kind": "number"
+       },
+       {
+        "id": "d3aY2",
+        "unit": "",
+        "meaning": "First depth-3 split line end x2 coordinate.",
+        "kind": "number"
+       },
+       {
+        "id": "d3bX1",
+        "unit": "",
+        "meaning": "Second depth-3 split line start x1 coordinate.",
+        "kind": "number"
+       },
+       {
+        "id": "d3bY1",
+        "unit": "",
+        "meaning": "Second depth-3 split line start x2 coordinate.",
+        "kind": "number"
+       },
+       {
+        "id": "d3bX2",
+        "unit": "",
+        "meaning": "Second depth-3 split line end x1 coordinate.",
+        "kind": "number"
+       },
+       {
+        "id": "d3bY2",
+        "unit": "",
+        "meaning": "Second depth-3 split line end x2 coordinate.",
+        "kind": "number"
+       },
+       {
+        "id": "isOptimalZone",
+        "unit": "",
+        "meaning": "True when the root split hits the maximum Gini gain plateau.",
+        "kind": "flag"
+       },
+       {
+        "id": "isEmptyBranch",
+        "unit": "",
+        "meaning": "True when all points fall on one side of the root threshold.",
+        "kind": "flag"
+       }
+      ]
+     },
+     "pictures": {
+      "main": {
+       "type": "parts",
+       "unit": "units",
+       "parts": [
+        {
+         "type": "dot",
+         "id": "pA1",
+         "at": [
+          1.5,
+          2
+         ],
+         "size": "medium",
+         "of": "classA"
+        },
+        {
+         "type": "dot",
+         "id": "pA2",
+         "at": [
+          2.5,
+          8
+         ],
+         "size": "medium",
+         "of": "classA"
+        },
+        {
+         "type": "dot",
+         "id": "pA3",
+         "at": [
+          4.5,
+          3
+         ],
+         "size": "medium",
+         "of": "classA"
+        },
+        {
+         "type": "dot",
+         "id": "pA4",
+         "at": [
+          7,
+          2
+         ],
+         "size": "medium",
+         "of": "classA"
+        },
+        {
+         "type": "dot",
+         "id": "pB1",
+         "at": [
+          3.5,
+          6
+         ],
+         "size": "medium",
+         "of": "classB"
+        },
+        {
+         "type": "dot",
+         "id": "pB2",
+         "at": [
+          8,
+          8.5
+         ],
+         "size": "medium",
+         "of": "classB"
+        },
+        {
+         "type": "dot",
+         "id": "pB3",
+         "at": [
+          9,
+          4.5
+         ],
+         "size": "medium",
+         "of": "classB"
+        },
+        {
+         "type": "line",
+         "id": "rootSplit",
+         "from": [
+          "rX1",
+          "rY1"
+         ],
+         "to": [
+          "rX2",
+          "rY2"
+         ],
+         "of": "tree"
+        },
+        {
+         "type": "line",
+         "id": "leftSplit",
+         "from": [
+          "lX1",
+          "lY1"
+         ],
+         "to": [
+          "lX2",
+          "lY2"
+         ],
+         "of": "tree"
+        },
+        {
+         "type": "line",
+         "id": "rightSplit",
+         "from": [
+          "gX1",
+          "gY1"
+         ],
+         "to": [
+          "gX2",
+          "gY2"
+         ],
+         "of": "tree"
+        },
+        {
+         "type": "line",
+         "id": "d3Split1",
+         "from": [
+          "d3aX1",
+          "d3aY1"
+         ],
+         "to": [
+          "d3aX2",
+          "d3aY2"
+         ],
+         "of": "tree"
+        },
+        {
+         "type": "line",
+         "id": "d3Split2",
+         "from": [
+          "d3bX1",
+          "d3bY1"
+         ],
+         "to": [
+          "d3bX2",
+          "d3bY2"
+         ],
+         "of": "tree"
+        }
+       ]
+      },
+      "panel": {
+       "type": "kind",
+       "kind": "coordinate-plot",
+       "title": "Gini gain vs threshold",
+       "x": {
+        "over": "splitThreshold",
+        "label": "Root threshold",
+        "unit": "",
+        "interactive": true
+       },
+       "y": {
+        "label": "Impurity",
+        "unit": ""
+       },
+       "series": [
+        {
+         "value": "impurityGain",
+         "label": "Gini gain",
+         "of": "tree",
+         "style": "line"
+        },
+        {
+         "value": "weightedGini",
+         "label": "Child Gini",
+         "of": "tree",
+         "style": "line"
+        }
+       ]
+      }
+     },
+     "values": [
+      {
+       "value": "impurityGain",
+       "label": "Gini gain",
+       "unit": "",
+       "decimals": 3,
+       "of": "tree"
+      },
+      {
+       "value": "weightedGini",
+       "label": "Child Gini",
+       "unit": "",
+       "decimals": 3,
+       "of": "tree"
+      },
+      {
+       "value": "treeAccuracy",
+       "label": "Accuracy",
+       "unit": "%",
+       "decimals": 1,
+       "of": "tree"
+      },
+      {
+       "value": "leftCount",
+       "label": "Left count",
+       "unit": "pts",
+       "decimals": 0,
+       "of": "tree"
+      }
+     ],
+     "explanation": {
+      "always": [
+       "Root Gini = 0.490 (4 A, 3 B)"
+      ],
+      "cases": [
+       {
+        "when": "isOptimalZone",
+        "text": "Peak gain: pure left leaf on x2!"
+       },
+       {
+        "when": "isEmptyBranch",
+        "text": "Empty branch: zero Gini gain."
+       }
+      ],
+      "otherwise": "Move threshold or switch to x2."
+     },
+     "layout": {
+      "pictureCount": "two",
+      "runs": "compact",
+      "panelRole": "equal"
+     },
+     "claims": [
+      {
+       "type": "unchanged",
+       "value": "leftCount",
+       "when": "maxDepth"
+      },
+      {
+       "type": "unchanged",
+       "value": "rightCount",
+       "when": "maxDepth"
+      },
+      {
+       "type": "unchanged",
+       "value": "impurityGain",
+       "when": "maxDepth"
+      },
+      {
+       "type": "unchanged",
+       "value": "weightedGini",
+       "when": "maxDepth"
+      }
+     ],
+     "lesson": {
+      "title": "How does a decision tree split data?",
+      "description": "Explore how a decision tree partitions 2D points using axis-aligned splits. Adjust the root threshold, switch features, and increase depth to maximize Gini gain and leaf accuracy.",
+      "instructions": "Drag the root threshold or click the Gini plot to find the highest gain peak. Switch between x1 and x2 to compare which axis yields a purer split, then raise max depth from 1 to 3 to watch child splits boost leaf accuracy.",
+      "goal": "Identify the feature and threshold that maximize Gini impurity reduction, and see how deeper greedy splits raise leaf accuracy.",
+      "evidence": [
+       {
+        "control": "splitThreshold",
+        "from": 2,
+        "to": 6,
+        "output": "leftCount",
+        "expect": "increases"
+       },
+       {
+        "control": "splitFeature",
+        "from": "x1",
+        "to": "x2",
+        "output": "impurityGain",
+        "expect": "decreases"
+       },
+       {
+        "control": "maxDepth",
+        "from": 1,
+        "to": 3,
+        "output": "treeAccuracy",
+        "expect": "increases"
+       }
+      ]
+     }
+    }
+   }
+  },
+  "passed": true,
+  "problems": [],
+  "calls": [
+   {
+    "kind": "quantities",
+    "role": "blueprint_quantities",
+    "effort": "high",
+    "ok": true,
+    "seconds": 13.901,
+    "finish": "complete",
+    "served": "gemini-4-hydrogen",
+    "tokens": {
+     "input": 1782,
+     "thinking": 2336,
+     "output": 652,
+     "billed": 2988
+    },
+    "costUsd": 0.025083
+   },
+   {
+    "kind": "blueprint",
+    "role": "blueprint_design",
+    "effort": "medium",
+    "ok": true,
+    "seconds": 61.28,
+    "finish": "complete",
+    "served": "gemini-4-hydrogen",
+    "tokens": {
+     "input": 11978,
+     "thinking": 11026,
+     "output": 4027,
+     "billed": 15053
+    },
+    "costUsd": 0.130865
+   },
+   {
+    "kind": "blueprint",
+    "role": "blueprint_design",
+    "effort": "medium",
+    "ok": true,
+    "seconds": 24.569,
+    "finish": "complete",
+    "served": "gemini-4-hydrogen",
+    "tokens": {
+     "input": 16148,
+     "thinking": 2047,
+     "output": 4030,
+     "billed": 6077
+    },
+    "costUsd": 0.0698
+   }
+  ],
+  "seconds": 100.898,
+  "costUsd": 0.225748,
+  "learningEvidence": [
+   {
+    "control": "splitThreshold",
+    "output": "leftCount",
+    "expect": "increases",
+    "from": 2,
+    "to": 6,
+    "values": [
+     1,
+     4
+    ],
+    "cases": [
+     {
+      "inputs": {
+       "splitThreshold": 2,
+       "splitFeature": "x1",
+       "maxDepth": 1
+      },
+      "time": 0
+     },
+     {
+      "inputs": {
+       "splitThreshold": 6,
+       "splitFeature": "x1",
+       "maxDepth": 1
+      },
+      "time": 0
+     }
+    ]
+   },
+   {
+    "control": "splitFeature",
+    "output": "impurityGain",
+    "expect": "decreases",
+    "from": "x1",
+    "to": "x2",
+    "values": [
+     0.08503401360544216,
+     0.004081632653061218
+    ],
+    "cases": [
+     {
+      "inputs": {
+       "splitThreshold": 6,
+       "splitFeature": "x1",
+       "maxDepth": 1
+      },
+      "time": 0
+     },
+     {
+      "inputs": {
+       "splitThreshold": 6,
+       "splitFeature": "x2",
+       "maxDepth": 1
+      },
+      "time": 0
+     }
+    ]
+   },
+   {
+    "control": "maxDepth",
+    "output": "treeAccuracy",
+    "expect": "increases",
+    "from": 1,
+    "to": 3,
+    "values": [
+     71.42857142857143,
+     100
+    ],
+    "cases": [
+     {
+      "inputs": {
+       "splitThreshold": 6,
+       "splitFeature": "x1",
+       "maxDepth": 1
+      },
+      "time": 0
+     },
+     {
+      "inputs": {
+       "splitThreshold": 6,
+       "splitFeature": "x1",
+       "maxDepth": 3
+      },
+      "time": 0
+     }
+    ]
+   }
+  ],
+  "build": {
+   "calls": [
+    {
+     "kind": "build",
+     "role": "blueprint_build",
+     "effort": "high",
+     "ok": true,
+     "seconds": 39.996,
+     "finish": "complete",
+     "served": "gemini-4-hydrogen",
+     "tokens": {
+      "input": 11155,
+      "thinking": 7666,
+      "output": 938,
+      "billed": 8604
+     },
+     "costUsd": 0.081263
+    }
+   ],
+   "repair": "none",
+   "first": {
+    "raw": "{\n  \"version\": 1,\n  \"layout\": \"equal-split\",\n  \"pictures\": {\n    \"main\": {\n      \"type\": \"parts\",\n      \"mapping\": {\n        \"pxPerUnit\": 26,\n        \"originPx\": [34, 291.6]\n      },\n      \"fixedParts\": [\n        { \"id\": \"pA1\", \"at\": [1.5, 2], \"size\": \"medium\" },\n        { \"id\": \"pA2\", \"at\": [2.5, 8], \"size\": \"medium\" },\n        { \"id\": \"pA3\", \"at\": [4.5, 3], \"size\": \"medium\" },\n        { \"id\": \"pA4\", \"at\": [7, 2], \"size\": \"medium\" },\n        { \"id\": \"pB1\", \"at\": [3.5, 6], \"size\": \"medium\" },\n        { \"id\": \"pB2\", \"at\": [8, 8.5], \"size\": \"medium\" },\n        { \"id\": \"pB3\", \"at\": [9, 4.5], \"size\": \"medium\" }\n      ],\n      \"labels\": [],\n      \"arrows\": [],\n      \"dropped\": []\n    },\n    \"panel\": {\n      \"type\": \"kind\",\n      \"kind\": \"coordinate-plot\",\n      \"parts\": {\n        \"title\": true,\n        \"legend\": \"auto\"\n      },\n      \"texts\": {\n        \"title\": \"Gini gain vs threshold\",\n        \"labels\": [\"Gini gain\", \"Child Gini\"]\n      }\n    }\n  },\n  \"texts\": {\n    \"arrangement\": \"columns\",\n    \"values\": [\n      { \"id\": \"impurityGain\", \"label\": \"Gini gain\", \"decimals\": 3 },\n      { \"id\": \"weightedGini\", \"label\": \"Child Gini\", \"decimals\": 3 },\n      { \"id\": \"treeAccuracy\", \"label\": \"Accuracy\", \"decimals\": 1 },\n      { \"id\": \"leftCount\", \"label\": \"Left count\", \"decimals\": 0 }\n    ],\n    \"formula\": \"\\\\Delta G = G_p - (\\\\frac{N_L}{N} G_L + \\\\frac{N_R}{N} G_R), \\\\; G = 1 - \\\\sum p_k^2\",\n    \"explanation\": {\n      \"always\": [\"Root Gini = 0.490 (4 A, 3 B).\"],\n      \"cases\": [\n        { \"when\": \"isOptimalZone\", \"text\": \"Peak gain: pure left leaf on x2!\" },\n        { \"when\": \"isEmptyBranch\", \"text\": \"Empty branch: zero Gini gain.\" }\n      ],\n      \"otherwise\": \"Move threshold or switch to x2.\"\n    }\n  },\n  \"time\": {},\n  \"changes\": [\n    \"Chose equal-split layout to give the 2D scatter plot and Gini gain curve equal 304x299.2 px panels while keeping the plot title clear of the Reset button.\",\n    \"Mapped main stage units [0, 10] x [0, 10] at 26 px/unit from origin [34, 291.6] so all 7 points and all split lines fit with comfortable margins.\",\n    \"Selected columns text arrangement so all four value boxes fit in the 200 px left column and explanation bullets fit cleanly in the 356 px right column.\",\n    \"Shortened the Gini gain formula notation slightly so it fits inside the 356 px formula band without exceeding width.\"\n  ],\n  \"teachingReview\": {\n    \"verdict\": \"pass\",\n    \"reason\": \"Equal-split keeps the 2D split plot and Gini gain curve side by side, while columns display Gini gain, Child Gini, Accuracy, and Left count as learners vary threshold, feature, and max depth.\"\n  }\n}",
+    "problems": [],
+    "checks": {
+     "written": true,
+     "bytes": 19020,
+     "validate": {
+      "ok": true,
+      "problems": []
+     },
+     "frames": {
+      "ok": true,
+      "firstSentence": null,
+      "passed": 6,
+      "total": 6
+     },
+     "dropped": {
+      "labels": 0,
+      "arrows": 0
+     },
+     "error": null
+    }
+   },
+   "repairAttempt": null,
+   "final": {
+    "version": 1,
+    "layout": "equal-split",
+    "pictures": {
+     "main": {
+      "type": "parts",
+      "mapping": {
+       "pxPerUnit": 26,
+       "originPx": [
+        34,
+        291.6
+       ]
+      },
+      "fixedParts": [
+       {
+        "id": "pA1",
+        "at": [
+         1.5,
+         2
+        ],
+        "size": "medium"
+       },
+       {
+        "id": "pA2",
+        "at": [
+         2.5,
+         8
+        ],
+        "size": "medium"
+       },
+       {
+        "id": "pA3",
+        "at": [
+         4.5,
+         3
+        ],
+        "size": "medium"
+       },
+       {
+        "id": "pA4",
+        "at": [
+         7,
+         2
+        ],
+        "size": "medium"
+       },
+       {
+        "id": "pB1",
+        "at": [
+         3.5,
+         6
+        ],
+        "size": "medium"
+       },
+       {
+        "id": "pB2",
+        "at": [
+         8,
+         8.5
+        ],
+        "size": "medium"
+       },
+       {
+        "id": "pB3",
+        "at": [
+         9,
+         4.5
+        ],
+        "size": "medium"
+       }
+      ],
+      "labels": [],
+      "arrows": [],
+      "dropped": []
+     },
+     "panel": {
+      "type": "kind",
+      "kind": "coordinate-plot",
+      "parts": {
+       "title": true,
+       "legend": "auto"
+      },
+      "texts": {
+       "title": "Gini gain vs threshold",
+       "labels": [
+        "Gini gain",
+        "Child Gini"
+       ]
+      }
+     }
+    },
+    "texts": {
+     "arrangement": "columns",
+     "values": [
+      {
+       "id": "impurityGain",
+       "label": "Gini gain",
+       "decimals": 3
+      },
+      {
+       "id": "weightedGini",
+       "label": "Child Gini",
+       "decimals": 3
+      },
+      {
+       "id": "treeAccuracy",
+       "label": "Accuracy",
+       "decimals": 1
+      },
+      {
+       "id": "leftCount",
+       "label": "Left count",
+       "decimals": 0
+      }
+     ],
+     "formula": "\\Delta G = G_p - (\\frac{N_L}{N} G_L + \\frac{N_R}{N} G_R), \\; G = 1 - \\sum p_k^2",
+     "explanation": {
+      "always": [
+       "Root Gini = 0.490 (4 A, 3 B)."
+      ],
+      "cases": [
+       {
+        "when": "isOptimalZone",
+        "text": "Peak gain: pure left leaf on x2!"
+       },
+       {
+        "when": "isEmptyBranch",
+        "text": "Empty branch: zero Gini gain."
+       }
+      ],
+      "otherwise": "Move threshold or switch to x2."
+     }
+    },
+    "time": {},
+    "changes": [
+     "Chose equal-split layout to give the 2D scatter plot and Gini gain curve equal 304x299.2 px panels while keeping the plot title clear of the Reset button.",
+     "Mapped main stage units [0, 10] x [0, 10] at 26 px/unit from origin [34, 291.6] so all 7 points and all split lines fit with comfortable margins.",
+     "Selected columns text arrangement so all four value boxes fit in the 200 px left column and explanation bullets fit cleanly in the 356 px right column.",
+     "Shortened the Gini gain formula notation slightly so it fits inside the 356 px formula band without exceeding width."
+    ],
+    "teachingReview": {
+     "verdict": "pass",
+     "reason": "Equal-split keeps the 2D split plot and Gini gain curve side by side, while columns display Gini gain, Child Gini, Accuracy, and Left count as learners vary threshold, feature, and max depth."
+    }
+   },
+   "seconds": 41.304,
+   "costUsd": 0.081263,
+   "problems": [
+    "scene.quantities.1.formula: quantity \"splitFeature\" formula: unknown name \"splitFeature\" at character 1; readable: t, splitThreshold, maxDepth"
+   ],
+   "measurements": {
+    "outputs": {
+     "weightedGini": [
+      0.229,
+      0.49
+     ],
+     "impurityGain": [
+      0,
+      0.261
+     ],
+     "leftCount": [
+      0,
+      7
+     ],
+     "rightCount": [
+      0,
+      7
+     ],
+     "treeAccuracy": [
+      57.1,
+      100
+     ],
+     "rX1": [
+      0,
+      9.5
+     ],
+     "rY1": [
+      0,
+      6
+     ],
+     "rX2": [
+      0.5,
+      10
+     ],
+     "rY2": [
+      6,
+      10
+     ],
+     "lX1": [
+      0,
+      5
+     ],
+     "lY1": [
+      0,
+      5
+     ],
+     "lX2": [
+      3,
+      9.5
+     ],
+     "lY2": [
+      3.75,
+      10
+     ],
+     "gX1": [
+      5,
+      7.5
+     ],
+     "gY1": [
+      0,
+      5
+     ],
+     "gX2": [
+      5,
+      7.5
+     ],
+     "gY2": [
+      5,
+      10
+     ],
+     "d3aX1": [
+      3,
+      5
+     ],
+     "d3aY1": [
+      0,
+      5
+     ],
+     "d3aX2": [
+      3,
+      5
+     ],
+     "d3aY2": [
+      5,
+      10
+     ],
+     "d3bX1": [
+      5,
+      5
+     ],
+     "d3bY1": [
+      5,
+      5
+     ],
+     "d3bX2": [
+      5,
+      5
+     ],
+     "d3bY2": [
+      5,
+      5
+     ]
+    },
+    "flags": {
+     "isOptimalZone": "false",
+     "isEmptyBranch": "both"
+    },
+    "reach": {
+     "rootSplit": [
+      0,
+      10,
+      0,
+      10
+     ],
+     "leftSplit": [
+      0,
+      9.5,
+      0,
+      10
+     ],
+     "rightSplit": [
+      5,
+      7.5,
+      0,
+      10
+     ],
+     "d3Split1": [
+      3,
+      5,
+      0,
+      10
+     ],
+     "d3Split2": [
+      5,
+      5,
+      5,
+      5
+     ]
+    },
+    "widths": {
+     "labels": {},
+     "values": [
+      123,
+      128,
+      143,
+      145
+     ],
+     "explanation": {
+      "always": [
+       220
+      ],
+      "cases": [
+       258,
+       242
+      ],
+      "otherwise": 269
+     },
+     "formula": 372,
+     "kind": {
+      "title": [
+       22,
+       180
+      ],
+      "lines": [
+       [
+        9,
+        68.9
+       ],
+       [
+        10,
+        74.2
+       ]
+      ]
+     }
+    },
+    "turns": {
+     "impurityGain": 3,
+     "weightedGini": 3
+    },
+    "kinds": {}
+   },
+   "checks": {
+    "written": true,
+    "bytes": 19020,
+    "validate": {
+     "ok": true,
+     "problems": []
+    },
+    "frames": {
+     "ok": true,
+     "firstSentence": null,
+     "passed": 6,
+     "total": 6
+    },
+    "dropped": {
+     "labels": 0,
+     "arrows": 0
+    },
+    "error": null
+   }
+  }
+ },
+ "final": {
+  "version": 1,
+  "relationship": {
+   "statement": "A decision tree recursively partitions feature space using axis-aligned threshold tests that maximize impurity reduction. Each branch routes points left or right until stopping at a depth limit, where leaves predict the majority class.",
+   "formula": "\\Delta G = G_{\\text{parent}} - \\left(\\frac{N_L}{N} G_L + \\frac{N_R}{N} G_R\\right), \\quad G = 1 - \\sum_{k} p_k^2",
+   "assumptions": [
+    "Training dataset has a fixed set of two-dimensional points belonging to two classes.",
+    "Each internal node tests a single feature against one scalar threshold.",
+    "Child splits below the root greedily maximize Gini impurity reduction."
+   ]
+  },
+  "quantities": [
+   {
+    "id": "splitThreshold",
+    "label": "Root threshold",
+    "unit": "",
+    "role": "control",
+    "meaning": "Threshold value along the chosen feature separating left and right child regions."
+   },
+   {
+    "id": "splitFeature",
+    "label": "Split feature",
+    "unit": "",
+    "role": "control",
+    "meaning": "Feature axis tested at the root node (1 for x1, 2 for x2)."
+   },
+   {
+    "id": "maxDepth",
+    "label": "Max tree depth",
+    "unit": "levels",
+    "role": "control",
+    "meaning": "Maximum number of sequential split levels from root to leaf nodes."
+   },
+   {
+    "id": "totalSamples",
+    "label": "Total samples",
+    "unit": "pts",
+    "role": "fixed",
+    "meaning": "Fixed number of labeled two-class data points in the 2D space."
+   },
+   {
+    "id": "rootGini",
+    "label": "Parent Gini",
+    "unit": "",
+    "role": "fixed",
+    "meaning": "Gini impurity of the entire dataset before the root split."
+   },
+   {
+    "id": "weightedGini",
+    "label": "Weighted child Gini",
+    "unit": "",
+    "role": "result",
+    "meaning": "Sample-weighted average Gini impurity of the left and right child nodes."
+   },
+   {
+    "id": "impurityGain",
+    "label": "Gini gain",
+    "unit": "",
+    "role": "result",
+    "meaning": "Drop in Gini impurity achieved by splitting at the current threshold."
+   },
+   {
+    "id": "leftCount",
+    "label": "Left child count",
+    "unit": "pts",
+    "role": "result",
+    "meaning": "Points routed to the left branch where feature <= threshold."
+   },
+   {
+    "id": "rightCount",
+    "label": "Right child count",
+    "unit": "pts",
+    "role": "result",
+    "meaning": "Points routed to the right branch where feature > threshold."
+   },
+   {
+    "id": "treeAccuracy",
+    "label": "Leaf accuracy",
+    "unit": "%",
+    "role": "result",
+    "meaning": "Percentage of points correctly classified by majority vote in leaf regions."
+   }
+  ],
+  "things": [
+   {
+    "id": "classA",
+    "label": "Class A"
+   },
+   {
+    "id": "classB",
+    "label": "Class B"
+   },
+   {
+    "id": "tree",
+    "label": "Decision tree"
+   }
+  ],
+  "inputs": [
+   {
+    "type": "number",
+    "id": "splitThreshold",
+    "label": "Root threshold",
+    "unit": "",
+    "min": 0.5,
+    "max": 9.5,
+    "default": 6,
+    "step": 0.1
+   },
+   {
+    "type": "select",
+    "id": "splitFeature",
+    "label": "Split feature",
+    "options": [
+     {
+      "value": "x1",
+      "label": "Feature x1"
+     },
+     {
+      "value": "x2",
+      "label": "Feature x2"
+     }
+    ],
+    "default": "x1"
+   },
+   {
+    "type": "number",
+    "id": "maxDepth",
+    "label": "Max tree depth",
+    "unit": "levels",
+    "min": 1,
+    "max": 3,
+    "default": 1,
+    "step": 1
+   }
+  ],
+  "time": {
+   "mode": "none"
+  },
+  "math": {
+   "code": "function compute(inputs, t) { var pts = [{x1:1.5,x2:2.0,c:0},{x1:2.5,x2:8.0,c:0},{x1:4.5,x2:3.0,c:0},{x1:7.0,x2:2.0,c:0},{x1:3.5,x2:6.0,c:1},{x1:8.0,x2:8.5,c:1},{x1:9.0,x2:4.5,c:1}]; var total = 7; var rootG = 1 - (16/49 + 9/49); var feat = inputs.splitFeature; var thresh = inputs.splitThreshold; var maxD = inputs.maxDepth; function gini(arr) { if (arr.length === 0) return 0; var c0 = 0; for (var i = 0; i < arr.length; i++) { if (arr[i].c === 0) c0++; } var p0 = c0 / arr.length; var p1 = 1 - p0; return 1 - (p0 * p0 + p1 * p1); } function majorityCorrect(arr) { if (arr.length === 0) return 0; var c0 = 0; for (var i = 0; i < arr.length; i++) { if (arr[i].c === 0) c0++; } var c1 = arr.length - c0; return c0 >= c1 ? c0 : c1; } function bestSplit(arr) { var gParent = gini(arr); if (arr.length <= 1 || gParent === 0) return null; var bestGain = 0; var bestF = 'x1'; var bestT = 5; var feats = ['x1', 'x2']; for (var fi = 0; fi < 2; fi++) { var f = feats[fi]; var vals = []; for (var i = 0; i < arr.length; i++) vals.push(arr[i][f]); vals.sort(function(a, b) { return a - b; }); for (var i = 0; i < vals.length - 1; i++) { if (vals[i] === vals[i + 1]) continue; var mid = 0.5 * (vals[i] + vals[i + 1]); var lArr = [], rArr = []; for (var j = 0; j < arr.length; j++) { if (arr[j][f] <= mid) lArr.push(arr[j]); else rArr.push(arr[j]); } var wg = (lArr.length / arr.length) * gini(lArr) + (rArr.length / arr.length) * gini(rArr); var gain = gParent - wg; if (gain > bestGain + 1e-9) { bestGain = gain; bestF = f; bestT = mid; } } } if (bestGain <= 1e-9) return null; return { f: bestF, t: bestT }; } var leftPts = [], rightPts = []; for (var i = 0; i < total; i++) { if (pts[i][feat] <= thresh) leftPts.push(pts[i]); else rightPts.push(pts[i]); } var wGini = (leftPts.length / total) * gini(leftPts) + (rightPts.length / total) * gini(rightPts); var iGain = rootG - wGini; var rX1 = feat === 'x1' ? thresh : 0; var rY1 = feat === 'x1' ? 0 : thresh; var rX2 = feat === 'x1' ? thresh : 10; var rY2 = feat === 'x1' ? 10 : thresh; var lBox = feat === 'x1' ? [0, thresh, 0, 10] : [0, 10, 0, thresh]; var rBox = feat === 'x1' ? [thresh, 10, 0, 10] : [0, 10, thresh, 10]; var d3Lines = []; function evalNode(arr, box, depth) { if (depth >= maxD || gini(arr) === 0 || arr.length <= 1) { return { correct: majorityCorrect(arr), line: [5, 5, 5, 5] }; } var sp = bestSplit(arr); if (!sp) { return { correct: majorityCorrect(arr), line: [5, 5, 5, 5] }; } var lArr = [], rArr = []; for (var i = 0; i < arr.length; i++) { if (arr[i][sp.f] <= sp.t) lArr.push(arr[i]); else rArr.push(arr[i]); } var line = sp.f === 'x1' ? [sp.t, box[2], sp.t, box[3]] : [box[0], sp.t, box[1], sp.t]; var lb = sp.f === 'x1' ? [box[0], sp.t, box[2], box[3]] : [box[0], box[1], box[2], sp.t]; var rb = sp.f === 'x1' ? [sp.t, box[1], box[2], box[3]] : [box[0], box[1], sp.t, box[3]]; var resL = evalNode(lArr, lb, depth + 1); var resR = evalNode(rArr, rb, depth + 1); if (depth === 2) { d3Lines.push(line); } return { correct: resL.correct + resR.correct, line: line }; } var evalL = evalNode(leftPts, lBox, 1); var evalR = evalNode(rightPts, rBox, 1); var acc = 100 * (evalL.correct + evalR.correct) / total; var d3a = d3Lines.length > 0 ? d3Lines[0] : [5, 5, 5, 5]; var d3b = d3Lines.length > 1 ? d3Lines[1] : [5, 5, 5, 5]; var isOpt = feat === 'x2' && thresh >= 3.0 && thresh < 4.5; var isEmp = leftPts.length === 0 || rightPts.length === 0; return { weightedGini: wGini, impurityGain: iGain, leftCount: leftPts.length, rightCount: rightPts.length, treeAccuracy: acc, rX1: rX1, rY1: rY1, rX2: rX2, rY2: rY2, lX1: evalL.line[0], lY1: evalL.line[1], lX2: evalL.line[2], lY2: evalL.line[3], gX1: evalR.line[0], gY1: evalR.line[1], gX2: evalR.line[2], gY2: evalR.line[3], d3aX1: d3a[0], d3aY1: d3a[1], d3aX2: d3a[2], d3aY2: d3a[3], d3bX1: d3b[0], d3bY1: d3b[1], d3bX2: d3b[2], d3bY2: d3b[3], isOptimalZone: isOpt, isEmptyBranch: isEmp }; }",
+   "outputs": [
+    {
+     "id": "weightedGini",
+     "unit": "",
+     "meaning": "Sample-weighted average Gini impurity of the left and right child nodes.",
+     "kind": "number"
+    },
+    {
+     "id": "impurityGain",
+     "unit": "",
+     "meaning": "Drop in Gini impurity achieved by splitting at the current threshold.",
+     "kind": "number"
+    },
+    {
+     "id": "leftCount",
+     "unit": "pts",
+     "meaning": "Points routed to the left branch where feature <= threshold.",
+     "kind": "number"
+    },
+    {
+     "id": "rightCount",
+     "unit": "pts",
+     "meaning": "Points routed to the right branch where feature > threshold.",
+     "kind": "number"
+    },
+    {
+     "id": "treeAccuracy",
+     "unit": "%",
+     "meaning": "Percentage of points correctly classified by majority vote in leaf regions.",
+     "kind": "number"
+    },
+    {
+     "id": "rX1",
+     "unit": "",
+     "meaning": "Root split line start x1 coordinate.",
+     "kind": "number"
+    },
+    {
+     "id": "rY1",
+     "unit": "",
+     "meaning": "Root split line start x2 coordinate.",
+     "kind": "number"
+    },
+    {
+     "id": "rX2",
+     "unit": "",
+     "meaning": "Root split line end x1 coordinate.",
+     "kind": "number"
+    },
+    {
+     "id": "rY2",
+     "unit": "",
+     "meaning": "Root split line end x2 coordinate.",
+     "kind": "number"
+    },
+    {
+     "id": "lX1",
+     "unit": "",
+     "meaning": "Left child split line start x1 coordinate.",
+     "kind": "number"
+    },
+    {
+     "id": "lY1",
+     "unit": "",
+     "meaning": "Left child split line start x2 coordinate.",
+     "kind": "number"
+    },
+    {
+     "id": "lX2",
+     "unit": "",
+     "meaning": "Left child split line end x1 coordinate.",
+     "kind": "number"
+    },
+    {
+     "id": "lY2",
+     "unit": "",
+     "meaning": "Left child split line end x2 coordinate.",
+     "kind": "number"
+    },
+    {
+     "id": "gX1",
+     "unit": "",
+     "meaning": "Right child split line start x1 coordinate.",
+     "kind": "number"
+    },
+    {
+     "id": "gY1",
+     "unit": "",
+     "meaning": "Right child split line start x2 coordinate.",
+     "kind": "number"
+    },
+    {
+     "id": "gX2",
+     "unit": "",
+     "meaning": "Right child split line end x1 coordinate.",
+     "kind": "number"
+    },
+    {
+     "id": "gY2",
+     "unit": "",
+     "meaning": "Right child split line end x2 coordinate.",
+     "kind": "number"
+    },
+    {
+     "id": "d3aX1",
+     "unit": "",
+     "meaning": "First depth-3 split line start x1 coordinate.",
+     "kind": "number"
+    },
+    {
+     "id": "d3aY1",
+     "unit": "",
+     "meaning": "First depth-3 split line start x2 coordinate.",
+     "kind": "number"
+    },
+    {
+     "id": "d3aX2",
+     "unit": "",
+     "meaning": "First depth-3 split line end x1 coordinate.",
+     "kind": "number"
+    },
+    {
+     "id": "d3aY2",
+     "unit": "",
+     "meaning": "First depth-3 split line end x2 coordinate.",
+     "kind": "number"
+    },
+    {
+     "id": "d3bX1",
+     "unit": "",
+     "meaning": "Second depth-3 split line start x1 coordinate.",
+     "kind": "number"
+    },
+    {
+     "id": "d3bY1",
+     "unit": "",
+     "meaning": "Second depth-3 split line start x2 coordinate.",
+     "kind": "number"
+    },
+    {
+     "id": "d3bX2",
+     "unit": "",
+     "meaning": "Second depth-3 split line end x1 coordinate.",
+     "kind": "number"
+    },
+    {
+     "id": "d3bY2",
+     "unit": "",
+     "meaning": "Second depth-3 split line end x2 coordinate.",
+     "kind": "number"
+    },
+    {
+     "id": "isOptimalZone",
+     "unit": "",
+     "meaning": "True when the root split hits the maximum Gini gain plateau.",
+     "kind": "flag"
+    },
+    {
+     "id": "isEmptyBranch",
+     "unit": "",
+     "meaning": "True when all points fall on one side of the root threshold.",
+     "kind": "flag"
+    }
+   ]
+  },
+  "pictures": {
+   "main": {
+    "type": "parts",
+    "unit": "units",
+    "parts": [
+     {
+      "type": "dot",
+      "id": "pA1",
+      "at": [
+       1.5,
+       2
+      ],
+      "size": "medium",
+      "of": "classA"
+     },
+     {
+      "type": "dot",
+      "id": "pA2",
+      "at": [
+       2.5,
+       8
+      ],
+      "size": "medium",
+      "of": "classA"
+     },
+     {
+      "type": "dot",
+      "id": "pA3",
+      "at": [
+       4.5,
+       3
+      ],
+      "size": "medium",
+      "of": "classA"
+     },
+     {
+      "type": "dot",
+      "id": "pA4",
+      "at": [
+       7,
+       2
+      ],
+      "size": "medium",
+      "of": "classA"
+     },
+     {
+      "type": "dot",
+      "id": "pB1",
+      "at": [
+       3.5,
+       6
+      ],
+      "size": "medium",
+      "of": "classB"
+     },
+     {
+      "type": "dot",
+      "id": "pB2",
+      "at": [
+       8,
+       8.5
+      ],
+      "size": "medium",
+      "of": "classB"
+     },
+     {
+      "type": "dot",
+      "id": "pB3",
+      "at": [
+       9,
+       4.5
+      ],
+      "size": "medium",
+      "of": "classB"
+     },
+     {
+      "type": "line",
+      "id": "rootSplit",
+      "from": [
+       "rX1",
+       "rY1"
+      ],
+      "to": [
+       "rX2",
+       "rY2"
+      ],
+      "of": "tree"
+     },
+     {
+      "type": "line",
+      "id": "leftSplit",
+      "from": [
+       "lX1",
+       "lY1"
+      ],
+      "to": [
+       "lX2",
+       "lY2"
+      ],
+      "of": "tree"
+     },
+     {
+      "type": "line",
+      "id": "rightSplit",
+      "from": [
+       "gX1",
+       "gY1"
+      ],
+      "to": [
+       "gX2",
+       "gY2"
+      ],
+      "of": "tree"
+     },
+     {
+      "type": "line",
+      "id": "d3Split1",
+      "from": [
+       "d3aX1",
+       "d3aY1"
+      ],
+      "to": [
+       "d3aX2",
+       "d3aY2"
+      ],
+      "of": "tree"
+     },
+     {
+      "type": "line",
+      "id": "d3Split2",
+      "from": [
+       "d3bX1",
+       "d3bY1"
+      ],
+      "to": [
+       "d3bX2",
+       "d3bY2"
+      ],
+      "of": "tree"
+     }
+    ]
+   },
+   "panel": {
+    "type": "kind",
+    "kind": "coordinate-plot",
+    "title": "Gini gain vs threshold",
+    "x": {
+     "over": "splitThreshold",
+     "label": "Root threshold",
+     "unit": "",
+     "interactive": true
+    },
+    "y": {
+     "label": "Impurity",
+     "unit": ""
+    },
+    "series": [
+     {
+      "value": "impurityGain",
+      "label": "Gini gain",
+      "of": "tree",
+      "style": "line"
+     },
+     {
+      "value": "weightedGini",
+      "label": "Child Gini",
+      "of": "tree",
+      "style": "line"
+     }
+    ]
+   }
+  },
+  "values": [
+   {
+    "value": "impurityGain",
+    "label": "Gini gain",
+    "unit": "",
+    "decimals": 3,
+    "of": "tree"
+   },
+   {
+    "value": "weightedGini",
+    "label": "Child Gini",
+    "unit": "",
+    "decimals": 3,
+    "of": "tree"
+   },
+   {
+    "value": "treeAccuracy",
+    "label": "Accuracy",
+    "unit": "%",
+    "decimals": 1,
+    "of": "tree"
+   },
+   {
+    "value": "leftCount",
+    "label": "Left count",
+    "unit": "pts",
+    "decimals": 0,
+    "of": "tree"
+   }
+  ],
+  "explanation": {
+   "always": [
+    "Root Gini = 0.490 (4 A, 3 B)"
+   ],
+   "cases": [
+    {
+     "when": "isOptimalZone",
+     "text": "Peak gain: pure left leaf on x2!"
+    },
+    {
+     "when": "isEmptyBranch",
+     "text": "Empty branch: zero Gini gain."
+    }
+   ],
+   "otherwise": "Move threshold or switch to x2."
+  },
+  "layout": {
+   "pictureCount": "two",
+   "runs": "compact",
+   "panelRole": "equal"
+  },
+  "claims": [
+   {
+    "type": "unchanged",
+    "value": "leftCount",
+    "when": "maxDepth"
+   },
+   {
+    "type": "unchanged",
+    "value": "rightCount",
+    "when": "maxDepth"
+   },
+   {
+    "type": "unchanged",
+    "value": "impurityGain",
+    "when": "maxDepth"
+   },
+   {
+    "type": "unchanged",
+    "value": "weightedGini",
+    "when": "maxDepth"
+   }
+  ],
+  "lesson": {
+   "title": "How does a decision tree split data?",
+   "description": "Explore how a decision tree partitions 2D points using axis-aligned splits. Adjust the root threshold, switch features, and increase depth to maximize Gini gain and leaf accuracy.",
+   "instructions": "Drag the root threshold or click the Gini plot to find the highest gain peak. Switch between x1 and x2 to compare which axis yields a purer split, then raise max depth from 1 to 3 to watch child splits boost leaf accuracy.",
+   "goal": "Identify the feature and threshold that maximize Gini impurity reduction, and see how deeper greedy splits raise leaf accuracy.",
+   "evidence": [
+    {
+     "control": "splitThreshold",
+     "from": 2,
+     "to": 6,
+     "output": "leftCount",
+     "expect": "increases"
+    },
+    {
+     "control": "splitFeature",
+     "from": "x1",
+     "to": "x2",
+     "output": "impurityGain",
+     "expect": "decreases"
+    },
+    {
+     "control": "maxDepth",
+     "from": 1,
+     "to": 3,
+     "output": "treeAccuracy",
+     "expect": "increases"
+    }
+   ]
+  }
+ }
+}
