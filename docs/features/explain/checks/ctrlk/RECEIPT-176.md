@@ -54,6 +54,7 @@ RELEASE DONE (176-ctrlk-explain-written): e270bc62 is on main (02:03 PM PT). Now
 - **On a failure Chat opens and shows the notice**, including when the Chat pane was not mounted. A kept `/explain ` fills an empty composer.
 - **The light-bulb passage** gets the written card with its "Source:" header line.
 - **Highlighted Markdown words:** Ctrl+K stays open during the passage mint. A second Enter in that moment makes a second card, a known risk.
+- **After Ctrl+K /explain over highlighted words, select text in the source card again.** Is the selection's Ctrl+K button clickable, or is it under the canvas toolbar? (source-ref-command step 4 in CI; see below.)
 
 ## Not checked
 
@@ -71,3 +72,32 @@ The push selected the checks its files affect, not every check. **15 failed.** N
 - **embed:** a 60 s wait timed out. **project-menu:** a title "Attention heads (2)" against the expected "Attention heads" (canvas naming), nothing this release touches.
 
 **Not checked:** whether the six fail on main f9d50be5e. A baseline would be a push of a branch off f9d50be5e touching the same 9 files with comment-only changes, so the plan selects the same checks, at about the same runner time as this run. It was not started. The failing check list is in `release-176-logs/fast-e2e-47211578687-failing-checks.txt`.
+
+## Decision: no baseline run (reviewer's recommendation, pasted by the owner, 2026-12-03)
+
+The throwaway baseline branch is **not pushed**. Reading 176's diff settles five of the six checks, and a baseline would not settle the sixth. The reviewer's reasons:
+- **Chat's paths are unchanged for a typed line.** LearnSlash.jsx and ask.jsx gained one field, `outcome`, which is undefined for every caller except LearnPage's inlineAi.explain after a run that made no card. InlineAiEditor.jsx changed comments only. No layout or style change anywhere in the diff.
+- **So chat-generation, chat-outputs, embed and project-menu cannot reach the changed lines**, and card-prompt types /explain in Chat, which is unchanged.
+- **source-ref-command step 4** (`e2e/source-ref-command-check.mjs:146-154`) selects the passage again and clicks `[data-quick-ask]`; the click is blocked by the canvas toolbar's Ellipse button. Steps 1 to 3, which are 176's path, pass.
+
+Whether the overlap gets a fix is the owner's call after looking in the browser. No source and no check was changed for this.
+
+## source-ref-command step 4: what the run's artifacts hold
+
+Read-only, from artifact `fast-e2e-e270bc62...-2-1` of run 47211578687 (part 2): `source-ref-command-check.log`, `source-ref-command-check-shots/fail-4.png` (the page at the failure, 1600 x 1000) and `A-chip.png` (step 3's Source line only, 159 x 29). **The job uploads no trace and no DOM boxes.** The numbers below are measured on the pixels of `fail-4.png` (edge scan), not read from the DOM.
+
+| item | from | value |
+|---|---|---|
+| viewport | `source-ref-command-check.mjs:82` `newContext({ viewport: { width: 1600, height: 1000 } })`; `fail-4.png` is 1600 x 1000 | 1600 x 1000 |
+| canvas toolbar (the panel) | pixels | x 9 to 83, y 259 to 717 |
+| Ellipse button | pixels: its circle icon spans x 56 to 71, y 478 to 492; the button is `h-8 w-8` (32 x 32) per its class in the call log | about x 47 to 79, y 469 to 501 (estimated around the icon) |
+| selection toolbar | pixels: its visible part, with three icon buttons at x 101, 142 and 183 | right edge x 208, y 457 to 498; **its left part is behind the canvas toolbar** (it continues under x 83) |
+| `[data-quick-ask]` button | not visible in the screenshot | its box is not in the artifacts. Playwright clicks an element's centre and named the Ellipse button as the element receiving the pointer there (12 retries), so the quick-ask button's centre lies inside the Ellipse button's box: a deduction, not a measurement |
+| the selection | pixels | row y 505 to 521 highlighted from x 0 (off the left edge) to x 224 |
+| the source card repeat.md | pixels | y 357 to 838, right edge x 543; **its left edge is off-screen** (x below 0) |
+| the new written card "The loss" | pixels | x 621 to 1062, y 391 to 533, with its connector from the source card |
+| zoom | the zoom control in the screenshot | 100% |
+
+**The camera question:** whether the camera moved to frame the new written card before step 4 (`insertBlock` with fit), compared with where the pending card left it, is **not in the artifacts**. The only full-page image is the one at the failure, and there is no screenshot or trace from steps 1 to 3. What the failure image shows is a view in which the source card's left edge is off-screen and the selection starts behind the canvas toolbar. Steps 1 and 2 clicked the same selection toolbar successfully, which suggests the view was different then; that is an inference, not a reading.
+
+**Also in the same log, not in the earlier text of this receipt:** step 5, "no model request and no page error", failed too: the page made `POST /api/learn/tutor/next-steps` where the check expects no request (3 of 5 passed). That request comes from `LearnNextSteps.jsx`; why it ran here was not looked into.
