@@ -11,9 +11,13 @@
 //   (owner 2026-10-13, point 7). A move changes none of these.
 // - Metrics are per request id, monotonic (now()), content-free (A3).
 import { commandInput, EARLIER_MAX, explicitCommand, PROMPT_MAX, promptTooLong, routeLabel, unavailableText } from './inline-ai-route.js';
-import { DEFAULT_ENABLED, INLINE_SLASH, MADE_HERE, checkRequest, commandOf, generationPrompt as generationArgs, inlineRouteTool } from './inline-ai-decide.js';
+import { reviewRequired } from './proposal-capabilities.js';
+import { DEFAULT_ENABLED, INLINE_SLASH, checkRequest, commandOf, generationPrompt as generationArgs, inlineRouteTool } from './inline-ai-decide.js';
 
 export const STAGES = Object.freeze({ routing: 'Checking the request', note: 'Writing the explanation', edit: 'Preparing the edit', shapes: 'Drawing the diagram', artifact: 'Making the {label}' });
+// A proposed capability is proposed in the Chat (MOT-20b): what the editor says once the Chat has the turn.
+export const PROPOSAL_HANDOFF = 'Sent to Chat: review the proposal there, then Generate.';
+export const MOTION_HANDOFF = 'Making the explainer video on the canvas.';
 const busyStates = new Set(['routing', 'generating', 'streaming']);
 export const idempotencyKey = ({ boardKey, prints, mode, prompt, selectionOnly }) => JSON.stringify([boardKey, prints.target, prints.relations, prints.context ?? null, mode, String(prompt).trim(), !!selectionOnly]);
 // The A5 route column of one request's metrics. jev: this request asked JEV, or tried to and fell back
@@ -48,8 +52,7 @@ const uuid = () => (globalThis.crypto?.randomUUID ? globalThis.crypto.randomUUID
 //              card({ requestId, request, token, revise? }, { signal }) -> the card handler's answer (via /generate);
 //              artifact({ command: 'image', args }, { signal }) -> a photo search card, staged with no call }
 // validate(result, plan) -> { ok, preview, errors }: the editor's check against the live board (inline-ai-apply.js).
-// handover(command, args): runs a routed command Ctrl+K does not make itself exactly as if it had been typed in Ctrl+K (the editor's typed door).
-export function createInlineSession({ transport, boardKey, enabled = ['note'], validate, handover = null, now = () => performance.now(), flushMs = 50, setTimer = setTimeout, clearTimer = clearTimeout, onChange = () => {}, onMetrics = () => {} }) {
+export function createInlineSession({ transport, boardKey, enabled = ['note'], validate, propose = null, handoff = null, now = () => performance.now(), flushMs = 50, setTimer = setTimeout, clearTimer = clearTimeout, onChange = () => {}, onMetrics = () => {} }) {
   let token = 0, controller = null, closed = false, flushTimer = null, pending = '', pendingRequest = null;
   // What the check may route to: the canvas's enabled capabilities, a diagram meaning the native one (INLINE_SLASH).
   const capabilities = [...new Set([...DEFAULT_ENABLED, ...enabled.map(id => INLINE_SLASH[id] || id)])];
@@ -105,14 +108,22 @@ export function createInlineSession({ transport, boardKey, enabled = ['note'], v
     // The handler's input, resolved first: no subject for a bare command or a photo search asks for one, calls nothing.
     const input = commandInput(plan, request);
     if (input.clarify) return { kind: 'clarify', question: input.clarify.question };
-    // A routed command Ctrl+K does not make itself (owner 2026-12-03: /motion, /interactive, /quiz, /practice, the source searches): the same
-    // command, run as if the learner had typed it with these words. The editor says it if that door refuses; nothing is made here. /motion has no
-    // approval card: typed, its line goes to Chat, which makes the explainer video card directly (learn-slash.js).
-    if (!['note', 'edit', 'shapes', 'equation', ...MADE_HERE].includes(route)) {
-      if (!handover) throw Object.assign(new Error(unavailableText(route).text), { code: 'unavailable' });
-      await handover(route, input.args);
+    if (reviewRequired(route)) {
+      // A proposed capability (its declaration's flow, proposal-capabilities.js; /motion first, MOT-20b): handed to the Chat as its command turn, so it is
+      // proposed on the same shared card as the composer's, refined there and generated from there; nothing is added or started
+      // here. It carries the selection it is about (its first id, and every object's words); its concept is the selection's
+      // subject, never the canvas title.
+      const objects = request.context?.target?.objects || [];
+      const selection = { id: request.frozen?.ids?.[0], kind: objects.length === 1 ? [objects[0].type, objects[0].kind].filter(Boolean).join(':') : 'Selection', title: input.concept,
+        text: objects.map(entry => String(entry.range?.text ?? entry.text ?? '').trim()).filter(Boolean).join('\n') };
+      // Owner 2026-12-03: /motion has no approval card. Its line goes to Chat as a typed /motion about the same selection, which makes the
+      // explainer video card directly (learn-slash.js).
+      const motion = route === 'motion';
+      set({ status: 'generating', stage: 'Sending to Chat', stream: null });
+      const handed = motion ? await handoff?.(`/motion ${input.args}`.trim(), { selection, concept: input.concept }) : await propose?.(route, input.args, { selection, concept: input.concept });
+      if (!handed) throw Object.assign(new Error(unavailableText(route).text), { code: 'unavailable' });
       if (!live(mine)) return null;
-      set({ status: 'idle', stage: null, stream: null });
+      set({ status: 'idle', stage: null, stream: null, notice: motion ? MOTION_HANDOFF : PROPOSAL_HANDOFF });
       finish(id, 'handoff');
       return null;
     }

@@ -4,7 +4,7 @@ import './agent/slash-flags-test-on.mjs'; // every slash command on: this test i
 import { scripted } from './inline-ai-test-transport.mjs';
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { createInlineSession } from './inline-ai-session.js';
+import { createInlineSession, MOTION_HANDOFF } from './inline-ai-session.js';
 
 let clock = 0;
 const now = () => (clock += 1);
@@ -117,7 +117,7 @@ const recorder = (route = null) => {
     route: async () => route,
     artifact: async input => { seen.artifact.push(input.args); return { result: 'artifact', primitive: input.command, block: { type: 'flow' } }; },
     generate: async input => { seen.generate.push([input.route, input.prompt]); return { result: { kind: 'note', text: 'x' } }; },
-  }, { handover: async (command, args) => { seen.motion.push([command, args]); } }); // owner 2026-12-03: /motion goes through the typed door, made directly
+  }, { handoff: async (line, about) => { seen.motion.push({ line, ...about }); return true; } }); // owner 2026-12-03: /motion goes to Chat as its line, made directly
   return { session, seen };
 };
 const empty = [{ id: 's1', type: 'shape', kind: 'rect', text: '' }];
@@ -126,11 +126,10 @@ const empty = [{ id: 's1', type: 'shape', kind: 'rect', text: '' }];
 // item 4: selected-card context reaches the resolver).
 test('command input: a bare /motion builds its request from the selection, never the token or the canvas title', async () => {
   const { session, seen } = recorder();
-  // Handed to the typed door as /motion with these words (the editor's runTyped sends the line to Chat about this selection), which makes the
-  // explainer video card directly (owner 2026-12-03); nothing is staged here.
+  // Handed to the Chat as its /motion line (LearnPage handoff), which makes the explainer video card directly (owner 2026-12-03); nothing is staged here.
   assert.equal(await session.submit({ mode: 'explain', prompt: '/motion', prepare: snapshot() }), 'idle');
-  assert.deepEqual(seen.motion, [['motion', 'explain the selected canvas material']]);
-  assert.deepEqual([session.state.notice, session.state.preview, session.state.proposal], [null, null, null]);
+  assert.deepEqual(seen.motion, [{ line: '/motion explain the selected canvas material', selection: { id: 'n23', kind: 'shape:ellipse', title: '23', text: '23' }, concept: '23' }]);
+  assert.deepEqual([session.state.notice, session.state.preview, session.state.proposal], [MOTION_HANDOFF, null, null]);
   const none = recorder();
   assert.equal(await none.session.submit({ mode: 'explain', prompt: '/motion', prepare: snapshot('e', empty) }), 'clarify');
   assert.match(none.session.state.clarify.question, /What should the video explain\?/);
@@ -159,10 +158,10 @@ test('command input: a bare /diagram draws the selection natively; with nothing 
   assert.equal(none.seen.generate.length, 0);
 });
 
-test('command input: a routed sentence goes as written to /motion\'s typed door; a routed photo searches the selection', async () => {
+test('command input: a routed sentence goes as written with the selection as Motion\'s concept; a routed photo searches the selection', async () => {
   const video = recorder({ choice: 'motion', confidence: 0.95, probability: 0.95, ranked: ['motion'] });
   await video.session.submit({ mode: 'explain', prompt: 'Explain this in a video', prepare: snapshot() });
-  assert.deepEqual(video.seen.motion, [['motion', 'Explain this in a video']]);
+  assert.deepEqual(video.seen.motion, [{ line: '/motion Explain this in a video', selection: { id: 'n23', kind: 'shape:ellipse', title: '23', text: '23' }, concept: '23' }]);
   const photo = recorder({ choice: 'image', confidence: 0.95, probability: 0.95, ranked: ['image'] });
   await photo.session.submit({ mode: 'explain', prompt: 'Show me a real photo of this', prepare: snapshot() });
   assert.deepEqual(photo.seen.artifact, ['23']);
@@ -171,15 +170,11 @@ test('command input: a routed sentence goes as written to /motion\'s typed door;
   assert.deepEqual(diagram.seen.generate, [['shapes', 'Explain this with a diagram']]);
 });
 
-// Owner 2026-12-03: inline Motion is a typed /motion line through the editor's typed door (runTyped -> deliverLine -> LearnPage handoff), about the
-// selection as it is at Send; the old proposal turn (config.propose) is gone.
-test('command input: the page hands inline Motion to Chat as its /motion line with the selection, never a proposal turn', async () => {
+test('command input: the page hands inline Motion to the Chat\'s /motion turn with the selection, never the canvas title', async () => {
   const { readFileSync } = await import('node:fs');
   const page = readFileSync(new URL('./LearnPage.jsx', import.meta.url), 'utf8');
-  const editor = readFileSync(new URL('./InlineAiEditor.jsx', import.meta.url), 'utf8');
-  assert.ok(page.includes('return (await live.ask({ line, about })) === true;'));
-  assert.ok(editor.includes("typedLive.current = (name, words) => runTyped(submission({ mode: 'explain', command: name, text: words }));"));
-  assert.ok(!page.includes('propose:') && !editor.includes('propose:'), 'no proposal turn');
+  // MOT-20b: no proposal is built here any more; the Chat asks with Ctrl+K's selection and concept (about).
+  assert.ok(page.includes("return (await live.ask({ prompt: args, command, about })) !== false;"));
   assert.ok(!page.includes('motionProposal('), 'no confirmation bypass');
 });
 

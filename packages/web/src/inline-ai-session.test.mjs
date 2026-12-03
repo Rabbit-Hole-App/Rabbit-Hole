@@ -4,7 +4,7 @@ import './agent/slash-flags-test-on.mjs'; // every slash command on: this test i
 import { scripted } from './inline-ai-test-transport.mjs';
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { createInlineSession, stageTimings } from './inline-ai-session.js';
+import { createInlineSession, stageTimings, MOTION_HANDOFF } from './inline-ai-session.js';
 import { readGeneration, readSse } from './inline-ai-transport.js';
 
 const deferred = () => { let resolve, reject; const promise = new Promise((a, b) => { resolve = a; reject = b; }); return { promise, resolve, reject }; };
@@ -209,20 +209,20 @@ test('an unsure check asks one question and generates nothing; the learner answe
   assert.deepEqual([artifacts, generations], [0, 0], 'nothing expensive ran on a guess');
 });
 
-// Owner 2026-12-03: /motion has no approval card. Ctrl+K's /motion goes through the one typed door (handover: the editor's runTyped, as a
-// typed /motion), whose line Chat runs to make the explainer video card directly (learn-slash.js); here it stages no card and no confirmation.
-test('paid: /motion goes to the typed door like any command Ctrl+K does not make itself (owner 2026-12-03: no approval card); a paid card proposal waits for Generate; Motion off is never substituted', async () => {
+// MOT-20b: Ctrl+K's /motion is the Chat's /motion turn (LearnPage chat.ask), proposed on the shared card there: here it stages
+// no card and no confirmation, and says where it went.
+test('paid: /motion hands off to the Chat as its line (owner 2026-12-03: no approval card, Chat makes the card directly); a paid card proposal waits for Generate; Motion off is never substituted', async () => {
   const handed = [];
-  const handover = async (command, args) => { handed.push([command, args]); };
-  const { session } = make({}, { handover });
+  const handoff = async (line, about) => { handed.push([line, about.concept]); return true; };
+  const { session } = make({}, { handoff });
   assert.equal(await session.submit({ mode: 'explain', prompt: '/motion softmax in 20s', prepare: snapshot() }), 'idle');
-  assert.deepEqual(handed, [['motion', 'softmax in 20s']]);
-  assert.deepEqual([session.state.preview, session.state.proposal, session.state.notice], [null, null, null]);
-  // With no door here: said, never a silent nothing (a door that refuses is said by the editor, InlineAiEditor runTyped).
-  const none = make({}).session;
-  await none.submit({ mode: 'explain', prompt: '/motion softmax', prepare: snapshot() });
-  assert.match(none.state.error, /not available/);
-  const off = make({}, { handover, enabled: ['note'] }).session;
+  assert.deepEqual(handed.map(([line]) => line), ['/motion softmax in 20s']);
+  assert.deepEqual([session.state.preview, session.state.proposal, session.state.notice], [null, null, MOTION_HANDOFF]);
+  // A Chat that cannot take the turn (none open, or busy): said, never a silent nothing.
+  const busy = make({}, { handoff: async () => false }).session;
+  await busy.submit({ mode: 'explain', prompt: '/motion softmax', prepare: snapshot() });
+  assert.match(busy.state.error, /not available/);
+  const off = make({}, { handoff, enabled: ['note'] }).session;
   assert.equal(await off.submit({ mode: 'explain', prompt: '/motion softmax', prepare: snapshot() }), 'unsupported');
   assert.match(off.state.declined.message, /not available/);
   // A paid artifact proposal (a 3D scene; /video left the commands, owner spec 2026-10-29) is a proposal too, never a started job.
@@ -234,32 +234,6 @@ test('paid: /motion goes to the typed door like any command Ctrl+K does not make
   const animate = make({ artifact: async () => { throw Error('no artifact call for a removed command'); } }, { enabled: ['note', 'animate'] }).session;
   assert.equal(await animate.submit({ mode: 'explain', prompt: '/animate it', prepare: snapshot() }), 'unsupported');
   assert.match(animate.state.declined.message, /\/animate is no longer available/);
-});
-
-// Owner 2026-12-03: a command the router chooses that Ctrl+K does not make itself (/motion, /quiz, /practice, the source searches, /interactive
-// where the server offers it) runs exactly as if typed in Ctrl+K: the editor's typed door (handover) with the learner's own words; nothing is made here.
-test('a routed command Ctrl+K does not make itself goes to the typed door with the learner\'s words; one it makes stays here', async () => {
-  const words = 'test me on how this works';
-  const routed = (choice, extra = {}, transport = {}) => make({ route: async () => ({ choice, confidence: 0.9, probability: 0.9, ranked: [choice, 'note'] }), generate: async () => assert.fail('nothing generated'), artifact: async () => assert.fail('no card made'), ...transport }, { enabled: ['note', choice], ...extra });
-  for (const name of ['motion', 'quiz', 'practice', 'youtube', 'arxiv', 'wikipedia']) {
-    const handed = [];
-    const { session, metrics } = routed(name, { handover: async (command, args) => { handed.push([command, args]); } });
-    assert.equal(await session.submit({ mode: 'explain', prompt: words, prepare: snapshot() }), 'idle', name);
-    assert.deepEqual(handed, [[name, words]], `${name}: the chosen command, never another`);
-    assert.deepEqual([session.state.preview, session.state.error, metrics.at(-1).outcome], [null, null, 'handoff'], name);
-  }
-  // /interactive (id explain) is decided by the server (inline-ai-decide.js settle with its routes); once decided, it goes to the same door.
-  const handed = [];
-  const interactive = make({ decide: async () => ({ decision: 'proceed', route: { capability: 'explain', outcome: 'card' }, paid: true, token: 't', meta: { validator: 'jev' } }) }, { handover: async (command, args) => { handed.push([command, args]); } });
-  assert.equal(await interactive.session.submit({ mode: 'explain', prompt: words, prepare: snapshot() }), 'idle');
-  assert.deepEqual(handed, [['explain', words]]);
-  // With no door here, it is said to be unavailable, never run as something else.
-  const none = routed('quiz');
-  await none.session.submit({ mode: 'explain', prompt: words, prepare: snapshot() });
-  assert.match(none.session.state.error, /^Quiz isn't available on this canvas/);
-  // A card Ctrl+K makes itself stays here (the card handler), never the door.
-  const card = routed('explanation', { handover: async () => assert.fail('a card made here is not handed over') }, { artifact: async input => ({ result: 'artifact', primitive: input.command, block: { type: 'explanation' } }) });
-  assert.equal(await card.session.submit({ mode: 'explain', prompt: words, prepare: snapshot() }), 'preview');
 });
 
 test('the wire: SSE split at any byte boundary parses the same; an error event or a cut stream is an error', async () => {
@@ -350,10 +324,9 @@ test('malformed compute/action targets are controlled refusals through the actua
  assert.equal(lockCalls,0);assert.deepEqual(live,{blocks:[],items:[],shapes:[],links:[]});
 });
 
-// Owner 2026-12-03: comparison left Ctrl+K's router; the receipt is the card handler's, so a written explanation card carries it here.
-test('cards preserve source-page receipt including malformed null for preview validation',async()=>{
+test('comparison cards preserve source-page receipt including malformed null for preview validation',async()=>{
  for(const sourceReadings of [[{targetId:'pdf',sourceId:'file:source@revision',range:{page:2},coverage:'partial'}],null]){
-  let seen;const {session}=make({route:async()=>({choice:'explanation',confidence:1}),artifact:async()=>({result:'artifact',block:{type:'table',columns:['a'],rows:[['b']]},sourceReadings})},{enabled:['note','explanation'],validate:result=>{seen=result;return{ok:true,preview:{block:result.block,sourceReadings:result.sourceReadings}};}});
+  let seen;const {session}=make({route:async()=>({choice:'compare',confidence:1}),artifact:async()=>({result:'artifact',block:{type:'table',columns:['a'],rows:[['b']]},sourceReadings})},{enabled:['note','compare'],validate:result=>{seen=result;return{ok:true,preview:{block:result.block,sourceReadings:result.sourceReadings}};}});
   await session.submit({mode:'explain',prompt:'Compare these sources',prepare:snapshot()});assert.equal(Object.hasOwn(seen,'sourceReadings'),true);assert.deepEqual(seen.sourceReadings,sourceReadings);session.reject();seen=null;assert.equal(await session.submit({mode:'explain',prompt:'Compare these sources',prepare:snapshot()}),'reused');assert.equal(Object.hasOwn(seen,'sourceReadings'),true);assert.deepEqual(seen.sourceReadings,sourceReadings);
  }
 });

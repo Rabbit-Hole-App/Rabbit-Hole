@@ -6,7 +6,7 @@ import assert from 'node:assert/strict';
 import { SLASH, commandsFor, setImageGeneration, setWhiteboardVideo, typedOf } from './agent/slash.js';
 import { pickerSections } from './learn-slash.js';
 import { ctrlkCommands, filterCommands, pick, pickerQuery, showsPill, submission, switchMode, unsupportedText } from './inline-ai-command.js';
-import { routeRequest } from './inline-ai-route.js';
+import { EXPLICIT_ROUTES, ROUTES, routeRequest } from './inline-ai-route.js';
 import { CAPABILITIES, fixedRoute, settle } from './inline-ai-decide.js';
 
 const entry = name => SLASH.find(command => command.name === name);
@@ -156,15 +156,15 @@ test('a typed command that is not offered is said and sends nothing, never a dif
   assert.equal(submission({ mode: 'explain', text: '/motion x' }).handoff.command, 'motion');
 });
 
-// Owner 2026-12-03 (replaces the lead ruling of 2026-10-16 that kept /flashcards explicit-only): Ctrl+K's router offers every ON command
-// declared for Chat's router, so plain words reach flashcards too; the typed command is unchanged.
-test('/flashcards is a routed capability like the other ON commands, and its typed command still resolves to it', () => {
-  // Every flag is on in this test (slash-flags-test-on.mjs): the list is every command Chat's router declares, plus the native three.
-  assert.deepEqual(Object.keys(CAPABILITIES), ['note', 'shapes', 'equation', 'motion', 'generate-image', '3d', 'graph', 'code', 'flashcards', 'quiz', 'youtube', 'wikipedia', 'arxiv', 'image', 'explanation', 'practice']);
-  assert.equal(Object.hasOwn(routeRequest({ prompt: 'make flashcards', selection: '' }, 'm').questions.route.criteria, 'flashcards'), true);
+test('/flashcards runs only by its command: automatic routing decides exactly as before (lead ruling 2026-10-16)', () => {
+  // Flashcards remain explicit-only. Native equation is the separately authorized capability.
+  assert.deepEqual(Object.keys(ROUTES), ['note', 'explain', 'code', 'diagram', 'graph', 'walkthrough', 'compare', 'animate', 'image', 'video', '3d', 'motion']);
+  assert.deepEqual(Object.keys(CAPABILITIES), ['note', 'explain', 'code', 'graph', 'walkthrough', 'compare', 'animate', 'image', 'video', '3d', 'motion', 'equation', 'shapes']);
+  assert.equal(Object.hasOwn(routeRequest({ prompt: 'make flashcards', selection: '' }, 'm').questions.route.criteria, 'flashcards'), false);
+  assert.ok(EXPLICIT_ROUTES.flashcards);
   const request = { kind: 'selection', mode: 'explain', targetIds: ['a'], prompt: '/flashcards cells', context: { target: { objects: [{ id: 'a', text: 'Cell' }] } } };
   assert.deepEqual(fixedRoute(request, ['note', 'flashcards']), { capability: 'flashcards' });
   assert.equal(fixedRoute(request, ['note']).decision, 'unsupported');
   assert.equal(settle({ capability: 'flashcards' }, { decision: 'proceed' }, ['note', 'flashcards']).decision, 'proceed');
-  assert.equal(settle(null, { decision: 'proceed', capability: 'flashcards' }, ['note', 'flashcards']).decision, 'proceed', 'a validator\'s own pick now');
+  assert.equal(settle(null, { decision: 'proceed', capability: 'flashcards' }, ['note', 'flashcards']).decision, 'unsupported', 'never a validator\'s own pick');
 });

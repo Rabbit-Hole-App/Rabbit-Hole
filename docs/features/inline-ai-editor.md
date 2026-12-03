@@ -4,26 +4,6 @@ Owner brief, 2026-10-12. Implement this spec; don't expand it.
 
 ## Implementation status
 
-**Owner decisions 2026-12-03 (Ctrl+K's router follows the on/off flags).** These replace ruling A6 of 2026-10-12 (below) and
-the note of 2026-10-20 (comparisons and walkthroughs still routed from plain words) wherever they say otherwise:
-- Ctrl+K's plain-words router is offered every command that is ON (`agent/slash.js SLASH_FLAGS`) and declared for Chat's router
-  (`inline-ai-route.js CHAT_CAPABILITIES`), none that is OFF, plus its three native outputs: text note, shapes diagram, equation.
-  Each command is judged by its own Chat intent sentence; the native three keep theirs. Not offered: Chat's own (a course, the
-  codebase options), the explicit-only /goal, and /diagram, whose Ctrl+K form is the native diagram. The guarded /interactive
-  (id `explain`) is added by the server only, by Chat's rule (`EXPLAIN_V2_ENABLED`; `learn-inline-route.js inlineRoutes`). There
-  is no fixed list of commands in Ctrl+K: `INLINE_ROUTES` replaces `ROUTES`, `NOT_INLINE`, `EXPLICIT_ROUTES` and
-  `INLINE_COMMAND_ROUTE`, and routes are command ids (the written card is route `explanation`).
-- Comparison, walkthrough, animation and video left Ctrl+K's router (they are not Chat capabilities). /flashcards is routed from
-  plain words too.
-- A routed command Ctrl+K makes itself keeps its handler (`inline-ai-decide.js MADE_HERE`: the written explanation card, code,
-  graph, 3D, flashcards through /generate's card handler; photos staged with no call). Any other (/motion, /interactive, /quiz,
-  /practice, and the /youtube, /arxiv and /wikipedia searches) runs exactly as if typed in Ctrl+K with the learner's words: the
-  finder for a source search, Chat's door for the rest (`InlineAiEditor.jsx runTyped`, `inline-ai-session.js handover`). /motion
-  has no approval card: Chat makes its explainer video card directly, as a typed /motion does.
-- In Explain, a finished note, diagram or equation lands on the canvas with no preview and no Accept / Reject, as a card already
-  did (CK-3), and Ctrl+K closes; one Undo removes it. One read from an image or from chosen PDF pages keeps its review. Edit,
-  annotations, computations and the paid proposal keep their preview.
-
 **Owner spec 2026-10-29 (slash commands cleanup):** an explicit / command in Ctrl+K is no longer run here. The editor lists Chat's 18
 commands and hands the typed line, about its selection as it is at Send, to Chat's dispatcher (`inline-ai-command.js submission`
 `{ handoff }`, LearnPage `handoff`); Ctrl+K closes and Chat asks, prepares the brief or acts. Nothing is checked, generated or
@@ -47,9 +27,8 @@ Follow-ups after c044b86a (branch fix/inline-prod-routes):
 Where it lives:
 - `web/src/inline-ai-context.js` - the bounded context package (§3), its per-board incremental cache (A1) and the
   stale fingerprints (§11). Content records stay apart from layout, so a move reuses a description.
-- `web/src/inline-ai-route.js` - Ctrl+K's routes from Chat's declarations and the flags (`INLINE_ROUTES`, owner
-  2026-12-03), the plain-explain bypass, the JEV Choice request and its own validator and thresholds (§6). The worker imports
-  the same file.
+- `web/src/inline-ai-route.js` - inline routes on the shared registry (A6), the plain-explain bypass, the JEV Choice
+  request and its own validator and thresholds (§6). The worker imports the same file.
 - `web/src/inline-ai-apply.js` - edits checked in code against the frozen target, the explain, card and edit
   transactions, note placement (§8-§9).
 - `web/src/inline-ai-session.js` - one request's life: tokens against late results, idempotent reuse, coalesced
@@ -74,8 +53,7 @@ Defaults taken within the spec:
   focus, with no eligible selection too (the "Select something" hint, never Search): Search moved to Ctrl/Cmd+Shift+F, and
   `shortcut-owner.js` decides who takes each chord.
 - Explain adds explanatory output, so /quiz and /practice are not inline (they stay direct commands);
-  /simplify, /example and /deeper are the direct note path inline, never a chat message. (Owner 2026-12-03: plain words now
-  reach /quiz and /practice too, which run as if typed in Ctrl+K; see the top of this section.)
+  /simplify, /example and /deeper are the direct note path inline, never a chat message.
 - Ctrl+K / commands (Release B, owner decisions 1A, 2A, 4A, 2026-10-16; `inline-ai-command.js`): typing / at the
   start of the prompt opens a picker over the registry's Ctrl+K commands (`commandsFor('ctrlk')`: explain, flashcards,
   code, graph, diagram, walkthrough, animate, image, video, 3d, motion, youtube, arxiv, wikipedia), filtered as you
@@ -85,8 +63,8 @@ Defaults taken within the spec:
   submits exactly what the picked one does (`/name words`). /youtube, /arxiv and /wikipedia open the shared source
   finder with their query, call no model and send nothing; the draft and selection survive cancelling it, and an add
   clears the line. Any other typed command (Learn prompts such as /compare, /simplify, /quiz, dialog commands, /paper)
-  says it isn't available in Ctrl+K and sends nothing. /flashcards was an inline route reached only by its command
-  (`EXPLICIT_ROUTES`); since 2026-12-03 automatic routing offers it like every ON command.
+  says it isn't available in Ctrl+K and sends nothing. /flashcards is an inline route reached only by its command
+  (`EXPLICIT_ROUTES`): automatic routing never offers it.
 - A paid result (Motion, maths animation, video, 3D) is accepted as its existing card, already confirmed: the job runs
   and keeps its durable record on that card, as the direct command's does. A finished video is not previewed before it
   is on the canvas.
@@ -353,9 +331,6 @@ Persist source references on the new output so follow-up refinement can identify
 Test this behavior with different labels and diagram structures. Do not hard-code the example.
 
 ## 10. Preview, Accept, Reject, Refine, and undo
-
-Owner 2026-12-03: in Explain, a finished note, diagram or equation (like a card since CK-3) is not staged: it lands with no
-preview and no Accept / Reject, and Undo removes it. The rest of this section holds for Edit and the outputs that keep a review.
 
 Generated content and edits remain staged until Accept.
 
@@ -626,9 +601,6 @@ The results for measure performance should be saved in a DB.
 
 ## A6. Slash-command coverage (owner, 2026-10-12)
 
-Replaced for Ctrl+K's router by the owner's decisions of 2026-12-03 (top of this document): the router's options come from the
-flags and Chat's declarations, not from an inline list, and the three native outputs in Explain are no longer previews.
-
 Please make the slash-command coverage explicit. Motion was only an example; the inline editor must work with the other supported capabilities too.
 
 ### 1. Inventory and test the current command registry
@@ -838,7 +810,7 @@ Owner brief, verbatim in agent-coordination/tasks/2026-10-13-inline-composer-OWN
   so the composer neither moves nor resizes per chunk. The composer is placed for the room it may grow into: above the
   target it holds its bottom edge, elsewhere its top edge.
 - Then a compact Accept / Reject. The prompt stays for a refine. A paid proposal keeps its own Generate and cost words,
-  never a plain Accept. (Owner 2026-12-03: not for a note, diagram or equation in Explain, which lands by itself.)
+  never a plain Accept.
 - The character count shows only from 900 of 1000 characters, and past the limit.
 - Escape closes the open menu, then the open popover, then the editor. Closing cancels a running request, and no late
   output appears.

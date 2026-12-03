@@ -44,6 +44,7 @@ import { commandsFor, typedOf } from './agent/slash.js';
 import { generationArgs } from './material-brief.js';
 import { openSourceFinder, returnFocus, setSourceFinderHost, slashOpensFind } from './source-finder.js';
 import { httpTransport } from './inline-ai-transport.js';
+import { EXPLICIT_ROUTES, INLINE_COMMAND_ROUTE, NOT_INLINE as INLINE_NOT, ROUTES as INLINE_ROUTES } from './inline-ai-route.js';
 import { warmLearnTools } from './learn-warmup.js';
 import ShortcutsSheet from './ShortcutsSheet.jsx';
 import UploadDestinationDialog from './UploadDestinationDialog.jsx';
@@ -1394,9 +1395,12 @@ function LearnSurface({ app, onBack, repository = null, repositoryContext = null
       return result;
     },
     transport: httpTransport({ app: app.name, pending: askScope.pending || null, board: boardName, fetchRaw: apiFetch, post: (path, body, options) => api(path, { ...options, method: 'POST', body: JSON.stringify(body) }) }),
-    // What Ctrl+K can run on this canvas: its native outputs and the commands its / list offers (owner 2026-12-03: the router's choices are
-    // the ON commands, inline-ai-route.js INLINE_ROUTES; the server adds a guarded one only where it is on).
-    enabled: ['note', 'equation', ...commandsFor('ctrlk').filter(available).map(command => command.name)],
+    // internal: Ctrl+K's automatic routing still makes comparisons and walkthroughs from plain words (owner, 2026-10-20), though
+    // /compare and /walkthrough are no longer typed commands (its / list is the registry's user commands, inline-ai-command.js).
+    enabled: ['note', 'equation', ...commandsFor('learn', { internal: true }).filter(available).filter(command => !INLINE_NOT[command.name]).map(command => INLINE_COMMAND_ROUTE[command.name] || command.name).filter(name => INLINE_ROUTES[name] || EXPLICIT_ROUTES[name])],
+    // Ctrl+K's proposed capabilities (proposal-capabilities.js; /motion first, MOT-20b): the Chat's own command turn about Ctrl+K's
+    // selection, so it is proposed on the same shared card as the composer's; nothing starts here. Answers false where this
+    // build does not offer the command or the Chat cannot take the turn.
     // Ctrl+K's explicit commands (owner spec 2026-10-29 4.2): the line goes to Chat's own dispatcher, about Ctrl+K's selection, and
     // Chat opens. Answers false when Chat could not take it (another command runs there, or Chat did not open in time).
     // Ctrl+K's /explain with words is the WRITTEN card (owner 2026-12-03: /explain means the written card everywhere): the line Chat runs (learnSlash.run), about Ctrl+K's
@@ -1414,6 +1418,7 @@ function LearnSurface({ app, onBack, repository = null, repositoryContext = null
       });
     }),
     handoff: async (line, about = {}) => { const live = chatWorkspace.current; if (!live?.ask) return false; live.panels?.openChat?.(); return (await live.ask({ line, about })) === true; },
+    propose: async (command, args, about = {}) => { const live = chatWorkspace.current; if (!isLearnCommand(command) || !live?.ask) return false; live.panels?.openChat?.(); return (await live.ask({ prompt: args, command, about })) !== false; },
     // Current Chat's live transcript and deliberately attached source metadata support the selected edit.
     // The existing context builder budgets these separately from the complete editable target. A listed reference
     // is not source-text coverage; TOC has its own conversation and is never inherited here.

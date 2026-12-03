@@ -162,15 +162,13 @@ test('CK-2: the passage is a pill (title: the full text) and the box starts empt
   assert.ok(editor.includes('!(outgoing.trim() || (passageText && !command))'), 'Enter and the Send button work with an empty box over a passage');
 });
 
-test('CK-3: Explain selection over a passage makes its card through /explain (skeleton, then the card), never a preview; Edit and the paid proposal keep Accept / Reject; the router is not asked', () => {
+test('CK-3: Explain selection over a passage makes its card through /explain (skeleton, then the card), never a preview; a note, Edit and the paid proposal keep Accept / Reject; the router is not asked', () => {
   const editor = read('./InlineAiEditor.jsx');
   assert.ok(editor.includes("if (overPassage && config.handoff) {"));
   assert.ok(editor.includes("deliver(`/${typedOf('explanation')} ${asked}`,") && editor.includes('{ selection: highlight ? highlightSelection() : null })) { handedOff.current = true; onClose(); return; }'), 'the written /explain (id explanation), not /interactive');
-  // Owner 2026-12-03: Ctrl+K's three native outputs (note, diagram, equation) land like the card, with no preview and no Accept / Reject.
-  assert.ok(editor.includes("const autoAccept = mode === 'explain' && ['card', 'note', 'diagram', 'equation'].includes(state.preview?.kind) && !state.preview.extraction && !state.preview.sourceReadings;"), 'a finished card, note, diagram or equation in Explain is accepted by itself, except one read from an image or from PDF pages (its uncertainties and readings are reviewed, release 146)');
-  assert.ok(editor.includes("!busy(status) && !autoAccept && (") && editor.includes("(preview && status !== 'proposal' && !autoAccept) && ("), 'no Accept or Reject, no preview text, for those');
-  assert.ok(editor.includes("(preview?.kind === 'note' && status !== 'streaming' && !autoAccept)") && editor.includes("preview?.kind==='equation'&&!autoAccept&&") && editor.includes("preview?.kind === 'diagram' && !busy(status) && !autoAccept && ("), 'no note, equation or diagram preview text for those either');
-  assert.ok(editor.includes("status === 'proposal' && ("), 'the paid proposal keeps its own review');
+  assert.ok(editor.includes("const autoCard = mode === 'explain' && state.preview?.kind === 'card' && !state.preview.extraction && !state.preview.sourceReadings;"), 'the inline card fallback is accepted by itself, except a card read from an image or from PDF pages (its uncertainties and readings are reviewed, release 146)');
+  assert.ok(editor.includes("!busy(status) && !autoCard && (") && editor.includes("(preview && status !== 'proposal' && !autoCard) && ("), 'no Accept or Reject, no preview text, for that card only');
+  assert.ok(editor.includes("preview?.kind === 'note'") && editor.includes("status === 'proposal' && ("), 'notes and the paid proposal keep their own review');
 });
 
 // CK-5: BOTH placement points of a card made from a passage call the shared placeSourced (right or left, level with the line, no overlap, nothing moves); CK-4 centres the camera on it.

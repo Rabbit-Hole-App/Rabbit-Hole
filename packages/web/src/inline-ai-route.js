@@ -1,15 +1,64 @@
-// Inline Explain routing (docs/features/inline-ai-editor.md §6; owner 2026-12-03): which capability makes the output. The
+// Inline Explain routing (docs/features/inline-ai-editor.md §6, A6): which existing capability makes the output. The
 // pill already fixed the operation - Edit modifies the authorized selection, Explain adds output beside it - and nothing
-// here can change that or widen the target. Shared by the browser and the worker (the JEV request and its validator), so
-// both read one definition: Ctrl+K's routes (INLINE_ROUTES, below) come from the same declarations as Chat's router.
+// here can change that or widen the target. Shared by the browser (planRoute) and the worker (the JEV request and its
+// validator), so both read one definition, built on the shared command registry (agent/slash.js).
+//
+// 1. An explicit / command at the start of the learner's own prompt resolves through the registry, with no call.
+// 2. A plain "explain this" takes the direct note path, with no call.
+// 3. Anything else is one JEV Choice question over the inline capabilities.
+// 4. Low confidence, several outputs at once, nothing that fits, a timeout or a malformed answer each have a defined
+//    outcome: the direct note (the approved fallback, never an expensive generator, and said so) or one focused question.
 // No keyword matching: "video" in a request decides nothing here; only JEV reads the request.
-import { SLASH, commandLabel, idOfTyped, typedOf, SLASH_FLAGS } from './agent/slash.js';
+import { SLASH, idOfTyped, typedOf, unavailableCommand, SLASH_FLAGS } from './agent/slash.js';
 import { settingsOf } from './generation-confirmation-schema.js';
 
 export const ROUTE_PROTOCOL_VERSION = 'inline-route-r2';
+// Every inline Explain capability: note (the direct path, no specialized tool - it still writes an explanation) and the
+// registry commands whose handler makes explanatory canvas material. Each keeps its own handler (A6: /animate, /video
+// and /motion are three routes, never one).
+export const ROUTES = Object.freeze({
+  note: { tool: 'create_learning_artifact', label: 'Short note', criterion: 'A short written explanation placed beside the selection, with no special format. The default for plain "explain this" requests, why/how questions, and any request that declines a format (for example "but don\'t make a video").' },
+  explain: { tool: 'create_learning_artifact', label: 'Explanation card', criterion: 'A longer teaching card: a full lesson-style explanation or a table, rather than a short note.' },
+  code: { tool: 'create_learning_artifact', label: 'Code example', criterion: 'An explanation with a code example or program, for example "with Python" or "show me the code".' },
+  diagram: { tool: 'create_learning_artifact', label: 'Diagram', criterion: 'A new diagram or flowchart that draws structure or steps.' },
+  graph: { tool: 'create_learning_artifact', label: 'Graph', criterion: 'A plotted graph or chart of a function or data.' },
+  walkthrough: { tool: 'create_learning_artifact', label: 'Walkthrough', criterion: 'A step-by-step walkthrough the learner clicks through.' },
+  compare: { tool: 'compare_selection', label: 'Comparison', criterion: 'A side-by-side comparison of the selection with something else.' },
+  animate: { tool: 'create_learning_artifact', label: 'Animation', criterion: 'An animation that plays on the canvas, such as a maths animation of a process.' },
+  image: { label: 'Picture', criterion: 'A real photo or picture of the thing.' },
+  video: { label: 'Video clip', criterion: 'A video clip of a real-world process or footage (not a narrated explainer of the selection).' },
+  '3d': { label: '3D model', criterion: 'A 3D model or scene.' },
+  motion: { label: 'Motion video', criterion: 'A narrated explainer video made for this selection, asked for explicitly as the output (for example "explain this in a video").' },
+});
+// Registry commands that are not inline Explain, with why. Their direct slash behaviour is unchanged; inline they are
+// never reachable (A6: navigation and unrelated actions do not become available because they are in the registry).
+// Removed commands (/simplify, /example, /deeper and the rest, owner 2026-10-20) have no inline form either: typed, they are
+// unavailable (unavailableCommand); plain words ("explain it more simply") still route.
+export const NOT_INLINE = Object.freeze({
+  goal: 'goal management: opens your learning goals in Progress, unrelated to the selection',
+  notebook: 'adds an empty notebook, unrelated to the selection', browser: 'adds a captured webpage, unrelated to the selection',
+  practice: 'assessment, not explanation: it waits for the learner\'s answer in the chat',
+  // Paid image generation (/image, id `generate-image`) has no inline route yet; it is off everywhere today (agent/slash.js IMAGE_GENERATION).
+  'generate-image': 'paid image generation: use it from the chat composer',
+  quiz: 'assessment, not explanation: it waits for the learner\'s answer',
+  // Source search opens the shared source finder, never a generator (Release B; Ctrl+K's own handling is lane B2's).
+  youtube: 'source search: opens the source finder', arxiv: 'source search: opens the source finder', wikipedia: 'source search: opens the source finder',
+  // Owner 2026-11-07: id `explain` is /interactive (a playable visual with an approval step); inline's own `explain` route is the written
+  // card, now reached by the command id `explanation` (INLINE_COMMAND_ROUTE). The id shares the route's key, so NOT_INLINE is checked first.
+  explain: 'an interactive visual with controls and an approval step: use it from the chat composer',
+});
+// A command id whose inline route has another key: /explain (id explanation) is the written Explanation card, route `explain`.
+export const INLINE_COMMAND_ROUTE = Object.freeze({ explanation: 'explain' });
+// Routes reached only by their explicit command, never by automatic routing: they are not in ROUTES, so no routing
+// question or validator lists them (Release B lead ruling, 2026-10-16: owner 1A puts /flashcards in Ctrl+K; Auto decides
+// exactly as before). Each runs its own handler, as the Chat command does.
+export const EXPLICIT_ROUTES = Object.freeze({ flashcards: { tool: 'create_learning_artifact', label: 'Flashcards' }, cad: { label: 'CAD' }, animation: { label: '3D animation' }, 'whiteboard-video': { label: 'Whiteboard' } });
+export const routeLabel = route => ROUTES[route]?.label || EXPLICIT_ROUTES[route]?.label || route;
+// Every Learn command has exactly one inline status - checked against the registry by the tests.
+export const inlineStatus = name => (NOT_INLINE[name] ? 'n/a' : ROUTES[INLINE_COMMAND_ROUTE[name] || name] ? 'route' : EXPLICIT_ROUTES[name] ? 'explicit' : 'unknown');
 const META = {
   several: 'More than one of these outputs is asked for at once (for example a diagram and a video).',
-  none: 'None of these fits: the request asks for something else (audio, a translation, or to change the selection itself).',
+  none: 'None of these fits: the request asks for something else (audio, a quiz, a translation, or to change the selection itself).',
 };
 // Separate from the grader's THRESHOLDS (learn-grade-jev.js): this is a Choice routing task. Initial values, to be tuned
 // with real JEV on a routing benchmark (none exists yet) before anyone calls the router reliable.
@@ -40,11 +89,38 @@ export function explicitCommand(prompt) {
   return match ? { name: idOfTyped(match[1].toLowerCase()), args: (match[2] || '').trim() } : null;
 }
 
+// enabled: the inline routes this canvas can run now (the page reads the registry's availability and Motion's gate).
+// What the browser decides before any call - one of:
+//   { route, via: 'command' | 'default' | 'mode', args }   generate now
+//   { classify: true }                                      ask JEV
+//   { clarify: { question, options } }                      one focused question, nothing generated
+//   { unavailable: { route, text } }                        a capability this canvas lacks; never substituted
+export function planRoute({ mode, prompt, enabled = ['note'] }) {
+  const command = explicitCommand(prompt);
+  if (mode === 'edit') {
+    if (command) return { clarify: { question: `/${typedOf(command.name)} adds something new. Switch to Explain to use it, or describe the change you want.`, options: [] } };
+    return { route: 'edit', via: 'mode', args: String(prompt).trim() };
+  }
+  if (command) {
+    // A removed command is unavailable even where its route still runs from plain words (/compare, /walkthrough).
+    const removed = unavailableCommand(typedOf(command.name));
+    if (removed) return { clarify: { question: removed, options: [] } };
+    const route = INLINE_COMMAND_ROUTE[command.name] || command.name;
+    if (NOT_INLINE[command.name] || !(ROUTES[route] || EXPLICIT_ROUTES[route]) || route === 'note') {
+      const known = SLASH.some(entry => entry.name === command.name && entry.places.includes('learn'));
+      return { clarify: { question: known ? `/${typedOf(command.name)} isn't part of inline Explain (${NOT_INLINE[command.name] || 'not an explanation'}). Use it from the chat composer.` : `/${command.name} is not a Learn command.`, options: ['note'] } };
+    }
+    if (!enabled.includes(route)) return { unavailable: unavailableText(route) };
+    return { route, via: 'command', args: command.args };
+  }
+  if (isPlainExplain(prompt)) return { route: 'note', via: 'default', args: String(prompt).trim() };
+  return { classify: true };
+}
 export const unavailableText = route => ({ route, text: route === 'motion' ? 'Video explainers (Motion) are not available on this canvas.' : `${routeLabel(route)} isn't available on this canvas.` });
 
 // The JEV request: one Choice question. state carries compact text only - never an image (§6).
 export function routeRequest({ prompt, selection }, model) {
-  const criteria = { ...Object.fromEntries(Object.entries(INLINE_ROUTES).map(([id, route]) => [id, route.criterion])), ...META };
+  const criteria = { ...Object.fromEntries(Object.entries(ROUTES).map(([id, route]) => [id, route.criterion])), ...META };
   return {
     model,
     state: { request: String(prompt).slice(0, 1000), selection: String(selection || '').slice(0, 1500) },
@@ -53,7 +129,7 @@ export function routeRequest({ prompt, selection }, model) {
 }
 
 // The validator for JEV's answer - its own, never the grader's Noul parser or thresholds. Throws on anything malformed.
-export function readRoute(body, routes = INLINE_ROUTES, meta = META) {
+export function readRoute(body, routes = ROUTES, meta = META) {
   const answer = body?.answers?.route;
   const options = [...Object.keys(routes), ...Object.keys(meta)];
   if (answer?.type !== 'choice' || !options.includes(answer.choice)) throw new Error('JEV returned no usable route');
@@ -121,23 +197,6 @@ export const CODE_CAPABILITIES = Object.freeze({
 export const CHAT_ROUTES = Object.freeze({ answer: CHAT_ANSWER, ...Object.fromEntries(Object.entries(CHAT_CAPABILITIES).filter(([id, entry]) => !entry.explicit && !entry.guarded && (SLASH_FLAGS[id] || entry.standalone))) });
 // The routes with the guarded capabilities this server enables added (EXP-T15): the server decides, never the browser.
 export const chatRoutesWith = (offered = []) => Object.freeze({ ...Object.fromEntries(Object.entries(CHAT_ROUTES).filter(([id]) => id === 'answer' || SLASH_FLAGS[id] || CHAT_CAPABILITIES[id]?.standalone)), ...Object.fromEntries(offered.filter(id => CHAT_CAPABILITIES[id]?.guarded && SLASH_FLAGS[id]).map(id => [id, CHAT_CAPABILITIES[id]])), ...Object.fromEntries(offered.filter(id => CODE_CAPABILITIES[id]).map(id => [id, CODE_CAPABILITIES[id]])) });
-
-// ---- Ctrl+K's plain-words router (owner 2026-12-03; replaces A6 of 2026-10-12 and the note of 2026-10-20) ----
-// Offered: its three native outputs, with their own sentences, and every command that is ON (SLASH_FLAGS) and declared above for Chat's
-// router, judged by its own intent sentence; none that is OFF. Ctrl+K keeps no list of commands. Not offered: Chat's own (standalone: a
-// course, the codebase options), the explicit-only /goal, and /diagram, whose Ctrl+K form is the native diagram (INLINE_SLASH). A guarded
-// one (/interactive, id explain) is added only by the server that offers it, by Chat's rule (learn-inline-route.js decide).
-export const INLINE_SLASH = Object.freeze({ diagram: 'shapes' });
-export const NATIVE_OUTPUTS = Object.freeze({
-  note: { label: 'Text explanation', criterion: 'An editable written explanation on the canvas, with no special format: why and how questions, "explain this", definitions, and any request that declines a format (for example "but don\'t make a video").' },
-  shapes: { label: 'Diagram', criterion: 'An editable diagram drawn on the canvas from shapes, text and arrows: a tree, flowchart, cycle, hierarchy, timeline, or a map of how parts connect.' },
-  equation: { label: 'Equation', criterion: 'A rendered, editable mathematical equation or formula in LaTeX, including a natural-language description of a desired equation. Explaining mathematics in prose remains a text explanation.' },
-});
-export const inlineRoutesWith = (offered = []) => Object.freeze({ ...NATIVE_OUTPUTS, ...Object.fromEntries(Object.entries(CHAT_CAPABILITIES)
-  .filter(([id, entry]) => SLASH_FLAGS[id] && !entry.explicit && !entry.standalone && !INLINE_SLASH[id] && (!entry.guarded || offered.includes(id)))
-  .map(([id, entry]) => [id, { label: commandLabel(id), criterion: entry.intent }])) });
-export const INLINE_ROUTES = inlineRoutesWith();
-export const routeLabel = route => NATIVE_OUTPUTS[route]?.label || commandLabel(route);
 // One capability's whole declaration: the registry entry's label, kind, action and needs with the chat fields.
 export const chatCapability = id => {
   const chat = CHAT_CAPABILITIES[id], entry = SLASH.find(command => command.name === id) ?? (chat?.standalone ? { label: 'Course', kind: 'action', action: 'course' } : null);
@@ -184,6 +243,21 @@ export function keepRequest({ question, reply }, model) {
 }
 export const readKeep = body => readRoute(body, KEEP_ROUTES, {});
 
+// JEV's validated answer, or its failure ({ error }), to what happens next.
+export function decideRoute(read, { enabled = ['note'], thresholds = ROUTE_THRESHOLDS } = {}) {
+  if (read.error) return { route: 'note', via: 'fallback', reason: read.error, notice: 'Couldn\'t choose a format, so this is a short note. Type /diagram, /code, /graph or /explain to pick one.' };
+  const { choice, confidence, probability, ranked } = read;
+  const alternatives = ranked.filter(id => id !== 'note' && enabled.includes(id)).slice(0, 2);
+  if (choice === 'several') return { clarify: { question: 'This asks for more than one kind of output. Which first?', options: [...alternatives, 'note'] } };
+  if (choice === 'none') return { clarify: { question: 'Explain can\'t make that here. Want a short note instead?', options: ['note'] } };
+  if (probability < thresholds.probability || confidence < thresholds.confidence) {
+    if (choice === 'note') return { route: 'note', via: 'jev-low', notice: null };
+    return { clarify: { question: `Did you want ${ROUTES[choice].label.toLowerCase()} or a short note?`, options: [enabled.includes(choice) ? choice : null, 'note'].filter(Boolean) } };
+  }
+  if (!enabled.includes(choice)) return { unavailable: unavailableText(choice) };
+  return { route: choice, via: 'jev' };
+}
+
 // The words the selection says - a selected range first, else each target's own text: what a bare command or a photo
 // search is about. Never the canvas title. '' when the selection has no words (a bare shape, an untitled image).
 export const selectionSubject = context => (context?.target?.objects || [])
@@ -196,7 +270,7 @@ export const selectionTitle = (context, blocks = []) => (context?.target?.object
   .filter(Boolean).join('; ').slice(0, 200);
 const askFor = route => (route === 'image' ? 'What should the photo show? Type it after /photos, for example /photos an oak tree.'
   : route === 'motion' ? 'What should the video explain? Type it after /motion, for example /motion 15s explain this tree.'
-  : `What should the ${routeLabel(route).toLowerCase()} show? Type it after /${typedOf(route)}, for example /${typedOf(route)} how this connects to the rest.`);
+  : `What should the ${routeLabel(route).toLowerCase()} show? Type it after /${route}, for example /${route} how this connects to the rest.`);
 // What an inline request hands its handler (§7), resolved before the call: an explicit command's own words; for a bare
 // command, the selection's words as its subject; a routed sentence as written - except a photo search, which searches
 // the selection's words, never a sentence. With no subject to use, a question for the missing input instead. Never the

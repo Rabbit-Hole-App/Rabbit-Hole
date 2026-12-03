@@ -237,10 +237,8 @@ export default function InlineAiEditor({ target, canvas, config, view, readOnly 
   const openMs = useRef(null);
   const rows = useRef([]);
   // One session per opened editor: its requests, their late results and their metrics end with it.
-  // A routed command Ctrl+K does not make itself runs through this render's typed door (runTyped, below), never the first render's.
-  const typedLive = useRef(null);
   const session = useMemo(() => createInlineSession({
-    transport: config.transport, boardKey: canvas.boardKey, enabled: config.enabled, handover: (name, args) => typedLive.current(name, args),
+    transport: config.transport, boardKey: canvas.boardKey, enabled: config.enabled, propose: config.propose, handoff: config.handoff,
     flushMs: config.flushMs ?? 50,
     validate: (result, plan, request) => validateResult(result, request.frozen),
     onChange: setState,
@@ -402,31 +400,16 @@ export default function InlineAiEditor({ target, canvas, config, view, readOnly 
   // CK-6: a line goes through deliverLine; an error it throws (not a refusal) is shown, never thrown out of Send.
   const refusal = useRef('');
   const deliver = async (line, about) => { refusal.current = ''; try { return await deliverLine(config, line, about); } catch (problem) { refusal.current = problem?.message || ''; return false; } };
-  // A typed or picked command, as submission resolved it (owner 2026-12-03: also a command the router chose that Ctrl+K does not make itself).
-  const runTyped = async out => {
+  const send = async () => {
+    if(readOnly || cadPending || cadJob)return;
+    if (mode === 'edit' && fileLocked) { setRefused(FILE_EDIT_LOCKED); return; }
+    const out = submission({ mode, command, text: prompt });
     // A source search where no finder can open (an embed without one) is said like any command Ctrl+K lacks here.
     if (out.unsupported || (out.source && !config.openSearch)) { setRefused(out.unsupported || out.source.source); return; }
     if (out.source) { openFinder(out.source); return; }
     // An explicit command (owner spec 2026-10-29 4.2): handed to Chat's dispatcher as its typed line, about THIS selection as it is
     // now (its first id and every object's words), and Ctrl+K closes. Chat asks, prepares the brief or acts, and the result lands on
     // this canvas through Chat's own output path. Nothing is generated here. Not taken (Chat busy or not open in time): the line stays.
-    if (!config.handoff) { setRefused(typedOf(out.handoff.command)); return; }
-    const objects = target.creation ? [] : (prepare(selectionOnly, out.handoff.line).context?.target?.objects || []);
-    const words = objects.map(entry => String(entry.range?.text ?? entry.text ?? '').trim()).filter(Boolean).join('\n').slice(0, 8000);
-    const title = selectionTitle({ target: { objects } }, board()?.blocks || []).slice(0, 100) || null;
-    // Owner 2026-11-09: /explain from Ctrl+K carries the question, the highlighted words AND the card they are in (its title and text), and the new card stands beside the source level with the
-    // highlighted line (beside + alignY, learn-slash.js hold -> canvas.reserve).
-    const selection = highlight ? highlightSelection() : target.ids?.length ? { id: target.ids[0], kind: objects.length === 1 ? [objects[0].type, objects[0].kind].filter(Boolean).join(':') : 'Selection', title, text: words } : null;
-    setHandoffError('');
-    if (await deliver(out.handoff.line, { selection, concept: title })) { handedOff.current = true; onClose(); return; }
-    setHandoffError(refusal.current || HANDOFF_REFUSED);
-  };
-  typedLive.current = (name, words) => runTyped(submission({ mode: 'explain', command: name, text: words }));
-  const send = async () => {
-    if(readOnly || cadPending || cadJob)return;
-    if (mode === 'edit' && fileLocked) { setRefused(FILE_EDIT_LOCKED); return; }
-    const out = submission({ mode, command, text: prompt });
-    if (out.unsupported || out.source || out.handoff) { await runTyped(out); return; }
     // Over highlighted words or the bulb's passage (owner 2026-11-09, CK-3 decision 2026-11-14): Explain selection never asks the router; Enter, empty or with words, runs /explain about the passage
     // (the minted passage ref rides learnSlash.run's heldPassageTarget). Only a / command typed or picked takes another command.
     const overPassage = !!(highlight || (preset && !preset.command)) && !out.handoff && out.mode !== 'edit' && !!passageText;
@@ -437,6 +420,19 @@ export default function InlineAiEditor({ target, canvas, config, view, readOnly 
       setHandoffError('');
       if (await deliver(`/${typedOf('explanation')} ${asked}`, // typed /explain is the id `explanation`, the written card; typedOf('explain') is /interactive, the interactive job
          { selection: highlight ? highlightSelection() : null })) { handedOff.current = true; onClose(); return; }
+      setHandoffError(refusal.current || HANDOFF_REFUSED);
+      return;
+    }
+    if (out.handoff) {
+      if (!config.handoff) { setRefused(typedOf(out.handoff.command)); return; }
+      const objects = target.creation ? [] : (prepare(selectionOnly, out.handoff.line).context?.target?.objects || []);
+      const words = objects.map(entry => String(entry.range?.text ?? entry.text ?? '').trim()).filter(Boolean).join('\n').slice(0, 8000);
+      const title = selectionTitle({ target: { objects } }, board()?.blocks || []).slice(0, 100) || null;
+      // Owner 2026-11-09: /explain from Ctrl+K carries the question, the highlighted words AND the card they are in (its title and text), and the new card stands beside the source level with the
+      // highlighted line (beside + alignY, learn-slash.js hold -> canvas.reserve).
+      const selection = highlight ? highlightSelection() : target.ids?.length ? { id: target.ids[0], kind: objects.length === 1 ? [objects[0].type, objects[0].kind].filter(Boolean).join(':') : 'Selection', title, text: words } : null;
+      setHandoffError('');
+      if (await deliver(out.handoff.line, { selection, concept: title })) { handedOff.current = true; onClose(); return; }
       setHandoffError(refusal.current || HANDOFF_REFUSED);
       return;
     }
@@ -690,19 +686,16 @@ export default function InlineAiEditor({ target, canvas, config, view, readOnly 
   };
   const reject = () => { session.reject(); onClose(true); };
   // CK-3: Explain selection makes its card without a preview step. Where the card is made here (no Chat to hand to), a finished card preview in Explain is accepted as soon as its place is known (its ghost measured,
-  // up to 1.5 s), and once more if its place had to move. Owner 2026-12-03: a finished note, diagram or equation in Explain lands the same way, with no preview and no
-  // Accept / Reject, and Ctrl+K closes (one Undo removes it, AdaptiveCanvas applyInline). Edit, annotations, computations and the paid proposal keep their preview.
-  const autoAccept = mode === 'explain' && ['card', 'note', 'diagram', 'equation'].includes(state.preview?.kind) && !state.preview.extraction && !state.preview.sourceReadings; // one read from an image or from PDF pages keeps its review (uncertainties, readings) and Accept
+  // up to 1.5 s), and once more if its place had to move; Edit modes, notes, diagrams and the paid proposal keep their preview and Accept / Reject.
+  const autoCard = mode === 'explain' && state.preview?.kind === 'card' && !state.preview.extraction && !state.preview.sourceReadings; // a card read from an image or from PDF pages keeps its review (uncertainties, readings) and Accept
   const autoAccepted = useRef({ id: null, n: 0 });
   useEffect(() => {
     const done = state.preview;
-    if (!autoAccept || state.status !== 'preview' || state.accepted || readOnly || autoAccepted.current.id === done.requestId && autoAccepted.current.n >= 2) return undefined;
-    // An equation is accepted from the LaTeX field, which takes the preview's LaTeX one render later.
-    if (done.kind === 'equation' && equationLatex !== done.latex) return undefined;
-    const ready = done.kind === 'equation' || !!placements[done.requestId]?.final || (done.kind === 'card' && !canvas.cardGhost);
+    if (!autoCard || state.status !== 'preview' || state.accepted || readOnly || autoAccepted.current.id === done.requestId && autoAccepted.current.n >= 2) return undefined;
+    const ready = !!placements[done.requestId]?.final || !canvas.cardGhost;
     const timer = setTimeout(() => { autoAccepted.current = { id: done.requestId, n: autoAccepted.current.id === done.requestId ? autoAccepted.current.n + 1 : 1 }; accept(); }, ready ? 0 : 1500);
     return () => clearTimeout(timer);
-  }, [state.status, state.preview, state.accepted, placements, moved, equationLatex]); // eslint-disable-line react-hooks/exhaustive-deps
+  }, [state.status, state.preview, state.accepted, placements, moved]); // eslint-disable-line react-hooks/exhaustive-deps
   const close = () => { session.dispose('closed'); onClose(true); };
 
   const keyDown = event => {
@@ -970,12 +963,11 @@ export default function InlineAiEditor({ target, canvas, config, view, readOnly 
         {state.notice && <p data-inline-notice className="mt-2 text-xs text-ink-2">{state.notice}</p>}
         {moved && moved === preview?.requestId && <p data-inline-moved role="status" className="mt-2 text-xs text-ink-2">Something is where this was going, so it has a new place on the canvas. Check it, then Accept again.</p>}
         {busy(status) && !streamText && !state.stream?.edits && <p data-inline-stage role="status" className="mt-2 flex min-w-0 items-center gap-1.5 text-xs text-ink-2"><Loader2 size={12} className="shrink-0 animate-spin" /><span className="truncate">{state.stage}{preview ? ' (your last preview stays until this one is ready)' : ''}</span></p>}
-        {(writing && streamText) || (preview?.kind === 'note' && status !== 'streaming' && !autoAccept) ? (
+        {(writing && streamText) || (preview?.kind === 'note' && status !== 'streaming') ? (
           // While words stream in, the box keeps one height and scrolls: the composer never grows per chunk.
           <div data-inline-preview="note" data-scroll className={`mt-2 overflow-y-auto rounded-lg bg-hover/60 px-2 py-1.5 text-sm leading-5 whitespace-pre-wrap ${status === 'streaming' ? 'h-40' : 'max-h-40'}`}>
             {status === 'streaming' || !preview ? streamText : preview.text}
-            {/* Owner 2026-12-03: a streamed note in Explain lands by itself; only one read from chosen PDF pages waits for Accept. */}
-            {(status !== 'streaming' || Object.keys(sourcePages).length > 0) && <p className="mt-1 text-[11px] text-ink-3">{status === 'streaming' ? 'Writing. Not on the canvas until you accept.' : target.creation ? 'Adds an editable note at the insertion point.' : `Adds an editable note${target.ids.length === 1 ? ' with an arrow' : ''} beside the selection.`}</p>}
+            <p className="mt-1 text-[11px] text-ink-3">{status === 'streaming' ? 'Writing. Not on the canvas until you accept.' : target.creation ? 'Adds an editable note at the insertion point.' : `Adds an editable note${target.ids.length === 1 ? ' with an arrow' : ''} beside the selection.`}</p>
           </div>
         ) : null}
         {preview?.extraction&&<div data-inline-extraction className="mt-2 rounded-lg border border-line p-2 text-xs">
@@ -988,7 +980,7 @@ export default function InlineAiEditor({ target, canvas, config, view, readOnly 
         {toolActionError&&<p role="alert" className="text-xs">{toolActionError}</p>}
         {preview?.kind==='image_replacement'&&<div data-inline-image-replacement className="mt-2 max-h-56 overflow-auto rounded border border-line p-2 text-xs"><p>Replace this image with editable {preview.output}. Original asset retained; one Undo restores the image.</p>{preview.output==='equation'?<MathText expression={preview.content.latex} display/>:preview.output==='diagram'?<p>{preview.content.spec.shapes.length} shapes; resulting bounds {Math.ceil(layoutDiagram(preview.content.spec).bounds.w)} ? {Math.ceil(layoutDiagram(preview.content.spec).bounds.h)} canvas units. This may exceed the original image bounds; review the canvas preview.</p>:preview.output==='code'?<Code lang="text" lines={preview.content.block.code.split('\n')}/>:<table><thead><tr>{preview.content.block.columns.map((value,i)=><th key={i}>{value}</th>)}</tr></thead><tbody>{preview.content.block.rows.map((row,i)=><tr key={i}>{row.map((value,j)=><td key={j} className="px-2">{value}</td>)}</tr>)}</tbody></table>}</div>}
         {preview?.kind==='image_action'&&<p data-inline-image-action className="mt-2 text-xs">{preview.summary} Continue to {preview.action==='edit_image'?'select a region and review its cost':'review cost and confirmation'}. No image job has started.</p>}
-        {preview?.kind==='equation'&&!autoAccept&&<div data-inline-preview="equation" className="mt-2 space-y-2 rounded-lg border border-line p-2">
+        {preview?.kind==='equation'&&<div data-inline-preview="equation" className="mt-2 space-y-2 rounded-lg border border-line p-2">
           {preview.label&&<p className="text-xs font-medium">{preview.label}</p>}
           <div data-equation-preview className="max-h-44 overflow-auto" style={{fontSize:24}}>{equationChecked?.ok?<MathText expression={equationLatex} display/>:<p role="alert" className="text-xs">{equationChecked?.error}</p>}</div>
           <textarea data-inline-equation-latex aria-label="Equation LaTeX" value={equationLatex} onChange={event=>setEquationLatex(event.target.value)} className="w-full rounded border border-line p-1 font-mono text-xs"/>
@@ -1024,14 +1016,14 @@ export default function InlineAiEditor({ target, canvas, config, view, readOnly 
           {imageRevision?.requestId===preview.requestId?<img src={imageRevision.value.previewURL} alt="Proposed image revision" className="max-h-48 w-full object-contain"/>:<p role="status">{imageError||'Preparing image preview'}</p>}
           <p className="mt-1 text-ink-2">Accept replaces this image with a saved revision. The original remains retained. Cancel may leave an unused stored upload; it never deletes the original.</p>
         </div>}
-        {preview?.kind === 'diagram' && !busy(status) && !autoAccept && (
+        {preview?.kind === 'diagram' && !busy(status) && (
           <div data-inline-preview="diagram" data-scroll className="mt-2 max-h-40 overflow-y-auto rounded-lg bg-hover/60 px-2 py-1.5 text-xs">
             <p className="font-medium text-ink">Diagram: {preview.spec.shapes.length} shapes, {preview.spec.connectors.length} connectors{preview.spec.groups.length ? `, ${preview.spec.groups.length} groups` : ''}</p>
             <p className="mt-0.5 line-clamp-3 text-ink-2">{preview.spec.shapes.map(shape => shape.label).join(' · ')}</p>
             <p className="mt-1 text-[11px] text-ink-3">{placements[preview.requestId]?.offscreen ? 'Shown where it lands; ' : ''}Adds editable shapes and arrows to the canvas when you accept.</p>
           </div>
         )}
-        {(['card','proposal','compute','source_compute'].includes(preview?.kind)) && !busy(status) && !autoAccept && (
+        {(['card','proposal','compute','source_compute'].includes(preview?.kind)) && !busy(status) && !autoCard && (
           <div data-inline-preview={preview.kind} data-card-type={preview.block?.type} className="mt-2 rounded-lg bg-hover/60 px-2 py-1.5 text-xs">
             <p className="font-medium text-ink">{preview.kind==='source_compute'?'Plot from recognized page values':preview.kind==='compute'?(preview.operation.type==='polynomial_derivative'?'Exact polynomial check':'Computed from selected cells'):preview.route ? routeLabel(preview.route) : 'Card'}: {short(preview.block?.title || preview.describe?.title || '', 60)}</p>
             {(() => { const b = preview.block || {}; const words = [b.brief, b.caption, b.body, b.goal, b.operation?.request, typeof b.code === 'string' ? b.code : null].find(value => typeof value === 'string' && value.trim()) || preview.describe?.text; return words ? <p className="mt-0.5 line-clamp-3 text-ink-2">{short(words, 220)}</p> : null; })()}
@@ -1073,7 +1065,7 @@ export default function InlineAiEditor({ target, canvas, config, view, readOnly 
         {state.declined && <p data-inline-decision={state.declined.decision} role="status" className="mt-2 text-xs text-ink-2">{state.declined.message}</p>}
         {state.error && <p data-inline-error role="alert" className="mt-2 flex items-center gap-1.5 text-xs text-[#b42318]">{state.error}
           {state.retry && <button type="button" data-inline-retry onClick={send} className="inline-flex items-center gap-1 rounded border border-line px-1.5 py-0.5 text-ink hover:bg-hover"><RotateCcw size={11} />Try again</button>}</p>}
-        {(preview && status !== 'proposal' && !autoAccept) && (
+        {(preview && status !== 'proposal' && !autoCard) && (
           <div className="mt-2 flex items-center justify-end gap-1.5">
             <button type="button" data-inline-reject onClick={reject} className="h-6 rounded-md border border-line bg-white px-2 text-xs text-ink outline-none hover:bg-hover focus-visible:ring-2 focus-visible:ring-ai">Reject</button>
             <button type="button" data-inline-accept onClick={accept} disabled={!acceptable || readOnly} title={busy(status) ? 'Waiting for the new version' : `Accept (${keyLabel('Mod+Enter')})`}
