@@ -45,6 +45,7 @@ export function checkNames(blueprint, seeded = null) {
     if (part.of !== undefined) thing(part.of, `${base}.of`);
     // owner, 2026-12-03: a part's when names a flag output (as a case's does); a label's textFrom names a text output
     if (part.when !== undefined) flag(part.when, `${base}.when`);
+    if (part.type === 'trace' && blueprint.time.mode === 'none') bad(`${base}`, `${code(base)} is a trace, the path drawn since time 0, but the scene has no timeline (time mode "none"); remove it or give the scene a timeline.`);
     if (part.textFrom !== undefined) text(part.textFrom, `${base}.textFrom`);
     // brief 43: a label names the part it is near; that part exists and is not a label (a stored label that still has `at` names none)
     if (part.type === 'label' && part.near !== undefined) {
@@ -56,7 +57,9 @@ export function checkNames(blueprint, seeded = null) {
   const panel = blueprint.pictures.panel;
   if (panel) {
     const over = panel.x.over;
-    if (over !== 'time' && inputs.get(over)?.type !== 'number') bad('pictures.panel.x.over', `${code('pictures.panel.x.over')} is ${code(over)}; it must be "time" or the id of a number control.`);
+    // owner, 2026-12-03: a scene with no timeline has no time to draw a graph against
+    if (over === 'time' && blueprint.time.mode === 'none') bad('pictures.panel.x.over', `${code('pictures.panel.x.over')} is "time" but the scene has no timeline (time mode "none"); draw the graph against a number control.`);
+    else if (over !== 'time' && inputs.get(over)?.type !== 'number') bad('pictures.panel.x.over', `${code('pictures.panel.x.over')} is ${code(over)}; it must be "time" or the id of a number control.`);
     panel.series.forEach((series, k) => { number(series.value, `pictures.panel.series[${k}].value`); thing(series.of, `pictures.panel.series[${k}].of`); });
   }
   blueprint.values.forEach((entry, k) => { number(entry.value, `values[${k}].value`); thing(entry.of, `values[${k}].of`); });
@@ -136,7 +139,8 @@ function checkParts(blueprint, sampled) {
   const out = [], bad = (check, path, message) => out.push({ code: check, path, message }), parts = blueprint.pictures.main.parts, base = sampled.points[0], first = base.check[0];
   // a part moves when its position at ANY checked time differs from its position at the first (the first and last alone read a motion that comes back to its start, one full loop, as no motion; job ej_318bdf4291f94c7a8a9cb1109471e36f).
   // A part hidden by its when flag is not drawn at that moment, so only the moments it is drawn count (owner, 2026-12-03).
-  const moved = parts.some(part => { const at = base.check.filter(row => shownAt(part, row)).map(row => pointsAt(part, row)); return at.some(points => points.some((p, i) => !near(p[0], at[0][i][0]) || !near(p[1], at[0][i][1]))); });
+  // a scene with no timeline (owner, 2026-12-03) has no run to move in: check 4 does not apply
+  const moved = blueprint.time.mode === 'none' || parts.some(part => { const at = base.check.filter(row => shownAt(part, row)).map(row => pointsAt(part, row)); return at.some(points => points.some((p, i) => !near(p[0], at[0][i][0]) || !near(p[1], at[0][i][1]))); });
   if (!moved) return [{ code: 'moves', path: 'pictures.main', message: 'No part moves during the run at the default settings; make something move over time (a dot, a line end, an arrow).' }];
   // every control matters: it changes a part, a graph line or a shown value
   const used = new Set([...parts.flatMap(outputsOfPart), ...(blueprint.pictures.panel?.series.map(series => series.value) ?? []), ...blueprint.values.map(entry => entry.value), ...blueprint.explanation.cases.flatMap(entry => [entry.when, ...(entry.textFrom !== undefined ? [entry.textFrom] : [])])]);

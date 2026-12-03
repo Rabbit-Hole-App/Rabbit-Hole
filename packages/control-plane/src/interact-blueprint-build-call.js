@@ -15,7 +15,7 @@ import { parseScenePlan } from '../../web/src/interact-plan.js';
 // the schema sent: the reference schema with the one re-expression of Design (a no-op here) and the bounds the provider need not hold dropped; the answer is tested against the full schema below
 const sentSchema = () => withoutBounds(pairsAsLists(BUILD_SCHEMA));
 const repairMessage = (user, previous, sentences) => `${user}\n\nYour previous build-schema:\n${previous}\n\nThe program wrote the card from it and ran it. It found these problems:\n${sentences.slice(0, 8).map((sentence, k) => `${k + 1}. ${sentence}`).join('\n')}\n\nReturn the whole corrected build-schema. Change only what these problems name.`;
-const compact = checked => (checked ? { written: checked.written, bytes: checked.bytes ?? null, ...(checked.seriesKinds ? { seriesKinds: checked.seriesKinds } : {}), validate: checked.validate, frames: { ok: checked.frames.ok, firstSentence: checked.frames.firstSentence, passed: checked.frames.list.filter(entry => entry.ok).length, total: checked.frames.list.length }, dropped: checked.dropped, error: checked.error ?? null } : null);
+const compact = checked => (checked ? { written: checked.written, bytes: checked.bytes ?? null, ...(checked.seriesKinds ? { seriesKinds: checked.seriesKinds } : {}), ...(checked.undrawn ? { undrawn: checked.undrawn } : {}), ...(checked.placed?.axes ? { axes: checked.placed.axes } : {}), validate: checked.validate, frames: { ok: checked.frames.ok, firstSentence: checked.frames.firstSentence, passed: checked.frames.list.filter(entry => entry.ok).length, total: checked.frames.list.length }, dropped: checked.dropped, error: checked.error ?? null } : null);
 
 // one Build call (or its repair): the answer, its schema check and the frame check -> { raw, output, checked, problems }
 async function attempt(ctx, blueprint, inputs, input, kind, calls) {
@@ -50,6 +50,7 @@ export async function buildCard(job, ctx, blueprint, designRecord) {
   plan.scene.runtime.catalogueHash = ctx.capabilities.catalogueHash;
   if (final.checked.yRange) plan.scene.data.yRange = final.checked.yRange;
   if (final.checked.seriesKinds) plan.scene.data.seriesKinds = final.checked.seriesKinds; // a step line, decided once when the card was built (owner, 2026-12-03)
+  if (final.checked.reach) plan.scene.data.reach = final.checked.reach; // the reach a parts picture with axes is scaled from (owner, 2026-12-03)
   const parsed = parseScenePlan(plan, ctx.capabilities);
   if (!parsed.ok) { build.problems = parsed.problems.slice(0, 3).map(problem => `${problem.path ?? 'plan'}: ${problem.message}`); done(); return { stop: `the card's plan was refused: ${build.problems[0]}`, record: build }; }
   done();

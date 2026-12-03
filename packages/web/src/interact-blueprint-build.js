@@ -1,11 +1,12 @@
 // Build, the pure half (Brief 38 spec section 6): what code works out from a checked blueprint and what the Program is made of. No model, no renderer, no layout here: interact-templates/blueprint.js places
 // the card with the layout module, interact-blueprint-check.js measures. Nothing in this file names a subject or branches on an id, a label or a title of a blueprint.
-import { ARROW_DOT_GAP_PX, AXIS_BOTTOM_PX, AXIS_LEFT_PX, DEFAULT_DECIMALS, LABEL_GAPS_PX, LEGEND_ROW_PX, DOT_MAX_PX, DOT_MIN_PX, DOT_NAMED_PX, GRAPH_SAMPLES, PROGRAM_GRAPH_SAMPLES, PROGRAM_TRACE_POINTS, KEPT_SAMPLES, RECT_OPACITY, SAMPLE_POSITIONS, SAMPLE_TIMES, STEP_ROUNDS, THING_ROLES, TRACE_POINTS, Y_MARGIN } from './interact-blueprint-constants.js';
+import { ARROW_DOT_GAP_PX, AXIS_BOTTOM_PX, AXIS_LEFT_PX, DEFAULT_DECIMALS, LABEL_GAPS_PX, LEGEND_ROW_PX, DOT_MAX_PX, DOT_MIN_PX, DOT_NAMED_PX, GRAPH_SAMPLES, PROGRAM_GRAPH_SAMPLES, PROGRAM_TRACE_POINTS, KEPT_SAMPLES, RECT_OPACITY, RECT_ROW_PX, SAMPLE_POSITIONS, SAMPLE_TIMES, STEP_ROUNDS, THING_ROLES, TRACE_POINTS, Y_MARGIN } from './interact-blueprint-constants.js';
 
 export const defaultsOf = blueprint => Object.fromEntries(blueprint.inputs.map(input => [input.id, input.default]));
 const evenly = (min, max, count) => Array.from({ length: count }, (_, k) => (count === 1 ? min : min + (max - min) * k / (count - 1)));
 const clean = value => Math.round(value * 1e9) / 1e9; // 0.1 + 0.2 is shown and compared as 0.3
-export const timesOf = (blueprint, count) => evenly(0, blueprint.time.duration, count).map(clean);
+// A scene with no timeline (time mode "none", owner 2026-12-03) is sampled at one time, 0.
+export const timesOf = (blueprint, count) => (blueprint.time.mode === 'none' ? [0] : evenly(0, blueprint.time.duration, count).map(clean));
 
 // The settings the checks try (spec section 5): the defaults; each control in turn at every sampled position with the others at their defaults; every number control at its minimum together, then at its maximum together.
 export function settingsGrid(blueprint) {
@@ -79,12 +80,8 @@ export const linesAt = (blueprint, out) => { const active = activeLineAt(bluepri
 
 // ---- the guest functions: plain functions with no free variable, written once, run natively by the checker and embedded in the Program text with toString() ---------------------------
 // Indices of the samples to keep: both ends, every turning point, then midpoints of the widest gaps while room remains (at most `max`); each index at most once, in order, so no two samples share an x.
-// A step line keeps both ends and the first sample of every level and nothing else: the renderer holds each sample's y until the next sample's x, so that draws the same steps, and it marks every sample of a step line
-// (tutor-diagrams/plot-lines.js showPlotMarker), so one marker per level is all it shows.
-export function keepIndices(ys, max, step = false) {
+export function keepIndices(ys, max) {
   const n = ys.length, spread = Math.max(...ys) - Math.min(...ys), eps = 1e-9 * (spread || 1), keep = new Set([0, n - 1]);
-  // shortcut: a step line of more than `max` levels keeps its first max - 1 and the end, so its last levels are drawn flat; upgrade if a card ever has that many
-  if (step) { for (let i = 1; i < n; i++) if (Math.abs(ys[i] - ys[i - 1]) > eps) keep.add(i); const levels = [...keep].sort((a, b) => a - b); return levels.length > max ? levels.slice(0, max - 1).concat(n - 1) : levels; }
   let last = 0;
   for (let i = 1; i < n; i++) { const d = ys[i] - ys[i - 1], sign = Math.abs(d) <= eps ? 0 : d > 0 ? 1 : -1; if (sign !== 0) { if (last !== 0 && sign !== last) keep.add(i - 1); last = sign; } }
   let kept = [...keep].sort((a, b) => a - b);
@@ -105,19 +102,47 @@ export function turnsOf(ys) {
   return turns;
 }
 // One curve for the plot from samples at equal steps of x: the kept samples, y clamped to the range as the last guard, x rounded so it still rises.
+// A step line keeps the first sample of each level and both ends (keepLevels), at most half of `max`: drawn as a staircase (staircase) it has two corners a level and must stay within the plot's `max` samples.
 export function curveOf(xs, ys, range, max, step = false) {
   const out = { x: [], y: [] };
-  for (const i of keepIndices(ys, max, step)) {
+  for (const i of (step ? keepLevels(ys, Math.floor(max / 2)) : keepIndices(ys, max))) {
     const x = Math.round(xs[i] * 1e6) / 1e6, y = Math.round(Math.min(range[1], Math.max(range[0], ys[i])) * 1e4) / 1e4;
     if (out.x.length && x <= out.x[out.x.length - 1]) continue;
     out.x.push(x); out.y.push(y);
   }
   return out;
 }
-// The /explain coordinate-plot spec: the same structure at every setting and time, only the samples differ. An empty unit is left out (the parser refuses blank text). A series is a line, or a step line when it is piecewise constant (stepSeries).
+// The /explain coordinate-plot spec: the same structure at every setting and time, only the samples differ. An empty unit is left out (the parser refuses blank text). Every series is a line; a piecewise-constant one
+// (stepSeries) is that line drawn through its staircase with straight segments (staircase).
+// curves: for a step series, its staircase (the Program passes it).
 export function specOf(plot, curves) {
   const axis = (a, range) => ({ label: a.label, min: range[0], max: range[1], ...(a.unit ? { unit: a.unit } : {}) });
-  return { version: 1, diagram: { kind: 'coordinate-plot', title: plot.title, x: axis(plot.x, plot.xRange), y: axis(plot.y, plot.yRange), series: plot.series.map((entry, k) => ({ label: entry.label, kind: entry.kind ?? 'line', samples: { x: curves[k].x, y: curves[k].y } })) } };
+  return { version: 1, diagram: { kind: 'coordinate-plot', title: plot.title, x: axis(plot.x, plot.xRange), y: axis(plot.y, plot.yRange), series: plot.series.map((entry, k) => ({ label: entry.label, kind: 'line', ...(entry.kind === 'step' ? { smooth: false } : {}), samples: { x: curves[k].x, y: curves[k].y } })) } };
+}
+// The samples a step line keeps: both ends and the first sample of every level, nothing else (the line between them is drawn flat, then straight up or down at the next level's first sample). shortcut: a line of more than `max`
+// levels keeps its first max - 1 and the end, so its last levels are drawn flat; upgrade if a card ever has that many.
+export function keepLevels(ys, max) {
+  const n = ys.length, eps = 1e-9 * ((Math.max(...ys) - Math.min(...ys)) || 1), keep = [0];
+  for (let i = 1; i < n; i++) if (Math.abs(ys[i] - ys[i - 1]) > eps) keep.push(i);
+  if (keep.at(-1) !== n - 1) keep.push(n - 1);
+  return keep.length > max ? keep.slice(0, max - 1).concat(n - 1) : keep;
+}
+// A step line as a plain line (owner, 2026-12-03): the corners of the staircase through the first sample of each level, joined by straight segments. The renderer marks a line only at its two ends once it has more than 8 samples
+// (tutor-diagrams/ml-plot-layouts.js PLOT_MARKER_ALL_MAX_SAMPLES), as every line the card draws, and the Program's own dot marks the current value; a staircase of fewer than 9 corners gets midpoints on its longest flat runs.
+export function staircase(curve) {
+  const x = [curve.x[0]], y = [curve.y[0]];
+  for (let i = 1; i < curve.x.length; i++) { if (curve.y[i] !== y[y.length - 1]) { x.push(curve.x[i]); y.push(y[y.length - 1]); } x.push(curve.x[i]); y.push(curve.y[i]); }
+  while (x.length < 9) {
+    let at = -1, gap = 0;
+    for (let i = 1; i < x.length; i++) if (y[i] === y[i - 1] && x[i] - x[i - 1] > gap) { gap = x[i] - x[i - 1]; at = i; }
+    if (at < 0) break;
+    x.splice(at, 0, Math.round((x[at - 1] + x[at]) / 2 * 1e6) / 1e6); y.splice(at, 0, y[at - 1]);
+  }
+  return { x, y };
+}
+// The answer line in the card's heading weight: the frame's text objects take no weight, so it is set as math in KaTeX's bold sans-serif, its text escaped (owner, 2026-12-03).
+export function boldLine(text) {
+  return '\\textsf{\\textbf{' + String(text).replace(/[\\{}#$%&_~^]/g, ch => (ch === '\\' ? '\\textbackslash{}' : ch === '~' ? '\\textasciitilde{}' : ch === '^' ? '\\textasciicircum{}' : '\\' + ch)) + '}}';
 }
 // The drawn step line at x (the renderer holds each sample's y until the next sample's x, tutor-diagrams/ml-plot-layouts.js stepPoints): where a marker dot sits on a step line.
 export function stepAt(xs, ys, t) { let i = 0; while (i < xs.length - 1 && xs[i + 1] <= t + 1e-9) i++; return ys[i]; }
@@ -180,14 +205,6 @@ import { CONTRACT_LIMITS } from './explain-program/contract.js';
 const r2 = value => Math.round(value * 100) / 100;
 const FRAME = [0, 0, CONFIG.scene.width, CONFIG.scene.height];
 const labelWidth = text => Math.ceil(Math.max(String(text).length * CONFIG.text.bodySize * 0.6, textWidthPx(String(text), CONFIG.text.bodySize))) + 2;
-// Tick numbers for an axis from lo to hi: steps of 1, 2 or 5 times a power of ten, about five of them, each inside the range.
-const niceTicks = (lo, hi, count = 5) => {
-  const span = hi - lo;
-  if (!(span > 0)) return [clean(lo)];
-  const raw = span / count, mag = 10 ** Math.floor(Math.log10(raw)), step = [1, 2, 5, 10].map(factor => factor * mag).find(candidate => candidate >= raw), out = [];
-  for (let k = Math.ceil(lo / step - 1e-9); k * step <= hi + 1e-9 * span; k++) out.push(clean(k * step));
-  return out;
-};
 
 // Where a label's text box is on one side of the extent `ext` = [x0, y0, x1, y1] of the part it is near (px, y down), at `gap` px; `side` is one of eight. The box is the text's ink and its estimate together (8 px clear of a line is the frame rule, the gap is that and 4 px).
 // -> { x, y } (x the middle of the text, y the centre of its line: the text is drawn at y + 4.9) or null when the box is outside `bounds` or touches an obstacle ({ s: [x1, y1, x2, y2] } a segment kept 8 px away, a mark under 16 px not touched; { b: [xMin, yMin, xMax, yMax] } a box not touched).
@@ -290,21 +307,39 @@ export function legendPills(labels, x0, y0, width) {
   for (const label of labels) { const w = labelWidth(label) + 16; if (pills.length && x + w > x0 + width - 8) { x = x0 + 8; y += 26; } pills.push({ label, box: [r2(x), r2(y), w, 22] }); x += w + 8; }
   return { pills, band: pills.length ? r2(y - y0 + LEGEND_ROW_PX - 4) : 0 };
 }
-function pictureFrame(blueprint, main, parts, roles, stage) {
+// A tick step of 1, 2 or 5 times a power of ten that cuts lo to hi into about five, and the range rounded outward to it: -> [lo', hi', step]. A range of one value is widened by 1 each side first.
+export function tickRange(lo, hi) {
+  if (!(hi - lo > 1e-9)) { lo -= 1; hi += 1; }
+  const raw = (hi - lo) / 5, mag = 10 ** Math.floor(Math.log10(raw)), step = [1, 2, 5, 10].map(factor => factor * mag).find(candidate => candidate >= raw - 1e-12);
+  return [clean(Math.floor(lo / step + 1e-9) * step), clean(Math.ceil(hi / step - 1e-9) * step), step];
+}
+const ticksOf = (lo, hi, step) => { const out = []; for (let k = Math.round(lo / step); k <= Math.round(hi / step); k++) out.push(clean(k * step)); return out; };
+
+// The mapping of a parts picture and what stands around it. A picture without axes takes the build-schema's mapping. A picture with axes is scaled by code (owner, 2026-12-03; Build sets no mapping for it): its range on each
+// axis is the reach of every part over the sampled states (`reach`, interact-build-frames.js) rounded outward to the tick step, and it fills its box inside the axes' margins and under the legend's band, each axis at its own
+// scale; a dot's radius is room in pixels round that range, never a wider range. -> { mapping, legend, axes, keepOff }
+function pictureFrame(blueprint, main, parts, roles, stage, reach) {
   const [sx, sy, sw, sh] = stage, keepOff = [], things = legendThings(blueprint, parts), placedPills = legendPills(things.map(thing => thing.label), sx, sy, sw);
   const legend = placedPills.pills.map((pill, k) => ({ id: `legend.${k}`, box: pill.box, text: pill.label, role: roles.things[things[k].id] }));
   const top = r2(sy + placedPills.band);
   if (legend.length) keepOff.push([sx, sy, sx + sw, top]);
   const named = blueprint.pictures.main.axes;
-  if (!named) return { legend, axes: null, keepOff };
-  const { pxPerUnit, originPx } = main.mapping, left = sx + AXIS_LEFT_PX, right = sx + sw - 12, base = sy + sh - AXIS_BOTTOM_PX, high = top + 24;
-  const u = px => (px - originPx[0]) / pxPerUnit, v = py => (originPx[1] - py) / pxPerUnit, unit = blueprint.pictures.main.unit ? { unit: blueprint.pictures.main.unit } : {};
+  if (!named) {
+    if (!main.mapping) throw Object.assign(new Error('the build-schema gives the parts picture no mapping; a picture without axes needs one'), { code: 'mapping' });
+    return { mapping: main.mapping, legend, axes: null, keepOff };
+  }
+  if (!reach) throw Object.assign(new Error('a parts picture with axes is scaled from the reach of its parts, and none was measured'), { code: 'reach' });
+  const left = sx + AXIS_LEFT_PX, right = sx + sw - 12, base = sy + sh - AXIS_BOTTOM_PX, high = top + 24, unit = blueprint.pictures.main.unit ? { unit: blueprint.pictures.main.unit } : {};
+  const pad = Math.max(4, ...parts.filter(part => part.type === 'dot').map(part => (DOT_NAMED_PX[part.size] ?? DOT_MAX_PX) / 2 + 2));
+  const [x0, x1, xStep] = tickRange(reach.minX, reach.maxX), [y0, y1, yStep] = tickRange(reach.minY, reach.maxY);
+  const kx = (right - left - 2 * pad) / (x1 - x0), ky = (base - high - 2 * pad) / (y1 - y0), r4 = value => Math.round(value * 1e4) / 1e4;
+  const mapping = { pxPerUnit: r4(kx), pxPerUnitY: r4(ky), originPx: [r4(left + pad - x0 * kx), r4(base - pad + y0 * ky)] };
   const axes = [
-    { id: 'axis.x', x: left, y: base, length: r2(right - left), orientation: 'x', min: clean(u(left)), max: clean(u(right)), ticks: niceTicks(u(left), u(right)), label: named.x.label, ...unit },
-    { id: 'axis.y', x: left, y: base, length: r2(base - high), orientation: 'y', min: clean(v(base)), max: clean(v(high)), ticks: niceTicks(v(base), v(high)), label: named.y.label, ...unit },
+    { id: 'axis.x', x: left, y: base, length: r2(right - left), orientation: 'x', min: clean(x0 - pad / kx), max: clean(x1 + pad / kx), ticks: ticksOf(x0, x1, xStep), label: named.x.label, ...unit },
+    { id: 'axis.y', x: left, y: base, length: r2(base - high), orientation: 'y', min: clean(y0 - pad / ky), max: clean(y1 + pad / ky), ticks: ticksOf(y0, y1, yStep), label: named.y.label, ...unit },
   ];
   keepOff.push([sx, sy, left, sy + sh], [sx, base, sx + sw, sy + sh], [sx, high - 24, r2(left + labelWidth(named.y.label)), high]);
-  return { legend, axes, keepOff, axesBox: [left, high, right, base] }; // axesBox: the region the axes enclose, where every part is drawn (interact-build-frames.js checks it)
+  return { mapping, legend, axes, keepOff };
 }
 
 // The number and flag outputs the Program reports as its frame's quantities (the job's headless run reads them). The contract takes at most CONTRACT_LIMITS.quantities (32) and a function may have 48 outputs with the limits
@@ -316,11 +351,12 @@ export function quantityIdsOf(blueprint) {
 }
 
 // the guest part of the Program: the model's function embedded as written inside a wrapper that hides everything of ours, then our own evaluate
-// seriesKinds: 'line' or 'step' for each graph series (stepSeries, decided when the card is built, interact-build-frames.js); a card without it draws lines, as before.
-export function programFromBuild({ blueprint, buildSchema: build, yRange: sampledRange = null, seriesKinds = null }) {
+// seriesKinds: 'line' or 'step' for each graph series (stepSeries, decided when the card is built, interact-build-frames.js); a card without it draws lines, as before. reach: { minX, maxX, minY, maxY } of the parts over the
+// sampled states, which scales a parts picture with axes (pictureFrame).
+export function programFromBuild({ blueprint, buildSchema: build, yRange: sampledRange = null, seriesKinds = null, reach = null }) {
   const placed = placeFromBuild(blueprint, build), main = build.pictures.main, panelBuild = build.pictures.panel, roles = rolesOf(blueprint);
   if (main.type !== 'parts') throw Object.assign(new Error('the main picture is a kind picture; the writer draws a parts picture there'), { code: 'main_kind' });
-  const mapping = main.mapping, fixed = Object.fromEntries(main.fixedParts.map(part => [part.id, part])), arrows = Object.fromEntries(main.arrows.map(entry => [entry.id, entry]));
+  const fixed =Object.fromEntries(main.fixedParts.map(part => [part.id, part])), arrows = Object.fromEntries(main.arrows.map(entry => [entry.id, entry]));
   const dropped = new Set(main.dropped.map(entry => entry.id)), bpParts = blueprint.pictures.main.parts, byId = Object.fromEntries(bpParts.map(part => [part.id, part]));
   const roleOf = part => (part.of ? roles.things[part.of] : 'neutral');
   // the drawn parts: the blueprint's non-label parts, a fixed part with the build-schema's coordinates; an arrow's label is the label entry that carries its id. Rects first: they are drawn behind the lines and dots.
@@ -338,7 +374,7 @@ export function programFromBuild({ blueprint, buildSchema: build, yRange: sample
     const part = byId[entry.id], from = part.type === 'label' ? part.textFrom : undefined;
     return { id: entry.id, object: part.type === 'label' ? `part.${entry.id}` : `part.${entry.id}.label`, near: entry.near, side: entry.side, text: entry.text, role: roleOf(part), width: labelWidth(entry.text), ...(from !== undefined ? { from } : {}), ...(part.type === 'label' && part.when !== undefined ? { when: part.when } : {}) };
   });
-  const around = pictureFrame(blueprint, main, drawn, roles, placed.stage);
+  const around = pictureFrame(blueprint, main, drawn, roles, placed.stage, reach), mapping = around.mapping;
   // the graph
   let plot = null, plotGeometry = null, figure = null;
   const panel = blueprint.pictures.panel;
@@ -368,29 +404,29 @@ export function programFromBuild({ blueprint, buildSchema: build, yRange: sample
   // a case's line: the build-schema's (shortened) text, or its text output when the blueprint's case has textFrom
   const cases = blueprint.explanation.cases.map((entry, k) => ({ when: entry.when, ...(entry.textFrom !== undefined ? { from: entry.textFrom } : { text: ex.cases[k]?.when === entry.when ? ex.cases[k].text : entry.text }) }));
   const P = {
-    duration: build.time.duration ?? blueprint.time.duration, defaults: Object.fromEntries(blueprint.inputs.map(entry => [entry.id, entry.default])), mapping, parts, labels, plot,
+    duration: blueprint.time.mode === 'none' ? 0 : build.time.duration ?? blueprint.time.duration, defaults: Object.fromEntries(blueprint.inputs.map(entry => [entry.id, entry.default])), mapping, parts, labels, plot,
     always: ex.always, cases, otherwise: ex.otherwise, quantityIds: quantityIdsOf(blueprint),
   };
   const L = { stageBounds: [placed.stage[0], placed.stage[1], placed.stage[0] + placed.stage[2], placed.stage[1] + placed.stage[3]], figure, plotGeometry, values, explanation: placed.explanation, bullet: CONFIG.boxes.columns.bullet,
     answer: placed.answer ?? null, legend: around.legend, axes: around.axes, keepOff: around.keepOff };
-  return { source: programSource(blueprint.math.code, { P, L, frame: placed.frame }), placed: { ...placed, plotGeometry, dropped: [...dropped], ...(around.axesBox ? { axesBox: around.axesBox } : {}) } };
+  return { source: programSource(blueprint.math.code, { P, L, frame: placed.frame }), placed: { ...placed, plotGeometry, dropped: [...dropped], mapping, ...(around.axes ? { axes: around.axes.map(({ min, max, ticks }) => ({ min, max, ticks })) } : {}) } };
 }
 
 function programSource(code, data) {
   // the Program must fit the contract's 16 KiB with the limits on: the code of a general block (a rect, a label's text output, a step line, the axes, the legend) is written only into a card that uses it
   const has = { rect: data.P.parts.some(part => part.type === 'rect'), from: data.P.labels.some(label => label.from !== undefined), step: !!data.P.plot?.series.some(entry => entry.kind === 'step'), axes: !!data.L.axes, legend: data.L.legend.length > 0 };
-  const helpers = { keepIndices, curveOf, specOf, splineAt, ...(has.step ? { stepAt } : {}), diameterOf, labelAt, ...(has.from ? { widthOf } : {}) };
+  const helpers = { keepIndices, curveOf, specOf, splineAt, ...(has.step ? { stepAt, staircase, keepLevels } : {}), diameterOf, labelAt, ...(has.from ? { widthOf } : {}), ...(data.L.answer ? { boldLine } : {}) };
   // A Worker bundle (esbuild keepNames) wraps the helper functions in __name(...) calls that toString() carries into the guest text; the guest gets the same no-op the bundler's own helper is.
   const text = `const __name = target => target;
-const compute = (function (sdk, P, L, evaluate, keepIndices, curveOf, specOf, splineAt, stepAt, diameterOf, labelAt, widthOf) {
+const compute = (function (sdk, P, L, evaluate, keepIndices, curveOf, specOf, splineAt, stepAt, staircase, diameterOf, labelAt, widthOf, boldLine) {
 ${code}
 ;
 return compute;
-})(undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined);
+})(undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined);
 const P = ${JSON.stringify(data.P)}, L = ${JSON.stringify(data.L)}, NAMED = ${JSON.stringify(DOT_NAMED_PX)};
 ${Object.entries(helpers).map(([name, fn]) => `const ${name} = ${fn.toString()};`).join('\n')}
 const grid = (a, b, n) => { const out = []; for (let k = 0; k < n; k++) out.push(a + (b - a) * k / (n - 1)); return out; };
-const X = x => P.mapping.originPx[0] + x * P.mapping.pxPerUnit, Y = y => P.mapping.originPx[1] - y * P.mapping.pxPerUnit;
+const X = x => P.mapping.originPx[0] + x * P.mapping.pxPerUnit, Y = y => P.mapping.originPx[1] - y * (P.mapping.pxPerUnitY ?? P.mapping.pxPerUnit);
 export function evaluate({ inputs, time }) {
   const t = Math.min(Math.max(time || 0, 0), P.duration), set = { ...P.defaults, ...inputs }, out = compute(set, t), objects = [];
   // a part with a when flag is drawn only while that flag is true
@@ -400,10 +436,11 @@ ${has.axes ? `  L.axes.forEach(axis => objects.push(sdk.axis(axis.id, axis)));
 ` : ''}  for (const part of P.parts) {
     if (!on(part)) continue;
     const id = 'part.' + part.id, opts = { role: part.role };${has.rect ? `
-    // a rect is a pale wash in its thing's colour, behind the lines and dots; a label keeps off it (the frame rules refuse text on a box)
+    // a rect is background (owner, 2026-12-03): a pale wash in its thing's colour behind the lines and dots, drawn as one stroke run back and forth across it every ${RECT_ROW_PX} px, so a label or a mark may sit on it
+    // (the frame rules keep a text off a box, not off a stroke)
     if (part.type === 'rect') {
       const ax = num(part.at[0]), ay = num(part.at[1]), x1 = X(ax), y1 = Y(ay), x2 = X(ax + num(part.size[0])), y2 = Y(ay + num(part.size[1])), x = Math.min(x1, x2), y = Math.min(y1, y2), w = Math.abs(x2 - x1), h = Math.abs(y2 - y1);
-      if (w > 0 && h > 0) { objects.push(sdk.box(id, x, y, w, h, { role: part.role, opacity: ${RECT_OPACITY} })); extents[part.id] = [x, y, x + w, y + h]; obstacles.push({ b: extents[part.id] }); }
+      if (w > 0 && h > 0) { const rows = Math.max(1, Math.round(h / ${RECT_ROW_PX})), run = []; for (let k = 0; k < rows; k++) { const yy = y + (k + 0.5) * h / rows, a = [x + Math.min(0.75, w / 2), yy], b = [x + w - Math.min(0.75, w / 2), yy]; run.push(...(k % 2 ? [b, a] : [a, b])); } objects.push(sdk.polyline(id, run, { role: part.role, opacity: ${RECT_OPACITY} })); extents[part.id] = [x, y, x + w, y + h]; }
     }
     else` : ''}
     if (part.type === 'line') { const x1 = X(num(part.from[0])), y1 = Y(num(part.from[1])), x2 = X(num(part.to[0])), y2 = Y(num(part.to[1])); objects.push(sdk.polyline(id, [[x1, y1], [x2, y2]], opts)); extents[part.id] = [Math.min(x1, x2), Math.min(y1, y2), Math.max(x1, x2), Math.max(y1, y2)]; obstacles.push({ s: [x1, y1, x2, y2] }); }
@@ -444,7 +481,7 @@ ${has.legend ? `  // the legend of the parts picture: one pill per thing in its 
 ` : ''}  if (P.plot) {
     const plot = P.plot, over = plot.over, xs = plot.xs ?? (over === 'time' ? grid(0, P.duration, ${PROGRAM_GRAPH_SAMPLES}) : grid(plot.xRange[0], plot.xRange[1], ${PROGRAM_GRAPH_SAMPLES})), nowX = over === 'time' ? t : set[over];
     const rows = xs.map(x => (over === 'time' ? compute(set, x) : compute({ ...set, [over]: x }, t))), curves = plot.series.map(entry => curveOf(xs, rows.map(row => row[entry.value]), plot.yRange, ${KEPT_SAMPLES}, entry.kind === 'step'));
-    objects.push(sdk.diagram(specOf(plot, curves), { x: L.figure.at[0], y: L.figure.at[1], w: L.figure.w }));
+    objects.push(sdk.diagram(specOf(plot, ${has.step ? "curves.map((curve, k) => (plot.series[k].kind === 'step' ? staircase(curve) : curve))" : 'curves'}), { x: L.figure.at[0], y: L.figure.at[1], w: L.figure.w }));
     const G = L.plotGeometry, A = G.plotArea, F = { left: L.figure.at[0] + A.left, right: L.figure.at[0] + A.right, top: L.figure.at[1] + A.top, bottom: L.figure.at[1] + A.bottom };
     const nowPx = F.left + (nowX - G.x.min) / (G.x.max - G.x.min) * (F.right - F.left), yPx = y => F.top + (G.y.max - y) / (G.y.max - G.y.min) * (F.bottom - F.top);
     objects.push(sdk.line('now', nowPx, F.top, nowPx, F.bottom, { role: 'neutral' }));
@@ -456,7 +493,7 @@ ${has.legend ? `  // the legend of the parts picture: one pill per thing in its 
   });
   // the answer line: the first case whose flag is true (its text, or its text output's value), else otherwise, as one headline row under the pictures; the always lines stay bullets
   const hit = P.cases.find(entry => out[entry.when] === true), answer = hit ? (hit.from === undefined ? hit.text : out[hit.from]) : P.otherwise, lines = P.always;
-  if (L.answer && answer !== undefined) objects.push(sdk.text('answer', L.answer.x, L.answer.y + 4.9, answer, { align: 'start', role: 'neutral' }));
+  if (L.answer && answer !== undefined) objects.push(sdk.math('answer', L.answer.x, L.answer.y + 5.25, boldLine(answer), { align: 'start', role: 'neutral' }));
   if (L.explanation.kind === 'box') { if (lines.length) objects.push(sdk.box('note', L.explanation.box[0], L.explanation.box[1], L.explanation.box[2], L.explanation.box[3], { role: 'neutral', text: lines[0] })); }${data.L.explanation.more ? `
   if (L.explanation.kind === 'box') L.explanation.more.ys.forEach((cy, k) => { if (lines[k + 1] !== undefined) objects.push(sdk.text('line.' + (k + 1), L.explanation.more.x, cy + 4.9, L.bullet + lines[k + 1], { align: 'start', role: 'neutral' })); });` : ''}
   else L.explanation.ys.forEach((cy, k) => { if (lines[k] !== undefined) objects.push(sdk.text('line.' + k, L.explanation.x, cy + 4.9, L.bullet + lines[k], { align: 'start', role: 'neutral' })); });

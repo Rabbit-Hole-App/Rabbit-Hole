@@ -45,11 +45,12 @@ for (const which of ['first', 'corrected']) {
 }
 
 // ---- limit 2: the Program's size ---------------------------------------------------------------------------------------------------------------------------------------------------------
-test('limits off, size: attempt 2\'s Program (over 16,384 bytes) passes Build\'s test and all 9 frames; unset, it fails on its size as it did', async () => {
+// owner, 2026-12-03: nothing is left out silently, so this card's label that finds no clear spot in any frame now goes back to Build as its one problem (its size and its 9 frames still pass)
+test('limits off, size: attempt 2\'s Program (over 16,384 bytes) passes all 9 frames, its one problem the label no frame draws; unset, it fails on its size as it did', async () => {
   const { blueprint, buildSchema } = attempt2;
   const off = await checkBuilt({ blueprint, buildSchema, sourceBytes: blueprintSourceBytes(true) });
   assert.equal(off.bytes > CONTRACT_LIMITS.sourceBytes, true, `${off.bytes} bytes`);
-  assert.deepEqual([off.validate.ok, passes(off)], [true, '9 of 9'], JSON.stringify(off.validate.problems));
+  assert.deepEqual([off.validate.problems, off.undrawn, passes(off)], [['The label `label_root` finds no clear spot beside `root_split_line` in any of the 9 sampled frames; give it another side, or move what is in its way.'], ['label_root'], '9 of 9']);
   const on = await checkBuilt({ blueprint, buildSchema });
   assert.equal(on.validate.problems[0], `The Program is ${on.bytes} bytes; at most 16384.`);
   assert.match(on.frames.firstSentence, /source is missing or over its size limit/);
@@ -111,7 +112,7 @@ test('rows: the same design draws all four values and all four lines (the case l
   assert.deepEqual([placed.textGrow, placed.frame.height], [2 * CONFIG.text.lineHeight, Math.round((400 + 2 * CONFIG.text.lineHeight + ROW) * 100) / 100]);
   const result = await checkBuilt(card);
   assert.match(result.source, /sdk\.text\('line\.' \+ \(k \+ 1\)/, 'the further lines are drawn');
-  assert.match(result.source, /sdk\.text\('answer'/, 'the headline is drawn');
+  assert.match(result.source, /sdk\.math\('answer', [^\n]*boldLine\(answer\)/, 'the headline is drawn, in bold'); // owner, 2026-12-03: the answer line in the card's heading weight
   assert.equal(passes(result), '9 of 9', result.frames.firstSentence ?? '');
 });
 
@@ -119,7 +120,7 @@ test('a design whose values and lines fit today keeps its pictures, values and l
   const stored = readFileSync(new URL('program.js', runDir), 'utf8');
   const result = await checkBuilt(savedCard());
   assert.equal(/sdk\.math\('formula'/.test(stored), true, 'the saved Program drew the formula');
-  assert.equal(/sdk\.math\(/.test(result.source), false, 'the formula is not drawn any more');
+  assert.equal(/sdk\.math\('formula/.test(result.source), false, 'the formula is not drawn any more');
   assert.deepEqual([result.placed.textGrow, result.placed.frame], [0, { width: 640, height: 400 + ROW }]);
   assert.equal(passes(result), '9 of 9', result.frames.firstSentence ?? '');
 });

@@ -37,7 +37,7 @@ test('replay of job ej_dd10ac4: the corrected Design answer passes checks 1 to 9
 test('the three build-mvp3 cards draw no formula and pass checkBuilt 9 of 9; the frame grows only for the text area and the headline row', async () => {
   for (const n of [1, 2, 3]) {
     const written = await checkBuilt(card(n)), headline = written.placed.answer ? rowHeight : 0;
-    assert.equal(/sdk\.math\(/.test(written.source), false, `run-${n}: no math object`);
+    assert.equal(/sdk\.math\('formula/.test(written.source), false, `run-${n}: no formula object`); // the answer line is the one math object (owner, 2026-12-03: heading weight)
     assert.deepEqual(written.placed.frame, { width: 640, height: Math.round((400 + written.placed.textGrow + headline) * 100) / 100 }, `run-${n}`);
     assert.equal(passes(written), '9 of 9', `run-${n}: ${written.frames.firstSentence}`);
   }

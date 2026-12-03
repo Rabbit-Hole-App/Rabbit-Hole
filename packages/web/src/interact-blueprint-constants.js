@@ -32,6 +32,7 @@ export const PROGRAM_TRACE_POINTS = 24;
 // owner, 2026-12-03: the general building blocks (rect, axes, the parts picture's legend, step lines)
 export const STEP_ROUNDS = 20; // a series is a step line when halving each changing gap 20 times (to about a millionth of it) always lands on an end value
 export const RECT_OPACITY = 0.18; // a rect is a pale wash in its thing's colour, the opacity the graph's legend pills and bands use, so lines and dots read through it
+export const RECT_ROW_PX = 1.25; // a rect's wash is one stroke run back and forth every 1.25 px: under the 1.5 px resting stroke (scene-style.js), so the runs overlap and read as one fill
 export const AXIS_LEFT_PX = 60; // a y axis stands this far inside the parts picture's left edge: room for its tick numbers and its title (FIGURE_BAND.y, the band a figure's y axis keeps)
 export const AXIS_BOTTOM_PX = 48; // an x axis stands this far above the picture's bottom edge: 5 px ticks, 4 px gap, a 17 px tick number, then the 14 px title with its gap
 export const LEGEND_ROW_PX = 30; // the legend of a parts picture: one row of 22 px pills, 4 px from the picture's top, and 4 px under them

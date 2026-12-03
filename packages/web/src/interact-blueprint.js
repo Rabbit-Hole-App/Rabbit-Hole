@@ -22,8 +22,8 @@ export const LIMITS = Object.freeze({
   lessonTitle: 60, description: [130, 200], instructions: 300, goal: 200,
 });
 // Owner, 2026-12-02: with INTERACT_BLUEPRINT_LIMITS=off (8879 only, interact-blueprint-limits.js) the math function may be up to 8,000 characters with up to 48 outputs; check 1, the schema sent to the model and the
-// prompt are all made from this table then. Unset, LIMITS everywhere.
-export const FORM_LIMITS_OFF = Object.freeze({ ...LIMITS, code: Object.freeze([LIMITS.code[0], 8000]), outputs: Object.freeze([LIMITS.outputs[0], 48]) });
+// prompt are all made from this table then. Unset, LIMITS everywhere. Owner, 2026-12-03: the parts picture may hold up to 48 parts then (12 left a 20-point table undrawn).
+export const FORM_LIMITS_OFF = Object.freeze({ ...LIMITS, code: Object.freeze([LIMITS.code[0], 8000]), outputs: Object.freeze([LIMITS.outputs[0], 48]), parts: Object.freeze([LIMITS.parts[0], 48]) });
 
 // The full set of options, and the subset this test builds (section 4.13). Every list names what a field may take.
 export const FULL = Object.freeze({
@@ -40,7 +40,7 @@ export const FULL = Object.freeze({
 });
 export const BUILT = Object.freeze({
   inputs: ['number', 'select', 'boolean'],
-  time: ['continuous'],
+  time: ['continuous', 'none'], // owner, 2026-12-03: a scene with no timeline (no Play bar; the checks sample one time)
   outputs: ['number', 'flag', 'text'],
   sweeps: false,
   main: ['parts'],
@@ -114,11 +114,11 @@ function parts(o) {
   return choice('type', some(o.parts, Object.keys(all)).map(kind => all[kind]));
 }
 
-function picture(o, where) {
+function picture(o, where, limits) {
   const title = str(1, L.title), members = [];
   const kinds = {
     // axes (owner, 2026-12-03): code draws an x and a y axis with tick numbers from the picture's own coordinate range and these two titles
-    'parts': () => object({ type: lit('parts'), unit: str(0, L.pictureUnit), parts: z.array(parts(o)).min(L.parts[0]).max(L.parts[1]), axes: object({ x: object({ label: str(1, L.axisLabel) }), y: object({ label: str(1, L.axisLabel) }) }).optional() }),
+    'parts': () => object({ type: lit('parts'), unit: str(0, L.pictureUnit), parts: z.array(parts(o)).min(limits.parts[0]).max(limits.parts[1]), axes: object({ x: object({ label: str(1, L.axisLabel) }), y: object({ label: str(1, L.axisLabel) }) }).optional() }),
     'coordinate-plot': () => object({ type: lit('kind'), kind: lit('coordinate-plot'), title,
       x: object({ over: z.union([lit('time'), idRule]), label: str(1, L.axisLabel), unit: str(0, L.axisUnit) }),
       y: object({ label: str(1, L.axisLabel), unit: str(0, L.axisUnit), ...(o.plotRange ? { range: z.tuple([z.number(), z.number()]).optional() } : {}) }),
@@ -158,7 +158,7 @@ const relationship = object({ statement: str(1, L.statement), formula: z.union([
 const quantities = z.array(object({ id: idRule, label: str(1, L.quantityLabel), unit: str(0, L.quantityUnit), role: z.enum(['control', 'fixed', 'result']), meaning: str(1, L.meaning) })).min(L.quantities[0]).max(L.quantities[1]);
 export const quantitiesSchema = object({ relationship, quantities });
 
-// The form, in the order of the reasoning. options = FULL or BUILT. limits: LIMITS or FORM_LIMITS_OFF, which differ only in the math function's (code and outputs), the only ones read from it.
+// The form, in the order of the reasoning. options = FULL or BUILT. limits: LIMITS or FORM_LIMITS_OFF, which differ only in the math function's (code and outputs) and the parts count, the only ones read from it.
 export function blueprintSchema(options = BUILT, limits = LIMITS) {
   const o = options;
   return object({
@@ -173,7 +173,7 @@ export function blueprintSchema(options = BUILT, limits = LIMITS) {
       outputs: z.array(outputs(o)).min(limits.outputs[0]).max(limits.outputs[1]),
       ...(o.sweeps ? { sweeps: z.array(object({ id: idRule, min: z.number(), max: z.number(), default: z.number() })).min(L.sweeps[0]).max(L.sweeps[1]).optional() } : {}),
     }),
-    pictures: object({ main: picture(o, 'main'), panel: z.union([picture(o, 'panel'), z.null()]) }),
+    pictures: object({ main: picture(o, 'main', limits), panel: z.union([picture(o, 'panel', limits), z.null()]) }),
     values: z.array(object({ value: idRule, label: str(1, L.valueLabel), unit: str(0, L.valueUnit).optional(), decimals: z.number().int().min(L.decimals[0]).max(L.decimals[1]).optional(), of: idRule })).min(L.values[0]).max(L.values[1]),
     explanation: object({ always: z.array(str(1, L.line)).min(L.always[0]).max(L.always[1]), cases: z.array(caseOf(o)).min(L.cases[0]).max(L.cases[1]), otherwise: str(1, L.line).optional() }),
     layout: object({ pictureCount: z.enum(['one', 'two']), runs: z.enum(['left-to-right', 'top-to-bottom', 'compact']), panelRole: z.enum(['none', 'records-main', 'equal', 'aligned']) }),

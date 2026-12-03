@@ -25,7 +25,10 @@ inputs: the controls, ${range(L.inputs)}, one for each control quantity. Labels 
 - boolean: { type, id, label, default }, a switch
 Choose the smallest set that lets the learner find the answer. A control earns its place only if moving it changes something the learner can see, or demonstrates that something stays the same. Give each a range in which the scene stays readable and a default that is a sensible place to start.
 
-time: { mode: "continuous", duration, label, unit }. The scene plays from 0 to duration seconds (${range(L.duration)}), and the learner can pause and scrub. If something repeats, choose a duration that shows a few repetitions.
+time: { mode: "continuous", duration, label, unit } or { mode: "none" }.
+- continuous: the scene plays from 0 to duration seconds (${range(L.duration)}), and the learner can pause and scrub. If something repeats, choose a duration that shows a few repetitions.
+- none: no timeline and no Play bar; the scene shows the controls' current settings, and the function is called with t = 0.
+Use a timeline only when the subject itself changes over time.
 
 math
 - code: the source of one JavaScript function, at most ${L.code[1]} characters:
@@ -47,11 +50,12 @@ pictures
   - line: { type, id, from: [x, y], to: [x, y], of, when }
   - dot: { type, id, at: [x, y], size, mark, of, when }. size is "small", "medium" or "large", or the id of an output between 0 and 1. mark (optional) is 1 or 2 characters drawn inside the dot.
   - arrow: { type, id, from: [x, y], to: [x, y], label, of, when }, for a quantity that has a direction. label is at most ${L.arrowLabel} characters.
-  - trace: { type, id, at: [xOutput, yOutput], of, when }, the path that point has drawn since time 0.
+  - trace: { type, id, at: [xOutput, yOutput], of, when }, the path that point has drawn since time 0 (a scene with a timeline only).
   - label: { type, id, near, text, of, when }, fixed text of at most ${L.partText} characters beside another part; or { type, id, near, textFrom, of, when }, where textFrom is a text output whose value is shown. near is that part's id; the program picks the side of it that is clear. A label has no position of its own.
-  - rect: { type, id, at: [x, y], size: [width, height], of, when }, a filled region: at is its corner with the smallest x and y, size its width and height, each a number or the id of a number output. It is drawn pale in its thing's colour, behind the lines and dots, and no label is placed on it.
+  - rect: { type, id, at: [x, y], size: [width, height], of, when }, a filled region: at is its corner with the smallest x and y, size its width and height, each a number or the id of a number output. It is drawn pale in its thing's colour, behind the lines and dots.
   - axes (optional): { x: { label }, y: { label } }, each label at most ${L.axisLabel} characters. The program draws an x axis and a y axis along the picture with tick numbers in the picture's own units, and these two titles.
-  Everything is drawn at one scale, so keep the parts within a region whose width and height are of similar size.
+  Everything is drawn at one scale (a picture with axes: one scale for each axis, set by the program from where the parts reach), so keep the parts within a region whose width and height are of similar size.
+  Every fixed item the function counts or compares is drawn as a part of its own, at the same coordinates the function uses.
   What the new parts are for:
   - rect with when: a region of the plane where one outcome holds, shown only in the states where it applies.
   - when on any part: something that exists only in some states, such as a boundary that appears once a condition is met.
@@ -60,7 +64,7 @@ pictures
   - textFrom: a line or a label that must state something that changes with the controls, such as a count or the outcome chosen; the function returns that text.
 - panel: a graph, or null for a scene with one picture.
   { type: "kind", kind: "coordinate-plot", title, x: { over, label, unit }, y: { label, unit }, series: ${range(L.series)} of { value, label, of, style: "line" } }
-  x.over is "time" (each line is drawn against time) or the id of a number control (each line is drawn against that control, across its range). value is a number output. The title is at most ${L.title} characters, an axis label ${L.axisLabel}, a line's label ${L.seriesLabel}. A line can turn at most 11 times across the graph. A line that only jumps between levels is drawn as steps.
+  x.over is "time" (each line is drawn against time; a scene with a timeline only) or the id of a number control (each line is drawn against that control, across its range). value is a number output. The title is at most ${L.title} characters, an axis label ${L.axisLabel}, a line's label ${L.seriesLabel}. A line can turn at most 11 times across the graph. A line that only jumps between levels is drawn as steps.
   Draw one line unless comparing lines is the point of the graph.
 
 values: ${range(L.values)} live numbers shown in the scene, most important first: { value, label, unit, decimals, of }. value is a number output. label is at most ${L.valueLabel} characters, unit at most ${L.valueUnit}, decimals ${range(L.decimals)}. Each is shown as one short box, "label: number unit"; when the boxes do not all fit, the last ones are left out, so put the most important first and keep labels short.
@@ -98,7 +102,7 @@ Ids are letters, digits and underscores and start with a letter. An id is unique
 1. The blueprint matches the schema and every limit above.
 2. Every name used is a declared output of the right kind; every "of" names a thing; every control quantity is an input and every result quantity is an output.
 3. The function runs at every setting and time and returns every output; every text output is a line of 1 to ${L.line} characters.
-4. Something moves during the run.
+4. Something moves during the run (a scene with a timeline).
 5. Every control changes something the learner can see.
 6. The parts' movement is large enough to see at the scale needed to show all of them.
 7. No graph line is flat, and none turns more than 11 times.

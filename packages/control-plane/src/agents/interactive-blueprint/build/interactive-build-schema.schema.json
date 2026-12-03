@@ -57,7 +57,7 @@
                     "required": ["id"]
                   },
                   "minItems": 0,
-                  "maxItems": 12
+                  "maxItems": 48
                 },
                 "labels": {
                   "type": "array",
@@ -73,7 +73,7 @@
                     "required": ["id", "near", "side", "text"]
                   },
                   "minItems": 0,
-                  "maxItems": 12
+                  "maxItems": 48
                 },
                 "arrows": {
                   "type": "array",
@@ -88,7 +88,7 @@
                     "required": ["id"]
                   },
                   "minItems": 0,
-                  "maxItems": 12
+                  "maxItems": 48
                 },
                 "dropped": {
                   "type": "array",
@@ -99,10 +99,10 @@
                     "required": ["id", "why"]
                   },
                   "minItems": 0,
-                  "maxItems": 12
+                  "maxItems": 48
                 }
               },
-              "required": ["type", "mapping", "fixedParts", "labels", "arrows", "dropped"]
+              "required": ["type", "fixedParts", "labels", "arrows", "dropped"]
             },
             {
               "type": "object",
@@ -188,7 +188,7 @@
                         "required": ["id"]
                       },
                       "minItems": 0,
-                      "maxItems": 12
+                      "maxItems": 48
                     },
                     "labels": {
                       "type": "array",
@@ -204,7 +204,7 @@
                         "required": ["id", "near", "side", "text"]
                       },
                       "minItems": 0,
-                      "maxItems": 12
+                      "maxItems": 48
                     },
                     "arrows": {
                       "type": "array",
@@ -219,7 +219,7 @@
                         "required": ["id"]
                       },
                       "minItems": 0,
-                      "maxItems": 12
+                      "maxItems": 48
                     },
                     "dropped": {
                       "type": "array",
@@ -233,10 +233,10 @@
                         "required": ["id", "why"]
                       },
                       "minItems": 0,
-                      "maxItems": 12
+                      "maxItems": 48
                     }
                   },
-                  "required": ["type", "mapping", "fixedParts", "labels", "arrows", "dropped"]
+                  "required": ["type", "fixedParts", "labels", "arrows", "dropped"]
                 },
                 {
                   "type": "object",

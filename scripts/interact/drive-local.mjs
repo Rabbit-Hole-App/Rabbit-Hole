@@ -92,7 +92,9 @@ if (check) {
 async function openBrowser() {
   const { chromium } = createRequire('C:/s/explain-layout-web/package.json')('playwright');
   let browser; try { browser = await chromium.launch({ channel: 'chrome', headless: true }); } catch { browser = await chromium.launch({ headless: true }); }
-  const context = await browser.newContext({ viewport: { width: 1440, height: 900 }, deviceScaleFactor: 1 });
+  // --viewport WxH (default 1440x900): a taller one puts a whole tall card inside the shot (the card element's own shot is clipped to the viewport)
+  const [vw, vh] = opt('viewport', '1440x900').split('x').map(Number);
+  const context = await browser.newContext({ viewport: { width: vw, height: vh }, deviceScaleFactor: 1 });
   await context.addCookies([{ name: 'small_session', value: session, url: BASE, httpOnly: true, sameSite: 'Lax' }]);
   return { browser, page: await context.newPage() };
 }
@@ -218,6 +220,24 @@ for (const { id, prompt, expect, depth: promptDepth } of PROMPTS) {
         const playing = { time: await scrub.inputValue() }; await x.fill(opt('slider-value', '2')); await page.waitForTimeout(800);
         const after = { time: await scrub.inputValue(), x: await x.inputValue(), text: await callout() }; await page.waitForTimeout(1500);
         r.files.sliderTest = save(`${tag}-slider-test.json`, { before, playing, afterMove: after, later: { time: await scrub.inputValue() } });
+      }
+      // --shots "Label=value,...;...": a card with no timeline is shot once per group after its sliders (by aria-label) are set, <id>-shot<k>.png; --open-fold then opens the card's "Formula and assumptions" row and shoots it, <id>-fold.png.
+      // Each starts from the card as it opened (the page is reloaded), so the shots are of one card in known states.
+      const SHOTS = opt('shots', '').split(';').filter(Boolean);
+      for (const [k, group] of SHOTS.entries()) {
+        await page.reload(); card = page.locator('[data-program-card]').last(); await card.waitFor({ timeout: 30000 }); await card.scrollIntoViewIfNeeded(); await page.waitForTimeout(1500);
+        // a label "@k" is the card's k-th slider whatever its label; a value "min" or "max" is that slider's own end
+        for (const pair of group.split(',')) {
+          const [label, value] = pair.split('='), slider = label.startsWith('@') ? card.locator('input[type="range"]').nth(Number(label.slice(1)) - 1) : page.locator(`input[type="range"][aria-label="${label}"]`).last();
+          await slider.fill(value === 'min' || value === 'max' ? String(await slider.getAttribute(value)) : value);
+        }
+        await page.waitForTimeout(900); await card.screenshot({ path: `${OUT}/${tag}-shot${k + 1}.png` }); (r.files.shots ??= []).push({ settings: group, file: `${tag}-shot${k + 1}.png` });
+      }
+      if (flag('open-fold')) {
+        await page.reload(); card = page.locator('[data-program-card]').last(); await card.waitFor({ timeout: 30000 }); await page.waitForTimeout(1500);
+        const row = page.locator('[data-formula-assumptions] summary').last();
+        if (await row.count()) { await row.click(); await page.waitForTimeout(900); const whole = page.locator('[data-formula-assumptions]').last(); await whole.scrollIntoViewIfNeeded(); await page.waitForTimeout(400); await page.screenshot({ path: `${OUT}/${tag}-fold.png` }); r.files.fold = `${tag}-fold.png`; }
+        else r.files.fold = 'no Formula and assumptions row on the card';
       }
     } catch (e) { r.files.screenshot = `not taken: ${firstLine(e.message)}`; }
   } else await page.screenshot({ path: `${OUT}/${tag}-${end?.stage ?? 'nostage'}.png` }).catch(() => {});

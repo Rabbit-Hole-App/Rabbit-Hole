@@ -4,6 +4,7 @@
 import { STEPPER_PLANS } from './interact-stepper-plans.js';
 import { BLUEPRINT_CARDS } from './interact-blueprint-cards.js';
 import { FIGURES_CAPABILITY } from './explain-program/stamps.js';
+import { FRAME_OBJECTS_HARD_MAX } from './explain-program/frame-budget.js';
 import { pickLayout } from './interact-layout.js';
 import { placeFromBuild } from './interact-blueprint-build.js';
 
@@ -35,29 +36,35 @@ export function planFromBlueprint(blueprint, buildSchema, depth, { limitsOff = f
     return { ...base, type: 'boolean', nativeControlId: 'program.boolean', default: input.default };
   };
   const time = blueprint.time, start = blueprint.inputs.map(input => `${input.label} ${input.type === 'boolean' ? (input.default ? 'on' : 'off') : input.type === 'select' ? input.options.find(option => option.value === input.default).label : input.default}`).join(', ');
-  const capabilities = ['time_playback', ...(blueprint.inputs.some(input => input.type === 'number') ? ['number_inputs'] : []), ...(blueprint.inputs.some(input => input.type === 'select') ? ['select_inputs'] : []), ...(blueprint.inputs.some(input => input.type === 'boolean') ? ['inputs_v2'] : []), ...(blueprint.pictures.main.parts.some(part => part.type === 'trace') ? ['polyline'] : []), ...(panel || blueprint.pictures.main.axes ? [FIGURES_CAPABILITY] : [])]; // axes are figure objects (sdk.axis)
+  // owner, 2026-12-03: a scene with no timeline (time mode "none") has no Play bar and no scrubber; its controls recompute the still
+  const timed = time.mode !== 'none';
+  const capabilities = [...(timed ? ['time_playback'] : []), ...(blueprint.inputs.some(input => input.type === 'number') ? ['number_inputs'] : []), ...(blueprint.inputs.some(input => input.type === 'select') ? ['select_inputs'] : []), ...(blueprint.inputs.some(input => input.type === 'boolean') ? ['inputs_v2'] : []), ...(blueprint.pictures.main.parts.some(part => part.type === 'trace') ? ['polyline'] : []), ...(panel || blueprint.pictures.main.axes ? [FIGURES_CAPABILITY] : [])]; // axes are figure objects (sdk.axis)
   Object.assign(plan, {
     depth, title: blueprint.lesson.title, story: `${blueprint.relationship.statement} ${blueprint.lesson.goal}`, cardDescription: blueprint.lesson.description, instructions: blueprint.lesson.instructions, learningGoal: blueprint.lesson.goal,
     controls: [
-      { id: 'play', label: 'Play', type: 'playback', purpose: `Run the scene and replay it over ${time.duration} ${time.unit}.`, selectionReason: `Time carries the change, and the one supported transport drives every linked view.`, nativeControlId: 'program.playback', binding: { kind: 'timeline' }, labels: { paused: 'Play', playing: 'Pause', ended: 'Replay' }, affects },
-      { id: 'scrub', label: time.label, type: 'scrubber', purpose: `Stop on any moment of the run.`, selectionReason: `A scrubber lets the learner stop on the moment being compared.`, nativeControlId: 'program.scrubber', binding: { kind: 'timeline' }, unit: time.unit, step: 0.01, affects },
+      ...(timed ? [
+        { id: 'play', label: 'Play', type: 'playback', purpose: `Run the scene and replay it over ${time.duration} ${time.unit}.`, selectionReason: `Time carries the change, and the one supported transport drives every linked view.`, nativeControlId: 'program.playback', binding: { kind: 'timeline' }, labels: { paused: 'Play', playing: 'Pause', ended: 'Replay' }, affects },
+        { id: 'scrub', label: time.label, type: 'scrubber', purpose: `Stop on any moment of the run.`, selectionReason: `A scrubber lets the learner stop on the moment being compared.`, nativeControlId: 'program.scrubber', binding: { kind: 'timeline' }, unit: time.unit, step: 0.01, affects },
+      ] : []),
       ...blueprint.inputs.map(inputControl),
-      { id: 'resetAll', label: 'Reset', type: 'reset', purpose: 'Return to the starting settings.', selectionReason: 'Replay keeps the settings; Reset restores them.', nativeControlId: 'program.reset', binding: { kind: 'reset' }, effect: `Restores ${start} and ${time.label} 0, paused.`, affects },
+      { id: 'resetAll', label: 'Reset', type: 'reset', purpose: 'Return to the starting settings.', selectionReason: 'Replay keeps the settings; Reset restores them.', nativeControlId: 'program.reset', binding: { kind: 'reset' }, effect: `Restores ${start}${timed ? ` and ${time.label} 0, paused` : ''}.`, affects },
     ],
-    mode: { kind: 'experiment', initialState: `${start}; ${time.label} 0 ${time.unit}, paused.`, fixedValues: {}, adjustableIds: blueprint.inputs.map(input => input.id),
-      timeline: { label: time.label, unit: time.unit, start: 0, end: lit(time.duration), displayOffset: lit(0), markers: [], initialTime: 0, initialPlayback: 'paused', playbackRate: 1 }, onInputChange: 'reset_pause' },
+    mode: timed ? { kind: 'experiment', initialState: `${start}; ${time.label} 0 ${time.unit}, paused.`, fixedValues: {}, adjustableIds: blueprint.inputs.map(input => input.id),
+      timeline: { label: time.label, unit: time.unit, start: 0, end: lit(time.duration), displayOffset: lit(0), markers: [], initialTime: 0, initialPlayback: 'paused', playbackRate: 1 }, onInputChange: 'reset_pause' }
+      : { kind: 'static', initialState: `${start}.`, fixedValues: {}, adjustableIds: blueprint.inputs.map(input => input.id), timeline: null, onInputChange: 'recompute_still' },
     assumptions: blueprint.relationship.assumptions, limitations: [], claims: [],
   });
   Object.assign(plan.scene, {
     layout: { ...answersFor(buildSchema.layout), ...(figurePartsOf(buildSchema) ? { figureParts: figurePartsOf(buildSchema) } : {}) },
-    description: `Family stepper-states. ${blueprint.pictures.main.parts.length} parts drawn from the math function${panel ? `, a graph of ${panel.series.length} ${panel.series.length === 1 ? 'line' : 'lines'} drawn by the plot renderer` : ''}, ${blueprint.values.length} values and the explanation.\nA ${sceneFrame.width} x ${sceneFrame.height} px scene with a ${time.duration} ${time.unit} timeline and ${blueprint.inputs.length} ${blueprint.inputs.length === 1 ? 'control' : 'controls'}.`,
+    description: `Family stepper-states. ${blueprint.pictures.main.parts.length} parts drawn from the math function${panel ? `, a graph of ${panel.series.length} ${panel.series.length === 1 ? 'line' : 'lines'} drawn by the plot renderer` : ''}, ${blueprint.values.length} values and the explanation.\nA ${sceneFrame.width} x ${sceneFrame.height} px scene with ${timed ? `a ${time.duration} ${time.unit} timeline` : 'no timeline'} and ${blueprint.inputs.length} ${blueprint.inputs.length === 1 ? 'control' : 'controls'}.`,
     template: 'stepper-blueprint', words: {}, slots: {}, readoutIds: [], data: { blueprint, buildSchema, ...(limitsOff ? { limits: 'off' } : {}) }, entities,
     quantities: blueprint.inputs.map(input => ({ id: input.id, label: quantityOf(input.id)?.label ?? input.label, unit: input.type === 'number' ? input.unit : '', meaning: quantityOf(input.id)?.meaning ?? input.label, reference: referenceOf(input), formula: input.id })),
     observations: [{ id: 'observation', text: blueprint.relationship.statement, quantityIds: [], readoutIds: [] }],
-    checkpoints: [{ id: 'start', label: 'Starting settings', time: lit(0), inputOverrides: {}, actions: [], expected: `${start}; the values ${blueprint.values.map(value => value.label).join(', ')} are shown.` },
-      ...blueprint.inputs.filter(input => input.type === 'number').map(input => ({ id: `${input.id}End`, label: `${input.label} at its largest`, time: lit(time.duration / 2), inputOverrides: { [input.id]: input.max }, actions: [], expected: `${input.label} is ${input.max}${input.unit ? ` ${input.unit}` : ''}; ${blueprint.lesson.goal}` }))],
+    checkpoints: [{ id: 'start', label: 'Starting settings', time: timed ? lit(0) : null, inputOverrides: {}, actions: [], expected: `${start}; the values ${blueprint.values.map(value => value.label).join(', ')} are shown.` },
+      ...blueprint.inputs.filter(input => input.type === 'number').map(input => ({ id: `${input.id}End`, label: `${input.label} at its largest`, time: timed ? lit(time.duration / 2) : null, inputOverrides: { [input.id]: input.max }, actions: [], expected: `${input.label} is ${input.max}${input.unit ? ` ${input.unit}` : ''}; ${blueprint.lesson.goal}` }))],
   });
   plan.scene.runtime.requiredCapabilities = capabilities;
+  if (limitsOff) plan.scene.runtime.frameObjects = FRAME_OBJECTS_HARD_MAX; // up to 48 parts a frame with the limits off (owner, 2026-12-03); checkBuilt holds the frames to the same budget
   return plan;
 }
 
