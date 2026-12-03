@@ -16,7 +16,7 @@ Delivery is in two steps, in this order (owner, 2026-12-03):
 
 - **MVP1:** a voiced Manim video made by the new pipeline, placed on a canvas and shown to the owner, with the time each
   stage took.
-- **MVP2:** the same pipeline inside `/motion`: router, proposal card, review, repair, billing, production renderer.
+- **MVP2:** the same pipeline inside `/motion`: router, placeholder card with progress, repair, billing, production renderer (D10).
 
 ## 2. Owner decisions (2026-12-02 and 2026-12-03)
 
@@ -31,6 +31,11 @@ Delivery is in two steps, in this order (owner, 2026-12-03):
 | D7 | A new Fly app for the Manim renderer, the same size as the Motion renderer, plus a dev copy. Proposed names `rabbit-hole-manim-renderer` and `rabbit-hole-manim-renderer-dev`. Creating each needs its own GO. |
 | D8 | Time every part of the process. |
 | D9 | MVP1 first (a voiced video on a canvas, shown to the owner), then MVP2 (inside `/motion`). |
+| D10 | No proposal card (2026-12-03): `/motion ...` shows a placeholder card with a progress bar at once, then the video card. Nothing waits for an approval, so the recorded narration sets the length. |
+| D11 | Length (2026-12-03, replaces D3's 30 s cap): no length asked, about 20 s, and the planner may go from 12 to 30 s as the idea needs; a stated length is the target, at most 60 s (a longer one is made at 60 s, with one line saying so). One storyline revision when the voice runs long. |
+| D12 | Light or dark scenes, picked by the planner per topic; subtitles in a box that contrasts with the scene (black on light, white on dark) (2026-12-03). |
+| D13 | Every video is 16:9, 1920x1080; the render fails anything else (2026-12-03). |
+| D14 | MVP1 needs no build, smoke test or CI (2026-12-03). `MANIM_RENDERER_DEV_TOKEN` lives in `small-deploy/.env`. |
 
 Verified facts behind them:
 
