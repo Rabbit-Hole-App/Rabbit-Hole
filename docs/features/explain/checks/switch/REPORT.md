@@ -69,9 +69,11 @@ The builder's rule was that a repeat, a tensor shape or a step number counts as 
 
 ### Does a production request carry a request seed?
 
-Yes, on the written chain: `learn-artifact.js:490` mints `requestSeed = crypto.randomUUID()` per request and passes it to `selectForAuthor` (`vary`) and `diagramReferenceContext`. **But production's typed `/explain` on the canvas does not take that route.**
-- **Typed `/explain` runs the v2 job.** `EXPLAIN_V2_ENABLED: "true"` (`wrangler.rabbit-hole-prod.jsonc:89`) sends it through `learn-slash.js:329-331`, then `canvas.startExplain`, then `explain-job.js`. The job uses Anthropic (`explain-policy.js:79`) and its own author, with no reference library, mask, `vary` or seed: none of those names appears in `explain-job.js`, `explain-author.js` or `agents/explain-author.js`.
-- **Where the references are used:** the written chain serves `/explain` only when v2 refuses or is off (`LearnPage.jsx:1203`, `:1212`), plus Explanation cards from Ctrl+K (`learn-inline.js:208-214`) and roadmap cards (`roadmap-generate.js:135-136`).
+Yes, on the written chain: `learn-artifact.js:490` mints `requestSeed = crypto.randomUUID()` per request and passes it to `selectForAuthor` (`vary`) and `diagramReferenceContext`. Typed `/explain` takes that route.
+- **Typed `/explain` in the Chat composer runs the written chain** and uses the reference library, its masks, `vary` and the derived rows. Its command id is `explanation` (`packages/web/src/agent/slash.js:49-57`, the split of 7 Nov, 7022ccaa9), and `runLearnCommand` posts it to `/api/learn/artifact` with `command: explanation`.
+- **Typed `/interactive` runs the v2 job** (Anthropic, no reference library). Its command id is `explain`, the id that `learn-slash.js:329` tests before calling `canvas.startExplain`.
+- **Ctrl+K:** `/explain` with words and Explain selection run the v2 job while `EXPLAIN_V2_ENABLED` is `"true"` (`inline-ai-command.js:70-74` `deliverLine`, then `LearnPage.jsx:1386` `startExplain`). A bare `/explain` there goes to Chat.
+- **Also on the written chain**, as stated before and not re-checked: the Explanation cards that Ctrl+K's inline route makes (`learn-inline.js:208-214`), and roadmap cards (`roadmap-generate.js:135-136`). (Corrected on 2026-12-03 after the reviewer's check: an earlier version of these lines said typed `/explain` runs the v2 job. That is `/interactive`; the lead read the test at `learn-slash.js:329` as the typed `/explain`.)
 
 ### Results
 

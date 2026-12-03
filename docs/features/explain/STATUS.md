@@ -26,8 +26,8 @@ Closed by the owner's order of 2026-12-03 after the Stage 1 and Stage 2a reports
 - **Today (live):** 4 declared plus 15 with `vary`, with no overlap, so **19 vary and 473 keep fixed numbers**.
 - **If both batches had been released:** 4 + 31 (batch 1) + 0 (batch 2) + 15 = **50 vary, 442 fixed**. Batch 1 missed its line, so the live count stays 19.
 - **Variation needs a request seed.** The written chain mints one per request (`learn-artifact.js:490`).
-- **Production's typed `/explain` reaches none of these references.** It runs the v2 job (`EXPLAIN_V2_ENABLED: "true"`, Anthropic, no reference library). The library and its masks, `vary` and derived rows serve `/explain` only when v2 refuses or is off, plus Ctrl+K Explanation cards and roadmap cards.
-- **The 14-day count did not see v2.** fallback-14d.cmd counted `artifact` asks with a Google or Fireworks step, and v2 asks run on Anthropic, so its "0 Explain asks" means 0 asks through the written chain, not 0 uses of `/explain`.
+- **Where these references are used.** Typed `/explain` in the Chat composer runs the written chain and uses the reference library, its masks, `vary` and the derived rows. Its command id is `explanation` (`packages/web/src/agent/slash.js:49-57`, the split of 7 Nov, 7022ccaa9). Typed `/interactive` runs the v2 job (Anthropic, no reference library). Ctrl+K's `/explain` with words and Explain selection run the v2 job while `EXPLAIN_V2_ENABLED` is `"true"`; a bare `/explain` there goes to Chat. (Corrected on 2026-12-03 after the reviewer's check: an earlier version of this line said that typed `/explain` runs the v2 job. That is `/interactive`, id `explain`, which `learn-slash.js:329` tests.)
+- **The 14-day count of 0 means no typed `/explain` in the Chat composer** in those 14 days. It did not count `/interactive` or Ctrl+K's `/explain`, which run on Anthropic.
 
 ## The owner's order of 2026-12-03: numbers that differ on every ask, without a function per reference
 
