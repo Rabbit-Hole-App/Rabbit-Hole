@@ -1,7 +1,7 @@
 // MVP1 harness for the /motion Manim style (design docs/superpowers/specs/2026-12-03-motion-manim-design.md 5.8): one request in, one
 // voiced MP4 out, every stage timed. Plan (Gemini) -> voice per beat (ElevenLabs, the one narrator) -> Manim scene (Gemini) -> render on
 // the Manim renderer (static check, render, mux, inside the sandbox) -> at most one Author repair -> final.mp4, poster.png, timings.json.
-// MVP2 moves these stages into the Motion orchestrator; this file is their first caller.
+// /motion runs the same stages as a job (control-plane manim-job.js); both share manim/plan.mjs and manim/prompts.mjs.
 //
 //   GEMINI_API_KEY=.. ELEVENLABS_API_KEY=.. MANIM_RENDERER_TOKEN=.. node manim/harness.mjs --request "<text>" [--seconds N] --out <dir>
 //     [--renderer https://rabbit-hole-manim-renderer-dev.fly.dev]
@@ -11,30 +11,22 @@ import { join } from 'node:path';
 import { parseArgs } from 'node:util';
 import { narrationMicros, narrationRequest } from '../../control-plane/src/narration-voice.js';
 import { mp3Duration } from '../../control-plane/src/whiteboard-mp3.js';
-import { parseDuration } from '../../control-plane/src/request-duration.js';
 import { PLAN_SCHEMA, authorPrompt, planPrompt, repairPrompt, shortenPrompt } from './prompts.mjs';
+import { GEMINI_URL, MAX_S, MIN_S, MODEL, REASONING, REPAIRABLE, beatSeconds, extractPython, geminiBody, parsePlan, targetLength, tooLong } from './plan.mjs';
 
-export const MODEL = 'gemini-4-hydrogen';
-export const REASONING = 'high';
-const GEMINI_URL = 'https://generativelanguage.googleapis.com/v1beta/openai/chat/completions';
+export { MODEL, REASONING, beatSeconds, extractPython, targetLength };
 // Third-party listing, unconfirmed on Google's page (design section 2): USD per million tokens; thinking is billed as output.
 const PRICE = { input: 1.5, output: 7.5 };
 const FLY_PER_HOUR = 0.0917; // performance-2x 4 GB, per second (design section 7)
-// Length (owner 2026-12-03): a stated length is the target, at most 60 s; none stated: about 20 s, 12 to 30 as the idea needs.
-export const PAD_S = 0.3, FPS = 30, MIN_S = 5, MAX_S = 60, DEFAULT_S = 20;
-const REPAIRABLE = new Set(['static_check', 'scene_error', 'scene_timeout', 'length_mismatch', 'check_failed']);
-
-// Seconds of a beat: its narration plus the pad, rounded up to whole frames so picture and sound cut on the same frame.
-export const beatSeconds = audio => Math.ceil((audio + PAD_S) * FPS - 1e-9) / FPS;
-export const extractPython = text => (String(text).match(/```python\s*\n([\s\S]*?)```/) || String(text).match(/```\s*\n([\s\S]*?)```/))?.[1]?.trim() ?? String(text).trim();
+export const PLAN_TOKENS = 8192, AUTHOR_TOKENS = 32768;
 
 const usageOf = json => {
   const u = json.usage || {}, input = u.prompt_tokens ?? 0, output = Math.max(u.completion_tokens ?? 0, (u.total_tokens ?? 0) - input);
   return { input_tokens: input, output_tokens: output, usd: +((input * PRICE.input + output * PRICE.output) / 1e6).toFixed(4) };
 };
 
-async function gemini(env, messages, { json = null } = {}) {
-  const body = { model: MODEL, reasoning_effort: REASONING, messages, ...(json ? { response_format: { type: 'json_schema', json_schema: { name: 'plan', schema: json } } } : {}) };
+async function gemini(env, messages, { json = null, maxTokens = AUTHOR_TOKENS } = {}) {
+  const body = geminiBody(messages, { json, maxTokens });
   for (let attempt = 0; ; attempt++) { // one transport retry (Motion's rule)
     const res = await fetch(GEMINI_URL, { method: 'POST', headers: { Authorization: `Bearer ${env.GEMINI_API_KEY}`, 'Content-Type': 'application/json' }, body: JSON.stringify(body), signal: AbortSignal.timeout(600000) }).catch(e => ({ ok: false, status: 0, text: async () => e.message }));
     if (res.ok) {
@@ -71,16 +63,6 @@ async function render(env, base, job) {
   return { ok: true, wall, record, mp4: await get('final.mp4'), poster: await get('poster.png') };
 }
 
-// The target length and the one line the card shows when a stated length is changed.
-export function targetLength(request, override) {
-  const asked = override ? { requested_seconds: override } : parseDuration(request);
-  if (!asked) return { seconds: DEFAULT_S, stated: false, line: `✓ length: about ${DEFAULT_S} s (none asked; 12 to 30 s as the idea needs)` };
-  const seconds = Math.min(MAX_S, Math.max(MIN_S, Math.round(asked.requested_seconds)));
-  return { seconds, stated: true, line: seconds === asked.requested_seconds ? `✓ length: about ${seconds} s` : `✓ length: ${seconds} s (asked ${asked.requested_seconds} s; a Manim video is ${MIN_S} to ${MAX_S} s)` };
-}
-// The narration ran too long: past the 60 s limit, or more than a quarter (and a second) over a stated length, or past 30 s when none was stated.
-const tooLong = (total, { seconds, stated }) => total > MAX_S || (stated ? total > seconds * 1.25 + 1 : total > 30.5);
-
 export async function makeManimVideo(env, { request, seconds: override, out, renderer, log = console.log }) {
   mkdirSync(out, { recursive: true });
   const t0 = performance.now(), stages = {}, costs = { gemini: [], elevenlabs: 0 };
@@ -90,8 +72,7 @@ export async function makeManimVideo(env, { request, seconds: override, out, ren
   const save = (extra = {}) => writeFileSync(join(out, 'timings.json'), JSON.stringify({ request, length: target, theme: plan?.theme, model: MODEL, reasoning: REASONING, stages, ...extra, costs, total_seconds: +((performance.now() - t0) / 1000).toFixed(2) }, null, 2));
 
   // 1. Plan: beats with one narration line each.
-  const parsePlan = text => JSON.parse(text.replace(/^```(?:json)?\s*|```\s*$/g, ''));
-  const planned = await timed('plan', () => gemini(env, planPrompt({ request, seconds, stated: target.stated }), { json: PLAN_SCHEMA }));
+  const planned = await timed('plan', () => gemini(env, planPrompt({ request, seconds, stated: target.stated }), { json: PLAN_SCHEMA, maxTokens: PLAN_TOKENS }));
   costs.gemini.push({ stage: 'plan', ...planned.usage });
   let plan = parsePlan(planned.text);
   log(`plan: ${plan.title} (${plan.theme}, ${plan.beats.length} beats)`);
@@ -106,7 +87,7 @@ export async function makeManimVideo(env, { request, seconds: override, out, ren
   const lengths = v => v.reduce((s, x) => s + beatSeconds(x.seconds), 0);
   if (tooLong(lengths(voiced), target)) {
     log(`voice: ${lengths(voiced).toFixed(2)} s is too long for about ${seconds} s; one storyline revision`);
-    const shorter = await timed('plan_revision', () => gemini(env, shortenPrompt({ request, seconds, stated: target.stated, plan, spoken: lengths(voiced) }), { json: PLAN_SCHEMA }));
+    const shorter = await timed('plan_revision', () => gemini(env, shortenPrompt({ request, seconds, stated: target.stated, plan, spoken: lengths(voiced) }), { json: PLAN_SCHEMA, maxTokens: PLAN_TOKENS }));
     costs.gemini.push({ stage: 'plan_revision', ...shorter.usage });
     plan = parsePlan(shorter.text);
     voiced = await record('voice_revision');
