@@ -303,7 +303,7 @@ function pictureFrame(blueprint, main, parts, roles, stage) {
     { id: 'axis.y', x: left, y: base, length: r2(base - high), orientation: 'y', min: clean(v(base)), max: clean(v(high)), ticks: niceTicks(v(base), v(high)), label: named.y.label, ...unit },
   ];
   keepOff.push([sx, sy, left, sy + sh], [sx, base, sx + sw, sy + sh], [sx, high - 24, r2(left + labelWidth(named.y.label)), high]);
-  return { legend, axes, keepOff };
+  return { legend, axes, keepOff, axesBox: [left, high, right, base] }; // axesBox: the region the axes enclose, where every part is drawn (interact-build-frames.js checks it)
 }
 
 // the guest part of the Program: the model's function embedded as written inside a wrapper that hides everything of ours, then our own evaluate
@@ -364,7 +364,7 @@ export function programFromBuild({ blueprint, buildSchema: build, yRange: sample
   };
   const L = { stageBounds: [placed.stage[0], placed.stage[1], placed.stage[0] + placed.stage[2], placed.stage[1] + placed.stage[3]], figure, plotGeometry, values, explanation: placed.explanation, bullet: CONFIG.boxes.columns.bullet,
     answer: placed.answer ?? null, legend: around.legend, axes: around.axes, keepOff: around.keepOff };
-  return { source: programSource(blueprint.math.code, { P, L, frame: placed.frame }), placed: { ...placed, plotGeometry, dropped: [...dropped] } };
+  return { source: programSource(blueprint.math.code, { P, L, frame: placed.frame }), placed: { ...placed, plotGeometry, dropped: [...dropped], ...(around.axesBox ? { axesBox: around.axesBox } : {}) } };
 }
 
 function programSource(code, data) {

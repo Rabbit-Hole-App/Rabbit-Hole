@@ -12,6 +12,19 @@ import { FRAME_MS } from './interact-blueprint-constants.js';
 const num = value => (Number.isInteger(value) ? String(value) : String(Math.round(value * 1000) / 1000));
 const describe = (setting, time) => `${setting.name}, t = ${num(time)}`;
 
+// The first drawn part (an object whose id starts "part." and is not a text) that reaches more than 1 px outside `region` = [x0, y0, x1, y1] -> { id, box } or null.
+const r1 = value => Math.round(value * 10) / 10;
+function partOutside(objects, [x0, y0, x1, y1]) {
+  for (const o of objects) {
+    if (!String(o.id).startsWith('part.') || o.kind === 'text') continue;
+    const box = o.kind === 'circle' ? [o.x - o.w / 2, o.y - o.w / 2, o.x + o.w / 2, o.y + o.w / 2] : o.kind === 'box' ? [o.x, o.y, o.x + o.w, o.y + o.h]
+      : o.points ? [Math.min(...o.points.map(p => p[0])), Math.min(...o.points.map(p => p[1])), Math.max(...o.points.map(p => p[0])), Math.max(...o.points.map(p => p[1]))]
+      : o.from ? [Math.min(o.from.x, o.to.x), Math.min(o.from.y, o.to.y), Math.max(o.from.x, o.to.x), Math.max(o.from.y, o.to.y)] : null;
+    if (box && (box[0] < x0 - 1 || box[1] < y0 - 1 || box[2] > x1 + 1 || box[3] > y1 + 1)) return { id: o.id.slice('part.'.length), box: box.map(r1) };
+  }
+  return null;
+}
+
 // 'step' or 'line' for each series of the graph: a series is a step line when it is piecewise constant on every curve sampled at the default settings (stepSeries; the halving runs the function in the pinned engine).
 // shortcut: only the default settings' curves are halved (one curve against time, or one per checked time against a control), so a series that is constant in steps only there is drawn as steps everywhere; halve every setting's curves if a card shows it.
 async function seriesKindsOf(blueprint, sampled, graph) {
@@ -70,6 +83,9 @@ export async function checkBuilt({ blueprint, buildSchema, sourceBytes = CONTRAC
     result.dropped.labels += entry.dropped.labels.length; result.dropped.arrows += entry.dropped.arrows.length;
     const found = [...frameOverlaps({ ...frame, bodySize: 14 }), ...layoutProblems({ ...frame, bodySize: 14 })];
     if (found.length) { entry.sentence = `Things overlap in the frame at ${describe(setting, time)}: ${JSON.stringify(found[0]).slice(0, 200)}.`; continue; }
+    // a parts picture with axes (owner, 2026-12-03): every drawn part stays inside the region the axes enclose, or it sits on the tick numbers and titles; the sentence names the part and both boxes, so Build's repair can move the mapping
+    const outside = program.placed.axesBox ? partOutside(frame.objects, program.placed.axesBox) : null;
+    if (outside) { entry.sentence = `A part is drawn outside the axes at ${describe(setting, time)}: ${outside.id} spans x ${outside.box[0]} to ${outside.box[2]} px and y ${outside.box[1]} to ${outside.box[3]} px; the axes enclose x ${program.placed.axesBox[0]} to ${program.placed.axesBox[2]} px and y ${program.placed.axesBox[1]} to ${program.placed.axesBox[3]} px. Map the parts' whole reach inside that region.`; continue; }
     entry.ok = true;
   }
   result.validate = { ok: problems.length === 0, problems };
