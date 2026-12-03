@@ -53,5 +53,6 @@ The branch runs are on f9d50be5e itself (the released commit), and the recovery 
 ## Not checked
 
 - **Production cards.** No Explain card was looked at in production, planned or not. The owner asks the eight questions; his findings go in checks/prod-check/REPORT.md.
-- **No measurement of this build.** The planned numbers are carried over from ed2c195b6 by byte identity of the requests (REPORT-174.md).
+- **The planned numbers are carried over by byte identity, confirmed by the reviewer's own run.** They were measured on ed2c195b6 (REPORT-2.md), and this build was not measured again (REPORT-174.md).
+- 2026-12-03, the reviewer's run: evidence/m3a-measured (ed2c195b6) against main f9d50be5e, all 742 prompts, Gemini and fallback requests. Planned form identical for 742 of 742: 700 requests byte-identical, and the 42 prompts whose synthetic plan is kind `panels` are refused the same way on both trees. No-plan form different for 742 of 742, as intended. evidence/m3a-measured stays on the remote and is never merged.
 - **Recovery branch.** recovery/same-json-m3a-planned-175 (e298ba2f7, release 174's tree) was not used and is kept.
