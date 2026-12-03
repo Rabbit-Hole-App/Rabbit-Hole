@@ -1,0 +1,1229 @@
+{
+ "meta": {
+  "items": 121,
+  "runs": 242,
+  "estimateUsd": 0.7,
+  "estimateBasis": "M1 run: US$0.4586 settled over 158 runs",
+  "extraDepths": [
+   "class-conditional-densities",
+   "d2l-schedule-heldout-training-outcome",
+   "figure-retro-chunk-attention",
+   "gmm-elliptical-components",
+   "ml-transformer-attention-across-distance",
+   "ml-word2vec-signed-embedding-heatmap",
+   "pool-sunflower-tray-heights"
+  ]
+ },
+ "items": [
+  {
+   "idx": 1,
+   "set": "sw1",
+   "tag": "aligned-distribution-drift",
+   "refId": "aligned-distribution-drift",
+   "rep": 1,
+   "prompt": "Compare baseline and current feature distributions on identical bins.",
+   "depth": "balanced",
+   "profile": "google-low"
+  },
+  {
+   "idx": 2,
+   "set": "sw1",
+   "tag": "aligned-distribution-drift",
+   "refId": "aligned-distribution-drift",
+   "rep": 2,
+   "prompt": "Compare baseline and current feature distributions on identical bins.",
+   "depth": "balanced",
+   "profile": "google-low"
+  },
+  {
+   "idx": 3,
+   "set": "sw1",
+   "tag": "aligned-distribution-drift",
+   "refId": "aligned-distribution-drift",
+   "rep": 3,
+   "prompt": "Compare baseline and current feature distributions on identical bins.",
+   "depth": "balanced",
+   "profile": "google-low"
+  },
+  {
+   "idx": 4,
+   "set": "sw1",
+   "tag": "bayes-additive-log-scores",
+   "refId": "bayes-additive-log-scores",
+   "rep": 1,
+   "prompt": "Why do Naive Bayes log scores add instead of multiplying?",
+   "depth": "balanced",
+   "profile": "google-low"
+  },
+  {
+   "idx": 5,
+   "set": "sw1",
+   "tag": "bayes-additive-log-scores",
+   "refId": "bayes-additive-log-scores",
+   "rep": 2,
+   "prompt": "Why do Naive Bayes log scores add instead of multiplying?",
+   "depth": "balanced",
+   "profile": "google-low"
+  },
+  {
+   "idx": 6,
+   "set": "sw1",
+   "tag": "bayes-additive-log-scores",
+   "refId": "bayes-additive-log-scores",
+   "rep": 3,
+   "prompt": "Why do Naive Bayes log scores add instead of multiplying?",
+   "depth": "balanced",
+   "profile": "google-low"
+  },
+  {
+   "idx": 7,
+   "set": "sw1",
+   "tag": "bayesian-search-surrogate",
+   "refId": "bayesian-search-surrogate",
+   "rep": 1,
+   "prompt": "How does Bayesian optimization use surrogate uncertainty?",
+   "depth": "balanced",
+   "profile": "google-low"
+  },
+  {
+   "idx": 8,
+   "set": "sw1",
+   "tag": "bayesian-search-surrogate",
+   "refId": "bayesian-search-surrogate",
+   "rep": 2,
+   "prompt": "How does Bayesian optimization use surrogate uncertainty?",
+   "depth": "balanced",
+   "profile": "google-low"
+  },
+  {
+   "idx": 9,
+   "set": "sw1",
+   "tag": "bayesian-search-surrogate",
+   "refId": "bayesian-search-surrogate",
+   "rep": 3,
+   "prompt": "How does Bayesian optimization use surrogate uncertainty?",
+   "depth": "balanced",
+   "profile": "google-low"
+  },
+  {
+   "idx": 10,
+   "set": "sw1",
+   "tag": "class-conditional-densities",
+   "refId": "class-conditional-densities",
+   "rep": 1,
+   "prompt": "Compare class-conditional feature densities for naive Bayes.",
+   "depth": "balanced",
+   "profile": "google-low"
+  },
+  {
+   "idx": 11,
+   "set": "sw1",
+   "tag": "class-conditional-densities",
+   "refId": "class-conditional-densities",
+   "rep": 2,
+   "prompt": "Compare class-conditional feature densities for naive Bayes.",
+   "depth": "balanced",
+   "profile": "google-low"
+  },
+  {
+   "idx": 12,
+   "set": "sw1",
+   "tag": "class-conditional-densities",
+   "refId": "class-conditional-densities",
+   "rep": 3,
+   "prompt": "Compare class-conditional feature densities for naive Bayes.",
+   "depth": "balanced",
+   "profile": "google-low"
+  },
+  {
+   "idx": 13,
+   "set": "sw1",
+   "tag": "classification-cost-matrix",
+   "refId": "classification-cost-matrix",
+   "rep": 1,
+   "prompt": "Compare false-positive and false-negative costs.",
+   "depth": "balanced",
+   "profile": "google-low"
+  },
+  {
+   "idx": 14,
+   "set": "sw1",
+   "tag": "classification-cost-matrix",
+   "refId": "classification-cost-matrix",
+   "rep": 2,
+   "prompt": "Compare false-positive and false-negative costs.",
+   "depth": "balanced",
+   "profile": "google-low"
+  },
+  {
+   "idx": 15,
+   "set": "sw1",
+   "tag": "classification-cost-matrix",
+   "refId": "classification-cost-matrix",
+   "rep": 3,
+   "prompt": "Compare false-positive and false-negative costs.",
+   "depth": "balanced",
+   "profile": "google-low"
+  },
+  {
+   "idx": 16,
+   "set": "sw1",
+   "tag": "clustering-inertia-elbow",
+   "refId": "clustering-inertia-elbow",
+   "rep": 1,
+   "prompt": "How do I read the elbow in K-means inertia?",
+   "depth": "balanced",
+   "profile": "google-low"
+  },
+  {
+   "idx": 17,
+   "set": "sw1",
+   "tag": "clustering-inertia-elbow",
+   "refId": "clustering-inertia-elbow",
+   "rep": 2,
+   "prompt": "How do I read the elbow in K-means inertia?",
+   "depth": "balanced",
+   "profile": "google-low"
+  },
+  {
+   "idx": 18,
+   "set": "sw1",
+   "tag": "clustering-inertia-elbow",
+   "refId": "clustering-inertia-elbow",
+   "rep": 3,
+   "prompt": "How do I read the elbow in K-means inertia?",
+   "depth": "balanced",
+   "profile": "google-low"
+  },
+  {
+   "idx": 19,
+   "set": "sw1",
+   "tag": "contextual-time-anomaly",
+   "refId": "contextual-time-anomaly",
+   "rep": 1,
+   "prompt": "How can a value be anomalous only in its time context?",
+   "depth": "balanced",
+   "profile": "google-low"
+  },
+  {
+   "idx": 20,
+   "set": "sw1",
+   "tag": "contextual-time-anomaly",
+   "refId": "contextual-time-anomaly",
+   "rep": 2,
+   "prompt": "How can a value be anomalous only in its time context?",
+   "depth": "balanced",
+   "profile": "google-low"
+  },
+  {
+   "idx": 21,
+   "set": "sw1",
+   "tag": "contextual-time-anomaly",
+   "refId": "contextual-time-anomaly",
+   "rep": 3,
+   "prompt": "How can a value be anomalous only in its time context?",
+   "depth": "balanced",
+   "profile": "google-low"
+  },
+  {
+   "idx": 22,
+   "set": "sw1",
+   "tag": "d2l-schedule-heldout-training-outcome",
+   "refId": "d2l-schedule-heldout-training-outcome",
+   "rep": 1,
+   "prompt": "How do I judge a learning-rate schedule from held-out accuracy over time?",
+   "depth": "balanced",
+   "profile": "google-low"
+  },
+  {
+   "idx": 23,
+   "set": "sw1",
+   "tag": "d2l-schedule-heldout-training-outcome",
+   "refId": "d2l-schedule-heldout-training-outcome",
+   "rep": 2,
+   "prompt": "How do I judge a learning-rate schedule from held-out accuracy over time?",
+   "depth": "balanced",
+   "profile": "google-low"
+  },
+  {
+   "idx": 24,
+   "set": "sw1",
+   "tag": "d2l-schedule-heldout-training-outcome",
+   "refId": "d2l-schedule-heldout-training-outcome",
+   "rep": 3,
+   "prompt": "How do I judge a learning-rate schedule from held-out accuracy over time?",
+   "depth": "balanced",
+   "profile": "google-low"
+  },
+  {
+   "idx": 25,
+   "set": "sw1",
+   "tag": "double-descent-curve",
+   "refId": "double-descent-curve",
+   "rep": 1,
+   "prompt": "What does the double-descent risk curve look like?",
+   "depth": "balanced",
+   "profile": "google-low"
+  },
+  {
+   "idx": 26,
+   "set": "sw1",
+   "tag": "double-descent-curve",
+   "refId": "double-descent-curve",
+   "rep": 2,
+   "prompt": "What does the double-descent risk curve look like?",
+   "depth": "balanced",
+   "profile": "google-low"
+  },
+  {
+   "idx": 27,
+   "set": "sw1",
+   "tag": "double-descent-curve",
+   "refId": "double-descent-curve",
+   "rep": 3,
+   "prompt": "What does the double-descent risk curve look like?",
+   "depth": "balanced",
+   "profile": "google-low"
+  },
+  {
+   "idx": 28,
+   "set": "sw1",
+   "tag": "event-created-label-time",
+   "refId": "event-created-label-time",
+   "rep": 1,
+   "prompt": "Distinguish event time, feature availability time, prediction time, and label time.",
+   "depth": "balanced",
+   "profile": "google-low"
+  },
+  {
+   "idx": 29,
+   "set": "sw1",
+   "tag": "event-created-label-time",
+   "refId": "event-created-label-time",
+   "rep": 2,
+   "prompt": "Distinguish event time, feature availability time, prediction time, and label time.",
+   "depth": "balanced",
+   "profile": "google-low"
+  },
+  {
+   "idx": 30,
+   "set": "sw1",
+   "tag": "event-created-label-time",
+   "refId": "event-created-label-time",
+   "rep": 3,
+   "prompt": "Distinguish event time, feature availability time, prediction time, and label time.",
+   "depth": "balanced",
+   "profile": "google-low"
+  },
+  {
+   "idx": 31,
+   "set": "sw1",
+   "tag": "figure-gallery-depth-attention",
+   "refId": "figure-gallery-depth-attention",
+   "rep": 1,
+   "prompt": "How can attention residuals read earlier layer summaries?",
+   "depth": "balanced",
+   "profile": "google-low"
+  },
+  {
+   "idx": 32,
+   "set": "sw1",
+   "tag": "figure-gallery-depth-attention",
+   "refId": "figure-gallery-depth-attention",
+   "rep": 2,
+   "prompt": "How can attention residuals read earlier layer summaries?",
+   "depth": "balanced",
+   "profile": "google-low"
+  },
+  {
+   "idx": 33,
+   "set": "sw1",
+   "tag": "figure-gallery-depth-attention",
+   "refId": "figure-gallery-depth-attention",
+   "rep": 3,
+   "prompt": "How can attention residuals read earlier layer summaries?",
+   "depth": "balanced",
+   "profile": "google-low"
+  },
+  {
+   "idx": 34,
+   "set": "sw1",
+   "tag": "figure-retro-chunk-attention",
+   "refId": "figure-retro-chunk-attention",
+   "rep": 1,
+   "prompt": "How does RETRO chunked cross-attention choose useful words from two retrieved passages?",
+   "depth": "balanced",
+   "profile": "google-low"
+  },
+  {
+   "idx": 35,
+   "set": "sw1",
+   "tag": "figure-retro-chunk-attention",
+   "refId": "figure-retro-chunk-attention",
+   "rep": 2,
+   "prompt": "How does RETRO chunked cross-attention choose useful words from two retrieved passages?",
+   "depth": "balanced",
+   "profile": "google-low"
+  },
+  {
+   "idx": 36,
+   "set": "sw1",
+   "tag": "figure-retro-chunk-attention",
+   "refId": "figure-retro-chunk-attention",
+   "rep": 3,
+   "prompt": "How does RETRO chunked cross-attention choose useful words from two retrieved passages?",
+   "depth": "balanced",
+   "profile": "google-low"
+  },
+  {
+   "idx": 37,
+   "set": "sw1",
+   "tag": "forecast-horizon-uncertainty",
+   "refId": "forecast-horizon-uncertainty",
+   "rep": 1,
+   "prompt": "Why do forecast intervals often widen with the horizon?",
+   "depth": "balanced",
+   "profile": "google-low"
+  },
+  {
+   "idx": 38,
+   "set": "sw1",
+   "tag": "forecast-horizon-uncertainty",
+   "refId": "forecast-horizon-uncertainty",
+   "rep": 2,
+   "prompt": "Why do forecast intervals often widen with the horizon?",
+   "depth": "balanced",
+   "profile": "google-low"
+  },
+  {
+   "idx": 39,
+   "set": "sw1",
+   "tag": "forecast-horizon-uncertainty",
+   "refId": "forecast-horizon-uncertainty",
+   "rep": 3,
+   "prompt": "Why do forecast intervals often widen with the horizon?",
+   "depth": "balanced",
+   "profile": "google-low"
+  },
+  {
+   "idx": 40,
+   "set": "sw1",
+   "tag": "general-t-account-9",
+   "refId": "general-t-account-9",
+   "rep": 1,
+   "prompt": "Explain post entries to cash",
+   "depth": "balanced",
+   "profile": "google-low"
+  },
+  {
+   "idx": 41,
+   "set": "sw1",
+   "tag": "general-t-account-9",
+   "refId": "general-t-account-9",
+   "rep": 2,
+   "prompt": "Explain post entries to cash",
+   "depth": "balanced",
+   "profile": "google-low"
+  },
+  {
+   "idx": 42,
+   "set": "sw1",
+   "tag": "general-t-account-9",
+   "refId": "general-t-account-9",
+   "rep": 3,
+   "prompt": "Explain post entries to cash",
+   "depth": "balanced",
+   "profile": "google-low"
+  },
+  {
+   "idx": 43,
+   "set": "sw1",
+   "tag": "general-waterfall-10",
+   "refId": "general-waterfall-10",
+   "rep": 1,
+   "prompt": "Explain from opening cash to closing cash",
+   "depth": "balanced",
+   "profile": "google-low"
+  },
+  {
+   "idx": 44,
+   "set": "sw1",
+   "tag": "general-waterfall-10",
+   "refId": "general-waterfall-10",
+   "rep": 2,
+   "prompt": "Explain from opening cash to closing cash",
+   "depth": "balanced",
+   "profile": "google-low"
+  },
+  {
+   "idx": 45,
+   "set": "sw1",
+   "tag": "general-waterfall-10",
+   "refId": "general-waterfall-10",
+   "rep": 3,
+   "prompt": "Explain from opening cash to closing cash",
+   "depth": "balanced",
+   "profile": "google-low"
+  },
+  {
+   "idx": 46,
+   "set": "sw1",
+   "tag": "gmm-elliptical-components",
+   "refId": "gmm-elliptical-components",
+   "rep": 1,
+   "prompt": "How can Gaussian mixture components overlap?",
+   "depth": "balanced",
+   "profile": "google-low"
+  },
+  {
+   "idx": 47,
+   "set": "sw1",
+   "tag": "gmm-elliptical-components",
+   "refId": "gmm-elliptical-components",
+   "rep": 2,
+   "prompt": "How can Gaussian mixture components overlap?",
+   "depth": "balanced",
+   "profile": "google-low"
+  },
+  {
+   "idx": 48,
+   "set": "sw1",
+   "tag": "gmm-elliptical-components",
+   "refId": "gmm-elliptical-components",
+   "rep": 3,
+   "prompt": "How can Gaussian mixture components overlap?",
+   "depth": "balanced",
+   "profile": "google-low"
+  },
+  {
+   "idx": 49,
+   "set": "sw1",
+   "tag": "label-delay-monitoring",
+   "refId": "label-delay-monitoring",
+   "rep": 1,
+   "prompt": "Why do delayed labels make recent model-quality monitoring incomplete?",
+   "depth": "balanced",
+   "profile": "google-low"
+  },
+  {
+   "idx": 50,
+   "set": "sw1",
+   "tag": "label-delay-monitoring",
+   "refId": "label-delay-monitoring",
+   "rep": 2,
+   "prompt": "Why do delayed labels make recent model-quality monitoring incomplete?",
+   "depth": "balanced",
+   "profile": "google-low"
+  },
+  {
+   "idx": 51,
+   "set": "sw1",
+   "tag": "label-delay-monitoring",
+   "refId": "label-delay-monitoring",
+   "rep": 3,
+   "prompt": "Why do delayed labels make recent model-quality monitoring incomplete?",
+   "depth": "balanced",
+   "profile": "google-low"
+  },
+  {
+   "idx": 52,
+   "set": "sw1",
+   "tag": "ml-clustering-comparison",
+   "refId": "ml-clustering-comparison",
+   "rep": 1,
+   "prompt": "Compare K-means and DBSCAN assignments on the same small sample set.",
+   "depth": "balanced",
+   "profile": "google-low"
+  },
+  {
+   "idx": 53,
+   "set": "sw1",
+   "tag": "ml-clustering-comparison",
+   "refId": "ml-clustering-comparison",
+   "rep": 2,
+   "prompt": "Compare K-means and DBSCAN assignments on the same small sample set.",
+   "depth": "balanced",
+   "profile": "google-low"
+  },
+  {
+   "idx": 54,
+   "set": "sw1",
+   "tag": "ml-clustering-comparison",
+   "refId": "ml-clustering-comparison",
+   "rep": 3,
+   "prompt": "Compare K-means and DBSCAN assignments on the same small sample set.",
+   "depth": "balanced",
+   "profile": "google-low"
+  },
+  {
+   "idx": 55,
+   "set": "sw1",
+   "tag": "ml-ranked-anomaly-scores",
+   "refId": "ml-ranked-anomaly-scores",
+   "rep": 1,
+   "prompt": "How do I rank anomaly scores and decide which cases to review?",
+   "depth": "balanced",
+   "profile": "google-low"
+  },
+  {
+   "idx": 56,
+   "set": "sw1",
+   "tag": "ml-ranked-anomaly-scores",
+   "refId": "ml-ranked-anomaly-scores",
+   "rep": 2,
+   "prompt": "How do I rank anomaly scores and decide which cases to review?",
+   "depth": "balanced",
+   "profile": "google-low"
+  },
+  {
+   "idx": 57,
+   "set": "sw1",
+   "tag": "ml-ranked-anomaly-scores",
+   "refId": "ml-ranked-anomaly-scores",
+   "rep": 3,
+   "prompt": "How do I rank anomaly scores and decide which cases to review?",
+   "depth": "balanced",
+   "profile": "google-low"
+  },
+  {
+   "idx": 58,
+   "set": "sw1",
+   "tag": "ml-transformer-attention-across-distance",
+   "refId": "ml-transformer-attention-across-distance",
+   "rep": 1,
+   "prompt": "Can self-attention give a distant word more weight than its neighbor?",
+   "depth": "balanced",
+   "profile": "google-low"
+  },
+  {
+   "idx": 59,
+   "set": "sw1",
+   "tag": "ml-transformer-attention-across-distance",
+   "refId": "ml-transformer-attention-across-distance",
+   "rep": 2,
+   "prompt": "Can self-attention give a distant word more weight than its neighbor?",
+   "depth": "balanced",
+   "profile": "google-low"
+  },
+  {
+   "idx": 60,
+   "set": "sw1",
+   "tag": "ml-transformer-attention-across-distance",
+   "refId": "ml-transformer-attention-across-distance",
+   "rep": 3,
+   "prompt": "Can self-attention give a distant word more weight than its neighbor?",
+   "depth": "balanced",
+   "profile": "google-low"
+  },
+  {
+   "idx": 61,
+   "set": "sw1",
+   "tag": "ml-transformer-attention-softmax",
+   "refId": "ml-transformer-attention-softmax",
+   "rep": 1,
+   "prompt": "How do attention scores turn into weights?",
+   "depth": "balanced",
+   "profile": "google-low"
+  },
+  {
+   "idx": 62,
+   "set": "sw1",
+   "tag": "ml-transformer-attention-softmax",
+   "refId": "ml-transformer-attention-softmax",
+   "rep": 2,
+   "prompt": "How do attention scores turn into weights?",
+   "depth": "balanced",
+   "profile": "google-low"
+  },
+  {
+   "idx": 63,
+   "set": "sw1",
+   "tag": "ml-transformer-attention-softmax",
+   "refId": "ml-transformer-attention-softmax",
+   "rep": 3,
+   "prompt": "How do attention scores turn into weights?",
+   "depth": "balanced",
+   "profile": "google-low"
+  },
+  {
+   "idx": 64,
+   "set": "sw1",
+   "tag": "ml-transformer-cross-attention",
+   "refId": "ml-transformer-cross-attention",
+   "rep": 1,
+   "prompt": "How does the decoder use the encoder's words while writing the next word?",
+   "depth": "balanced",
+   "profile": "google-low"
+  },
+  {
+   "idx": 65,
+   "set": "sw1",
+   "tag": "ml-transformer-cross-attention",
+   "refId": "ml-transformer-cross-attention",
+   "rep": 2,
+   "prompt": "How does the decoder use the encoder's words while writing the next word?",
+   "depth": "balanced",
+   "profile": "google-low"
+  },
+  {
+   "idx": 66,
+   "set": "sw1",
+   "tag": "ml-transformer-cross-attention",
+   "refId": "ml-transformer-cross-attention",
+   "rep": 3,
+   "prompt": "How does the decoder use the encoder's words while writing the next word?",
+   "depth": "balanced",
+   "profile": "google-low"
+  },
+  {
+   "idx": 67,
+   "set": "sw1",
+   "tag": "ml-word2vec-centre-and-context-tables",
+   "refId": "ml-word2vec-centre-and-context-tables",
+   "rep": 1,
+   "prompt": "Why does Word2vec have two embedding tables, one for centers and one for contexts?",
+   "depth": "balanced",
+   "profile": "google-low"
+  },
+  {
+   "idx": 68,
+   "set": "sw1",
+   "tag": "ml-word2vec-centre-and-context-tables",
+   "refId": "ml-word2vec-centre-and-context-tables",
+   "rep": 2,
+   "prompt": "Why does Word2vec have two embedding tables, one for centers and one for contexts?",
+   "depth": "balanced",
+   "profile": "google-low"
+  },
+  {
+   "idx": 69,
+   "set": "sw1",
+   "tag": "ml-word2vec-centre-and-context-tables",
+   "refId": "ml-word2vec-centre-and-context-tables",
+   "rep": 3,
+   "prompt": "Why does Word2vec have two embedding tables, one for centers and one for contexts?",
+   "depth": "balanced",
+   "profile": "google-low"
+  },
+  {
+   "idx": 70,
+   "set": "sw1",
+   "tag": "ml-word2vec-signed-embedding-heatmap",
+   "refId": "ml-word2vec-signed-embedding-heatmap",
+   "rep": 1,
+   "prompt": "How do I read the colored cells of a Word2vec embedding heatmap?",
+   "depth": "balanced",
+   "profile": "google-low"
+  },
+  {
+   "idx": 71,
+   "set": "sw1",
+   "tag": "ml-word2vec-signed-embedding-heatmap",
+   "refId": "ml-word2vec-signed-embedding-heatmap",
+   "rep": 2,
+   "prompt": "How do I read the colored cells of a Word2vec embedding heatmap?",
+   "depth": "balanced",
+   "profile": "google-low"
+  },
+  {
+   "idx": 72,
+   "set": "sw1",
+   "tag": "ml-word2vec-signed-embedding-heatmap",
+   "refId": "ml-word2vec-signed-embedding-heatmap",
+   "rep": 3,
+   "prompt": "How do I read the colored cells of a Word2vec embedding heatmap?",
+   "depth": "balanced",
+   "profile": "google-low"
+  },
+  {
+   "idx": 73,
+   "set": "sw1",
+   "tag": "nested-cross-validation-folds",
+   "refId": "nested-cross-validation-folds",
+   "rep": 1,
+   "prompt": "Explain nested cross-validation and show why the outer test fold stays untouched.",
+   "depth": "balanced",
+   "profile": "google-low"
+  },
+  {
+   "idx": 74,
+   "set": "sw1",
+   "tag": "nested-cross-validation-folds",
+   "refId": "nested-cross-validation-folds",
+   "rep": 2,
+   "prompt": "Explain nested cross-validation and show why the outer test fold stays untouched.",
+   "depth": "balanced",
+   "profile": "google-low"
+  },
+  {
+   "idx": 75,
+   "set": "sw1",
+   "tag": "nested-cross-validation-folds",
+   "refId": "nested-cross-validation-folds",
+   "rep": 3,
+   "prompt": "Explain nested cross-validation and show why the outer test fold stays untouched.",
+   "depth": "balanced",
+   "profile": "google-low"
+  },
+  {
+   "idx": 76,
+   "set": "sw1",
+   "tag": "point-in-time-created-time",
+   "refId": "point-in-time-created-time",
+   "rep": 1,
+   "prompt": "Why must a point-in-time join check both event time and created time?",
+   "depth": "balanced",
+   "profile": "google-low"
+  },
+  {
+   "idx": 77,
+   "set": "sw1",
+   "tag": "point-in-time-created-time",
+   "refId": "point-in-time-created-time",
+   "rep": 2,
+   "prompt": "Why must a point-in-time join check both event time and created time?",
+   "depth": "balanced",
+   "profile": "google-low"
+  },
+  {
+   "idx": 78,
+   "set": "sw1",
+   "tag": "point-in-time-created-time",
+   "refId": "point-in-time-created-time",
+   "rep": 3,
+   "prompt": "Why must a point-in-time join check both event time and created time?",
+   "depth": "balanced",
+   "profile": "google-low"
+  },
+  {
+   "idx": 79,
+   "set": "sw1",
+   "tag": "pool-fired-tile-widths",
+   "refId": "pool-fired-tile-widths",
+   "rep": 1,
+   "prompt": "How do box plots of the fired clay tile widths from the north and south kilns compare?",
+   "depth": "balanced",
+   "profile": "google-low"
+  },
+  {
+   "idx": 80,
+   "set": "sw1",
+   "tag": "pool-fired-tile-widths",
+   "refId": "pool-fired-tile-widths",
+   "rep": 2,
+   "prompt": "How do box plots of the fired clay tile widths from the north and south kilns compare?",
+   "depth": "balanced",
+   "profile": "google-low"
+  },
+  {
+   "idx": 81,
+   "set": "sw1",
+   "tag": "pool-fired-tile-widths",
+   "refId": "pool-fired-tile-widths",
+   "rep": 3,
+   "prompt": "How do box plots of the fired clay tile widths from the north and south kilns compare?",
+   "depth": "balanced",
+   "profile": "google-low"
+  },
+  {
+   "idx": 82,
+   "set": "sw1",
+   "tag": "pool-sunflower-tray-heights",
+   "refId": "pool-sunflower-tray-heights",
+   "rep": 1,
+   "prompt": "What does a box plot of these sunflower seedling heights from the window and shelf trays show?",
+   "depth": "balanced",
+   "profile": "google-low"
+  },
+  {
+   "idx": 83,
+   "set": "sw1",
+   "tag": "pool-sunflower-tray-heights",
+   "refId": "pool-sunflower-tray-heights",
+   "rep": 2,
+   "prompt": "What does a box plot of these sunflower seedling heights from the window and shelf trays show?",
+   "depth": "balanced",
+   "profile": "google-low"
+  },
+  {
+   "idx": 84,
+   "set": "sw1",
+   "tag": "pool-sunflower-tray-heights",
+   "refId": "pool-sunflower-tray-heights",
+   "rep": 3,
+   "prompt": "What does a box plot of these sunflower seedling heights from the window and shelf trays show?",
+   "depth": "balanced",
+   "profile": "google-low"
+  },
+  {
+   "idx": 85,
+   "set": "sw1",
+   "tag": "precision-recall-thresholds",
+   "refId": "precision-recall-thresholds",
+   "rep": 1,
+   "prompt": "Why is a precision-recall curve useful for imbalanced classification?",
+   "depth": "balanced",
+   "profile": "google-low"
+  },
+  {
+   "idx": 86,
+   "set": "sw1",
+   "tag": "precision-recall-thresholds",
+   "refId": "precision-recall-thresholds",
+   "rep": 2,
+   "prompt": "Why is a precision-recall curve useful for imbalanced classification?",
+   "depth": "balanced",
+   "profile": "google-low"
+  },
+  {
+   "idx": 87,
+   "set": "sw1",
+   "tag": "precision-recall-thresholds",
+   "refId": "precision-recall-thresholds",
+   "rep": 3,
+   "prompt": "Why is a precision-recall curve useful for imbalanced classification?",
+   "depth": "balanced",
+   "profile": "google-low"
+  },
+  {
+   "idx": 88,
+   "set": "sw1",
+   "tag": "repeated-fit-uncertainty",
+   "refId": "repeated-fit-uncertainty",
+   "rep": 1,
+   "prompt": "How does fitting different samples produce prediction spread?",
+   "depth": "balanced",
+   "profile": "google-low"
+  },
+  {
+   "idx": 89,
+   "set": "sw1",
+   "tag": "repeated-fit-uncertainty",
+   "refId": "repeated-fit-uncertainty",
+   "rep": 2,
+   "prompt": "How does fitting different samples produce prediction spread?",
+   "depth": "balanced",
+   "profile": "google-low"
+  },
+  {
+   "idx": 90,
+   "set": "sw1",
+   "tag": "repeated-fit-uncertainty",
+   "refId": "repeated-fit-uncertainty",
+   "rep": 3,
+   "prompt": "How does fitting different samples produce prediction spread?",
+   "depth": "balanced",
+   "profile": "google-low"
+  },
+  {
+   "idx": 91,
+   "set": "sw1",
+   "tag": "weighted-training-examples",
+   "refId": "weighted-training-examples",
+   "rep": 1,
+   "prompt": "Explain how sample weights change the contribution of training examples.",
+   "depth": "balanced",
+   "profile": "google-low"
+  },
+  {
+   "idx": 92,
+   "set": "sw1",
+   "tag": "weighted-training-examples",
+   "refId": "weighted-training-examples",
+   "rep": 2,
+   "prompt": "Explain how sample weights change the contribution of training examples.",
+   "depth": "balanced",
+   "profile": "google-low"
+  },
+  {
+   "idx": 93,
+   "set": "sw1",
+   "tag": "weighted-training-examples",
+   "refId": "weighted-training-examples",
+   "rep": 3,
+   "prompt": "Explain how sample weights change the contribution of training examples.",
+   "depth": "balanced",
+   "profile": "google-low"
+  },
+  {
+   "idx": 94,
+   "set": "sw1",
+   "tag": "class-conditional-densities",
+   "refId": "class-conditional-densities",
+   "rep": 1,
+   "prompt": "Compare class-conditional feature densities for naive Bayes.",
+   "depth": "brief",
+   "profile": "google-low"
+  },
+  {
+   "idx": 95,
+   "set": "sw1",
+   "tag": "class-conditional-densities",
+   "refId": "class-conditional-densities",
+   "rep": 2,
+   "prompt": "Compare class-conditional feature densities for naive Bayes.",
+   "depth": "brief",
+   "profile": "google-low"
+  },
+  {
+   "idx": 96,
+   "set": "sw1",
+   "tag": "class-conditional-densities",
+   "refId": "class-conditional-densities",
+   "rep": 1,
+   "prompt": "Compare class-conditional feature densities for naive Bayes.",
+   "depth": "detailed",
+   "profile": "google-low"
+  },
+  {
+   "idx": 97,
+   "set": "sw1",
+   "tag": "class-conditional-densities",
+   "refId": "class-conditional-densities",
+   "rep": 2,
+   "prompt": "Compare class-conditional feature densities for naive Bayes.",
+   "depth": "detailed",
+   "profile": "google-low"
+  },
+  {
+   "idx": 98,
+   "set": "sw1",
+   "tag": "d2l-schedule-heldout-training-outcome",
+   "refId": "d2l-schedule-heldout-training-outcome",
+   "rep": 1,
+   "prompt": "How do I judge a learning-rate schedule from held-out accuracy over time?",
+   "depth": "brief",
+   "profile": "google-low"
+  },
+  {
+   "idx": 99,
+   "set": "sw1",
+   "tag": "d2l-schedule-heldout-training-outcome",
+   "refId": "d2l-schedule-heldout-training-outcome",
+   "rep": 2,
+   "prompt": "How do I judge a learning-rate schedule from held-out accuracy over time?",
+   "depth": "brief",
+   "profile": "google-low"
+  },
+  {
+   "idx": 100,
+   "set": "sw1",
+   "tag": "d2l-schedule-heldout-training-outcome",
+   "refId": "d2l-schedule-heldout-training-outcome",
+   "rep": 1,
+   "prompt": "How do I judge a learning-rate schedule from held-out accuracy over time?",
+   "depth": "detailed",
+   "profile": "google-low"
+  },
+  {
+   "idx": 101,
+   "set": "sw1",
+   "tag": "d2l-schedule-heldout-training-outcome",
+   "refId": "d2l-schedule-heldout-training-outcome",
+   "rep": 2,
+   "prompt": "How do I judge a learning-rate schedule from held-out accuracy over time?",
+   "depth": "detailed",
+   "profile": "google-low"
+  },
+  {
+   "idx": 102,
+   "set": "sw1",
+   "tag": "figure-retro-chunk-attention",
+   "refId": "figure-retro-chunk-attention",
+   "rep": 1,
+   "prompt": "How does RETRO chunked cross-attention choose useful words from two retrieved passages?",
+   "depth": "brief",
+   "profile": "google-low"
+  },
+  {
+   "idx": 103,
+   "set": "sw1",
+   "tag": "figure-retro-chunk-attention",
+   "refId": "figure-retro-chunk-attention",
+   "rep": 2,
+   "prompt": "How does RETRO chunked cross-attention choose useful words from two retrieved passages?",
+   "depth": "brief",
+   "profile": "google-low"
+  },
+  {
+   "idx": 104,
+   "set": "sw1",
+   "tag": "figure-retro-chunk-attention",
+   "refId": "figure-retro-chunk-attention",
+   "rep": 1,
+   "prompt": "How does RETRO chunked cross-attention choose useful words from two retrieved passages?",
+   "depth": "detailed",
+   "profile": "google-low"
+  },
+  {
+   "idx": 105,
+   "set": "sw1",
+   "tag": "figure-retro-chunk-attention",
+   "refId": "figure-retro-chunk-attention",
+   "rep": 2,
+   "prompt": "How does RETRO chunked cross-attention choose useful words from two retrieved passages?",
+   "depth": "detailed",
+   "profile": "google-low"
+  },
+  {
+   "idx": 106,
+   "set": "sw1",
+   "tag": "gmm-elliptical-components",
+   "refId": "gmm-elliptical-components",
+   "rep": 1,
+   "prompt": "How can Gaussian mixture components overlap?",
+   "depth": "brief",
+   "profile": "google-low"
+  },
+  {
+   "idx": 107,
+   "set": "sw1",
+   "tag": "gmm-elliptical-components",
+   "refId": "gmm-elliptical-components",
+   "rep": 2,
+   "prompt": "How can Gaussian mixture components overlap?",
+   "depth": "brief",
+   "profile": "google-low"
+  },
+  {
+   "idx": 108,
+   "set": "sw1",
+   "tag": "gmm-elliptical-components",
+   "refId": "gmm-elliptical-components",
+   "rep": 1,
+   "prompt": "How can Gaussian mixture components overlap?",
+   "depth": "detailed",
+   "profile": "google-low"
+  },
+  {
+   "idx": 109,
+   "set": "sw1",
+   "tag": "gmm-elliptical-components",
+   "refId": "gmm-elliptical-components",
+   "rep": 2,
+   "prompt": "How can Gaussian mixture components overlap?",
+   "depth": "detailed",
+   "profile": "google-low"
+  },
+  {
+   "idx": 110,
+   "set": "sw1",
+   "tag": "ml-transformer-attention-across-distance",
+   "refId": "ml-transformer-attention-across-distance",
+   "rep": 1,
+   "prompt": "Can self-attention give a distant word more weight than its neighbor?",
+   "depth": "brief",
+   "profile": "google-low"
+  },
+  {
+   "idx": 111,
+   "set": "sw1",
+   "tag": "ml-transformer-attention-across-distance",
+   "refId": "ml-transformer-attention-across-distance",
+   "rep": 2,
+   "prompt": "Can self-attention give a distant word more weight than its neighbor?",
+   "depth": "brief",
+   "profile": "google-low"
+  },
+  {
+   "idx": 112,
+   "set": "sw1",
+   "tag": "ml-transformer-attention-across-distance",
+   "refId": "ml-transformer-attention-across-distance",
+   "rep": 1,
+   "prompt": "Can self-attention give a distant word more weight than its neighbor?",
+   "depth": "detailed",
+   "profile": "google-low"
+  },
+  {
+   "idx": 113,
+   "set": "sw1",
+   "tag": "ml-transformer-attention-across-distance",
+   "refId": "ml-transformer-attention-across-distance",
+   "rep": 2,
+   "prompt": "Can self-attention give a distant word more weight than its neighbor?",
+   "depth": "detailed",
+   "profile": "google-low"
+  },
+  {
+   "idx": 114,
+   "set": "sw1",
+   "tag": "ml-word2vec-signed-embedding-heatmap",
+   "refId": "ml-word2vec-signed-embedding-heatmap",
+   "rep": 1,
+   "prompt": "How do I read the colored cells of a Word2vec embedding heatmap?",
+   "depth": "brief",
+   "profile": "google-low"
+  },
+  {
+   "idx": 115,
+   "set": "sw1",
+   "tag": "ml-word2vec-signed-embedding-heatmap",
+   "refId": "ml-word2vec-signed-embedding-heatmap",
+   "rep": 2,
+   "prompt": "How do I read the colored cells of a Word2vec embedding heatmap?",
+   "depth": "brief",
+   "profile": "google-low"
+  },
+  {
+   "idx": 116,
+   "set": "sw1",
+   "tag": "ml-word2vec-signed-embedding-heatmap",
+   "refId": "ml-word2vec-signed-embedding-heatmap",
+   "rep": 1,
+   "prompt": "How do I read the colored cells of a Word2vec embedding heatmap?",
+   "depth": "detailed",
+   "profile": "google-low"
+  },
+  {
+   "idx": 117,
+   "set": "sw1",
+   "tag": "ml-word2vec-signed-embedding-heatmap",
+   "refId": "ml-word2vec-signed-embedding-heatmap",
+   "rep": 2,
+   "prompt": "How do I read the colored cells of a Word2vec embedding heatmap?",
+   "depth": "detailed",
+   "profile": "google-low"
+  },
+  {
+   "idx": 118,
+   "set": "sw1",
+   "tag": "pool-sunflower-tray-heights",
+   "refId": "pool-sunflower-tray-heights",
+   "rep": 1,
+   "prompt": "What does a box plot of these sunflower seedling heights from the window and shelf trays show?",
+   "depth": "brief",
+   "profile": "google-low"
+  },
+  {
+   "idx": 119,
+   "set": "sw1",
+   "tag": "pool-sunflower-tray-heights",
+   "refId": "pool-sunflower-tray-heights",
+   "rep": 2,
+   "prompt": "What does a box plot of these sunflower seedling heights from the window and shelf trays show?",
+   "depth": "brief",
+   "profile": "google-low"
+  },
+  {
+   "idx": 120,
+   "set": "sw1",
+   "tag": "pool-sunflower-tray-heights",
+   "refId": "pool-sunflower-tray-heights",
+   "rep": 1,
+   "prompt": "What does a box plot of these sunflower seedling heights from the window and shelf trays show?",
+   "depth": "detailed",
+   "profile": "google-low"
+  },
+  {
+   "idx": 121,
+   "set": "sw1",
+   "tag": "pool-sunflower-tray-heights",
+   "refId": "pool-sunflower-tray-heights",
+   "rep": 2,
+   "prompt": "What does a box plot of these sunflower seedling heights from the window and shelf trays show?",
+   "depth": "detailed",
+   "profile": "google-low"
+  }
+ ]
+}

@@ -4,13 +4,38 @@ Written by the lead session at 2026-11-24 11:40 PT (same-JSON section rewritten 
 
 Main on the remote: **f9d50be5e491657030c1e0a673318d65cf8454e6** (release 175, M3a for planned requests, 2026-12-03 11:31 AM PT; a fast-forward from release 174 a8dae8894).
 
+## The line "numbers that differ on every ask" closed (2026-12-03)
+
+Closed by the owner's order of 2026-12-03 after the Stage 1 and Stage 2a reports. **Nothing further starts on this line.**
+
+**Live (main f9d50be5e, release 175):**
+- Four declared references: softmax-probabilities and regression-mean-baseline, each with its function; confusion-matrix-counts and ml-self-attention-token-links, with no function, as `needsNoCalculation`.
+- 15 references with `vary`.
+- The derived-field rows of `derived.js`.
+- Everything else in the library keeps the numbers it was written with.
+
+**Measured and not adopted:**
+- **The formula sampler stays off.** With it on, the model wrote a formula in 2 of 116 first answers (checks/formula-sampler/REPORT.md).
+- **The relations list of checks/relations/DESIGN.md is not built.** It would cover 10 of 86 references as proposed, 25 at most, and fits only planned requests.
+- **The switch, batch 1, missed its pass line**: valid first time -6.6 per 100 against a line of -3. 31 references are declared on a local branch, not prepared (checks/switch/REPORT.md).
+- **Batch 2 is empty.** Stage 2a's 38 derived annotations in 30 references (checks/derive-annotations/REPORT.md, branch 7727c12b8, local, not prepared) freed no reference: each keeps a number that depends on others in a way `derive` does not cover.
+
+**A later candidate, not started:** a heatmap row for shares per row, covering 11 references, with the open point of 3 decimals against 2. It is noted in parked.md on the docs branch docs/explain-parked-heatmap-row (87989e902, off main), to be folded into the next release.
+
+**How many references vary their numbers.** The library has 492 references.
+- **Today (live):** 4 declared plus 15 with `vary`, with no overlap, so **19 vary and 473 keep fixed numbers**.
+- **If both batches had been released:** 4 + 31 (batch 1) + 0 (batch 2) + 15 = **50 vary, 442 fixed**. Batch 1 missed its line, so the live count stays 19.
+- **Variation needs a request seed.** The written chain mints one per request (`learn-artifact.js:490`).
+- **Production's typed `/explain` reaches none of these references.** It runs the v2 job (`EXPLAIN_V2_ENABLED: "true"`, Anthropic, no reference library). The library and its masks, `vary` and derived rows serve `/explain` only when v2 refuses or is off, plus Ctrl+K Explanation cards and roadmap cards.
+- **The 14-day count did not see v2.** fallback-14d.cmd counted `artifact` asks with a Google or Fireworks step, and v2 asks run on Anthropic, so its "0 Explain asks" means 0 asks through the written chain, not 0 uses of `/explain`.
+
 ## The owner's order of 2026-12-03: numbers that differ on every ask, without a function per reference
 
 Decision recorded in same-json/DECISIONS.md (replaces spec task 5 part 4). Each stage: its own branch off main f9d50be5e, its own measurement and REPORT.md, release prepared and withheld; a stage that misses twice is parked.
 
 | Stage | State (2026-12-03) | Evidence |
 |---|---|---|
-| 1. The switch (declare the class none / kind-derived references) | in progress | checks/switch/REPORT.md (to come) |
+| 1. The switch (declare the class none / kind-derived references) | **Measured: pass line NOT MET; nothing prepared.** feat/explain-switch-1 735efd40f (local): 31 of the 70 declared (39 left out: 12 vary, 11 facts, 16 layout counts). Guard 0 violations; suites as main. 121 asks per arm, US$0.678 of US$3.00: delivered 120 vs 121 (-0.8 per 100, met); valid first time 102 vs 110 (-6.6, the line allows -3). The drop comes from the box-plot references (fences and quartiles that disagree) and the attention token-links ones; the numbers do vary now. First miss; per the order nothing further starts on this line | checks/switch/REPORT.md, results.jsonl |
 | 2a. min, max and on-series points written with `derive` (data only) | **Done.** feat/explain-derive-annotations 7727c12b8 (local): 38 annotations in 30 references now `derive` (on, centroid, mean, max); svg-snapshots.json byte-identical to main; token-budget pins re-measured (max 297); 3 rejected because derive rounds or a budget cap; many equal-but-not-meant values left typed. web suite as main; control-plane 2 interact timing failures that pass singly. Next: a second switch batch (builder running), measured with the Stage 1 harness, stop line US$1.00 | checks/derive-annotations/REPORT.md |
 | 2b. the formula sampler on against off (measure only) | **Done (measure only; the owner decides).** Main f9d50be5e, 116 asks per arm (21 gate asks planned coordinate-plot + the first prompt of the 95 coordinate-plot references classed function), US$0.677 of US$3.00: delivered 116 / 116 both; valid first time OFF 114, ON 111; with the sampler on the author wrote a formula series in 2 of 116 first answers (one refused by the sampler: a sample outside the y axis; both also used an invented series kind, both repaired). Points vs a stated formula: not measurable on OFF (no card states y = ... in a parseable place). No config change, no release prep | checks/formula-sampler/REPORT.md |
 | 2c. softmax and normalise (report only) | **Done.** 25 share-normalisations by careful reading (the keyword pass: 22); none is covered by a DERIVED_ROWS row (checked with derivedPaths/checkDerived on all 123 of their diagrams). New rows by shape: heatmap per-row shares 11, bar shares 5, matrix text columns 5, panels chains 2, cross-visual 5, transformation text 1; 8 write 3 decimals (derived.js fixes 2). So no switch batch gains a reference from 2c today | checks/switch/REPORT.md (Stage 2c section) |
