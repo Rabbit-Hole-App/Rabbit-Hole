@@ -16,7 +16,7 @@ Work the owner stopped on purpose. Each entry says why, where the evidence is an
 
 ## M3a: a planned card is sent only its kinds' entries of part 4 (same-JSON spec task 2)
 
-- Released for planned requests only, in release 174 (owner decision 2026-12-02). A card whose answer schema a plan narrowed is sent the shared lines and the entries of its kinds (`prompts/explanation/explanation-diagram-kinds/`). A card with no plan is sent main's part 4, `explanation-diagram-kinds.md`, unchanged.
+- Released for planned requests only, in release 175 (owner decision 2026-12-02; re-cut on main f5d497ee5 after another lane took release 173). A card whose answer schema a plan narrowed is sent the shared lines and the entries of its kinds (`prompts/explanation/explanation-diagram-kinds/`). A card with no plan is sent main's part 4, `explanation-diagram-kinds.md`, unchanged.
   - Planned met the pass line on the second pass: delivered 134 against 134, valid first time 129 against 125, right kind 112 against 108.
   - On a planned card the first call's input tokens fall by a third (2,664 against 3,977 on average) and the cost by about 14%.
 - Parked: the no-plan half, which sends the same part 4 sentences regrouped by kind. It missed the pass line (per 100 asks: delivered not below main by more than 1, valid first time not below by more than 3, right kind not below) on the no-plan asks in both passes.
