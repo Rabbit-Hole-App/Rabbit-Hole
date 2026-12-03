@@ -207,6 +207,8 @@ async function main() {
   if (job.probe === 'resources') return resourceProbe(sandbox);
   // /whiteboard (roadmap v1 section 6.2): its own composition and checks, after the same sandbox report.
   if (job.type === 'whiteboard') return write(await renderWhiteboard({ job, dir, out, work, sandbox }));
+  // /motion Manim style (manim/render.mjs), imported only for its jobs: it reads the web palette, which only the Manim image carries.
+  if (job.type === 'manim') return write(await (await import('../../manim/render.mjs')).renderManim({ job, dir, out, work, sandbox }));
 
   const j = { id: job.render_id, dir: join(work, 'job'), brief: job.brief, storyboard: job.storyboard, source: job.composition.source };
   // M7B: the job names its renderer (server.mjs wrote it after validation); Remotion by default.
