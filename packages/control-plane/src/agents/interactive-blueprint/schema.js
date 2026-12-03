@@ -33,8 +33,8 @@ Use a timeline only when the subject itself changes over time.
 math
 - code: the source of one JavaScript function, at most ${L.code[1]} characters:
     function compute(inputs, t) { return { name: value }; }
-  inputs holds each control's current value under its id: a number, an option's value string, or true or false. t is the time in seconds.
-- outputs: one entry { id, kind, unit, meaning } for every name the function returns. kind is "number" (a finite number), "flag" (true or false) or "text" (a line of 1 to ${L.line} characters the card shows, built from the numbers).
+  inputs holds each control's current value under its id: a number, an option's value string, or true or false. It also holds the rows of each dots part under that part's id, as a list of { x, y, of }. t is the time in seconds.
+- outputs: one entry { id, kind, unit, meaning } for every name the function returns. kind is "number" (a finite number), "flag" (true or false), "text" (a line of 1 to ${L.line} characters the card shows, built from the numbers) or "list" (a list of finite numbers, with length, the exact count it always has; or maxLength, when the count changes).
 
 Rules for the function:
 - It reads only inputs and t, and uses only Math and its own inner functions.
@@ -53,9 +53,10 @@ pictures
   - trace: { type, id, at: [xOutput, yOutput], of, when }, the path that point has drawn since time 0 (a scene with a timeline only).
   - label: { type, id, near, text, of, when }, fixed text of at most ${L.partText} characters beside another part; or { type, id, near, textFrom, of, when }, where textFrom is a text output whose value is shown. near is that part's id; the program picks the side of it that is clear. A label has no position of its own.
   - rect: { type, id, at: [x, y], size: [width, height], of, when }, a filled region: at is its corner with the smallest x and y, size its width and height, each a number or the id of a number output. It is drawn pale in its thing's colour, behind the lines and dots.
+  - dots: { type, id, rows: [{ at: [x, y], of, mark }], shown, thingFrom, when }, a table of items drawn as one part, ${range(L.rows)} rows: each row is a small dot at its at (two numbers), in the colour of the thing it is of, with its mark (optional, 1 or 2 characters). shown (optional) is a list output with one value a row: row k is drawn while its value is not 0. thingFrom (optional) is a list output with one value a row: the index, in the things' order from 0, of the thing whose colour row k takes.
   - axes (optional): { x: { label }, y: { label } }, each label at most ${L.axisLabel} characters. The program draws an x axis and a y axis along the picture with tick numbers in the picture's own units, and these two titles.
   Everything is drawn at one scale (a picture with axes: one scale for each axis, set by the program from where the parts reach), so keep the parts within a region whose width and height are of similar size.
-  Every fixed item the function counts or compares is a part of its own, drawn from typed numbers (the same numbers the function holds), its thing and its mark; it has no output and no flag of its own. What changes with the controls is shown by regions, lines, the answer line and the values, not by moving or hiding the items.
+  A set of fixed items the function counts or compares is one dots part. The function reads its rows from inputs and never types them again; what changes for each row comes back as one list output, a value a row. What changes with the controls is shown by the lists, regions, lines, the answer line and the values.
   What the new parts are for:
   - rect with when: a region of the plane where one outcome holds, shown only in the states where it applies.
   - when on any part: something that exists only in some states, such as a boundary that appears once a condition is met.

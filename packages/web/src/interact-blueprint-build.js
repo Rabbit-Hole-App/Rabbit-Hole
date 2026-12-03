@@ -23,9 +23,11 @@ export function settingsGrid(blueprint) {
 // ---- parts ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
 // The points of a part, each a pair of coordinates (a number or an output id). A dot is one point; a line or an arrow two; a trace the point it follows. A label has no position of its own (it is near a part, and code places it, brief 43);
 // a stored blueprint whose label still has `at` (brief 41's) contributes that point.
-export const pointsOf = part => (part.type === 'line' || part.type === 'arrow' ? [part.from, part.to] : part.type === 'label' ? (part.at ? [part.at] : []) : part.type === 'rect' ? [part.at] : [part.at]);
-// Every output a part reads: its coordinates, a dot's size, a rect's size, its `when` flag and a label's `textFrom` (owner, 2026-12-03).
-export const outputsOfPart = part => [...pointsOf(part).flat(), ...(part.type === 'dot' ? [part.size] : []), ...(part.type === 'rect' ? part.size : []), ...(part.when !== undefined ? [part.when] : []), ...(part.textFrom !== undefined ? [part.textFrom] : [])]
+// A dots part (owner, 2026-12-03) is every row's typed at, so the reach that scales a picture with axes and check 6 cover the rows.
+export const pointsOf = part => (part.type === 'line' || part.type === 'arrow' ? [part.from, part.to] : part.type === 'label' ? (part.at ? [part.at] : []) : part.type === 'dots' ? part.rows.map(row => row.at) : [part.at]);
+// Every output a part reads: its coordinates, a dot's size, a rect's size, its `when` flag, a label's `textFrom` and a dots part's `shown` and `thingFrom` lists (owner, 2026-12-03).
+export const outputsOfPart = part => [...pointsOf(part).flat(), ...(part.type === 'dot' ? [part.size] : []), ...(part.type === 'rect' ? part.size : []), ...(part.when !== undefined ? [part.when] : []), ...(part.textFrom !== undefined ? [part.textFrom] : []),
+  ...(part.shown !== undefined ? [part.shown] : []), ...(part.thingFrom !== undefined ? [part.thingFrom] : [])]
   .filter(entry => typeof entry === 'string' && !['small', 'medium', 'large'].includes(entry));
 const at = (entry, out) => (typeof entry === 'number' ? entry : out[entry]);
 export const resolve = (point, out) => [at(point[0], out), at(point[1], out)];
@@ -179,6 +181,7 @@ import { VALUE_DOT, valueBoxes } from './interact-layout.js';
 import { textWidthPx } from './interact-description-fit.js';
 import { renderTutorDiagram } from './tutor-diagrams/TutorDiagram.js';
 import { CONTRACT_LIMITS } from './explain-program/contract.js';
+import { tablesOf } from './interact-blueprint-run.js';
 
 const r2 = value => Math.round(value * 100) / 100;
 const FRAME = [0, 0, CONFIG.scene.width, CONFIG.scene.height];
@@ -278,7 +281,7 @@ const figureOptionsOf = (box, parts) => ({ box: { width: box[2], height: box[3] 
 // left edge, tick numbers from the picture's own coordinate range (the mapping read backwards), the two titles. Both are boxes a label keeps off (`keepOff`).
 // The legend's pills from the top left of a box at (x0, y0), `width` wide: each pill 22 px tall and its label's width and 16 px wide, 8 px apart, in rows that wrap at the box's width less 8 px, each row 26 px under the last.
 // -> { pills: [{ label, box }], band } ; band is the height the legend takes at the top of the box (4 px above the first row, 4 px under the last). The Build measurements give the same band (interact-build-measure.js).
-export const legendThings = (blueprint, parts = blueprint.pictures.main.parts.filter(part => part.type !== 'label')) => { const things = blueprint.things.filter(thing => parts.some(part => part.of === thing.id)); return things.length >= 2 ? things : []; };
+export const legendThings = (blueprint, parts = blueprint.pictures.main.parts.filter(part => part.type !== 'label')) => { const things = blueprint.things.filter(thing => parts.some(part => part.of === thing.id || part.rows?.some(row => row.of === thing.id))); return things.length >= 2 ? things : []; }; // a dots part's rows count as drawn
 export function legendPills(labels, x0, y0, width) {
   const pills = [];
   let x = x0 + 8, y = y0 + 4;
@@ -346,6 +349,8 @@ export function programFromBuild({ blueprint, buildSchema: build, yRange: sample
   const parts = shown.map(part => {
     const own = fixed[part.id] ?? {}, out = { type: part.type, id: part.id, role: roleOf(part) };
     for (const key of ['from', 'to', 'at', 'size']) if (part[key] !== undefined) out[key] = own[key] ?? part[key];
+    // a dots part's rows: placed by code from their typed at (Build places none), each in its thing's role
+    if (part.type === 'dots') Object.assign(out, { rows: part.rows.map(row => ({ at: row.at, role: roles.things[row.of] ?? 'neutral', ...(row.mark ? { mark: row.mark } : {}) })), ...(part.shown !== undefined ? { shown: part.shown } : {}), ...(part.thingFrom !== undefined ? { thingFrom: part.thingFrom } : {}) });
     if (part.when !== undefined) out.when = part.when;
     if (part.mark !== undefined) out.mark = part.mark;
     if (part.type === 'arrow') Object.assign(out, { factor: arrows[part.id]?.lengthFactor ?? 1, edge: arrows[part.id]?.startAtEdge === true });
@@ -387,6 +392,7 @@ export function programFromBuild({ blueprint, buildSchema: build, yRange: sample
   const P = {
     duration: blueprint.time.mode === 'none' ? 0 : build.time.duration ?? blueprint.time.duration, defaults: Object.fromEntries(blueprint.inputs.map(entry => [entry.id, entry.default])), mapping, parts, labels, plot,
     always: ex.always, cases, otherwise: ex.otherwise, quantityIds: quantityIdsOf(blueprint),
+    ...(bpParts.some(part => part.type === 'dots') ? { tables: tablesOf(blueprint), thingRoles: blueprint.things.map(thing => roles.things[thing.id] ?? 'neutral') } : {}),
   };
   const L = { stageBounds: [placed.stage[0], placed.stage[1], placed.stage[0] + placed.stage[2], placed.stage[1] + placed.stage[3]], figure, plotGeometry, values, explanation: placed.explanation, bullet: CONFIG.boxes.columns.bullet,
     answer: placed.answer ?? null, legend: around.legend, axes: around.axes, keepOff: around.keepOff };
@@ -395,7 +401,7 @@ export function programFromBuild({ blueprint, buildSchema: build, yRange: sample
 
 function programSource(code, data) {
   // the Program must fit the contract's 16 KiB with the limits on: the code of a general block (a rect, a label's text output, a step line, the axes, the legend) is written only into a card that uses it
-  const has = { rect: data.P.parts.some(part => part.type === 'rect'), from: data.P.labels.some(label => label.from !== undefined), step: !!data.P.plot?.series.some(entry => entry.kind === 'step'), axes: !!data.L.axes, legend: data.L.legend.length > 0 };
+  const has = { dots: !!data.P.tables, rect: data.P.parts.some(part => part.type === 'rect'), from: data.P.labels.some(label => label.from !== undefined), step: !!data.P.plot?.series.some(entry => entry.kind === 'step'), axes: !!data.L.axes, legend: data.L.legend.length > 0 };
   const helpers = { keepIndices, curveOf, specOf, splineAt, ...(has.step ? { stepAt } : {}), diameterOf, labelAt, ...(has.from ? { widthOf } : {}), ...(data.L.answer ? { boldLine } : {}) };
   // A Worker bundle (esbuild keepNames) wraps the helper functions in __name(...) calls that toString() carries into the guest text; the guest gets the same no-op the bundler's own helper is.
   const text = `const __name = target => target;
@@ -409,7 +415,8 @@ ${Object.entries(helpers).map(([name, fn]) => `const ${name} = ${fn.toString()};
 const grid = (a, b, n) => { const out = []; for (let k = 0; k < n; k++) out.push(a + (b - a) * k / (n - 1)); return out; };
 const X = x => P.mapping.originPx[0] + x * P.mapping.pxPerUnit, Y = y => P.mapping.originPx[1] - y * (P.mapping.pxPerUnitY ?? P.mapping.pxPerUnit);
 export function evaluate({ inputs, time }) {
-  const t = Math.min(Math.max(time || 0, 0), P.duration), set = { ...P.defaults, ...inputs }, out = compute(set, t), objects = [];
+  // the dots parts' rows go in first (owner, 2026-12-03): the function reads them as inputs.<id>, the rows typed once in the blueprint
+  const t = Math.min(Math.max(time || 0, 0), P.duration), set = { ${has.dots ? '...P.tables, ' : ''}...P.defaults, ...inputs }, out = compute(set, t), objects = [];
   // a part with a when flag is drawn only while that flag is true
   const num = v => (typeof v === 'number' ? v : out[v]), on = part => part.when === undefined || out[part.when] === true, extents = {}, obstacles = L.keepOff.map(b => ({ b }));
   const dots = P.parts.filter(part => part.type === 'dot' && on(part)).map(part => ({ x: X(num(part.at[0])), y: Y(num(part.at[1])), r: diameterOf(part.size, out, NAMED, ${DOT_MIN_PX}, ${DOT_MAX_PX}) / 2 }));
@@ -441,7 +448,13 @@ ${has.axes ? `  L.axes.forEach(axis => objects.push(sdk.axis(axis.id, axis)));
       if (head) obstacles.push({ b: head });
     }
     // a dot's mark (1 or 2 characters) is the circle's own text, drawn centred in it
-    else if (part.type === 'dot') { const x = X(num(part.at[0])), y = Y(num(part.at[1])), d = diameterOf(part.size, out, NAMED, ${DOT_MIN_PX}, ${DOT_MAX_PX}); objects.push(sdk.circle(id, x, y, d, part.mark ? { role: part.role, text: part.mark } : opts)); extents[part.id] = [x - d / 2, y - d / 2, x + d / 2, y + d / 2]; obstacles.push({ b: extents[part.id] }); }
+${has.dots ? `    // a dots part: each row that is on and shown is a small dot at its typed at, in its thing's role (or the thing its thingFrom value picks), with its mark
+    else if (part.type === 'dots') {
+      const shown = part.shown === undefined ? null : out[part.shown], pick = part.thingFrom === undefined ? null : out[part.thingFrom], d = NAMED.small, box = [Infinity, Infinity, -Infinity, -Infinity];
+      part.rows.forEach((row, k) => { if (shown && shown[k] === 0) return; const x = X(row.at[0]), y = Y(row.at[1]), role = pick ? P.thingRoles[pick[k]] ?? row.role : row.role; objects.push(sdk.circle(id + '.' + k, x, y, d, row.mark ? { role, text: row.mark } : { role })); const b = [x - d / 2, y - d / 2, x + d / 2, y + d / 2]; obstacles.push({ b }); box[0] = Math.min(box[0], b[0]); box[1] = Math.min(box[1], b[1]); box[2] = Math.max(box[2], b[2]); box[3] = Math.max(box[3], b[3]); });
+      if (box[0] < Infinity) extents[part.id] = box;
+    }
+` : ''}    else if (part.type === 'dot') { const x = X(num(part.at[0])), y = Y(num(part.at[1])), d = diameterOf(part.size, out, NAMED, ${DOT_MIN_PX}, ${DOT_MAX_PX}); objects.push(sdk.circle(id, x, y, d, part.mark ? { role: part.role, text: part.mark } : opts)); extents[part.id] = [x - d / 2, y - d / 2, x + d / 2, y + d / 2]; obstacles.push({ b: extents[part.id] }); }
     else if (part.type === 'trace' && t > 0) {
       const n = Math.min(${PROGRAM_TRACE_POINTS - 1}, Math.max(1, Math.round(t / P.duration * ${PROGRAM_TRACE_POINTS - 1}))), points = [];
       for (let k = 0; k <= n; k++) { const o = compute(set, t * k / n); points.push([X(o[part.at[0]]), Y(o[part.at[1]])]); }

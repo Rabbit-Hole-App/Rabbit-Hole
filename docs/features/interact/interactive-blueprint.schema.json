@@ -249,6 +249,19 @@
           "type": "object",
           "additionalProperties": false,
           "properties": {
+            "type": {"const": "dots"},
+            "id": {"$ref": "#/$defs/id"},
+            "rows": {"type": "array", "items": {"type": "object", "additionalProperties": false, "properties": {"at": {"type": "array", "prefixItems": [{"type": "number"}, {"type": "number"}], "items": false, "minItems": 2, "maxItems": 2}, "of": {"$ref": "#/$defs/id"}, "mark": {"type": "string", "minLength": 1, "maxLength": 2}}, "required": ["at", "of"]}, "minItems": 1, "maxItems": 78},
+            "shown": {"$ref": "#/$defs/id"},
+            "thingFrom": {"$ref": "#/$defs/id"},
+            "when": {"$ref": "#/$defs/id"}
+          },
+          "required": ["type", "id", "rows"]
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
             "type": {"const": "number"},
             "id": {"$ref": "#/$defs/id"},
             "at": {"$ref": "#/$defs/point"},
@@ -377,6 +390,19 @@
                       "when": {"$ref": "#/$defs/id"}
                     },
                     "required": ["type", "id", "at", "size"]
+                  },
+                  {
+                    "type": "object",
+                    "additionalProperties": false,
+                    "properties": {
+                      "type": {"const": "dots"},
+                      "id": {"$ref": "#/$defs/id"},
+                      "rows": {"type": "array", "items": {"type": "object", "additionalProperties": false, "properties": {"at": {"type": "array", "prefixItems": [{"type": "number"}, {"type": "number"}], "items": false, "minItems": 2, "maxItems": 2}, "of": {"$ref": "#/$defs/id"}, "mark": {"type": "string", "minLength": 1, "maxLength": 2}}, "required": ["at", "of"]}, "minItems": 1, "maxItems": 78},
+                      "shown": {"$ref": "#/$defs/id"},
+                      "thingFrom": {"$ref": "#/$defs/id"},
+                      "when": {"$ref": "#/$defs/id"}
+                    },
+                    "required": ["type", "id", "rows"]
                   },
                   {
                     "type": "object",

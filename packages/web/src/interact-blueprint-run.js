@@ -4,7 +4,10 @@
 // One call runs many times at once (BATCH_TIMES) inside the engine's 50 ms; a call that runs out of time is split.
 import { loadEngine, runProgram } from './explain-program/runtime.js';
 import { BATCH_TIMES } from './interact-blueprint-constants.js';
-import { LIMITS } from './interact-blueprint.js';
+import { HARD_LIMITS } from './interact-blueprint.js';
+
+// The rows of every dots part as the function reads them: { <id>: [{ x, y, of }] }.
+export const tablesOf = blueprint => Object.fromEntries((blueprint.pictures?.main?.parts ?? []).filter(part => part.type === 'dots').map(part => [part.id, part.rows.map(row => ({ x: row.at[0], y: row.at[1], of: row.of }))]));
 
 let engine, engineWasm;
 export const provideBlueprintEngineWasm = wasmModule => { engineWasm = wasmModule; }; // a Worker bundles the wasm and hands it over once (dev-worker.js); Node loads the engine itself
@@ -12,17 +15,18 @@ const engineOnce = async () => (engine ??= await loadEngine(undefined, engineWas
 
 // shadowed names: the function cannot reach the sdk, the checker's own bindings or the module's exports
 export const getEngine = engineOnce;
-export const guestSource = (code, outputs) => `const compute = (function (sdk, DECLARED, evaluate, run) {
+// tables: { <dots part id>: [{ x, y, of }] } (owner, 2026-12-03): the rows typed once in the blueprint, given to the function as inputs.<id>, ahead of the controls
+export const guestSource = (code, outputs, tables = {}) => `const compute = (function (sdk, DECLARED, TABLES, evaluate, run) {
 ${code}
 ;
 return compute;
-})(undefined, undefined, undefined, undefined);
-const DECLARED = ${JSON.stringify(outputs.map(({ id, kind }) => ({ id, kind })))}, LINE = ${LIMITS.line};
+})(undefined, undefined, undefined, undefined, undefined);
+const DECLARED = ${JSON.stringify(outputs.map(({ id, kind, length, maxLength }) => ({ id, kind, length, maxLength })))}, LINE = ${HARD_LIMITS.line}, TABLES = ${JSON.stringify(JSON.stringify(tables))};
 export function evaluate({ inputs, state }) {
   const rows = [], problems = [];
   const sweep = typeof state.over === 'string' && Array.isArray(state.values), count = sweep ? state.values.length : state.times.length;
   for (let k = 0; k < count; k++) {
-    const time = sweep ? state.times[0] : state.times[k], given = JSON.parse(JSON.stringify(inputs));
+    const time = sweep ? state.times[0] : state.times[k], given = Object.assign(JSON.parse(TABLES), JSON.parse(JSON.stringify(inputs)));
     if (sweep) given[state.over] = state.values[k];
     let out;
     try { out = compute(given, time); } catch (error) { return { rows, problems, thrown: String(error && error.message), at: time }; }
@@ -33,8 +37,10 @@ export function evaluate({ inputs, state }) {
       if (value === undefined) { problems.push({ id: entry.id, why: 'missing', at: time }); continue; }
       if (entry.kind === 'number') { if (typeof value !== 'number' || !Number.isFinite(value)) { problems.push({ id: entry.id, why: 'not_finite', at: time, got: typeof value === 'number' ? String(value) : typeof value }); continue; } }
       else if (entry.kind === 'flag') { if (typeof value !== 'boolean') { problems.push({ id: entry.id, why: 'not_flag', at: time, got: typeof value }); continue; } }
-      // a text output is shown as one line of the card: a non-empty string within the explanation line limit (owner, 2026-12-03)
+      // a text output is shown as one line of the card: a non-empty string within the line a frame can draw (HARD_LIMITS.line; the told 36 is held by the checker, a note with the limits switch off)
       else if (entry.kind === 'text') { if (typeof value !== 'string' || !value.trim() || value.length > LINE) { problems.push({ id: entry.id, why: 'not_text', at: time, got: typeof value === 'string' ? value.length + ' characters' : typeof value }); continue; } }
+      // a list is an array of exactly its declared length (at most its maxLength), every value a finite number (owner, 2026-12-03)
+      else if (entry.kind === 'list') { const ok = Array.isArray(value) && (entry.length !== undefined ? value.length === entry.length : value.length <= entry.maxLength) && value.every(v => typeof v === 'number' && Number.isFinite(v)); if (!ok) { problems.push({ id: entry.id, why: 'not_list', at: time, got: Array.isArray(value) ? value.length + ' values' + (value.every(v => typeof v === 'number' && Number.isFinite(v)) ? '' : ', not all finite numbers') : typeof value, want: entry.length ?? entry.maxLength }); continue; } }
       row[entry.id] = value;
     }
     rows.push(row);
@@ -90,6 +96,6 @@ export async function runSweep(source, inputs, over, values, time, now = () => p
 
 // A runner for one blueprint: run(inputs, times) -> the same as runBatch, with the source made once.
 export function blueprintRunner(blueprint) {
-  const source = guestSource(blueprint.math.code, blueprint.math.outputs);
+  const source = guestSource(blueprint.math.code, blueprint.math.outputs, tablesOf(blueprint));
   return { source, run: (inputs, times) => runBatch(source, inputs, times), sweep: (inputs, over, values, time) => runSweep(source, inputs, over, values, time) };
 }

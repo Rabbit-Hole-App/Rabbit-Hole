@@ -380,7 +380,7 @@ const timelineRecord = z.object({
 export const CardCompositionSchema = z.object({
   version: z.literal(COMPOSITION_VERSION), planHash: hex, depth: z.enum(['brief', 'balanced', 'detailed', 'overview', 'standard', 'deep']), title: planText(PLAN_LIMITS.title), cardDescription: planText(PLAN_LIMITS.cardDescription), instructions: planText(PLAN_LIMITS.instructions).optional(),
   // the card's "Formula and assumptions" row (owner, 2026-12-03); absent on every card composed before it, which draws no such row
-  foldOut: z.object({ formula: z.string().min(1).max(200).optional(), assumptions: z.array(planText(300)).max(8) }).strict().optional(),
+  foldOut: z.object({ formula: z.string().min(1).max(2000).optional(), assumptions: z.array(planText(300)).max(8) }).strict().optional(),
   order: z.array(z.enum(CARD_ORDER)).max(CARD_ORDER.length),
   supporting: z.array(z.object({ id: stable, title: planText(PLAN_LIMITS.title), artifact: artifactRef, runtime, readoutIds: z.array(stable).max(16),
     parameterBindings: z.array(z.object({ fromInputId: stable, toInputId: stable }).strict()).max(8), readOnly: z.literal(true), snapshotTime: z.literal(SNAPSHOT_TIME) }).strict()).max(PLAN_LIMITS.supports),

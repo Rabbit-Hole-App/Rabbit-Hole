@@ -26,9 +26,11 @@ export function issuesToProblems(root, issues, prefix = []) {
     else if (issue.code === 'invalid_type') out.push({ code: 'form', path, message: value === undefined ? `${where(path)} is missing.` : `${where(path)} must be ${issue.expected === 'number' ? 'a number' : issue.expected === 'string' ? 'text' : issue.expected === 'boolean' ? 'true or false' : issue.expected === 'array' ? 'a list' : issue.expected === 'object' ? 'an object' : `of type ${issue.expected}`}, not ${kindOf(value)}.` });
     else if (issue.code === 'too_big' || issue.code === 'too_small') {
       const big = issue.code === 'too_big', limit = big ? issue.maximum : issue.minimum, direction = big ? 'at most' : 'at least';
-      if (issue.origin === 'string') out.push({ code: 'form', path, message: `${where(path)} is ${typeof value === 'string' ? value.length : '?'} characters; ${direction} ${limit}.` });
-      else if (issue.origin === 'array') out.push({ code: 'form', path, message: `${where(path)} has ${Array.isArray(value) ? value.length : '?'} ${Array.isArray(value) && value.length === 1 ? 'entry' : 'entries'}; ${direction} ${limit}.` });
-      else out.push({ code: 'form', path, message: `${where(path)} is ${value}; ${direction} ${limit}${issue.inclusive === false ? ' (not equal to it)' : ''}.` });
+      // a maximum carries the limit and the actual size, so an overflow can be written as a note (with the limits switch off, interact-blueprint-check.js)
+      const size = { ...(big ? { tooBig: true, limit, actual: issue.origin === 'string' ? value?.length : issue.origin === 'array' ? value?.length : value } : {}) };
+      if (issue.origin === 'string') out.push({ code: 'form', path, message: `${where(path)} is ${typeof value === 'string' ? value.length : '?'} characters; ${direction} ${limit}.`, ...size });
+      else if (issue.origin === 'array') out.push({ code: 'form', path, message: `${where(path)} has ${Array.isArray(value) ? value.length : '?'} ${Array.isArray(value) && value.length === 1 ? 'entry' : 'entries'}; ${direction} ${limit}.`, ...size });
+      else out.push({ code: 'form', path, message: `${where(path)} is ${value}; ${direction} ${limit}${issue.inclusive === false ? ' (not equal to it)' : ''}.`, ...size });
     } else if (issue.code === 'invalid_value') out.push({ code: 'form', path, message: `${where(path)} is ${typeof value === 'string' ? `"${value}"` : String(value)}; it must be ${issue.values.length === 1 ? list(issue.values) : `one of ${list(issue.values)}`}.` });
     else if (issue.code === 'invalid_format') out.push({ code: 'form', path, message: `${where(path)} is ${typeof value === 'string' ? `"${value}"` : String(value)}; an id starts with a letter and has at most 32 letters, digits or underscores.` });
     else out.push({ code: 'form', path, message: `${where(path)}: ${issue.message}` });

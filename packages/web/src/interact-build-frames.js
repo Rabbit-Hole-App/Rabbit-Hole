@@ -63,7 +63,7 @@ export async function checkBuilt({ blueprint, buildSchema, sourceBytes = CONTRAC
     const frame = run.value.frame; entry.objects = frame.objects.length;
     // the host refuses a frame result with more quantities than the contract takes (the job's headless run reads the whole result, not only the frame)
     if (Object.keys(run.value.quantities ?? {}).length > CONTRACT_LIMITS.quantities) { entry.sentence = `The Program reports ${Object.keys(run.value.quantities).length} quantities at ${describe(setting, time)}; at most ${CONTRACT_LIMITS.quantities}.`; validate(entry.sentence); continue; }
-    if (frame.objects.length >= budget) validate(`One frame has ${frame.objects.length} objects; at most ${budget - 1}.`);
+    if (frame.objects.length >= budget) { const sets = bpParts.filter(part => part.type === 'dots').map(part => `\`${part.id}\` draws ${part.rows.length} of them, one a row`); validate(`One frame has ${frame.objects.length} objects; at most ${budget - 1}.${sets.length ? ` ${sets.join('; ')}.` : ''}`); }
     const parsed = parseFrame(frame, manifest); if (!parsed.ok) { entry.sentence = `The frame is refused by the host at ${describe(setting, time)}: ${parsed.error ?? JSON.stringify(parsed).slice(0, 160)}.`; validate(entry.sentence); continue; }
     if (!normalizeFrame(frame).ok) { entry.sentence = `The frame cannot be normalized at ${describe(setting, time)}.`; validate(entry.sentence); continue; }
     const drawn = new Set(frame.objects.map(object => object.id));
@@ -80,7 +80,8 @@ export async function checkBuilt({ blueprint, buildSchema, sourceBytes = CONTRAC
     // a part whose when flag is true at no sampled state is Design's (a coverage note in the job record, owner 2026-12-03, later), not Build's: it and a label near it are listed as never shown, not sent back
     const rows = sampled.points.flatMap(setting => [...setting.check, ...setting.fine]), never = new Set(bpParts.filter(part => part.when !== undefined && !rows.some(row => shownAt(part, row))).map(part => part.id));
     result.neverShown = [...never];
-    const undrawnParts = bpParts.filter(part => part.type !== 'label' && !dropped.has(part.id) && !never.has(part.id) && !seen.has(`part.${part.id}`)).map(part => part.id), undrawnLabels = labelEntries.filter(item => !never.has(item.id) && !never.has(item.near) && !seen.has(item.object));
+    const drew = id => seen.has(`part.${id}`) || [...seen].some(object => object.startsWith(`part.${id}.`)); // a dots part draws part.<id>.<row>
+    const undrawnParts = bpParts.filter(part => part.type !== 'label' && !dropped.has(part.id) && !never.has(part.id) && !drew(part.id)).map(part => part.id), undrawnLabels = labelEntries.filter(item => !never.has(item.id) && !never.has(item.near) && !seen.has(item.object));
     for (const id of undrawnParts) validate(`\`${id}\` is drawn in none of the ${ran} sampled frames; every part of the lesson is drawn where its lesson places it.`);
     for (const item of undrawnLabels) validate(`The label \`${item.id}\` finds no clear spot beside \`${item.near}\` in any of the ${ran} sampled frames; give it another side, or move what is in its way.`);
     result.undrawn = [...undrawnParts, ...undrawnLabels.map(item => item.id)];

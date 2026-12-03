@@ -27,7 +27,7 @@ export async function measureBlueprint(blueprint, { kinds = {} } = {}) {
   // how far each computed part reaches: [minX, maxX, minY, maxY] while it is drawn; a label with `at` counts that point, a label near a part has none; a rect reaches its far corner (at plus size)
   for (const part of blueprint.pictures.main.parts) {
     const points = pointsOf(part);
-    if (![...points.flat(), ...(part.type === 'rect' ? part.size : [])].some(isOutput)) continue;
+    if (part.type !== 'dots' && ![...points.flat(), ...(part.type === 'rect' ? part.size : [])].some(isOutput)) continue; // a dots part's rows are typed, and Build is given their reach too
     const box = reachOf({ pictures: { main: { parts: [part] } } }, rows);
     out.reach[part.id] = [r3(box.minX), r3(box.maxX), r3(box.minY), r3(box.maxY)];
   }

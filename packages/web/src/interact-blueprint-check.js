@@ -3,7 +3,7 @@
 // only when the earlier ones pass. The model's function runs only in the pinned QuickJS engine (interact-blueprint-run.js). Texts that go into an /explain spec are counted by /explain's own parser
 // (parseTutorDiagram, which applies its shownLength inside); a picture's room is measured with the renderer (renderTutorDiagram with figureOptions) and the card's own texts with the layout module (arrangeText).
 import { checkForm } from './interact-blueprint-form.js';
-import { FORM_LIMITS_OFF, LIMITS, countsLifted } from './interact-blueprint.js';
+import { FORM_LIMITS_NOTED, FORM_LIMITS_OFF, HARD_LIMITS, LIMITS } from './interact-blueprint.js';
 import { blueprintRunner } from './interact-blueprint-run.js';
 import {
   FRAME_MS, MAX_PROBLEMS, MIN_MOVE_PX, REL_TOLERANCE, SAMPLE_POSITIONS, SAMPLE_TIMES, SELECT_BUTTON_PAD_PX, SELECT_GAP_PX, SELECT_ROW_PX, STAGE_MIN_HEIGHT, TURN_LIMIT, WINDOW_PAD_PX, WINDOW_TIMES, GRAPH_SAMPLES, KEPT_SAMPLES,
@@ -19,7 +19,7 @@ const code = text => `\`${text}\``;
 const num = value => (Number.isInteger(value) ? String(value) : String(Math.round(value * 1000) / 1000));
 const near = (a, b) => Math.abs(a - b) <= REL_TOLERANCE * Math.max(1, Math.abs(a), Math.abs(b));
 // two outputs differ: numbers by more than the tolerance, a flag or a text by value
-const differs = (a, b) => (typeof a === 'number' && typeof b === 'number' ? !near(a, b) : a !== b);
+const differs = (a, b) => (typeof a === 'number' && typeof b === 'number' ? !near(a, b) : Array.isArray(a) || Array.isArray(b) ? JSON.stringify(a) !== JSON.stringify(b) : a !== b); // a list by its values
 const grid = (a, b, n) => Array.from({ length: n }, (_, k) => a + (b - a) * k / (n - 1));
 const describe = (setting, time) => (time === null || time === undefined ? setting.name : `${setting.name}, t = ${num(time)}`);
 
@@ -45,6 +45,17 @@ export function checkNames(blueprint, seeded = null) {
     if (part.of !== undefined) thing(part.of, `${base}.of`);
     // owner, 2026-12-03: a part's when names a flag output (as a case's does); a label's textFrom names a text output
     if (part.when !== undefined) flag(part.when, `${base}.when`);
+    // a dots part (owner, 2026-12-03): its id is not a control's (the function reads its rows as inputs.<id>), every row is of a thing, and shown and thingFrom are list outputs with one value a row
+    if (part.type === 'dots') {
+      if (inputs.has(part.id)) bad(`${base}.id`, `${code(`${base}.id`)} is ${code(part.id)}, the id of a control; the function reads the rows as inputs.${part.id}, so a dots part's id is not a control's.`);
+      part.rows.forEach((row, i) => thing(row.of, `${base}.rows[${i}].of`));
+      for (const key of ['shown', 'thingFrom']) if (part[key] !== undefined) {
+        const list = blueprint.math.outputs.find(output => output.id === part[key]);
+        if (!list) bad(`${base}.${key}`, `${code(`${base}.${key}`)} names ${code(part[key])}, which is not a declared output.`);
+        else if (list.kind !== 'list') bad(`${base}.${key}`, `${code(`${base}.${key}`)} names ${code(part[key])}, a ${list.kind} output; a list output with one value a row is needed here.`);
+        else if (list.length !== part.rows.length) bad(`${base}.${key}`, `${code(`${base}.${key}`)} names ${code(part[key])}, whose length is ${list.length ?? `at most ${list.maxLength}`}; the part has ${part.rows.length} rows, so its length is ${part.rows.length}.`);
+      }
+    }
     if (part.type === 'trace' && blueprint.time.mode === 'none') bad(`${base}`, `${code(base)} is a trace, the path drawn since time 0, but the scene has no timeline (time mode "none"); remove it or give the scene a timeline.`);
     if (part.textFrom !== undefined) text(part.textFrom, `${base}.textFrom`);
     // brief 43: a label names the part it is near; that part exists and is not a label (a stored label that still has `at` names none)
@@ -124,7 +135,8 @@ export async function sample(blueprint) {
     if (run.error) { add(`engine:${run.error.code}`, run.error.code === 'runtime_limit' ? `${code('compute')} runs longer than ${FRAME_MS} ms for one call at ${describe(setting, 0)}; make it cheaper.` : `${code('compute')} does not load or run: ${run.error.detail}.`); break; }
     if (run.thrown) { add(`thrown:${run.thrown}`, `${code('compute')} throws at ${describe(setting, run.at)}: ${run.thrown}.`); break; }
     for (const problem of run.problems) add(`${problem.why}:${problem.id}`, problem.why === 'missing' ? `${code('compute')} returns no ${code(problem.id)} at ${describe(setting, problem.at)}.` : problem.why === 'not_finite' ? `${code(problem.id)} is not a finite number (it is ${problem.got}) at ${describe(setting, problem.at)}.`
-      : problem.why === 'not_text' ? `${code(problem.id)} is declared a text but is ${problem.got} at ${describe(setting, problem.at)}; a text is a line of 1 to ${LIMITS.line} characters.` : `${code(problem.id)} is declared a flag but is ${problem.got} at ${describe(setting, problem.at)}; a flag is true or false.`);
+      : problem.why === 'not_text' ? `${code(problem.id)} is declared a text but is ${problem.got} at ${describe(setting, problem.at)}; a text is a line of 1 to ${LIMITS.line} characters.`
+      : problem.why === 'not_list' ? `${code(problem.id)} is declared a list of ${problem.want} numbers but is ${problem.got} at ${describe(setting, problem.at)}; a list has exactly its length, every value a finite number.` : `${code(problem.id)} is declared a flag but is ${problem.got} at ${describe(setting, problem.at)}; a flag is true or false.`);
     points.push({ ...setting, ms: run.ms, check: run.rows.slice(0, checkTimes.length), fine: run.rows.slice(checkTimes.length, checkTimes.length + fineTimes.length), graph: run.rows.slice(checkTimes.length + fineTimes.length) });
   }
   if (!problems.length) {
@@ -308,25 +320,38 @@ function checkLayout(blueprint, sampled, graph) {
 // The design checks are 1 to 9 (brief 46): check 10, building the Program and testing its frames, is Build's and runs on the build-schema (interact-build-frames.js).
 const withStandIn = value => { const copy = structuredClone(value), first = copy.pictures?.main?.parts?.find(part => part.type !== 'label'); for (const part of copy.pictures?.main?.parts ?? []) if (part.type === 'label' && part.at && first) { delete part.at; part.near = first.id; } return copy; };
 const withAtBack = (parsed, original) => { for (const part of parsed.pictures.main.parts) { const was = original.pictures.main.parts.find(other => other.id === part.id); if (part.type === 'label' && was?.at) { part.at = was.at; delete part.near; } } return parsed; };
-// An answer that check 1 refuses only for a count (too many outputs or parts, or a function too long) is still checked 2 to 9 with those counts lifted (job ej_aed845d68d764a039788506a0d39ae84: 85 outputs). With the limits switch
-// off (owner, 2026-12-03, later) a size limit never fails a card: the overflow is a note in the job record, as check 9's are, and the answer passes or fails on checks 2 to 9. Unset, it still fails check 1, every problem
-// reported together so the one correction hears them all.
-const COUNTED = new Set(['math.outputs', 'pictures.main.parts', 'math.code']);
-export async function checkBlueprint(value, { seeded = null, light = false, legacyLabels = false, limitsOff = false, formLimits = null } = {}) {
+// With the limits switch off (owner, 2026-12-03, later) a size limit never fails a card: an answer over a maximum is accepted as it is (FORM_LIMITS_NOTED keeps only the maxima the engine or the drawing breaks beyond),
+// each overflow a note with its path, the limit and the actual size, and checks 2 to 9 run on that same answer. Missing fields, wrong types, unknown ids, a minimum and a hard maximum stay check 1 problems.
+// With the switch on nothing changes.
+export async function checkBlueprint(value, { seeded = null, light = false, legacyLabels = false, limitsOff = false } = {}) {
   const notes = [], done = (failed, problems, measured = null) => ({ ok: !failed, failed, problems: problems.slice(0, MAX_PROBLEMS).map(problem => ({ ...problem, check: failed })), notes, measured });
-  const limits = formLimits ?? (limitsOff ? FORM_LIMITS_OFF : LIMITS); // limitsOff: the math function's raised limits too (owner, 2026-12-02)
-  const form = checkForm(legacyLabels ? withStandIn(value) : value, limits);
+  const given = legacyLabels ? withStandIn(value) : value;
+  let form = checkForm(given, limitsOff ? FORM_LIMITS_OFF : LIMITS); // limitsOff: the math function's raised limits too (owner, 2026-12-02)
   if (!form.ok) {
-    if (light || formLimits || !form.problems.every(problem => COUNTED.has(problem.path) && /at most/.test(problem.message))) return done(1, form.problems);
-    const later = await checkBlueprint(value, { seeded, legacyLabels, limitsOff, formLimits: countsLifted(limits) }), overflow = form.problems.map(problem => ({ ...problem, check: 1, overflow: true }));
-    if (limitsOff) return { ...later, notes: [...overflow, ...later.notes] };
-    return { ok: false, failed: 1, problems: [...overflow, ...later.problems].slice(0, MAX_PROBLEMS), notes: [...notes, ...later.notes], measured: null };
+    if (!limitsOff || light) return done(1, form.problems);
+    const noted = checkForm(given, FORM_LIMITS_NOTED);
+    if (!noted.ok) return done(1, noted.problems);
+    notes.push(...form.problems.filter(problem => problem.tooBig).map(problem => ({ check: 1, path: problem.path, limit: problem.limit, actual: problem.actual, message: problem.message, overflow: true })));
+    form = noted;
   }
   const blueprint = legacyLabels ? withAtBack(form.value, value) : form.value;
   const names = checkNames(blueprint, seeded);
   if (names.length) return done(2, names);
   const sampled = await sample(blueprint);
   if (sampled.problems.length) return done(3, sampled.problems);
+  // a text output longer than the told line (LIMITS.line) is a check 3 problem, a note with the limits switch off (the guest holds every text to the line a frame can draw, HARD_LIMITS.line)
+  const longest = new Map();
+  for (const output of blueprint.math.outputs.filter(entry => entry.kind === 'text')) for (const setting of sampled.points) for (const row of [...setting.check, ...setting.fine]) if (row[output.id]?.length > (longest.get(output.id)?.length ?? LIMITS.line)) longest.set(output.id, row[output.id]);
+  const long = [...longest].map(([id, text]) => ({ code: 'function', path: 'math.code', message: `${code(id)} returns a line of ${text.length} characters ("${text.slice(0, 40)}"); at most ${LIMITS.line}.`, limit: LIMITS.line, actual: text.length }));
+  if (long.length && !limitsOff) return done(3, long);
+  // a dots part's thingFrom value is a thing's index: a whole number from 0 to the number of things less 1, at every sampled state (owner, 2026-12-03)
+  const things = blueprint.things.length, picks = [];
+  for (const part of blueprint.pictures.main.parts.filter(entry => entry.type === 'dots' && entry.thingFrom !== undefined)) {
+    const bad = sampled.points.flatMap(setting => [...setting.check, ...setting.fine].map(row => ({ setting, value: (row[part.thingFrom] ?? []).find(v => !(Number.isInteger(v) && v >= 0 && v < things)) }))).find(item => item.value !== undefined);
+    if (bad) picks.push({ code: 'function', path: 'math.code', message: `${code(part.thingFrom)} gives ${num(bad.value)} at ${bad.setting.name}; each value is the index of a thing, a whole number from 0 to ${things - 1}.` });
+  }
+  if (picks.length) return done(3, picks);
+  notes.push(...long.map(problem => ({ ...problem, check: 3, overflow: true })));
   if (light) { const lightClaims = await checkClaims(blueprint, sampled); return lightClaims.length ? done(8, lightClaims) : { ok: true, failed: 0, problems: [], notes, measured: null, blueprint }; }
   // owner, 2026-12-02: once checks 1 to 3 pass, checks 4 to 9 all run and every problem comes back with its own check number, so the one Design correction hears them all (job ej_dd10ac4216bf47c289a7326c3d8a0f88:
   // the correction fixed check 8, then check 9 failed with no correction left). `failed` is the lowest failing check. A check that needs what another failed to produce is skipped: the layout (9) needs a graph check 7 passed.
