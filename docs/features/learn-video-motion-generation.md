@@ -2,6 +2,11 @@
 
 ## Status
 
+**`/motion` (2026-12-03, owner decision): every new `/motion` makes a narrated Manim explainer video directly, with no
+approval card** ("we no longer have ANY approval card.. we create card directly"): typed in Chat or Ctrl+K, or plain words
+the router reads as a video request. The card shows its progress at once and becomes the video. Saved Motion proposal
+cards still open and generate as before. Design: [2026-12-03-motion-manim-design.md](../superpowers/specs/2026-12-03-motion-manim-design.md) 5.9.
+
 **`/motion` (2026-10-21): live in production** (first real production job ready and settled; see the V1 spec's status line).
 
 Motion V1 development harness is authorized by

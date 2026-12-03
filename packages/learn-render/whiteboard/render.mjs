@@ -11,6 +11,7 @@ import { fileURLToPath } from 'node:url';
 import { CSP, FONT_PINS, MotionRendererBase, checkFontPins, chromeVersion, ffmpeg, ffmpegVersion, finalChecks, pixelHash, probe } from '../motion/renderer-common.mjs';
 import { audioName } from '../src/whiteboard/timeline.js';
 import { FPS, LIMITS, RENDERER_VERSION } from './contracts.mjs';
+import { renderManim } from '../manim/render.mjs';
 
 const PKG = dirname(dirname(fileURLToPath(import.meta.url)));
 const ENTRY = join(PKG, 'src', 'whiteboard', 'index.jsx');
@@ -95,6 +96,8 @@ async function audioMismatches(publicDir, timing) {
 }
 
 export async function renderWhiteboard({ job, dir, out, work, sandbox }) {
+  // A /manim job (manim-routes.mjs) comes through this seam, not child.mjs, whose code is Motion's measured renderer hash.
+  if (job.style === 'manim') return renderManim({ job, dir, out, work, sandbox });
   const t0 = performance.now(), firstLine = e => String(e?.message || e).split('\n')[0].slice(0, 500);
   const fail = (error, detail, extra = {}) => ({ status: 'failed', error, detail, sandbox, ...extra });
   if (sandbox.mode === 'linux') {

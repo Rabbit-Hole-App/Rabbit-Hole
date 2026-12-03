@@ -145,8 +145,8 @@ import { rekeyed } from './chat-threads.js';
 import { ANIMATION_JOB_EVENT, animationClient, requestRef } from './animation3d/client.js';
 import { withJob } from './animation3d/storage.js';
 import { AnimationBoard } from './animation3d/board-context.js';
-import { WHITEBOARD_JOB_EVENT, whiteboardClient, whiteboardRefusal } from './whiteboard/client.js';
-import { pendingBlock as whiteboardPending } from './whiteboard/card.js';
+import { WHITEBOARD_JOB_EVENT, manimClient, manimRefusal, whiteboardClient, whiteboardRefusal } from './whiteboard/client.js';
+import { MANIM_STYLE, pendingBlock as whiteboardPending } from './whiteboard/card.js';
 
 // A reviewed plan's job route (/explain's, /animation's or /whiteboard's) and the event its waiting card listens for.
 const jobRoute = (proposal, boardId) => (proposal?.command === 'animation' ? [animationClient(api, boardId), ANIMATION_JOB_EVENT]
@@ -1084,6 +1084,7 @@ function LearnSurface({ app, onBack, repository = null, repositoryContext = null
           startExplain: async (prompt, options) => { const result = await startExplain(prompt, { ...options, thread: turn?.thread ?? null, refs: turn?.refs ?? null }); if (result?.blockId) sink?.(result.blockId); return result; },
           startAnimation: async (prompt, options) => { const result = await startAnimation(prompt, { ...options, thread: turn?.thread ?? null, refs: turn?.refs ?? null }); if (result?.blockId) sink?.(result.blockId); return result; },
           startWhiteboard: async (prompt, options) => { const result = await startWhiteboard(prompt, { ...options, thread: turn?.thread ?? null }); if (result?.blockId) sink?.(result.blockId); return result; },
+          startManim: async (prompt, options) => { const result = await startManim(prompt, { ...options, thread: turn?.thread ?? null }); if (result?.blockId) sink?.(result.blockId); return result; },
           insertNotebook: () => canvasApi.current?.insertNotebook(),
           linkPassage: (id, passage) => canvasApi.current?.linkPassage?.(id, passage), // HL-146: the passage of an Explanation card the new card was made from
           insertBlock: (block, options) => canvasApi.current?.insertBlock(block, options),
@@ -1274,6 +1275,26 @@ function LearnSurface({ app, onBack, repository = null, repositoryContext = null
     const { job, body } = result;
     track('rh_planning_requested', { feature: 'whiteboard', action_id: job.id }, { once: `plan:${job.id}` });
     const blockId = canvasApi.current?.placeAnimation(withPrompt(whiteboardPending(job, { boardId: board, requestId: body.requestId, threadId }), promptUsed));
+    return { blockId: blockId || job.cardId };
+  };
+  // /motion in the Manim style (owner 2026-12-03; control-plane manim-job.js): as /whiteboard, one job per press and its pending card (the
+  // whiteboard video card, style 'manim') placed at once under the job's card id, but no plan to review: the card shows the job's steps
+  // until its video lands. -> { blockId } or { failed, refused? } (refused: whiteboard/client.js MANIM_REFUSALS).
+  const manimRequests = useRef(new Map());
+  const startManim = async (prompt, { context = null, promptUsed = prompt, thread = null } = {}) => {
+    const words = String(prompt || '').trim();
+    if (!words) return null;
+    let board = commentBoardRef.current;
+    if (!board) { await Promise.race([boardReady.current, new Promise(done => setTimeout(done, 10000))]); board = commentBoardRef.current; }
+    if (!board) { saveError.current = null; await pushBoard(null, { now: true }); board = commentBoardRef.current; }
+    if (!board) return { failed: 'unsaved' };
+    const threadId = (await Promise.race([Promise.resolve(thread).catch(() => null), new Promise(done => setTimeout(done, 5000, null))])) || chat?.thread?.id || null;
+    const payload = { prompt: words, ...(context ? { context } : {}), ...(threadId ? { threadId } : {}) };
+    let result;
+    try { result = await submitCadOnce(manimRequests.current, JSON.stringify({ board, ...payload }), async body => ({ ...(await manimClient(api, board).create(body)), body }), payload); }
+    catch (error) { return { failed: error?.status ? String(error.status) : 'refused', refused: manimRefusal(error) }; }
+    const { job, body } = result;
+    const blockId = canvasApi.current?.placeAnimation(withPrompt(whiteboardPending(job, { boardId: board, requestId: body.requestId, threadId, style: MANIM_STYLE }), promptUsed));
     return { blockId: blockId || job.cardId };
   };
   // EXP-T21: the Tutor (a turn's create_material, a coaching activity's material) opens the same job and card, read through a ref

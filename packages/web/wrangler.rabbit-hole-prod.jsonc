@@ -43,7 +43,10 @@
       // Repository rehearsals and the Run card's sessions (control-plane/src/learn-rehearsal.js; owner decision (a), 2026-11-16 14:05): one object per rehearsal key.
       // It talks to the production controller (Fly app rabbit-hole-rehearsal-prod) through the secrets REHEARSAL_WORKER_URL and REHEARSAL_WORKER_TOKEN, and writes
       // records to REPOSITORY_SNAPSHOTS under learn-repositories-dev/<app>/<commit>/ (the key shape dev uses).
-      { "name": "REPOSITORY_REHEARSALS", "class_name": "RepositoryRehearsals" }
+      { "name": "REPOSITORY_REHEARSALS", "class_name": "RepositoryRehearsals" },
+      // /motion Manim style jobs, one object per canvas (control-plane/src/manim-job.js; owner production GO 2026-12-03). Binding it enables NOTHING:
+      // every /api/learn/manim route answers 404 unless MANIM_ENABLED is "true". Stays bound when switched off: saved results and in-flight jobs live here.
+      { "name": "MANIM_JOBS", "class_name": "ManimJobs" }
     ]
   },
   "migrations": [
@@ -61,7 +64,9 @@
     // Not yet applied by any release (the Tutor R4 roadmap). Additive; never removed.
     { "tag": "roadmap-jobs-1", "new_sqlite_classes": ["RoadmapJobs"] },
     // Not yet applied by any release (the rehearsal runtime, owner decision (a) 2026-11-16). Additive; never removed.
-    { "tag": "repository-rehearsals-1", "new_sqlite_classes": ["RepositoryRehearsals"] }
+    { "tag": "repository-rehearsals-1", "new_sqlite_classes": ["RepositoryRehearsals"] },
+    // Not yet applied by any release (the /motion Manim job, owner production GO 2026-12-03). Additive; never removed.
+    { "tag": "manim-jobs-1", "new_sqlite_classes": ["ManimJobs"] }
   ],
   // dev-worker.js bundles its pages from ./dist-dev; build with the production VITE_* env into that directory.
   "assets": { "directory": "./dist-dev", "binding": "ASSETS", "run_worker_first": true },
@@ -103,6 +108,12 @@
     // Fly app (W-D4 as amended 4 Nov 2026), never Motion's; its bearer WHITEBOARD_RENDERER_TOKEN is a secret.
     "WHITEBOARD_ENABLED": "true",
     "WHITEBOARD_RENDERER_URL": "https://rabbit-hole-whiteboard-renderer.fly.dev",
+    // /motion Manim style (control-plane/src/manim-job.js; owner production GO 2026-12-03): its own Fly renderer, never Motion's or the whiteboard's.
+    // Needs the secrets MANIM_RENDERER_TOKEN (the renderer's bearer), GEMINI_API_KEY (plan and scene) and ELEVENLABS_API_KEY (narration).
+    "MANIM_RENDERER_URL": "https://rabbit-hole-manim-renderer.fly.dev",
+    // ON (owner production GO 2026-12-03: /motion with the flag on). Only the string "true" accepts new jobs. Rollback: "false" answers every
+    // /api/learn/manim route 404, so no new video starts; jobs already running finish and settle, and saved videos stay in MANIM_JOBS.
+    "MANIM_ENABLED": "true",
     // Tutor R4 roadmap (docs/features/explain-on-canvas, owner production GO): ON. Only the string "true" enables the routes; set to "false" (or delete) to answer every /api/learn/roadmap route 404
     // and stop new unsolicited work. Accepted work still finishes and is settled. Needs learn-migrations/0039 on LEARN_DB and the worker with settings wiring (candidate 64) first. Dev and parallel stay unset.
     // /interact scene-plan flow (docs/features/interact.md, INT-07B-C03; owner 2026-11-08: new features ship switched on): ON. Only the string "true" starts new jobs on the flow; "false" (or delete) sends new requests back to the legacy path, jobs already started keep their snapshot.
@@ -261,6 +272,7 @@
   }
   // Secrets (required): ANTHROPIC_API_KEY, ANTHROPIC_WORKSPACE_ID (the key needs the workspace header), TYPESAFE_API_KEY,
   // FISH_AUDIO_API_KEY, ELEVENLABS_API_KEY, SCENE_WORKER_TOKEN. Optional: OPENAI_API_KEY, GEMINI_API_KEY (IMG-01) and the paid-provider keys.
+  // /motion Manim style (MANIM_ENABLED "true"): MANIM_RENDERER_TOKEN, GEMINI_API_KEY and ELEVENLABS_API_KEY are required.
   // Never here: RESEND_API_KEY or OAuth secrets (rabbit-hole-cp only).
   // CAD activation switches CAD_PRODUCTION_ENABLED/CAD_MODEL_ENABLED are managed
   // server bindings: absent means disabled. Do not overwrite them on later releases.

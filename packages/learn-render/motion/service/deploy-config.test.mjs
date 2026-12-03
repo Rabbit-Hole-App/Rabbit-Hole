@@ -233,3 +233,18 @@ test('the whiteboard renderer config is the production Motion config under its o
   assert.match(context, /^  whiteboard\) APP=rabbit-hole-whiteboard-renderer; FLY=fly\.whiteboard\.toml; DOCKER=Dockerfile;/m);
   assert.doesNotMatch(context.split('whiteboard)')[1].split(';;')[0], /rabbit-hole-motion-renderer\b/, 'the whiteboard target never names Motion\'s app');
 });
+
+// The Manim production renderer (owner production GO 2026-12-03): the dev Manim config under its own app, so production renders on exactly the
+// image and machine the dev runs were measured on; no volume, no secret in the file, its own context target with the same shared files.
+test('the Manim production renderer config is the dev Manim config under its own app, with no volume and no secret in the file', () => {
+  const body = f => read(f).split('\n').filter(l => !l.startsWith('#') && !l.startsWith('app =')).join('\n').replace(/\n{2,}/g, '\n');
+  const manim = read('./fly.manim.toml');
+  assert.match(manim, /^app = "rabbit-hole-manim-renderer"$/m);
+  assert.equal(body('./fly.manim.toml'), body('./fly.manim.dev.toml'), 'the same image, sandbox, limits and machine as the dev Manim renderer');
+  assert.doesNotMatch(manim, /^\s*\[+mounts\]+/m, 'no volume');
+  assert.doesNotMatch(manim, /^\s*\w*(TOKEN|API_KEY)\s*=/m, 'secrets are fly secrets, never in the file');
+  const context = read('./context.sh');
+  assert.match(context, /^  manim\) APP=rabbit-hole-manim-renderer; FLY=fly\.manim\.toml; DOCKER=Dockerfile\.manim;/m);
+  const paths = target => spawnSync('sh', [join(HERE, 'context.sh'), '--target', target, '--paths'], { encoding: 'utf8' }).stdout;
+  assert.equal(paths('manim'), paths('manim-dev'), 'the same archived files as the dev Manim image');
+});

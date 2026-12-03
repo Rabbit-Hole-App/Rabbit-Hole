@@ -75,7 +75,7 @@ export const SLASH = [
   { name: 'generate-image', typed: 'image', aliases: ['generate-image'], kind: 'generate', group: 'create', places: CTRLK, label: 'Image generation', desc: 'Image generation', about: 'Describe a new image, review the plan, then generate it.', placeholder: 'What should the image show?', family: ['image_generate'], needs: 'image_generation' },
   // The command for the Motion explainer-video pipeline (owner, 2026-10-20: it replaces /animate); a paid proposal with no model
   // call before Generate. Offered where Motion is (needs motion_dev, below).
-  { name: 'motion', kind: 'generate', group: 'create', places: CTRLK, label: 'Animated explainer', desc: 'Animated explainer', about: 'Turn a topic into an animated explainer video after reviewing its plan.', placeholder: 'What should the video explain?', action: 'motion', deterministic: true, needs: 'motion_dev' },
+  { name: 'motion', kind: 'generate', group: 'create', places: CTRLK, label: 'Animated explainer', desc: 'Animated explainer', about: 'Turn a topic into a narrated explainer video.', placeholder: 'What should the video explain?', action: 'motion', deterministic: true, needs: 'motion_dev' },
   { name: 'cad', kind: 'generate', group: 'create', places: CTRLK, label: 'CAD model', desc: 'CAD model', about: 'Describe a dimensioned part, review its brief, then generate a CAD model.', placeholder: 'What part should be made, and what are its dimensions?', action: 'cad', deterministic: true },
   // /animation (owner, 2026-10-30; docs/superpowers/plans/2026-10-30-animation.md section 3): a live 3D scene to watch, adjust or
   // play (the animation3d card). A reviewed proposal like /motion: no model call before the plan, nothing generated before Generate.
@@ -127,9 +127,10 @@ export const idOfTyped = (typed) => entryOfTyped(typed)?.name ?? typed;
 // the small slash window, Ctrl+K and the View > Slash Commands window (commandsFor leaves it out, so a typed /name is said to be
 // unavailable). The Tutor's own material tools and its roadmap cards (`internal`) do not read it. Build-time like the other
 // switches: flip a value here and rebuild. slash.test.mjs holds that every command has an entry.
+// /motion is on again (owner 2026-12-03, Manim style MVP2): /motion naming Manim makes its video on the canvas, any other /motion keeps its proposal.
 export const SLASH_FLAGS = {
   explanation: true, explain: true, practice: true, quiz: true, flashcards: true, goal: false,
-  code: true, graph: true, diagram: true, notebook: true, 'generate-image': false, motion: false, cad: false, animation: false,
+  code: true, graph: true, diagram: true, notebook: true, 'generate-image': false, motion: true, cad: false, animation: false,
   'whiteboard-video': false, '3d': true, browser: true,
   image: true, youtube: true, arxiv: true, wikipedia: true,
 };

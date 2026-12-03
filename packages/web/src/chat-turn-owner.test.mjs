@@ -29,10 +29,11 @@ test('every Learn command line makes exactly one user turn, with Motion on and i
   } finally { setImageGeneration(false); setWhiteboardVideo(false); }
 });
 
-test('the owner line /motion 15s explain photosynthesis, 16:9 is the chat route\'s turn alone', async () => {
+// Owner 2026-12-03: /motion makes its explainer video card directly (no approval card), so the Chat records the line itself.
+test('the owner line /motion 15s explain photosynthesis, 16:9 is one turn, recorded by the Chat; no chat route turn', async () => {
   const line = '/motion 15s explain photosynthesis, 16:9';
-  assert.deepEqual(await run(line), { prompt: '15s explain photosynthesis, 16:9' });
-  assert.equal(answersInChat(line, { motionDev: true }), true, 'the Chat must not also record it');
+  assert.equal((await run(line)).prompt, undefined);
+  assert.equal(answersInChat(line, { motionDev: true }), false, 'the Chat records it');
   assert.equal(await turns(line), 1);
 });
 
@@ -45,7 +46,9 @@ test('a proposal capability with no words is still one turn: the Chat records it
 
 test('the classification reads the capability declaration, not a list of its own', () => {
   assert.equal(reviewRequired('motion'), true);
-  for (const command of commandsFor('learn', { motionDev: true }).filter(entry => reviewRequired(entry.name))) {
+  // /motion keeps its declaration (saved proposal cards still generate) but makes new cards directly (owner 2026-12-03): the Chat records it.
+  assert.equal(answersInChat('/motion words', { motionDev: true }), false);
+  for (const command of commandsFor('learn', { motionDev: true }).filter(entry => reviewRequired(entry.name) && entry.name !== 'motion')) {
     assert.equal(answersInChat(`/${command.name} words`, { motionDev: true }), true, command.name);
   }
 });

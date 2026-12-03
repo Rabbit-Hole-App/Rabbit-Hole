@@ -14,6 +14,7 @@ import { briefSubject, isBriefCommand } from './material-brief.js';
 import { existingGeneration } from './generation-state.js';
 import { mintSourceRef } from './source-refs.js';
 import { settingsSnapshot } from './learn-settings.js';
+import { motionStyle } from '../../control-plane/src/motion-style.js';
 
 // Offered only when something can satisfy it now: no family (chat or a direct
 // action), or a family with a ready or direct primitive. A command typed by
@@ -112,12 +113,14 @@ export const isLearnCommand = name => commandsFor('learn').some(command => comma
 const RUN_ACTIONS = new Set(['cad', 'animation', 'whiteboard-video', 'open_source', 'insert_notebook', 'insert_whiteboard', 'insert_webpage', 'goal']);
 // A simple material brief (material-brief.js) is a chat turn too: the brief route saves the line with its brief, so it is never recorded twice.
 export const promptsChat = name => (name === 'generate-image' && imageGenerationLive()) || reviewRequired(name) || isBriefCommand(name);
+// Every /motion is the explainer video (owner 2026-12-03: no approval card, the card is made directly; control-plane manim-job.js): the Chat records its line.
+const manimMotion = name => name === 'motion';
 // selected: whether the line is about a selected card (a bare brief command then prepares its brief from it).
 export function answersInChat(text, { motionDev, selected = false } = {}) {
   const resolved = resolveCommand(text, 'learn', { motionDev });
   if (!resolved?.command || resolved.command.name === 'image') return false;
   if (isBriefCommand(resolved.command.name)) return !!resolved.arg || selected;
-  if (promptsChat(resolved.command.name)) return !!resolved.arg;
+  if (promptsChat(resolved.command.name)) return !!resolved.arg && !manimMotion(resolved.command.name);
   let request;
   try { request = learnRequest(resolved.command.name, { args: resolved.arg }); } catch { return false; }
   return !RUN_ACTIONS.has(request.action) && !request.allowedPrimitives && !!request.prompt;
@@ -279,10 +282,14 @@ export async function runLearnCommand(text, { app, target = null, attachedImage 
     return started && !started.failed ? { notice: { tone: 'done', text: 'Planning', ...(started.blockId ? { blockId: started.blockId } : {}) } }
       : { notice: { tone: 'error', text: started?.refused || '/whiteboard isn\'t available here.' }, keep: `/whiteboard ${args}` };
   }
-  if (reviewRequired(name)) {
-    // Missing information is asked for inside the command's own flow, and the line is kept (owner, 2026-10-24: the Tutor never answers it).
-    if (!args) return { notice: { tone: 'question', text: 'What should the video explain? Add a topic after /motion.' }, keep: `/${typed} ` };
-    return { prompt: args };
+  // /motion (owner 2026-12-03): as /whiteboard, a durable job whose card is placed at once, but with no proposal: the card shows its steps
+  // until the video lands. A style phrase ("in manim style") is dropped from the request; the selected material goes as context.
+  if (manimMotion(name)) {
+    const { request: words } = motionStyle(args);
+    if (!words) return { notice: { tone: 'question', text: 'What should the video explain? Add a topic after /motion.' }, keep: `/${typed} ${args.trim() ? `${args.trim()} ` : ''}` };
+    const started = canvas.startManim && await canvas.startManim(words, { context: target?.text ? String(target.text).slice(0, 8000) : null, promptUsed });
+    return started && !started.failed ? { notice: { tone: 'done', text: 'Making the explainer video on the canvas.', ...(started.blockId ? { blockId: started.blockId } : {}) } }
+      : { notice: { tone: 'error', text: started?.refused || 'The explainer video could not be started. Try again.' }, keep: `/${typed} ${args}` };
   }
   // The simple material briefs (owner spec 2026-10-29 section 6; material-brief.js): an explicit command on a Chat canvas (canvas.briefs)
   // is a chat turn that prepares the command's brief (ask.jsx materialPlan); its card is made only at Generate. With no words and no

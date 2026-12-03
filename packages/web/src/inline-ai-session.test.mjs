@@ -4,7 +4,7 @@ import './agent/slash-flags-test-on.mjs'; // every slash command on: this test i
 import { scripted } from './inline-ai-test-transport.mjs';
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { createInlineSession, stageTimings, PROPOSAL_HANDOFF } from './inline-ai-session.js';
+import { createInlineSession, stageTimings, MOTION_HANDOFF } from './inline-ai-session.js';
 import { readGeneration, readSse } from './inline-ai-transport.js';
 
 const deferred = () => { let resolve, reject; const promise = new Promise((a, b) => { resolve = a; reject = b; }); return { promise, resolve, reject }; };
@@ -211,18 +211,18 @@ test('an unsure check asks one question and generates nothing; the learner answe
 
 // MOT-20b: Ctrl+K's /motion is the Chat's /motion turn (LearnPage chat.ask), proposed on the shared card there: here it stages
 // no card and no confirmation, and says where it went.
-test('paid: /motion hands off to the Chat with nothing staged; a paid card proposal waits for Generate; Motion off is never substituted', async () => {
+test('paid: /motion hands off to the Chat as its line (owner 2026-12-03: no approval card, Chat makes the card directly); a paid card proposal waits for Generate; Motion off is never substituted', async () => {
   const handed = [];
-  const propose = async (command, args, about) => { handed.push([command, args, about.concept]); return true; };
-  const { session } = make({}, { propose });
+  const handoff = async (line, about) => { handed.push([line, about.concept]); return true; };
+  const { session } = make({}, { handoff });
   assert.equal(await session.submit({ mode: 'explain', prompt: '/motion softmax in 20s', prepare: snapshot() }), 'idle');
-  assert.deepEqual(handed.map(([command, args]) => [command, args]), [['motion', 'softmax in 20s']]);
-  assert.deepEqual([session.state.preview, session.state.proposal, session.state.notice], [null, null, PROPOSAL_HANDOFF]);
+  assert.deepEqual(handed.map(([line]) => line), ['/motion softmax in 20s']);
+  assert.deepEqual([session.state.preview, session.state.proposal, session.state.notice], [null, null, MOTION_HANDOFF]);
   // A Chat that cannot take the turn (none open, or busy): said, never a silent nothing.
-  const busy = make({}, { propose: async () => false }).session;
+  const busy = make({}, { handoff: async () => false }).session;
   await busy.submit({ mode: 'explain', prompt: '/motion softmax', prepare: snapshot() });
   assert.match(busy.state.error, /not available/);
-  const off = make({}, { propose, enabled: ['note'] }).session;
+  const off = make({}, { handoff, enabled: ['note'] }).session;
   assert.equal(await off.submit({ mode: 'explain', prompt: '/motion softmax', prepare: snapshot() }), 'unsupported');
   assert.match(off.state.declined.message, /not available/);
   // A paid artifact proposal (a 3D scene; /video left the commands, owner spec 2026-10-29) is a proposal too, never a started job.

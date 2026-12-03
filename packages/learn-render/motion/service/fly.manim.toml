@@ -1,0 +1,38 @@
+# rabbit-hole-manim-renderer (design docs/superpowers/specs/2026-12-03-motion-manim-design.md 5.5 and 5.9; owner production GO 2026-12-03): the
+# Manim PRODUCTION render service, the Motion render service with the /manim routes (Dockerfile.manim), serving the app Worker's /motion Manim
+# jobs (control-plane/src/manim-job.js, MANIM_RENDERER_URL). Deployed from the context `context.sh --target manim` makes. No volume: a finished
+# render lives in memory for 30 minutes and the job pulls it to R2 at once. Its bearer MOTION_RENDERER_TOKEN is a Fly secret (never in this
+# file); the app Worker holds the same value as MANIM_RENDERER_TOKEN.
+app = "rabbit-hole-manim-renderer"
+primary_region = "iad"
+
+[build]
+  dockerfile = "Dockerfile.manim"
+
+[env]
+  PORT = "8080"
+  MOTION_SANDBOX = "linux"
+
+[http_service]
+  internal_port = 8080
+  force_https = true
+  auto_stop_machines = "stop"
+  auto_start_machines = true
+  min_machines_running = 0
+  [http_service.concurrency]
+    type = "requests"
+    soft_limit = 10
+    hard_limit = 20
+
+[[http_service.checks]]
+  grace_period = "30s"
+  interval = "30s"
+  method = "GET"
+  timeout = "5s"
+  path = "/health"
+
+# The same size as the Motion renderer (owner, 2026-12-03). One machine (deploy with --ha=false).
+[[vm]]
+  memory = "4gb"
+  cpu_kind = "performance"
+  cpus = 2
