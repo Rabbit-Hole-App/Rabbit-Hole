@@ -1,0 +1,141 @@
+// /motion Manim style job (manim-job.js): typed request to a ready video through the real job object, ledger and stages, on stubbed providers:
+// Gemini (plan and scene), the narrator (a real recorded MP3) and the Manim renderer. An in-memory R2. No real call.
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import { ManimJobs, manimCaptions } from '../src/manim-job.js';
+import { manimRoute } from '../src/manim-routes.js';
+import { BOARD, OWNER, d1, durable } from './explain-fixture.js';
+
+const MP3 = new Uint8Array(readFileSync(new URL('./fixtures/whiteboard/audio/narration-0.mp3', import.meta.url))); // 3.788 s
+const LONG = new Uint8Array([...MP3, ...MP3, ...MP3, ...MP3, ...MP3]); // 18.94 s
+const PLAN = { title: 'Why light bends', theme: 'dark', beats: [0, 1, 2, 3].map(i => ({ narration: `Sentence ${i} about light.`, visual: `Picture ${i}.` })) };
+const SCENE = '```python\nfrom rh_kit import *\n\nclass RHMotion(RHScene):\n    def construct(self):\n        pass\n```';
+
+function bucket() {
+  const data = new Map();
+  const object = key => { const v = data.get(key); return v ? { key, size: v.length, arrayBuffer: async () => v.buffer.slice(v.byteOffset, v.byteOffset + v.length) } : null; };
+  return { data, put: async (key, value) => { data.set(key, typeof value === 'string' ? new TextEncoder().encode(value) : new Uint8Array(value)); }, get: async key => object(key),
+    list: async ({ prefix }) => ({ objects: [...data.keys()].filter(k => k.startsWith(prefix)).map(key => ({ key })), truncated: false }), delete: async keys => { for (const k of [].concat(keys)) data.delete(k); } };
+}
+
+// render(n, request) -> the status the n-th render ends with ({ status, error?, detail? }); voice(n) -> MP3 bytes.
+function providers(t, { plans = [PLAN], voice = () => MP3, render = () => ({ status: 'ready' }) } = {}) {
+  const calls = { gemini: [], voice: [], render: [] }, original = globalThis.fetch, ends = [];
+  t.after(() => { globalThis.fetch = original; });
+  globalThis.fetch = async (url, init = {}) => {
+    const u = new URL(url);
+    if (u.host === 'generativelanguage.googleapis.com') {
+      const body = JSON.parse(init.body), plan = !!body.response_format;
+      calls.gemini.push({ plan, body });
+      const content = plan ? JSON.stringify(plans[Math.min(calls.gemini.filter(c => c.plan).length - 1, plans.length - 1)]) : SCENE;
+      return Response.json({ model: body.model, choices: [{ message: { content } }], usage: { prompt_tokens: 1000, completion_tokens: 2000, total_tokens: 9000 } });
+    }
+    if (u.host === 'api.elevenlabs.io') { calls.voice.push(JSON.parse(init.body)); return new Response(voice(calls.voice.length)); }
+    if (u.host === 'renderer.test') {
+      const r = { method: init.method || 'GET', path: u.pathname, body: init.body ? JSON.parse(init.body) : null, auth: init.headers?.Authorization };
+      calls.render.push(r);
+      if (r.method === 'POST') { const n = calls.render.filter(x => x.method === 'POST').length, id = String(n).repeat(32); ends[n] = render(n, r.body); return Response.json({ render_id: id, poll: `/manim/${id}` }, { status: 202 }); }
+      const m = r.path.match(/^\/manim\/(\d)\1{31}(\/artifacts\/.+)?$/);
+      if (m && !m[2]) { const end = ends[Number(m[1])]; return Response.json({ ...end, ...(end.status === 'ready' ? { duration_seconds: 16.4, timings: { manim_render: 12 } } : {}) }); }
+      return new Response(new Uint8Array([0, 0, 0, 24, 102]));
+    }
+    throw new Error(`unexpected fetch ${url}`);
+  };
+  return calls;
+}
+
+function stack(t, options = {}) {
+  const { LEARN_DB } = d1(t), media = bucket();
+  const env = { SMALL_ENV: 'dev', USAGE_PLATFORM_DAY_USD: '10', AI_MONTHLY_ALLOWANCE_USD: '50', LEARN_DB, LEARN_MEDIA: media, MANIM_ENABLED: 'true',
+    GEMINI_API_KEY: 'g-key', ELEVENLABS_API_KEY: 'el-key', MANIM_RENDERER_URL: 'https://renderer.test', MANIM_RENDERER_TOKEN: 'renderer-token', ...options.env };
+  const state = durable(), actor = new ManimJobs(state, env), calls = providers(t, options);
+  const send = async (action, payload = {}, id = null) => {
+    const response = await actor.fetch(new Request('https://manim/action', { method: 'POST', body: JSON.stringify({ action, id, payload, board: BOARD, user: OWNER }) }));
+    return { status: response.status, body: await response.json() };
+  };
+  const stored = id => state.data.get(`job:${id}`);
+  const steps = [];
+  const run = async id => {
+    for (let i = 0; i < 200; i++) {
+      await actor.alarm();
+      const j = stored(id);
+      steps.push(j.stage);
+      if (j.resumeAt) state.data.set(`job:${id}`, { ...j, resumeAt: 0 }); // a renderer wait passes without the wall clock
+      if (['ready', 'failed'].includes(j.stage) && !j.inFlight) return j;
+    }
+    return stored(id);
+  };
+  const make = async (prompt = 'create a video of how light bends') => {
+    const created = await send('create', { requestId: 'req-00000001', cardId: 'card-0001', prompt });
+    assert.equal(created.status, 202, JSON.stringify(created.body));
+    return { created, done: await run(created.body.job.id) };
+  };
+  return { env, media, state, actor, calls, send, stored, run, make, steps };
+}
+
+test('a typed request makes a ready video: plan, one narrator call per beat, the scene, one render, captions and timings', async t => {
+  const s = stack(t);
+  const { created, done } = await s.make();
+  assert.equal(created.body.job.step, 'plan');
+  assert.equal(done.stage, 'ready', JSON.stringify(done.errors ?? done.failure));
+  assert.deepEqual(s.calls.gemini.map(c => c.plan), [true, false], 'one plan call, one scene call');
+  assert.ok(s.calls.gemini.every(c => c.body.model === 'gemini-4-hydrogen' && c.body.reasoning_effort === 'high' && c.body.max_tokens > 0));
+  assert.equal(s.calls.voice.length, 4);
+  const posts = s.calls.render.filter(r => r.method === 'POST');
+  assert.equal(posts.length, 1);
+  assert.equal(posts[0].path, '/manim/render');
+  assert.equal(posts[0].auth, 'Bearer renderer-token');
+  assert.equal(posts[0].body.theme, 'dark');
+  assert.equal(posts[0].body.beats.length, 4);
+  assert.ok(posts[0].body.beats.every(b => Math.abs(b.seconds - 4.1) < 1e-9 && b.mp3_b64.length > 100), 'each beat is its narration plus the pad, in whole frames');
+  assert.match(posts[0].body.source, /^from rh_kit import \*/);
+  const { job } = (await s.send('get', {}, done.id)).body;
+  assert.equal(job.title, 'Why light bends');
+  assert.equal(job.terminal, true);
+  assert.equal(job.result.measured.seconds, 16.4);
+  assert.ok(job.usage.credits > 0, 'the calls are charged');
+  assert.ok(['planning', 'narrating', 'authoring', 'rendering'].every(st => done.stageTime[st] >= 0));
+  for (const name of ['final.mp4', 'poster.png', 'captions.vtt']) assert.ok(s.media.data.has(job.result.keys[{ 'final.mp4': 'mp4', 'poster.png': 'poster', 'captions.vtt': 'captions' }[name]]), name);
+  assert.match(new TextDecoder().decode(s.media.data.get(job.result.keys.captions)), /^WEBVTT\n\n1\n00:00:00\.000 --> 00:00:03\.788\nSentence 0 about light\./);
+});
+
+test('a render the scene broke gets one Author repair and a second render; an unrepairable one fails, refunded', async t => {
+  const s = stack(t, { render: n => (n === 1 ? { status: 'failed', error: 'scene_error', detail: 'NameError: foo' } : { status: 'ready' }) });
+  const { done } = await s.make();
+  assert.equal(done.stage, 'ready', JSON.stringify(done.errors ?? done.failure));
+  assert.deepEqual(s.calls.gemini.map(c => c.plan), [true, false, false]);
+  assert.match(JSON.stringify(s.calls.gemini[2].body.messages.at(-1)), /scene_error/);
+  assert.ok(s.steps.includes('repairing'));
+  assert.equal(s.calls.render.filter(r => r.method === 'POST').length, 2);
+
+  const u = stack(t, { render: () => ({ status: 'failed', error: 'sandbox_breach', detail: 'x' }) });
+  const failed = (await u.make()).done;
+  assert.equal(failed.stage, 'failed');
+  assert.equal(failed.failure.reason, 'the video could not be rendered');
+  assert.equal(u.calls.gemini.length, 2, 'no repair for a failure the scene did not cause');
+  assert.match((await u.send('get', {}, failed.id)).body.job.failure.message, /^Why light bends: the video could not be rendered\.$/);
+});
+
+test('a narration far over its target is rewritten once and narrated again', async t => {
+  const s = stack(t, { plans: [PLAN, { ...PLAN, title: 'Light bends (short)' }], voice: n => (n <= 4 ? LONG : MP3) });
+  const { done } = await s.make();
+  assert.equal(done.stage, 'ready', JSON.stringify(done.errors ?? done.failure));
+  assert.deepEqual(s.calls.gemini.map(c => c.plan), [true, true, false], 'plan, one revision, scene');
+  assert.equal(s.calls.voice.length, 8);
+  assert.equal(done.title, 'Light bends (short)');
+  assert.equal(done.revised, true);
+});
+
+test('create refuses a second video on the canvas, and the routes are off unless MANIM_ENABLED', async t => {
+  const s = stack(t);
+  await s.send('create', { requestId: 'req-00000001', cardId: 'card-0001', prompt: 'light' });
+  const second = await s.send('create', { requestId: 'req-00000002', cardId: 'card-0002', prompt: 'sound' });
+  assert.deepEqual([second.status, second.body.code], [409, 'canvas_busy']);
+  const again = await s.send('create', { requestId: 'req-00000001', cardId: 'card-0001', prompt: 'light' });
+  assert.equal(again.status, 200, 'the same request returns its job');
+  const off = await manimRoute('/api/learn/manim/jobs', new Request('https://x.test/api/learn/manim/jobs'), {});
+  assert.deepEqual(await off.json(), { available: false });
+  assert.equal((await manimRoute('/api/learn/manim/jobs/x', new Request('https://x.test/api/learn/manim/jobs/x'), {})).status, 404);
+  assert.match(manimCaptions([{ seconds: 2, audio_seconds: 1.5, caption: 'a' }, { seconds: 3, audio_seconds: 2, caption: 'b' }]), /00:00:02\.000 --> 00:00:04\.000\nb/);
+});

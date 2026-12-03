@@ -44,17 +44,18 @@ export async function sweepOrphans(bucket, job) {
 
 const json = (body, status = 200) => Response.json(body, { status, headers: { 'Cache-Control': 'no-store' } });
 // deps.authorize(req, env, app) -> access { org, email, name } | Response (authorizedBoardApp); the job object answers for its owner only.
-export async function assetsRoute(req, env, deps = {}) {
+// jobs: the jobs binding and artifact id that hold the result; /motion's Manim style (manim-routes.js) serves its videos through here too.
+export async function assetsRoute(req, env, deps = {}, { binding = 'WHITEBOARD_JOBS', artifact = /^wa_[0-9a-f]{32}$/ } = {}) {
   if (!['GET', 'HEAD'].includes(req.method)) return json({ error: 'Method not allowed' }, 405);
   const url = new URL(req.url), kind = KINDS[url.searchParams.get('kind')], artifactId = url.searchParams.get('artifact');
-  if (!kind || !/^wa_[0-9a-f]{32}$/.test(artifactId || '')) return json({ error: 'Not found' }, 404);
+  if (!kind || !artifact.test(artifactId || '')) return json({ error: 'Not found' }, 404);
   if (url.searchParams.has('workspace')) { const headers = new Headers(req.headers); headers.set('x-small-workspace', url.searchParams.get('workspace')); req = new Request(req, { headers }); }
   const access = await (deps.authorize || authorizedBoardApp)(req, env, url.searchParams.get('app'));
   if (access instanceof Response) return access;
   if (!access.email || !access.org) return json({ error: 'Sign in first' }, 401);
   const { results: boards } = await env.LEARN_DB.prepare('SELECT id, app, board FROM learn_boards WHERE app = ? AND org = ? AND owner_email = ?').bind(access.name, access.org, access.email).all();
   for (const board of boards || []) {
-    const read = await env.WHITEBOARD_JOBS.get(env.WHITEBOARD_JOBS.idFromName(board.id)).fetch('https://whiteboard/action', { method: 'POST', headers: { 'Content-Type': 'application/json' },
+    const read = await env[binding].get(env[binding].idFromName(board.id)).fetch('https://whiteboard/action', { method: 'POST', headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ action: 'result', id: artifactId, payload: {}, board, user: { org: access.org, email: access.email } }) });
     if (!read.ok) continue;
     const { result, title } = await read.json();

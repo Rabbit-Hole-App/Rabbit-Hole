@@ -28,6 +28,11 @@
       {
         "name": "REPOSITORY_REHEARSALS",
         "class_name": "RepositoryRehearsals"
+      },
+      // /motion Manim style jobs (control-plane/src/manim-job.js); its routes answer 404 unless MANIM_ENABLED is "true" (unset here).
+      {
+        "name": "MANIM_JOBS",
+        "class_name": "ManimJobs"
       }
     ]
   },
@@ -54,6 +59,12 @@
       "tag": "repository-rehearsals-1",
       "new_sqlite_classes": [
         "RepositoryRehearsals"
+      ]
+    },
+    {
+      "tag": "manim-jobs-1",
+      "new_sqlite_classes": [
+        "ManimJobs"
       ]
     }
   ],
