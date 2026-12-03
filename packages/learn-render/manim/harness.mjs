@@ -3,7 +3,7 @@
 // the Manim renderer (static check, render, mux, inside the sandbox) -> at most one Author repair -> final.mp4, poster.png, timings.json.
 // MVP2 moves these stages into the Motion orchestrator; this file is their first caller.
 //
-//   GEMINI_API_KEY=.. ELEVENLABS_API_KEY=.. MANIM_RENDERER_TOKEN=.. node manim/harness.mjs --request "<text>" [--seconds 20] --out <dir>
+//   GEMINI_API_KEY=.. ELEVENLABS_API_KEY=.. MANIM_RENDERER_TOKEN=.. node manim/harness.mjs --request "<text>" [--seconds N] --out <dir>
 //     [--renderer https://rabbit-hole-manim-renderer-dev.fly.dev]
 // ponytail: no spend guard here (MVP1, owner 2026-12-03); every call's usage and estimated cost go into timings.json instead.
 import { mkdirSync, writeFileSync } from 'node:fs';
@@ -11,7 +11,8 @@ import { join } from 'node:path';
 import { parseArgs } from 'node:util';
 import { narrationMicros, narrationRequest } from '../../control-plane/src/narration-voice.js';
 import { mp3Duration } from '../../control-plane/src/whiteboard-mp3.js';
-import { PLAN_SCHEMA, authorPrompt, planPrompt, repairPrompt } from './prompts.mjs';
+import { parseDuration } from '../../control-plane/src/request-duration.js';
+import { PLAN_SCHEMA, authorPrompt, planPrompt, repairPrompt, shortenPrompt } from './prompts.mjs';
 
 export const MODEL = 'gemini-4-hydrogen';
 export const REASONING = 'high';
@@ -19,7 +20,8 @@ const GEMINI_URL = 'https://generativelanguage.googleapis.com/v1beta/openai/chat
 // Third-party listing, unconfirmed on Google's page (design section 2): USD per million tokens; thinking is billed as output.
 const PRICE = { input: 1.5, output: 7.5 };
 const FLY_PER_HOUR = 0.0917; // performance-2x 4 GB, per second (design section 7)
-export const PAD_S = 0.3, FPS = 30, MIN_S = 5, MAX_S = 30;
+// Length (owner 2026-12-03): a stated length is the target, at most 60 s; none stated: about 20 s, 12 to 30 as the idea needs.
+export const PAD_S = 0.3, FPS = 30, MIN_S = 5, MAX_S = 60, DEFAULT_S = 20;
 const REPAIRABLE = new Set(['static_check', 'scene_error', 'scene_timeout', 'length_mismatch', 'check_failed']);
 
 // Seconds of a beat: its narration plus the pad, rounded up to whole frames so picture and sound cut on the same frame.
@@ -69,22 +71,47 @@ async function render(env, base, job) {
   return { ok: true, wall, record, mp4: await get('final.mp4'), poster: await get('poster.png') };
 }
 
-export async function makeManimVideo(env, { request, seconds = 20, out, renderer, log = console.log }) {
+// The target length and the one line the card shows when a stated length is changed.
+export function targetLength(request, override) {
+  const asked = override ? { requested_seconds: override } : parseDuration(request);
+  if (!asked) return { seconds: DEFAULT_S, stated: false, line: `✓ length: about ${DEFAULT_S} s (none asked; 12 to 30 s as the idea needs)` };
+  const seconds = Math.min(MAX_S, Math.max(MIN_S, Math.round(asked.requested_seconds)));
+  return { seconds, stated: true, line: seconds === asked.requested_seconds ? `✓ length: about ${seconds} s` : `✓ length: ${seconds} s (asked ${asked.requested_seconds} s; a Manim video is ${MIN_S} to ${MAX_S} s)` };
+}
+// The narration ran too long: past the 60 s limit, or more than a quarter (and a second) over a stated length, or past 30 s when none was stated.
+const tooLong = (total, { seconds, stated }) => total > MAX_S || (stated ? total > seconds * 1.25 + 1 : total > 30.5);
+
+export async function makeManimVideo(env, { request, seconds: override, out, renderer, log = console.log }) {
   mkdirSync(out, { recursive: true });
   const t0 = performance.now(), stages = {}, costs = { gemini: [], elevenlabs: 0 };
+  const target = targetLength(request, override), seconds = target.seconds;
+  log(target.line);
   const timed = async (name, fn) => { const s = performance.now(); try { return await fn(); } finally { stages[name] = +((performance.now() - s) / 1000).toFixed(2); log(`  ${name}: ${stages[name]} s`); } };
-  const save = (extra = {}) => writeFileSync(join(out, 'timings.json'), JSON.stringify({ request, seconds_requested: seconds, model: MODEL, reasoning: REASONING, stages, ...extra, costs, total_seconds: +((performance.now() - t0) / 1000).toFixed(2) }, null, 2));
+  const save = (extra = {}) => writeFileSync(join(out, 'timings.json'), JSON.stringify({ request, length: target, theme: plan?.theme, model: MODEL, reasoning: REASONING, stages, ...extra, costs, total_seconds: +((performance.now() - t0) / 1000).toFixed(2) }, null, 2));
 
   // 1. Plan: beats with one narration line each.
-  const planned = await timed('plan', () => gemini(env, planPrompt({ request, seconds }), { json: PLAN_SCHEMA }));
+  const parsePlan = text => JSON.parse(text.replace(/^```(?:json)?\s*|```\s*$/g, ''));
+  const planned = await timed('plan', () => gemini(env, planPrompt({ request, seconds, stated: target.stated }), { json: PLAN_SCHEMA }));
   costs.gemini.push({ stage: 'plan', ...planned.usage });
-  const plan = JSON.parse(planned.text.replace(/^```(?:json)?\s*|```\s*$/g, ''));
-  writeFileSync(join(out, 'plan.json'), JSON.stringify(plan, null, 2));
-  log(`plan: ${plan.title} (${plan.beats.length} beats)`);
+  let plan = parsePlan(planned.text);
+  log(`plan: ${plan.title} (${plan.theme}, ${plan.beats.length} beats)`);
 
-  // 2. Voice first: the beat lengths are measured, not guessed.
-  const voiced = await timed('voice', () => Promise.all(plan.beats.map(b => speak(env, b.narration))));
-  costs.elevenlabs = +voiced.reduce((s, v) => s + v.usd, 0).toFixed(4);
+  // 2. Voice first: the beat lengths are measured, not guessed. Too long: one storyline revision, voiced again.
+  const record = async (stage) => {
+    const v = await timed(stage, () => Promise.all(plan.beats.map(b => speak(env, b.narration))));
+    costs.elevenlabs = +(costs.elevenlabs + v.reduce((s, x) => s + x.usd, 0)).toFixed(4);
+    return v;
+  };
+  let voiced = await record('voice');
+  const lengths = v => v.reduce((s, x) => s + beatSeconds(x.seconds), 0);
+  if (tooLong(lengths(voiced), target)) {
+    log(`voice: ${lengths(voiced).toFixed(2)} s is too long for about ${seconds} s; one storyline revision`);
+    const shorter = await timed('plan_revision', () => gemini(env, shortenPrompt({ request, seconds, stated: target.stated, plan, spoken: lengths(voiced) }), { json: PLAN_SCHEMA }));
+    costs.gemini.push({ stage: 'plan_revision', ...shorter.usage });
+    plan = parsePlan(shorter.text);
+    voiced = await record('voice_revision');
+  }
+  writeFileSync(join(out, 'plan.json'), JSON.stringify(plan, null, 2));
   const beats = plan.beats.map((b, i) => ({ seconds: beatSeconds(voiced[i].seconds), caption: b.narration, audio_seconds: +voiced[i].seconds.toFixed(3) }));
   voiced.forEach((v, i) => writeFileSync(join(out, `b${String(i).padStart(2, '0')}.mp3`), v.bytes));
   const total = beats.reduce((s, b) => s + b.seconds, 0);
@@ -98,7 +125,7 @@ export async function makeManimVideo(env, { request, seconds = 20, out, renderer
   writeFileSync(join(out, 'scene.py'), source);
 
   // 4. Render (static check, render, mux inside the sandbox); one Author repair at most.
-  const job = src => ({ job_id: `mvp1-${Date.now()}`, source: src, beats: beats.map((b, i) => ({ seconds: b.seconds, caption: b.caption, mp3_b64: Buffer.from(voiced[i].bytes).toString('base64') })) });
+  const job = src => ({ job_id: `mvp1-${Date.now()}`, source: src, theme: plan.theme === 'dark' ? 'dark' : 'light', beats: beats.map((b, i) => ({ seconds: b.seconds, caption: b.caption, mp3_b64: Buffer.from(voiced[i].bytes).toString('base64') })) });
   let r = await timed('render', () => render(env, renderer, job(source)));
   const attempts = [{ wall: r.wall, server: r.record.timings, status: r.record.status, error: r.record.error, detail: r.record.detail }];
   if (!r.ok && REPAIRABLE.has(r.record.error)) {
@@ -121,11 +148,11 @@ export async function makeManimVideo(env, { request, seconds = 20, out, renderer
 }
 
 if (import.meta.url === `file:///${process.argv[1]?.replace(/\\/g, '/').replace(/^\//, '')}` || process.argv[1]?.endsWith('harness.mjs')) {
-  const { values } = parseArgs({ options: { request: { type: 'string' }, seconds: { type: 'string', default: '20' }, out: { type: 'string' }, renderer: { type: 'string', default: 'https://rabbit-hole-manim-renderer-dev.fly.dev' } } });
-  if (!values.request || !values.out) { console.error('usage: node manim/harness.mjs --request "<text>" [--seconds 20] --out <dir>'); process.exit(2); }
+  const { values } = parseArgs({ options: { request: { type: 'string' }, seconds: { type: 'string' }, out: { type: 'string' }, renderer: { type: 'string', default: 'https://rabbit-hole-manim-renderer-dev.fly.dev' } } });
+  if (!values.request || !values.out) { console.error('usage: node manim/harness.mjs --request "<text>" [--seconds N] --out <dir>'); process.exit(2); }
   for (const k of ['GEMINI_API_KEY', 'ELEVENLABS_API_KEY', 'MANIM_RENDERER_TOKEN']) if (!process.env[k]) { console.error(`✗ ${k} is not set`); process.exit(2); }
   try {
-    const done = await makeManimVideo(process.env, { request: values.request, seconds: Number(values.seconds), out: values.out, renderer: values.renderer });
+    const done = await makeManimVideo(process.env, { request: values.request, seconds: values.seconds ? Number(values.seconds) : undefined, out: values.out, renderer: values.renderer });
     console.log(`RESULT ready ${done.file} (${done.seconds} s) "${done.title}" total ${JSON.stringify(done.stages)} cost $${done.costs.total_usd}`);
   } catch (error) {
     console.error(`RESULT failed: ${error.message}`);

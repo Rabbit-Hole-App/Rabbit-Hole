@@ -8,7 +8,7 @@ import { spawnSync } from 'node:child_process';
 import { existsSync, mkdirSync, readFileSync, statSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { FILLS, GROUND, INK, MUTED, SERIES_INK } from '../../web/src/tutor-diagrams/theme/palette.js';
+import { FILLS, GROUND, INK, LINES, MUTED, SERIES_INK } from '../../web/src/tutor-diagrams/theme/palette.js';
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 export const FPS = 30;
@@ -18,7 +18,7 @@ const FRAME = 1 / FPS;
 export const paletteModule = () => [
   '# Generated per job by manim/render.mjs from packages/web/src/tutor-diagrams/theme/palette.js. Do not edit.',
   `GROUND = ${JSON.stringify(GROUND)}`, `INK = ${JSON.stringify(INK)}`, `MUTED = ${JSON.stringify(MUTED)}`,
-  `FILLS = ${JSON.stringify(FILLS)}`, `SERIES_INK = ${JSON.stringify(SERIES_INK)}`, ''].join('\n');
+  `FILLS = ${JSON.stringify(FILLS)}`, `SERIES_INK = ${JSON.stringify(SERIES_INK)}`, `LINES = ${JSON.stringify(LINES)}`, ''].join('\n');
 
 // The beats' audio, each laid at its planned start and padded to its beat, one AAC track as long as the video.
 export function audioFilter(beats) {
@@ -44,7 +44,7 @@ export async function renderManim({ job, dir, out, work, sandbox }) {
   const beats = job.beats, total = beats.reduce((s, b) => s + b.seconds, 0);
   const scene = join(work, 'scene.py'), beatsFile = join(work, 'beats.json'), media = join(work, 'media');
   writeFileSync(scene, job.source);
-  writeFileSync(beatsFile, JSON.stringify(beats.map(b => ({ seconds: b.seconds, caption: b.caption }))));
+  writeFileSync(beatsFile, JSON.stringify({ theme: job.theme === 'dark' ? 'dark' : 'light', beats: beats.map(b => ({ seconds: b.seconds, caption: b.caption })) }));
   writeFileSync(join(work, 'rh_palette.py'), paletteModule());
   const env = { HOME: work, TMPDIR: work, PATH: process.env.PATH || '/usr/local/bin:/usr/bin:/bin', PYTHONDONTWRITEBYTECODE: '1', LANG: 'C.UTF-8' };
 

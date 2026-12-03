@@ -3,10 +3,10 @@
 A scene does `from rh_kit import *` and writes one class `RHMotion(RHScene)`. The kit owns what the model must not:
 - timing: `with self.beat(i):` starts beat i at its planned time, fails if the block runs longer than the beat's narration,
   and pads with a wait to the exact length (the lengths come from the render job, measured from the voice);
-- colour: the Theme 2 palette only (rh_palette.py, generated per job from packages/web/src/tutor-diagrams/theme/palette.js);
-  Manim's own colour names are rebound to palette colours;
+- colour: the Theme 2 palette only (rh_palette.py, generated per job from packages/web/src/tutor-diagrams/theme/palette.js), on a
+  light or dark ground; Manim's own colour names are rebound to palette colours;
 - placement: named anchors A1..F6 over the picture area, above the caption band;
-- text: fixed sizes and a word limit; each beat's narration is burned in as a caption.
+- text: fixed sizes and a word limit; each beat's narration is burned in as a subtitle, in a box that contrasts with the scene.
 """
 from contextlib import contextmanager
 
@@ -16,31 +16,50 @@ import numpy as np  # noqa: F401
 
 import rh_palette as _p
 
-# Manim colour objects, not hex strings: interpolate_color and the colour methods need them (run 1, 2026-12-03, crashed on a string).
-GROUND, INK, MUTED = (ManimColor(_p.GROUND), ManimColor(_p.INK), ManimColor(_p.MUTED))
-FILLS = {k: ManimColor(v) for k, v in _p.FILLS.items()}
-SERIES_INK = [ManimColor(v) for v in _p.SERIES_INK]
-
 FPS = 30
 BEATS = []  # [{"seconds": float, "caption": str}], filled by render_entry.py before the scene loads
 TOLERANCE = 0.1  # a beat may run this much over its narration before the render fails
 FONT = "Inter"
 
-# ---- colours: palette names, and Manim's names rebound to the nearest palette colour ----
-BLUE, CORAL, TEAL, OLIVE, LAVENDER, MUSTARD, ROSE, SLATE, ORANGE = (
-    FILLS[k] for k in ("blue", "coral", "teal", "olive", "lavender", "mustard", "rose", "slate", "orange"))
-BLUE_INK, CORAL_INK, TEAL_INK, OLIVE_INK, LAVENDER_INK, MUSTARD_INK, ROSE_INK, SLATE_INK = SERIES_INK
-RED, GREEN, PURPLE, YELLOW, GOLD, PINK, GRAY, GREY, MAROON = CORAL, TEAL, LAVENDER, MUSTARD, MUSTARD, ROSE, SLATE, SLATE, CORAL_INK
-WHITE, BLACK = GROUND, INK
-for _name in ("BLUE", "RED", "GREEN", "PURPLE", "YELLOW", "GOLD", "PINK", "GRAY", "GREY", "MAROON", "TEAL"):
-    for _v in "ABCDE":
-        globals()[f"{_name}_{_v}"] = globals()[_name]
-LIGHT_GRAY = LIGHT_GREY = DARK_GRAY = DARK_GREY = MUTED
-PURE_RED, PURE_GREEN, PURE_BLUE = CORAL_INK, TEAL_INK, BLUE_INK
+# ---- colours: the Theme 2 palette as Manim colour objects (interpolate_color and the colour methods need them, not hex strings:
+# run 1, 2026-12-03, crashed on a string), for a light (cream) or a dark (ink) scene. Manim's own names are rebound to palette colours.
+# The names mean roles, so a scene reads the same on either ground: INK = main text and outlines, MUTED = secondary text,
+# BACKGROUND = the ground, the *_INK names = the stronger weight of each colour for lines and highlighted text.
+LIGHT, DARK = ManimColor(_p.GROUND), ManimColor(_p.INK)  # the palette's white and black, the same on both grounds
+FILLS = {k: ManimColor(v) for k, v in _p.FILLS.items()}
+_SERIES = ("blue", "coral", "teal", "olive", "lavender", "mustard", "rose", "slate")
+_INITS = {cls: cls.__init__ for cls in (_m.Mobject, _m.VMobject, _m.Text, _m.MarkupText, _m.MathTex, _m.Tex)}
 
-# Default ink instead of Manim's white (the ground is cream).
-for _cls in (_m.Mobject, _m.VMobject, _m.Text, _m.MarkupText, _m.MathTex, _m.Tex):
-    _cls.set_default(color=INK)
+
+def use_theme(theme):
+    """Set the scene's ground: "light" (cream, the default) or "dark" (ink). render_entry.py calls it before the scene loads."""
+    g, dark = globals(), theme == "dark"
+    bg, fg = (DARK, LIGHT) if dark else (LIGHT, DARK)
+    # On ink the darker series weights disappear: the fills are the strong weight there.
+    inks = [FILLS[k] for k in _SERIES] if dark else [ManimColor(v) for v in _p.SERIES_INK]
+    g.update(THEME="dark" if dark else "light", BACKGROUND=bg, GROUND=bg, INK=fg,
+             MUTED=ManimColor(_p.LINES["grid"]) if dark else ManimColor(_p.MUTED), WHITE=LIGHT, BLACK=DARK,
+             # Subtitles sit in a box that contrasts with the scene: black on a light scene, white on a dark one (owner 2026-12-03).
+             CAPTION_BOX=LIGHT if dark else DARK, CAPTION_TEXT=DARK if dark else LIGHT)
+    for name, k in zip(("BLUE", "CORAL", "TEAL", "OLIVE", "LAVENDER", "MUSTARD", "ROSE", "SLATE"), _SERIES):
+        g[name] = FILLS[k]
+    g["ORANGE"] = FILLS["orange"]
+    for name, c in zip(("BLUE_INK", "CORAL_INK", "TEAL_INK", "OLIVE_INK", "LAVENDER_INK", "MUSTARD_INK", "ROSE_INK", "SLATE_INK"), inks):
+        g[name] = c
+    g.update(RED=g["CORAL"], GREEN=g["TEAL"], PURPLE=g["LAVENDER"], YELLOW=g["MUSTARD"], GOLD=g["MUSTARD"], PINK=g["ROSE"],
+             GRAY=g["SLATE"], GREY=g["SLATE"], MAROON=g["CORAL_INK"], PURE_RED=g["CORAL_INK"], PURE_GREEN=g["TEAL_INK"], PURE_BLUE=g["BLUE_INK"])
+    for name in ("BLUE", "RED", "GREEN", "PURPLE", "YELLOW", "GOLD", "PINK", "GRAY", "GREY", "MAROON", "TEAL"):
+        for v in "ABCDE":
+            g[f"{name}_{v}"] = g[name]
+    g.update(LIGHT_GRAY=g["MUTED"], LIGHT_GREY=g["MUTED"], DARK_GRAY=g["MUTED"], DARK_GREY=g["MUTED"])
+    # Default colour: the ground's ink instead of Manim's white. Each class starts again from its original __init__, so a second call
+    # never stacks (Mobject itself keeps no _original__init__ for set_default() to restore).
+    for cls, init in _INITS.items():
+        cls.__init__ = init
+        cls.set_default(color=fg)
+
+
+use_theme("light")
 
 # ---- anchors: 6 columns A-F, 6 rows 1-6, over the picture area above the caption band ----
 LEFT_X, RIGHT_X, TOP_Y, BOTTOM_Y = -6.6, 6.6, 3.55, -2.55
@@ -80,16 +99,16 @@ def _words(text):
     return str(text)
 
 
-def title(text, color=INK):
-    return Text(_words(text), font=FONT, font_size=44, weight=MEDIUM, color=color)
+def title(text, color=None):
+    return Text(_words(text), font=FONT, font_size=44, weight=MEDIUM, color=color or INK)
 
 
-def label(text, color=INK, size=30):
-    return Text(_words(text), font=FONT, font_size=min(size, 36), color=color)
+def label(text, color=None, size=30):
+    return Text(_words(text), font=FONT, font_size=min(size, 36), color=color or INK)
 
 
-def formula(tex, color=INK, size=44):
-    return MathTex(tex, font_size=min(size, 60), color=color)
+def formula(tex, color=None, size=44):
+    return MathTex(tex, font_size=min(size, 60), color=color or INK)
 
 
 def _caption(text):
@@ -101,10 +120,11 @@ def _caption(text):
         else:
             line = f"{line} {w}".strip()
     lines.append(line)
-    cap = Text("\n".join(lines[:2]), font=FONT, font_size=26, color=MUTED, line_spacing=0.8)
-    if cap.width > 12.8:
-        cap.scale_to_fit_width(12.8)
-    return cap.move_to([0, -3.3, 0])
+    cap = Text("\n".join(lines[:2]), font=FONT, font_size=26, color=CAPTION_TEXT, line_spacing=0.8)
+    if cap.width > 12.2:
+        cap.scale_to_fit_width(12.2)
+    box = RoundedRectangle(corner_radius=0.12, width=cap.width + 0.6, height=cap.height + 0.34, fill_color=CAPTION_BOX, fill_opacity=0.92, stroke_width=0)
+    return VGroup(box, cap.move_to(box)).move_to([0, -3.32, 0])
 
 
 class BeatError(Exception):
@@ -116,7 +136,7 @@ class RHScene(Scene):
 
     def setup(self):
         super().setup()
-        self.camera.background_color = GROUND
+        self.camera.background_color = BACKGROUND
         self._beat = 0
 
     def _planned_start(self, i):

@@ -5,23 +5,34 @@ export const PLAN_SCHEMA = {
   type: 'object',
   properties: {
     title: { type: 'string' },
+    theme: { type: 'string', enum: ['light', 'dark'] },
     beats: {
-      type: 'array', minItems: 2, maxItems: 6,
+      type: 'array', minItems: 2, maxItems: 10,
       items: { type: 'object', properties: { narration: { type: 'string' }, visual: { type: 'string' } }, required: ['narration', 'visual'] },
     },
   },
-  required: ['title', 'beats'],
+  required: ['title', 'theme', 'beats'],
 };
 
-export const planPrompt = ({ request, seconds }) => [
-  { role: 'system', content: `You plan a short voiced Manim explainer video in the style of 3Blue1Brown: one clear idea, shown with shapes, formulas, graphs and motion on a cream background.
+// Length (owner 2026-12-03): a length the request states is the target (at most 60 s); otherwise about 20 s, and the planner may go from
+// 12 to 30 s as the idea needs. Speech is about 2.4 words per second; the recorded voice sets the final length.
+export const WORDS_PER_SECOND = 2.4;
+const beatsFor = s => (s <= 12 ? '2 or 3' : s <= 20 ? '3 to 5' : s <= 30 ? '4 to 6' : s <= 45 ? '6 to 8' : '7 to 10');
+const lengthRule = ({ seconds, stated }) => (stated
+  ? `The video lasts about ${seconds} seconds: the narration of all beats together is about ${Math.round(seconds * WORDS_PER_SECOND)} words. Write ${beatsFor(seconds)} beats.`
+  : `No length was asked for. Aim for about 20 seconds (about ${Math.round(20 * WORDS_PER_SECOND)} words of narration, 3 to 5 beats). Go shorter, down to 12 seconds, for a simple idea, and longer, up to 30 seconds (about ${Math.round(30 * WORDS_PER_SECOND)} words, at most 6 beats), only when the idea needs it.`);
 
-Write ${seconds <= 12 ? '2 or 3' : seconds <= 20 ? '3 or 4' : '4 to 6'} beats. Each beat is one spoken sentence (the narration) and what the picture does while it is spoken (the visual).
-- The narration of all beats together is about ${Math.round(seconds * 2.4)} words (the video lasts about ${seconds} seconds; speech is about 2.4 words per second). Plain spoken English, no formulas read symbol by symbol, no "in this video".
+export const planPrompt = ({ request, seconds, stated }) => [
+  { role: 'system', content: `You plan a short voiced Manim explainer video in the style of 3Blue1Brown: one clear idea, shown with shapes, formulas, graphs and motion.
+
+${lengthRule({ seconds, stated })}
+Each beat is one spoken sentence (the narration) and what the picture does while it is spoken (the visual). Speech runs about ${WORDS_PER_SECOND} words per second.
+- Plain spoken English, no formulas read symbol by symbol, no "in this video".
+- theme: "light" (cream ground) or "dark" (near-black ink ground). Pick what suits the topic: dark for space, light and optics, night, glowing graphs or a dramatic reveal; light for most maths and everyday ideas.
 - Each visual names concrete Manim objects and motions: a formula written or transformed, an axis with a plotted function, bars growing, an arrow moving, a dot tracing a path, highlighted terms. At most a few objects on screen at once; on-screen text is short labels (12 words at most), the narration carries the explanation.
 - The visuals build on each other: later beats transform or reuse what earlier beats drew instead of starting over.
 - No 3D, no images, no icons, no real people or logos.
-Answer with JSON only: {"title": "...", "beats": [{"narration": "...", "visual": "..."}]}.` },
+Answer with JSON only: {"title": "...", "theme": "light" | "dark", "beats": [{"narration": "...", "visual": "..."}]}.` },
   { role: 'user', content: `Request: ${request}` },
 ];
 
@@ -48,10 +59,11 @@ LAYOUT (1920x1080; the bottom band is reserved for captions the kit draws: never
 - Never pass raw coordinates: no move_to([x, y, 0]), no np.array([...]) positions, no shift(...) with a number list. Directions times numbers (UP * 0.5) are fine.
 - Keep everything inside the picture: scale big groups with place_in. Do not overlap labels with other objects.
 
-COLOUR (Theme 2 palette only; never hex strings or colour strings)
-- INK (text, outlines, default), MUTED (secondary text), GROUND (the background).
-- Fills: BLUE, CORAL, TEAL, OLIVE, LAVENDER, MUSTARD, ROSE, SLATE, ORANGE. Darker inks for lines and highlighted text: BLUE_INK, CORAL_INK, TEAL_INK, OLIVE_INK, LAVENDER_INK, MUSTARD_INK, ROSE_INK, SLATE_INK.
-- Manim names (RED, GREEN, YELLOW, WHITE, ...) are mapped to palette colours, but prefer the names above. Text on a fill is INK.
+COLOUR (Theme 2 palette only; never hex strings or colour strings). The scene is light (cream ground) or dark (ink ground), given below; the names are roles that read well on either:
+- INK = main text and outlines (the default colour), MUTED = secondary text, BACKGROUND = the ground (use it to "erase" or cut out shapes).
+- Fills: BLUE, CORAL, TEAL, OLIVE, LAVENDER, MUSTARD, ROSE, SLATE, ORANGE. Strong weights for lines, curves and highlighted text: BLUE_INK, CORAL_INK, TEAL_INK, OLIVE_INK, LAVENDER_INK, MUSTARD_INK, ROSE_INK, SLATE_INK.
+- Text on a coloured fill is DARK. LIGHT and DARK are the palette's white and black on either ground.
+- Manim names (RED, GREEN, YELLOW, WHITE, ...) are mapped to palette colours, but prefer the names above.
 
 TEXT
 - title("...") for the one title (row 1), label("...", color=...) for short labels, formula(r"...") for LaTeX maths (MathTex). At most 12 words per text. Do not write the narration on screen: the kit already shows it as a caption.
@@ -64,6 +76,7 @@ Answer with the complete Python file in one \`\`\`python block and nothing else.
 export const authorPrompt = ({ plan, beats }) => [
   { role: 'system', content: KIT_GUIDE },
   { role: 'user', content: `Video: ${plan.title}
+Scene: ${plan.theme === 'dark' ? 'dark (ink ground)' : 'light (cream ground)'}
 
 Beats (lengths are measured from the recorded narration and are fixed):
 ${beats.map((b, i) => `beat ${i}: ${b.seconds.toFixed(2)} s
@@ -71,6 +84,13 @@ ${beats.map((b, i) => `beat ${i}: ${b.seconds.toFixed(2)} s
   visual: ${plan.beats[i].visual}`).join('\n')}
 
 Write the scene.` },
+];
+
+// The one storyline revision: the recorded narration ran too long.
+export const shortenPrompt = ({ request, seconds, stated, plan, spoken }) => [
+  ...planPrompt({ request, seconds, stated }),
+  { role: 'assistant', content: JSON.stringify(plan) },
+  { role: 'user', content: `Recorded, this narration lasts ${spoken.toFixed(1)} seconds; it must fit in about ${seconds} seconds (${Math.round(seconds * WORDS_PER_SECOND)} words at most). Shorten the narration (merge or drop beats if needed), keep the idea, the theme and the visuals that still fit. Same JSON shape.` },
 ];
 
 export const repairPrompt = ({ plan, beats, source, error, detail }) => [
