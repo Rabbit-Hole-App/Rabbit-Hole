@@ -430,6 +430,26 @@ test('/motion: development and review builds only; the line becomes a chat turn,
   assert.deepEqual([(await run('/motion')).notice.tone, (await run('/motion')).keep], ['question', '/motion '], 'missing words are asked for inside the Motion flow (owner, 2026-10-24)');
 });
 
+// Owner 2026-12-03 (MVP2): a /motion naming the Manim style starts its job at once (canvas.startManim, the request without the style
+// phrase) and places its card, with no proposal; the Chat records the line. Any other /motion stays the proposal turn above.
+test('/motion in the Manim style: startManim with the request, no proposal turn; a plain /motion keeps the proposal flow', async () => {
+  const started = [];
+  const canvas = { startManim: async (prompt, options) => { started.push([prompt, options]); return { blockId: 'mv1' }; }, insertBlock: () => started.push('insert'), reserve: () => started.push('reserve') };
+  const post = async () => { started.push('POST'); return {}; };
+  const run = (text, over = {}) => runLearnCommand(text, { app: 'demo', canvas, post, openSearch: () => {}, motionDev: true, ...over });
+  assert.deepEqual(await run('/motion explain softmax in manim style'), { notice: { tone: 'done', text: 'Making the Manim video on the canvas.', blockId: 'mv1' } });
+  assert.deepEqual(started, [['explain softmax', { promptUsed: '/motion explain softmax in manim style' }]], 'only the request after the style phrase, no artifact call');
+  assert.equal(answersInChat('/motion explain softmax in manim style', { motionDev: true }), false, 'one turn, recorded by the Chat');
+  assert.deepEqual(await run('/motion 3b1b style'), { notice: { tone: 'question', text: 'What should the video explain? Add a topic after /motion.' }, keep: '/motion 3b1b style ' });
+  assert.deepEqual(await run('/motion manim softmax', { canvas: { startManim: async () => ({ failed: '409', refused: 'This card already has a Manim video in progress.' }) } }),
+    { notice: { tone: 'error', text: 'This card already has a Manim video in progress.' }, keep: '/motion manim softmax' });
+  assert.deepEqual(await run('/motion manim softmax', { canvas: {} }), { notice: { tone: 'error', text: 'The Manim video could not be started. Try again.' }, keep: '/motion manim softmax' });
+  started.length = 0;
+  assert.deepEqual(await run('/motion 15s explain me softmax func'), { prompt: '15s explain me softmax func' });
+  assert.deepEqual(started, [], 'a plain /motion starts nothing here');
+  assert.equal(answersInChat('/motion 15s explain me softmax func', { motionDev: true }), true);
+});
+
 // ---------- Professor Next Steps (contract §2.5): the commands a hook turn may run, and running them ----------
 
 test('materialCommands: the Learn commands that can make a card now, from the registry, never search or navigation', () => {

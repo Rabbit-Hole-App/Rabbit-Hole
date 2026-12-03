@@ -2,24 +2,31 @@
 // (roadmap 1.3), read every 10 s while it runs and again whenever Chat moves the job (Generate, Edit). Ready: the narrated video with its
 // captions track, the "AI-narrated whiteboard video" line and Download. Only the canvas owner's page (AnimationBoard context: LearnPage) reads
 // the job or the video; anywhere else (a share link, a fork before W5) the card says the video is not available, never a broken player.
+// A Manim video (/motion in the Manim style, owner 2026-12-03; block style 'manim') is this card with its own routes and words, and its
+// pending card shows the job's steps on the shared step bar (StageProgress) instead of the stage word.
 import { useContext, useEffect, useMemo, useRef } from 'react';
 import { Loader2 } from 'lucide-react';
 import CardHeader from './CardHeader.jsx';
 import GoToPlanButton from './GoToPlanButton.jsx';
+import StageProgress from './StageProgress.jsx';
 import { api } from './api.js';
 import { AnimationBoard } from './animation3d/board-context.js';
 import { EXPLAIN_BRIEF_EVENT } from './explain-client.js';
-import { WHITEBOARD_JOB_EVENT, whiteboardAssetUrl, whiteboardClient, whiteboardPollDelay, whiteboardRunning } from './whiteboard/client.js';
-import { downloadName, jobOf, settleWhiteboard, stageWord, videoOf } from './whiteboard/card.js';
+import { WHITEBOARD_JOB_EVENT, manimAssetUrl, manimClient, whiteboardAssetUrl, whiteboardClient, whiteboardPollDelay, whiteboardRunning } from './whiteboard/client.js';
+import { MANIM_STYLE, downloadName, jobOf, manimProgress, settleWhiteboard, stageWord, videoOf } from './whiteboard/card.js';
 
 export const WHITEBOARD_CAPTION = 'AI-narrated whiteboard video';
+export const MANIM_CAPTION = 'AI-narrated Manim video';
 export const WHITEBOARD_UNAVAILABLE = 'This video is not available to you.';
 export const WHITEBOARD_DOWNLOAD = 'Download';
+const WHITEBOARD = { meta: 'Whiteboard video', caption: WHITEBOARD_CAPTION, client: whiteboardClient, assetUrl: whiteboardAssetUrl, file: 'whiteboard' };
+const MANIM = { meta: 'Manim video', caption: MANIM_CAPTION, client: manimClient, assetUrl: manimAssetUrl, file: 'manim' };
+const styleOf = block => (block.style === MANIM_STYLE ? MANIM : WHITEBOARD);
 
 function Pending({ block, onChange, onChangeQuiet, readOnly, fetchJson }) {
-  const waiting = jobOf(block);
+  const waiting = jobOf(block), style = styleOf(block);
   const latest = useRef(block); latest.current = block;
-  const client = useMemo(() => whiteboardClient(fetchJson, waiting.boardId), [fetchJson, waiting.boardId]);
+  const client = useMemo(() => style.client(fetchJson, waiting.boardId), [style, fetchJson, waiting.boardId]);
   const ended = ['failed', 'cancelled'].includes(waiting.stage);
   useEffect(() => {
     if (readOnly || ended) return undefined;
@@ -52,6 +59,11 @@ function Pending({ block, onChange, onChangeQuiet, readOnly, fetchJson }) {
   }, [waiting.id, ended, client, readOnly]); // eslint-disable-line react-hooks/exhaustive-deps
   const word = waiting.stage === 'failed' ? waiting.message || null : stageWord(waiting.stage);
   const running = !ended && waiting.stage !== 'awaiting_approval';
+  // A running Manim job: its step on the shared bar (no plan in Chat, so no Go to plan). Its failure is said below, as the whiteboard's.
+  if (style === MANIM && !ended) {
+    const progress = manimProgress(waiting);
+    return <StageProgress progress={progress} stage={word || progress.steps[progress.current]} prefix="manim" label="Manim video progress" />;
+  }
   return (
     <div className="flex items-center gap-2">
       <p role="status" data-whiteboard-pending={waiting.stage} className={`flex items-center gap-2 text-sm ${waiting.stage === 'failed' ? 'text-fail' : 'text-ink-2'}`}>
@@ -64,8 +76,8 @@ function Pending({ block, onChange, onChangeQuiet, readOnly, fetchJson }) {
 }
 
 function Video({ block, appName }) {
-  const video = videoOf(block);
-  const url = (kind, options) => whiteboardAssetUrl(appName, video.artifactId, kind, options);
+  const video = videoOf(block), style = styleOf(block);
+  const url = (kind, options) => style.assetUrl(appName, video.artifactId, kind, options);
   return (
     <>
       {/* data-player: keys pressed in the player are the player's; Ctrl+K never opens from inside it (AdaptiveCanvas inlineTarget). */}
@@ -75,8 +87,8 @@ function Video({ block, appName }) {
         </video>
       </div>
       <div className="flex items-center justify-between gap-2 text-xs text-ink-2">
-        <span data-whiteboard-caption>{WHITEBOARD_CAPTION}</span>
-        <a data-whiteboard-download href={url('final', { download: true })} download={downloadName(block.title)} className="rounded border border-line px-2 py-0.5 text-ink hover:bg-hover">{WHITEBOARD_DOWNLOAD}</a>
+        <span data-whiteboard-caption>{style.caption}</span>
+        <a data-whiteboard-download href={url('final', { download: true })} download={downloadName(block.title, style.file)} className="rounded border border-line px-2 py-0.5 text-ink hover:bg-hover">{WHITEBOARD_DOWNLOAD}</a>
       </div>
     </>
   );
@@ -102,7 +114,7 @@ export default function WhiteboardVideoCard({ block, onChange, onChangeQuiet, re
   const ready = !!videoOf(block), waiting = !ready && !!jobOf(block);
   return (
     <div data-whiteboard-video-card data-whiteboard-phase={ready ? 'ready' : waiting ? jobOf(block).stage : 'none'} className="flex min-h-0 flex-1 flex-col gap-2 px-4 pb-3">
-      <CardHeader block={block} meta="Whiteboard video" className="-mx-4 -mt-3 px-4 pt-3 pb-1" />
+      <CardHeader block={block} meta={styleOf(block).meta} className="-mx-4 -mt-3 px-4 pt-3 pb-1" />
       {!ready && !waiting ? null : !owner ? <p data-whiteboard-unavailable className="text-sm text-ink-2">{WHITEBOARD_UNAVAILABLE}</p>
         : ready ? <Video block={block} appName={appName} />
           : waiting ? <Pending block={block} onChange={onChange} onChangeQuiet={onChangeQuiet} readOnly={readOnly} fetchJson={fetchJson} /> : null}
