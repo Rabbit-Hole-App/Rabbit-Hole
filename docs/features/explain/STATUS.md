@@ -9,7 +9,7 @@ Main on the remote: **e270bc62669ffe9c28259f88119060178c4cdd89** (release 176, C
 | Item | State (2026-12-03) | Evidence |
 |---|---|---|
 | Ctrl+K /explain makes the written card (release 176) | **RELEASED** (2026-12-03 02:03 PM PT): main e270bc626, run 47212831822 success, build dc7ce90518131aab, 200 200; provider smoke passed in the check; banner confirmed. Branch CI: verify render-freshness only (on main too); fast-e2e still running at the receipt. Browser checks for the owner are listed in the receipt | checks/ctrlk/RECEIPT-176.md |
-| Ctrl+K router follows the on/off flags | **In progress**: builder on feat/ctrlk-router-flags (off the /explain fix); then a paid JEV measurement (owner GO, at most 400 calls) | (to come) |
+| Ctrl+K router follows the on/off flags | **Built and measured; not released, not previewed.** feat/ctrlk-router-flags 33ea70498 (pushed; on main e270bc626): one list from Chat's declarations and SLASH_FLAGS, /interactive added by the server only; ROUTES, NOT_INLINE, EXPLICIT_ROUTES deleted; no preview for note, diagram, equation in Explain. 165 JEV calls of 400: commands 76 of 117 right (27 misses are `unsupported` from the unchanged validation half, which lists browsing the web); native main 21 vs branch 20 of 24 (line (b) met at the line); line (a) for the reviewer (no Chat eval on record). About 25 inline-ai e2e scenarios need rework (they click the removed preview) | checks/ctrlk-router/REPORT.md |
 
 ## The line "numbers that differ on every ask" closed (2026-12-03)
 

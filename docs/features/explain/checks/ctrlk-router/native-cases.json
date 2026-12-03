@@ -1,0 +1,29 @@
+{
+  "about": "Ctrl+K plain-words asks for its three native outputs (owner 2026-12-03), each with a short selection (one text item). Labelled by hand before any run; expect is the Ctrl+K route: note (text note), shapes (native diagram), equation. For decide-eval.mjs --cases.",
+  "cases": [
+    { "id": "note-1", "expect": "note", "selection": "Mitochondria produce ATP through oxidative phosphorylation.", "text": "Why does this need oxygen?" },
+    { "id": "note-2", "expect": "note", "selection": "def fib(n): return n if n < 2 else fib(n - 1) + fib(n - 2)", "text": "Why is this so slow for large n?" },
+    { "id": "note-3", "expect": "note", "selection": "Opportunity cost", "text": "What does this term mean in plain words?" },
+    { "id": "note-4", "expect": "note", "selection": "The Treaty of Versailles (1919)", "text": "Why did this treaty make Germany so angry?" },
+    { "id": "note-5", "expect": "note", "selection": "Ionic bonds form between metals and non-metals.", "text": "Why not between two non-metals?" },
+    { "id": "note-6", "expect": "note", "selection": "Sorting runs in O(n log n).", "text": "What does this mean for how it scales?" },
+    { "id": "note-7", "expect": "note", "selection": "The supply curve slopes upward.", "text": "Why up and not down?" },
+    { "id": "note-8", "expect": "note", "selection": "6CO2 + 6H2O -> C6H12O6 + 6O2", "text": "Where does the oxygen released here come from?" },
+    { "id": "shapes-1", "expect": "shapes", "selection": "Water cycle: evaporation, condensation, precipitation, collection", "text": "Draw this as a cycle diagram." },
+    { "id": "shapes-2", "expect": "shapes", "selection": "Login: enter email, receive a code, enter the code, signed in", "text": "Turn these steps into a flowchart." },
+    { "id": "shapes-3", "expect": "shapes", "selection": "Kingdom, phylum, class, order, family, genus, species", "text": "Make a hierarchy diagram of these levels." },
+    { "id": "shapes-4", "expect": "shapes", "selection": "The client sends a request to the load balancer, which forwards it to one of three servers; each server reads the database.", "text": "Sketch with boxes and arrows how these parts connect." },
+    { "id": "shapes-5", "expect": "shapes", "selection": "French Revolution 1789, Reign of Terror 1793, Napoleon crowned 1804", "text": "Lay these events out as a timeline diagram." },
+    { "id": "shapes-6", "expect": "shapes", "selection": "Mitosis: prophase, metaphase, anaphase, telophase", "text": "Draw a diagram showing the order of these phases." },
+    { "id": "shapes-7", "expect": "shapes", "selection": "A manager has two team leads; each lead has three engineers.", "text": "Draw this team as an org chart." },
+    { "id": "shapes-8", "expect": "shapes", "selection": "If the input is valid, save it; otherwise show an error and ask again.", "text": "Diagram this decision as a flowchart." },
+    { "id": "equation-1", "expect": "equation", "selection": "Area of a circle", "text": "Write the formula for this as an equation." },
+    { "id": "equation-2", "expect": "equation", "selection": "Newton's second law", "text": "Give me this law as an equation." },
+    { "id": "equation-3", "expect": "equation", "selection": "The quadratic formula", "text": "Write it out in LaTeX." },
+    { "id": "equation-4", "expect": "equation", "selection": "Kinetic energy depends on mass and the square of speed.", "text": "Turn this sentence into an equation." },
+    { "id": "equation-5", "expect": "equation", "selection": "Pythagorean theorem", "text": "Show the equation for this." },
+    { "id": "equation-6", "expect": "equation", "selection": "Compound interest, compounded n times a year", "text": "Write the compound interest formula." },
+    { "id": "equation-7", "expect": "equation", "selection": "Ohm's law", "text": "Write the equation relating voltage, current and resistance." },
+    { "id": "equation-8", "expect": "equation", "selection": "Ideal gas law", "text": "Give me the ideal gas law as a formula." }
+  ]
+}
