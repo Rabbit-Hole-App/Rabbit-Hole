@@ -45,7 +45,7 @@ RELEASE DONE (176-ctrlk-explain-written): e270bc62 is on main (02:03 PM PT). Now
 | run | workflow | conclusion | what failed |
 |---|---|---|---|
 | 47211578639 | verify | failure | one test: `render-freshness.test.mjs`, the same failure as on main since release 173 |
-| 47211578687 | fast-e2e | still running when this receipt was written | added below when it finishes; it includes the updated `e2e/source-ref-command-check.mjs`, which was never run before |
+| 47211578687 | fast-e2e | **failure** (parts 2, 3, 5, 6 failure; 1, 4 cancelled) | 15 checks; see the section below |
 
 ## To look at in a browser (nothing here could check it)
 
@@ -60,3 +60,14 @@ RELEASE DONE (176-ctrlk-explain-written): e270bc62 is on main (02:03 PM PT). Now
 - The production smoke is the release run's own.
 - No card was looked at in production.
 - The recovery branch recovery/ctrlk-explain-written-176 (f5cdc9c83, release 175's tree) was not used and is kept.
+
+## fast-e2e 47211578687 (added after the release, 2026-12-03)
+
+The push selected the checks its files affect, not every check. **15 failed.** Nine of them are among the 27 that fail on main 95e62082a (the RECEIPT-172 addendum). **Six are not in that list:** card-prompt, chat-generation, chat-outputs, embed, project-menu, source-ref-command. **None of the six has a result on any main tree:** they ran in neither main run nor among its 25 passing checks, so whether they fail without 176 is not known.
+
+- **source-ref-command** (the check this release changed, run for the first time). **Steps 1 to 3 pass, and they are 176's path:** Explain mints the reference and opens Ctrl+K with the passage; sending it makes the written explanation with its id and the passage; the card shows where it came from. **Step 4 fails at a click:** "a file that changed since it was shown stops the command". The selection toolbar's quick-ask button is covered by the canvas toolbar's Ellipse button (the click call log). That is a layout overlap.
+- **card-prompt** step 2 and step 5 (/cad): a click on the card is intercepted by `<html>`. Step 1 passes: "/explain makes a card that shows no prompt at rest".
+- **chat-generation:** the Chat pane's Mode button is never found. **chat-outputs:** a /cad line's paid confirmation is never shown.
+- **embed:** a 60 s wait timed out. **project-menu:** a title "Attention heads (2)" against the expected "Attention heads" (canvas naming), nothing this release touches.
+
+**Not checked:** whether the six fail on main f9d50be5e. A baseline would be a push of a branch off f9d50be5e touching the same 9 files with comment-only changes, so the plan selects the same checks, at about the same runner time as this run. It was not started. The failing check list is in `release-176-logs/fast-e2e-47211578687-failing-checks.txt`.

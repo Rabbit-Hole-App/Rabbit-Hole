@@ -1,0 +1,15 @@
+card-context-menu
+card-prompt
+card-select
+chat-generation
+chat-outputs
+ctrlk-handoff
+dive
+embed
+explain-proposal-card
+inline-ai
+project-menu
+slash-sheet
+source-ref-command
+start-sources
+workspace
