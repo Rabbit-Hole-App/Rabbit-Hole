@@ -1,8 +1,43 @@
 # /explain sprint status
 
-Written by the lead session at 2026-11-24 11:40 PT (same-JSON section rewritten 14:40 PT) from what the session did and verified; updated 13:17 PT after the reviewer's ruling on release 170, and again 13:29 PT after the owner ran release 170 (receipt and clean-up); updated 2026-12-02 for the owner's order "close the open loops" (Tasks 1 to 3 done; the section of that name). Updated again 2026-12-02 after release 172 (its receipt) and for the reviewer's order of that afternoon (its section below). The last release event it knows is release 172 live (2026-12-02, 02:14 PM PT); anything after that is not here. Every line gives its branch and SHA so it can be checked on the remote. Nothing below is merged or released unless it says so.
+Written by the lead session at 2026-11-24 11:40 PT (same-JSON section rewritten 14:40 PT) from what the session did and verified; updated 13:17 PT after the reviewer's ruling on release 170, and again 13:29 PT after the owner ran release 170 (receipt and clean-up); updated 2026-12-02 for the owner's order "close the open loops" (Tasks 1 to 3 done; the section of that name). Updated again 2026-12-02 after release 172 (its receipt) and for the reviewer's order of that afternoon (its section below). Updated again on 2026-12-03 to close the same-JSON sprint (the section of that name). The last release event it knows is release 175 live (2026-12-03, 11:31 AM PT); anything after that is not here. Every line gives its branch and SHA so it can be checked on the remote. Nothing below is merged or released unless it says so.
 
 Main on the remote: **f9d50be5e491657030c1e0a673318d65cf8454e6** (release 175, M3a for planned requests, 2026-12-03 11:31 AM PT; a fast-forward from release 174 a8dae8894).
+
+## Same-JSON sprint closed, 2026-12-03
+
+Closed by the reviewer on 2026-12-03. **Nothing starts until the owner says which:** no same-JSON item, R3, LEAK-1, NULL-1, FRAC-1 or SAMP-2.
+
+**Released**
+- 170: b29b6bdd7, run 45489959204, checks/release-170/RECEIPT.md
+- 171: 08eab4313, run 46955723826, checks/same-json/four/RECEIPT.md
+- 172: 95e62082a, run 46982536131, checks/same-json/task-1/RECEIPT-172.md
+- 174: a8dae8894, run 47183839736, checks/fallback-model/RECEIPT-174.md
+- 175: f9d50be5e, run 47185591411, checks/same-json/task-2a/RECEIPT-175.md
+- Release 173 is another lane's (interactive blueprint, f5d497ee5).
+
+**Parked** (each with its pointer):
+- **M3a's no-plan regrouping.** Valid first time 40 against 48, then 38 against 44 of 60. See `docs/features/explain/parked.md` on main and checks/same-json/task-2a/REPORT-2.md. The measured build is ed2c195b6, pushed as `evidence/m3a-measured` (never merged).
+- **M3b** (the picture-only card). Parked with M3a: `parked.md` on main, and checks/same-json/task-2a/REPORT.md, "Read first" item 3 (the no-plan picture answers this harness cannot draw are M3b's subject).
+- **M3c.** Its ten wording questions are unanswered: checks/same-json/task-2c/ENTRIES.md and `parked.md`.
+- **Top-k** (`ml-sampling-top-k`). Parked by the owner on 2026-11-24: `parked.md` and checks/same-json/full/REPORT.md; same-json/DECISIONS.md.
+- **M5.** The 229 references that need a function: same-json/other-references.json and .md; closed at the list, same-json/DECISIONS.md.
+- **M4.** Accepted as built: checks/same-json/task-4/AS-BUILT.md; same-json/DECISIONS.md.
+
+**Known gaps, not started:**
+- **`CHAIN_MAX_TOKENS` was not re-derived for inkling-2-mini.** Its comment says the caps were measured on gpt-oss-120b. In SWITCH-2.md d, one ask had both answers cut off at 3,000; in c, the largest audio script used 2,884 of 3,000.
+- **The provider smoke sends the author request only.** It does not send the summary, audio or interact requests (SWITCH.md, Task B section).
+- **The declared-reference number rule (`EXPLANATION_NUMBER_RULE`) and `INPUTS_RULE` are still in code**, not in the prompt files (checks/same-json/task-1/REPORT-172.md).
+- **8878 cannot show cards.** It has no provider key, and `/api/*` answers 401 until someone signs in through the mock OAuth (the 8878 line below).
+- **The "A · d=2" check is open.** It is the row heading of ml-bayesian-acquisition-choice (`ml-batch2b-tuning-references.js:12`).
+
+**Main's CI failures that are not Explain's:**
+- **The 27 fast-e2e checks.** They fail on main 95e62082a with no Explain change (run 46989699027, the RECEIPT-172 addendum) and again on the 174 and 175 branches (the same 27).
+- **The five prod-config tests** (`rabbit-hole-prod-config.test.js`). They were red on main from f0ae33c53 through release 172, and pass on main since f5d497ee5: the 174 branch's verify run 47177105443 failed only render-freshness.
+- **`render-freshness.test.mjs`**, since release 173 (f5d497ee5): its 10 static-render fingerprints were not refreshed after renderer files changed. Two blueprint tests (`interact-blueprint-formula-fit.test.mjs:36`, `interact-blueprint-limits.test.mjs:115`) also fail in the lead's Windows suite runs; that looks like the CRLF checkout, unconfirmed on Linux.
+
+**Waiting on the owner:** his look at production cards. He asks the eight questions on digrabbithole.com, and his report goes in checks/prod-check/REPORT.md.
+
 
 ## Released (in production)
 
