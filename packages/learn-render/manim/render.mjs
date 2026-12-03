@@ -1,0 +1,82 @@
+// The render child's Manim job (child.mjs, job.type 'manim'; design docs/superpowers/specs/2026-12-03-motion-manim-design.md 5.5).
+// The service has gated the request and written <job>/job.json {source, beats: [{seconds, caption}]} and <job>/audio/bNN.mp3.
+// Inside the sandbox this: writes the scene, the beat lengths and the palette into the private scratch dir; runs the static
+// check (check.py); renders the silent 1080p30 video through the host-owned entry (render_entry.py); checks its length
+// against the beats; lays each beat's narration on its planned start and muxes H.264 + AAC into out/final.mp4; takes the
+// poster (last frame). Every step is timed. Returns the result.json body.
+import { spawnSync } from 'node:child_process';
+import { existsSync, mkdirSync, readFileSync, statSync, writeFileSync } from 'node:fs';
+import { dirname, join } from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { FILLS, GROUND, INK, MUTED, SERIES_INK } from '../../web/src/tutor-diagrams/theme/palette.js';
+
+const HERE = dirname(fileURLToPath(import.meta.url));
+export const FPS = 30;
+export const RENDERER_VERSION = 'manim-1';
+const FRAME = 1 / FPS;
+
+export const paletteModule = () => [
+  '# Generated per job by manim/render.mjs from packages/web/src/tutor-diagrams/theme/palette.js. Do not edit.',
+  `GROUND = ${JSON.stringify(GROUND)}`, `INK = ${JSON.stringify(INK)}`, `MUTED = ${JSON.stringify(MUTED)}`,
+  `FILLS = ${JSON.stringify(FILLS)}`, `SERIES_INK = ${JSON.stringify(SERIES_INK)}`, ''].join('\n');
+
+// The beats' audio, each laid at its planned start and padded to its beat, one AAC track as long as the video.
+export function audioFilter(beats) {
+  const parts = beats.map((b, i) => `[${i + 1}:a]aresample=48000,apad=whole_dur=${b.seconds.toFixed(3)},atrim=end=${b.seconds.toFixed(3)}[a${i}]`);
+  return `${parts.join(';')};${beats.map((_, i) => `[a${i}]`).join('')}concat=n=${beats.length}:v=0:a=1[aout]`;
+}
+
+const tail = (s, n = 3500) => String(s || '').trim().slice(-n);
+
+function run(cmd, args, opts = {}) {
+  const r = spawnSync(cmd, args, { encoding: 'utf8', maxBuffer: 16 * 1024 * 1024, ...opts });
+  if (r.error) throw r.error;
+  return r;
+}
+
+const probeSeconds = (file, stream) => Number(JSON.parse(run('ffprobe', ['-v', 'error', '-select_streams', stream, '-show_entries', 'stream=duration', '-of', 'json', file]).stdout || '{}').streams?.[0]?.duration);
+
+export async function renderManim({ job, dir, out, work, sandbox }) {
+  const t0 = performance.now(), timings = {};
+  const time = (name, fn) => { const s = performance.now(); try { return fn(); } finally { timings[name] = +((performance.now() - s) / 1000).toFixed(2); } };
+  const fail = (error, detail, extra = {}) => ({ status: 'failed', error, detail, sandbox, timings: { ...timings, total: +((performance.now() - t0) / 1000).toFixed(2) }, ...extra });
+  const beats = job.beats, total = beats.reduce((s, b) => s + b.seconds, 0);
+  const scene = join(work, 'scene.py'), beatsFile = join(work, 'beats.json'), media = join(work, 'media');
+  writeFileSync(scene, job.source);
+  writeFileSync(beatsFile, JSON.stringify(beats.map(b => ({ seconds: b.seconds, caption: b.caption }))));
+  writeFileSync(join(work, 'rh_palette.py'), paletteModule());
+  const env = { HOME: work, TMPDIR: work, PATH: process.env.PATH || '/usr/local/bin:/usr/bin:/bin', PYTHONDONTWRITEBYTECODE: '1', LANG: 'C.UTF-8' };
+
+  const checked = time('static_check', () => run('python3', ['-B', join(HERE, 'check.py'), scene, String(beats.length)], { cwd: work, env, timeout: 30000 }));
+  let findings;
+  try { findings = JSON.parse(checked.stdout).findings; } catch { return fail('check_failed', tail(checked.stderr)); }
+  if (findings.length) return fail('static_check', findings.join('\n'), { findings });
+
+  const rendered = time('manim_render', () => run('python3', ['-B', join(HERE, 'render_entry.py'), scene, beatsFile, media], { cwd: work, env, timeout: 360000 }));
+  const silent = join(media, 'video', 'scene.mp4');
+  if (rendered.status !== 0 || !existsSync(silent)) return fail('scene_error', tail(rendered.stderr || rendered.stdout) || `manim exited ${rendered.status ?? rendered.signal}`);
+  const videoSeconds = probeSeconds(silent, 'v:0');
+  if (!(Math.abs(videoSeconds - total) <= FRAME + 0.1)) return fail('length_mismatch', `the silent video is ${videoSeconds}s, the beats add up to ${total.toFixed(3)}s`);
+
+  const final = join(out, 'final.mp4');
+  const audioIn = beats.flatMap((_, i) => ['-i', join(dir, 'audio', `b${String(i).padStart(2, '0')}.mp3`)]);
+  const muxed = time('audio_mux', () => run('ffmpeg', ['-v', 'error', '-y', '-i', silent, ...audioIn, '-filter_complex', audioFilter(beats), '-map', '0:v:0', '-map', '[aout]',
+    '-c:v', 'libx264', '-preset', 'medium', '-crf', '20', '-pix_fmt', 'yuv420p', '-colorspace', 'bt709', '-color_primaries', 'bt709', '-color_trc', 'bt709',
+    '-c:a', 'aac', '-b:a', '160k', '-t', total.toFixed(3), '-movflags', '+faststart', final], { timeout: 180000 }));
+  if (muxed.status !== 0 || !existsSync(final)) return fail('mux_failed', tail(muxed.stderr));
+  time('poster', () => run('ffmpeg', ['-v', 'error', '-y', '-sseof', '-0.2', '-i', final, '-frames:v', '1', join(out, 'poster.png')], { timeout: 60000 }));
+
+  const v = probeSeconds(final, 'v:0'), a = probeSeconds(final, 'a:0');
+  const checks = [
+    { name: 'video_length', ok: Math.abs(v - total) <= FRAME + 0.1, detail: `video ${v}s, beats ${total.toFixed(3)}s (within one frame + 0.1 s)` },
+    { name: 'audio_length', ok: Math.abs(a - total) <= 0.1, detail: `audio ${a}s, beats ${total.toFixed(3)}s (within 0.1 s)` },
+  ];
+  const ok = checks.every(c => c.ok);
+  return {
+    status: ok ? 'ready' : 'failed', ...(ok ? {} : { error: 'final_validation_failed', detail: checks.filter(c => !c.ok).map(c => c.detail).join('; ') }),
+    duration_seconds: v, fps: FPS, width: 1920, height: 1080, output_bytes: statSync(final).size,
+    final_validation: { ok, checks }, sandbox,
+    timings: { ...timings, total: +((performance.now() - t0) / 1000).toFixed(2) },
+    renderer: { name: 'manim', version: RENDERER_VERSION, manim: run('python3', ['-c', 'import manim; print(manim.__version__)'], { env }).stdout.trim() },
+  };
+}
