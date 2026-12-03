@@ -7,6 +7,7 @@ import json
 import os
 import runpy
 import sys
+import traceback
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 scene_file, beats_file, media_dir = sys.argv[1:4]
@@ -27,7 +28,14 @@ with tempconfig({
     "text_dir": os.path.join(media_dir, "text"), "output_file": "scene", "format": "mp4", "write_to_movie": True,
     "save_last_frame": False, "background_color": GROUND, "verbosity": "INFO", "progress_bar": "none",
 }):
-    scene_class = runpy.run_path(scene_file).get("RHMotion")
-    if scene_class is None:
-        sys.exit("the scene defines no RHMotion class")
-    scene_class().render()
+    try:
+        scene_class = runpy.run_path(scene_file).get("RHMotion")
+        if scene_class is None:
+            raise SystemExit("the scene defines no RHMotion class")
+        scene_class().render()
+    except BaseException:  # noqa: BLE001
+        # Exit at once: after a failed animation Manim's movie writer thread keeps the interpreter alive until the time limit
+        # (run 1, 2026-12-03: a crash in the first frame of beat 3 looked like a 6-minute render).
+        traceback.print_exc()
+        sys.stderr.flush()
+        os._exit(1)
