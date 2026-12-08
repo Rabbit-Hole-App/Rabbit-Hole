@@ -1,0 +1,5 @@
+verify	UNKNOWN STEP	2026-12-03T23:33:33.5571099Z ✖ failing tests:
+verify	UNKNOWN STEP	2026-12-03T23:33:33.5571217Z 
+verify	UNKNOWN STEP	2026-12-03T23:33:33.5571370Z test at src/render-freshness.test.mjs:34:1
+verify	UNKNOWN STEP	2026-12-03T23:33:33.5572108Z ✖ every committed static render (generated/latest/static-00.png) carries a fingerprint matching its current scene-spec.json and the current renderer (111.600312ms)
+verify	UNKNOWN STEP	2026-12-03T23:33:33.5572729Z   AssertionError [ERR_ASSERTION]: stale or unverified static render(s):

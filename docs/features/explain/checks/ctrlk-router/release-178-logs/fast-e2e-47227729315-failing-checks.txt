@@ -1,0 +1,17 @@
+canvas-loading
+card-prompt
+chat-generation
+chat-outputs
+ctrlk-handoff
+dive
+embed
+embed-firefox
+embed-link
+explain-back-sketch
+explain-proposal-card
+inline-ai
+pinned-study
+pinned-study-attach
+roadmap-command
+roadmap-mvp
+start-sources

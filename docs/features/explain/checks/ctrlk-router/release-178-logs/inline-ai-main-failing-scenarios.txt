@@ -1,0 +1,7 @@
+55:✗ Motion: /motion is handed to Chat as its typed line about the selection; nothing is staged, confirmed or started here (threw)
+60:✗ every explicit command is handed to Chat once as its typed line; removed commands are said and sent nowhere (threw)
+61:✗ "/" opens the list: exactly Chat's commands, in its order - ["explanation","practice","quiz","flashcards","code","graph","diagram","notebook","3d","browser","image
+89:✗ works with the composer hidden and suggestions minimized; hiding mid-request does not cancel it (threw)
+99:✗ panning while it streams keeps the idle frame rate (p95 within 1.25x + 8 ms of idle) - {"idle":{"frames":117,"p50":17,"p95":17,"longTasks":1,"longMs":55},"streamin
+114:✗ command input: bare /photos, /diagram and /motion are handed to Chat with the selection; a routed photo searches it (threw)
+142:✗ A7 card ghost: the card pale beside the selection, clear of everything, no card moves; Accept lands it on the ghost (threw)
