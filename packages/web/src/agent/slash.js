@@ -129,7 +129,7 @@ export const idOfTyped = (typed) => entryOfTyped(typed)?.name ?? typed;
 // switches: flip a value here and rebuild. slash.test.mjs holds that every command has an entry.
 // /motion is on again (owner 2026-12-03, Manim style MVP2): /motion naming Manim makes its video on the canvas, any other /motion keeps its proposal.
 export const SLASH_FLAGS = {
-  explanation: true, explain: true, practice: true, quiz: true, flashcards: true, goal: false,
+  explanation: true, explain: false, practice: true, quiz: true, flashcards: true, goal: false,
   code: true, graph: true, diagram: true, notebook: true, 'generate-image': false, motion: true, cad: false, animation: false,
   'whiteboard-video': false, '3d': true, browser: true,
   image: true, youtube: true, arxiv: true, wikipedia: true,

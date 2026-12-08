@@ -331,16 +331,15 @@ test('/whiteboard: the public path is the video (whiteboard-video), the internal
 // Owner 2026-11-13: every public command has an on/off flag (SLASH_FLAGS). Off means it is in no list a person reaches (the
 // composer's /, the small window, Ctrl+K and the Slash Commands window all read commandsFor) and a typed /name is said to be
 // unavailable; the Tutor's own internal path still has it. These are the shipped values, not the all-on test helper's.
-// Owner decision 2026-11-24: /interactive (id `explain`) is released, so it is no longer in the shipped-off list.
+// Recovery for the /interactive release (173-interactive-learning): /interactive (id `explain`) is hidden again, as the rollback in wrangler.rabbit-hole-prod.jsonc says.
 // Owner decision 2026-12-03: /motion is on again (the Manim style, MVP2), so it is no longer in the shipped-off list.
-test('slash flags: every command has one, and goal, animation, whiteboard, image and cad ship off', () => {
+test('slash flags: every command has one, and goal, animation, whiteboard, interactive, image and cad ship off', () => {
   assert.deepEqual(Object.keys(SHIPPED_FLAGS).sort(), names(SLASH).sort(), 'one flag per command, none extra');
-  const off = ['goal', 'animation', 'whiteboard-video', 'generate-image', 'cad'];
-  assert.equal(SHIPPED_FLAGS.explain, true, '/interactive ships on');
+  const off = ['goal', 'animation', 'whiteboard-video', 'explain', 'generate-image', 'cad'];
   assert.deepEqual(Object.keys(SHIPPED_FLAGS).filter((name) => !SHIPPED_FLAGS[name]).sort(), off.sort());
   const on = names(commandsFor('learn', { motionDev: true, imageGeneration: true, whiteboard: true, flags: SHIPPED_FLAGS }));
   const ctrlk = names(commandsFor('ctrlk', { motionDev: true, imageGeneration: true, whiteboard: true, flags: SHIPPED_FLAGS }));
   for (const name of off) assert.ok(!on.includes(name) && !ctrlk.includes(name), `/${name} is hidden in Chat and Ctrl+K`);
-  assert.equal(on.length, 16, 'the other sixteen stay (/interactive and /motion among them)');
+  assert.equal(on.length, 15, 'the other fifteen stay (/motion among them)');
   for (const name of off) assert.ok(names(commandsFor('learn', { internal: true, motionDev: true, imageGeneration: true, whiteboard: true, flags: SHIPPED_FLAGS })).includes(name), `/${name} stays for the Tutor's own path`);
 });
