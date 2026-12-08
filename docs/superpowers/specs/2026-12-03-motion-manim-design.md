@@ -263,6 +263,12 @@ renderer, its readiness evidence and its route budget stay untouched.
   plan whose estimate is already too long is voiced first and its scene written after, in `authoring`, for the measured
   lengths. The card shows Voice while any narration runs and Code once only the scene is left. Calls in flight are a
   list, one lease per call; a restart with calls in flight fails the job once every lease has expired.
+- **Too long before the voice** (owner 2026-12-08). A 60 s ask was planned at 195 words, ran past the 60 s limit once
+  recorded and was rewritten after its voice and scene were paid for. The planner's and the revision's word budget is now
+  at most 0.88 of the length limit (`plan.mjs` `lengthLimit`) at 3.4 words a second, what a slow narrator (3.2) with the
+  0.3 s pause per beat still speaks within it: 179 words for 60 s, 91 for the 30 s upper bound with no length asked;
+  other lengths keep `seconds x 3.4`. Before any voice, `narrating` estimates the plan at 3.4 words a second; past the
+  limit, it goes to its one revision with nothing voiced or written.
 - **Routes:** `control-plane/src/manim-routes.js`, owner-only, mounted in `web/dev-worker.js` (the production app Worker
   reuses it). `GET /api/learn/manim/jobs` answers `{ available }`; the rest answers 404 unless `MANIM_ENABLED` is
   `true`. `POST /api/learn/manim/jobs` `{ boardId, requestId, cardId, prompt, context?, threadId? }` answers 202 `{ job }`;

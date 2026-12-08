@@ -18,7 +18,7 @@ export const beatSeconds = audio => Math.ceil((audio + PAD_S) * FPS - 1e-9) / FP
 // second is the fast end of the measured narrator (3.2 to 4.3 in the MVP1 runs): most beats are spoken longer than estimated, and the
 // render gives each beat the longer of the two, so the scene always fits and only a fast-spoken beat gains a short pause.
 export const ESTIMATE_WPS = 4;
-export const estimateSeconds = narration => beatSeconds((String(narration).match(/\S+/g) || []).length / ESTIMATE_WPS);
+export const estimateSeconds = (narration, wps = ESTIMATE_WPS) => beatSeconds((String(narration).match(/\S+/g) || []).length / wps);
 export const extractPython = text => (String(text).match(/```python\s*\n([\s\S]*?)```/) || String(text).match(/```\s*\n([\s\S]*?)```/))?.[1]?.trim() ?? String(text).trim();
 export const parsePlan = text => JSON.parse(String(text).replace(/^```(?:json)?\s*|```\s*$/g, ''));
 
@@ -30,7 +30,8 @@ export function targetLength(request, override) {
   return { seconds, stated: true, line: seconds === asked.requested_seconds ? `✓ length: about ${seconds} s` : `✓ length: ${seconds} s (asked ${asked.requested_seconds} s; a Manim video is ${MIN_S} to ${MAX_S} s)` };
 }
 // The narration ran too long: past the 60 s limit, or more than a quarter (and a second) over a stated length, or past 30 s when none was stated.
-export const tooLong = (total, { seconds, stated }) => total > MAX_S || (stated ? total > seconds * 1.25 + 1 : total > 30.5);
+export const lengthLimit = ({ seconds, stated }) => (stated ? Math.min(MAX_S, seconds * 1.25 + 1) : 30.5);
+export const tooLong = (total, target) => total > lengthLimit(target);
 
 // One Gemini chat request (OpenAI-compatible endpoint). max_tokens bounds the call's cost (thinking counts as output).
 export const geminiBody = (messages, { json = null, maxTokens, reasoning = REASONING }) => ({ model: MODEL, reasoning_effort: reasoning, max_tokens: maxTokens, messages,

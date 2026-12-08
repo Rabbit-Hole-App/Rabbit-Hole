@@ -145,13 +145,31 @@ test('voice and scene together: a beat spoken faster than estimated keeps the sc
   assert.ok(posted.every(b => Math.abs(b.seconds - 242 / 30) < 1e-9), 'the beat keeps the length its scene was written for, longer than its 3.79 s narration');
   assert.match(new TextDecoder().decode(s.media.data.get(done.result.keys.captions)), /00:00:00\.000 --> 00:00:03\.788[\s\S]*00:00:08\.067 --> 00:00:11\.85\d/, 'each caption ends with its narration');
 
-  // No length asked: 4 beats of 31 words estimate over 30 s, so the narration is recorded first (its revision would discard the scene).
+  // No length asked: 4 beats of 31 words run past 30.5 s, so the plan is revised before any voice (owner 2026-12-08); its revision is as
+  // long, so the narration is recorded first and the scene written after it, for the measured length.
   const u = stack(t, { plans: [wordy] });
   const late = (await u.make()).done;
   assert.equal(late.stage, 'ready', JSON.stringify(late.errors ?? late.failure));
+  assert.deepEqual(u.calls.gemini.map(c => c.plan), [true, true, false], 'plan, its revision before any voice, then the scene');
+  assert.equal(u.calls.voice.length, 4, 'only the revised plan is voiced');
   assert.ok(u.steps.includes('authoring'));
   assert.equal(late.authored, null);
-  assert.match(JSON.stringify(u.calls.gemini[1].body.messages.at(-1)), /beat 0: 4\.10 s/, 'the scene is written for the measured length');
+  assert.match(JSON.stringify(u.calls.gemini[2].body.messages.at(-1)), /beat 0: 4\.10 s/, 'the scene is written for the measured length');
+});
+
+test('a plan too long for its length is shortened before any voice or scene is paid for (owner 2026-12-08)', async t => {
+  // 10 beats of 23 words at 3.4 words a second: 7.07 s each with the pause (212 frames), 70.7 s, past the 60 s limit.
+  const long = { ...PLAN, beats: Array.from({ length: 10 }, (_, i) => ({ narration: `${'word '.repeat(21)}end ${i}.`, visual: 'x' })) };
+  const s = stack(t, { plans: [long, { ...PLAN, title: 'Light bends (short)' }] });
+  const { done } = await s.make('create a video of how light bends, about 60 seconds');
+  assert.equal(done.stage, 'ready', JSON.stringify(done.errors ?? done.failure));
+  assert.deepEqual(s.calls.gemini.map(c => c.plan), [true, true, false], 'plan, revision, then one scene: none discarded');
+  assert.equal(s.calls.voice.length, 4, 'only the revised plan is voiced');
+  assert.ok(s.steps.indexOf('revising') < s.steps.indexOf('rendering'));
+  assert.equal(done.title, 'Light bends (short)');
+  assert.equal(done.revised, true);
+  assert.match(JSON.stringify(s.calls.gemini[0].body.messages), /about 179 words/, 'a 60 s ask asks for words a slow narrator speaks under 60 s');
+  assert.match(JSON.stringify(s.calls.gemini[1].body.messages.at(-1)), /lasts about 70\.7 seconds; it must fit in about 60 seconds \(179 words at most\)/);
 });
 
 test('the card shows Voice while narration runs, Code once only the scene is left; at most 4 narrations at once; a lost call fails the job', async t => {

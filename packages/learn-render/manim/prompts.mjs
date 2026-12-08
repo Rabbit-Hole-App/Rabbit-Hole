@@ -1,5 +1,6 @@
 // The two model prompts of the Manim style (design docs/superpowers/specs/2026-12-03-motion-manim-design.md 5.1): the planner
 // (topic -> beats with one narration line each) and the Author (beats with measured lengths -> one RHMotion scene through rh_kit).
+import { lengthLimit } from './plan.mjs';
 
 export const PLAN_SCHEMA = {
   type: 'object',
@@ -18,10 +19,14 @@ export const PLAN_SCHEMA = {
 // 12 to 30 s as the idea needs. The recorded voice sets the final length.
 // Measured on the narrator (ElevenLabs Jessica at speed 1.1): 45 words in 12.8 s (run 1), 47 in 13.2 s (run 2), about 3.5 words per second.
 export const WORDS_PER_SECOND = 3.4;
+// The words a length may ask for, never more than a slow narrator (3.2 words a second) with the 0.3 s pause of each beat still speaks
+// within the limit the job enforces (lengthLimit): 0.88 of the limit at 3.4 a second. Owner 2026-12-08: a 60 s ask got 195 words, ran
+// past 60 s once recorded and was rewritten after its voice and scene were paid for.
+const wordsFor = (seconds, target) => Math.min(Math.round(seconds * WORDS_PER_SECOND), Math.floor(lengthLimit(target) * 0.88 * WORDS_PER_SECOND));
 const beatsFor = s => (s <= 12 ? '2 or 3' : s <= 20 ? '3 to 5' : s <= 30 ? '4 to 6' : s <= 45 ? '6 to 8' : '7 to 10');
 const lengthRule = ({ seconds, stated }) => (stated
-  ? `The video lasts about ${seconds} seconds: the narration of all beats together is about ${Math.round(seconds * WORDS_PER_SECOND)} words. Write ${beatsFor(seconds)} beats.`
-  : `No length was asked for. Aim for about 20 seconds (about ${Math.round(20 * WORDS_PER_SECOND)} words of narration, 3 to 5 beats). Go shorter, down to 12 seconds, for a simple idea, and longer, up to 30 seconds (about ${Math.round(30 * WORDS_PER_SECOND)} words, at most 6 beats), only when the idea needs it.`);
+  ? `The video lasts about ${seconds} seconds: the narration of all beats together is about ${wordsFor(seconds, { seconds, stated })} words. Write ${beatsFor(seconds)} beats.`
+  : `No length was asked for. Aim for about 20 seconds (about ${wordsFor(20, { stated })} words of narration, 3 to 5 beats). Go shorter, down to 12 seconds, for a simple idea, and longer, up to 30 seconds (about ${wordsFor(30, { stated })} words, at most 6 beats), only when the idea needs it.`);
 
 export const planPrompt = ({ request, context = null, seconds, stated }) => [
   { role: 'system', content: `You plan a short voiced Manim explainer video in the style of 3Blue1Brown: one clear idea, shown with shapes, formulas, graphs and motion.
@@ -88,11 +93,11 @@ ${beats.map((b, i) => `beat ${i}: ${b.seconds.toFixed(2)} s
 Write the scene.` },
 ];
 
-// The one storyline revision: the recorded narration ran too long.
+// The one storyline revision: the narration runs too long, as recorded or, before any voice, as its words would be spoken.
 export const shortenPrompt = ({ request, seconds, stated, plan, spoken }) => [
   ...planPrompt({ request, seconds, stated }),
   { role: 'assistant', content: JSON.stringify(plan) },
-  { role: 'user', content: `Recorded, this narration lasts ${spoken.toFixed(1)} seconds; it must fit in about ${seconds} seconds (${Math.round(seconds * WORDS_PER_SECOND)} words at most). Shorten the narration (merge or drop beats if needed), keep the idea, the theme and the visuals that still fit. Same JSON shape.` },
+  { role: 'user', content: `Spoken, this narration lasts about ${spoken.toFixed(1)} seconds; it must fit in about ${seconds} seconds (${wordsFor(seconds, { seconds, stated })} words at most). Shorten the narration (merge or drop beats if needed), keep the idea, the theme and the visuals that still fit. Same JSON shape.` },
 ];
 
 export const repairPrompt = ({ plan, beats, source, error, detail }) => [

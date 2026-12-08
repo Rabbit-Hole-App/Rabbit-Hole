@@ -6,7 +6,8 @@
 // Stages: queued -> planning -> narrating -> (revising -> narrating, once) -> rendering -> (repairing -> rendering, once) -> ready;
 // failed is terminal. authoring runs only when the scene was not written during narrating.
 //   planning    one Gemini call (manim/prompts.mjs planPrompt): title, theme, beats (narration + visual)
-//   narrating   voice and scene together (owner 2026-12-03): one narrator call per beat (whiteboard-tts.js narrateBeat), a few at once,
+//   narrating   first, a plan whose words (at the planning rate) already run past its limit goes to its one revision with nothing
+//               voiced (owner 2026-12-08). Then voice and scene together (owner 2026-12-03): one narrator call per beat (whiteboard-tts.js narrateBeat), a few at once,
 //               each MP3 checkpointed to R2 and measured, while one Gemini call writes the scene through the kit (rh_kit) for beat
 //               lengths estimated from the words (plan.mjs estimateSeconds). A narration too long for its target gets one storyline
 //               revision (revising, the scene discarded); anything outside 5 to 60 s fails. A plan whose words already look too long
@@ -36,7 +37,7 @@ import { base64 } from './whiteboard-render-client.js';
 import { withSpendUsage } from './interact-model-adapters.js';
 import { priceUsage } from './pricing-registry.js';
 import { learnMedia } from './learn-storage.js';
-import { PLAN_SCHEMA, authorPrompt, planPrompt, repairPrompt, shortenPrompt } from '../../learn-render/manim/prompts.mjs';
+import { PLAN_SCHEMA, WORDS_PER_SECOND, authorPrompt, planPrompt, repairPrompt, shortenPrompt } from '../../learn-render/manim/prompts.mjs';
 import { AUTHOR_REASONING, GEMINI_URL, MAX_S, MIN_S, MODEL, REASONING, REPAIRABLE, beatSeconds, estimateSeconds, extractPython, geminiBody, parsePlan, targetLength, tooLong } from '../../learn-render/manim/plan.mjs';
 
 export const manimEnabled = env => env.MANIM_ENABLED === 'true';
@@ -160,6 +161,10 @@ const stages = {
     return { set: { plan, title: plan.title }, next: 'narrating' };
   },
   async narrating(job, ctx) {
+    // Caught before the voice step (owner 2026-12-08): words that, spoken at the planning rate, already run past the limit are shortened
+    // first, so no voice or scene is paid for a plan the revision would discard. A job with voice already recorded goes on.
+    const likely = job.plan.beats.reduce((t, b) => t + estimateSeconds(b.narration, WORDS_PER_SECOND), 0);
+    if (!job.revised && !Object.keys(job.audio).length && tooLong(likely, job.target)) return { set: { spoken: likely }, next: 'revising' };
     const estimate = estimatedBeats(job);
     const write = !job.source && !tooLong(estimate.reduce((t, b) => t + b.seconds, 0), job.target);
     // Settled, never thrown early: a failure is raised only once nothing is in flight, so no paid call is left running or sent again.
