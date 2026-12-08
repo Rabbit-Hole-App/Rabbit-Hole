@@ -70,6 +70,9 @@ export async function checkBuilt({ blueprint, buildSchema, sourceBytes = CONTRAC
     for (let attempt = 0; attempt < 3; attempt++) { started = performance.now(); run = runProgram(engine, { source: program.source, request: { requestId: '1', inputs: setting.inputs, time, seed: 1, state: null }, sdkVersion: 'sdk-8' }, limits); entry.ms = Math.round((performance.now() - started) * 10) / 10; entry.attempts = attempt + 1; if (run.ok || run.code !== 'runtime_limit') break; }
     if (!run.ok) { entry.sentence = run.code === 'runtime_limit' ? `One frame takes longer than ${FRAME_MS} ms at ${describe(setting, time)}.` : `The Program does not run at ${describe(setting, time)}: ${run.detail}.`; validate(entry.sentence); continue; }
     const frame = run.value.frame; entry.objects = frame.objects.length;
+    // the host refuses a frame result with more quantities than the contract takes (the job's headless run reads the whole result, not only the frame)
+    const reported = Object.keys(run.value.quantities ?? {}).length;
+    if (reported > CONTRACT_LIMITS.quantities) { entry.sentence = `The Program reports ${reported} quantities at ${describe(setting, time)}; at most ${CONTRACT_LIMITS.quantities}.`; validate(entry.sentence); continue; }
     if (frame.objects.length >= CONTRACT_LIMITS.objects) validate(`One frame has ${frame.objects.length} objects; at most ${CONTRACT_LIMITS.objects - 1}.`);
     const scope = { allowPlotBreaks: true };
     const parsed = parseFrame(frame, null, scope); if (!parsed.ok) { entry.sentence = `The frame is refused by the host at ${describe(setting, time)}: ${parsed.error ?? JSON.stringify(parsed).slice(0, 160)}.`; validate(entry.sentence); continue; }

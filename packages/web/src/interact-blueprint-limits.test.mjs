@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { checkBlueprint } from './interact-blueprint-check.js';
 import { checkBuilt } from './interact-build-frames.js';
-import { placeFromBuild } from './interact-blueprint-build.js';
+import { placeFromBuild, quantityIdsOf } from './interact-blueprint-build.js';
 import { LIMITS_OFF_SOURCE_BYTES, blueprintLimitsOff, blueprintSourceBytes, runtimeLimits } from './interact-blueprint-limits.js';
 import { CONTRACT_LIMITS, parseArtifact, sealProgram } from './explain-program/contract.js';
 import { LIMITS } from './explain-program/limits.js';
@@ -152,4 +152,19 @@ test("the card's data: a card designed with the limits off says so and its funct
   assert.equal(blueprintCardSchema.safeParse(withBig('off')).success, true);
   const refused = blueprintCardSchema.safeParse(withBig()), before = z.object({ blueprint: BUILT_SCHEMA, buildSchema: z.record(z.string(), z.unknown()), yRange: z.tuple([z.number(), z.number()]).optional() }).strict().safeParse(withBig());
   assert.deepEqual(refused.error.issues, before.error.issues, "unmarked: the same problems as the card's schema before");
+});
+
+// Jobs ej_5debac4c77ea43f39d2e681345352756 (34 outputs) and ej_53eff97ea270410aa889eac4ce2da920 (37): the limits-off function may have 48 outputs, the contract takes at most 32 as a frame result, and every frame was refused at rendering.
+test("a function with 37 outputs: the Program reports 32, the ones the card shows first, and every frame passes Build's test", async () => {
+  const { blueprint, buildSchema } = savedCard(), own = blueprint.math.outputs.map(output => output.id), pad = Array.from({ length: 27 }, (_, i) => `pad${i}`);
+  assert.ok(blueprint.math.code.includes('return { '));
+  blueprint.math.code = blueprint.math.code.replace('return { ', `return { ${pad.map((id, i) => `${id}: ${i}`).join(', ')}, `);
+  blueprint.math.outputs.unshift(...pad.map(id => ({ ...blueprint.math.outputs[0], id })));
+  assert.equal(blueprint.math.outputs.length, 37);
+  const reported = quantityIdsOf(blueprint);
+  assert.equal(reported.length, 32);
+  assert.deepEqual(reported.slice(0, own.length), ['period', 'frequency', 'max_speed', 'angle', 'is_low_gravity', 'is_high_gravity', 'bob_x', 'bob_y', 'bob_size', 'weight_tip_y'], 'the values, the graph and the case flags, then the coordinates of the parts');
+  assert.deepEqual(reported.slice(own.length), pad.slice(0, 22), 'what the card does not read follows, in the order of the function, up to 32');
+  const checked = await checkBuilt({ blueprint, buildSchema, sourceBytes: LIMITS_OFF_SOURCE_BYTES });
+  assert.deepEqual([checked.written, checked.validate.problems, checked.frames.ok], [true, [], true]);
 });

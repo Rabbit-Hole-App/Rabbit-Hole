@@ -146,6 +146,7 @@ import { VALUE_DOT, valueBoxes } from './interact-layout.js';
 import { textWidthPx } from './interact-description-fit.js';
 import { renderTutorDiagram } from './tutor-diagrams/TutorDiagram.js';
 import { textBoxes } from './explain-program/frame-overlap.js';
+import { CONTRACT_LIMITS } from './explain-program/contract.js';
 
 const r2 = value => Math.round(value * 100) / 100;
 const FRAME = [0, 0, CONFIG.scene.width, CONFIG.scene.height];
@@ -280,6 +281,18 @@ export function placeFromBuild(blueprint, build) {
 // What the host draws a kind picture with (the same shape as interact-layout.js figureOptions, which takes a layout's answers where this takes the build-schema's decisions): the picture's box, the 14 px sizes, the optional parts.
 const figureOptionsOf = (box, parts) => ({ box: { width: box[2], height: box[3] }, sizes: { title: CONFIG.text.bodySize, heading: CONFIG.text.bodySize, body: CONFIG.text.bodySize, small: CONFIG.text.bodySize }, parts: { ...(parts ?? {}) } });
 
+// The number and flag outputs the Program reports as its frame's quantities (the job's headless run reads and checks the whole result). The contract takes at most CONTRACT_LIMITS.quantities (32) and a function may have 48
+// outputs with the limits off (job ej_5debac4c77ea43f39d2e681345352756: 34, every frame refused; ej_53eff97ea270410aa889eac4ce2da920: 37), so the outputs the card draws or reads come first: the parts', the values', the
+// graph's series, the cases' flags and the lesson's evidence comparisons, then the parts' coordinates, then the rest, each in the function's order, up to the limit (the card draws from the function's own result, so what is not
+// reported is still drawn; the report is what the job's gate and the host read). The interactive graph and the draggable dots bind inputs and time, not outputs.
+export function quantityIdsOf(blueprint) {
+  const shown = new Set([...blueprint.values.map(entry => entry.value), ...(blueprint.pictures.panel?.series.map(series => series.value) ?? []), ...blueprint.explanation.cases.map(entry => entry.when), ...(blueprint.lesson.evidence?.map(entry => entry.output) ?? [])]);
+  const drawn = new Set(blueprint.pictures.main.parts.flatMap(outputsOfPart));
+  const ids = blueprint.math.outputs.filter(output => output.kind === 'number' || output.kind === 'flag').map(output => output.id);
+  if (ids.length <= CONTRACT_LIMITS.quantities) return ids; // the function's own order, as every card before this one has it
+  return [...ids.filter(id => shown.has(id)), ...ids.filter(id => !shown.has(id) && drawn.has(id)), ...ids.filter(id => !shown.has(id) && !drawn.has(id))].slice(0, CONTRACT_LIMITS.quantities);
+}
+
 // the guest part of the Program: the model's function embedded as written inside a wrapper that hides everything of ours, then our own evaluate
 export function programFromBuild({ blueprint, buildSchema: build, yRange: sampledRange = null }) {
   const placed = placeFromBuild(blueprint, build), main = build.pictures.main, panelBuild = build.pictures.panel, roles = rolesOf(blueprint);
@@ -340,7 +353,7 @@ export function programFromBuild({ blueprint, buildSchema: build, yRange: sample
   const ex = build.texts.explanation;
   const P = {
     duration: blueprintDuration(blueprint, build), defaults: Object.fromEntries(blueprint.inputs.map(entry => [entry.id, entry.default])), mapping, parts, labels, plot,
-    formula: placed.formulaLines?.[0] ?? build.texts.formula, always: ex.always, cases: ex.cases, otherwise: ex.otherwise, quantityIds: blueprint.math.outputs.filter(output => output.kind === 'number' || output.kind === 'flag').map(output => output.id),
+    formula: placed.formulaLines?.[0] ?? build.texts.formula, always: ex.always, cases: ex.cases, otherwise: ex.otherwise, quantityIds: quantityIdsOf(blueprint),
     ...(placed.formulaLines ? { formula2: placed.formulaLines[1] } : {}),
   };
   const L = { stageBounds: [placed.stage[0], placed.stage[1], placed.stage[0] + placed.stage[2], placed.stage[1] + placed.stage[3]], figure, plotGeometry, values, formula: build.texts.formula === null ? null : placed.formula, explanation: placed.explanation, bullet: CONFIG.boxes.columns.bullet,
