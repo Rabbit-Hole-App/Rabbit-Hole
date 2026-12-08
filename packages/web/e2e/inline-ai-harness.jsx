@@ -14,6 +14,8 @@ import SearchBar from '../src/SearchBar.jsx';
 import { readGeneration } from '../src/inline-ai-transport.js';
 import { checkDecision, checkRequest, fixedRoute, generationPrompt, INLINE_SLASH, settle } from '../src/inline-ai-decide.js';
 import { ERRORS, HANDLERS } from './inline-ai-handler-fixtures.js';
+import { commandsFor } from '../src/agent/slash.js';
+import { available } from '../src/learn-slash.js';
 import '../src/index.css';
 
 const params = new URLSearchParams(location.search);
@@ -141,11 +143,10 @@ const transport = {
     return HANDLERS[command](args);
   },
 };
-const enabled = ['note', 'explain', 'flashcards', 'code', 'diagram', 'graph', 'walkthrough', 'compare', 'animate', 'image', 'video', '3d', ...(motionOn ? ['motion'] : [])];
+// As LearnPage builds it (owner 2026-12-03: the router's choices are the ON commands, inline-ai-route.js INLINE_ROUTES).
+const enabled = ['note', 'equation', ...commandsFor('ctrlk').filter(available).map(command => command.name), ...(motionOn ? ['motion'] : [])];
 const config = {
   transport, enabled, mocked: true, flushMs: params.has('flush') ? Number(params.get('flush')) : 50, prepareOnOpen: params.get('prep') !== '0',
-  // MOT-20b: a proposed capability (/motion) is handed to the Chat (LearnPage chat.ask); recorded here, as the Chat would take it.
-  propose: (command, args, about) => { if (command !== 'motion' || !motionOn) return false; mock.calls.push({ type: 'propose', command, args, about }); return true; },
   // Owner spec 2026-10-29 4.2: an explicit command is handed to Chat as its typed line (LearnPage chat.ask { line, about }); recorded
   // here, as the Chat would take it.
   handoff: (line, about) => { mock.calls.push({ type: 'handoff', line, about }); return true; },

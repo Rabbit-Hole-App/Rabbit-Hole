@@ -8,35 +8,29 @@
 //   { kind: 'creation', mode: 'explain', anchor: { x, y } (world), region: '<compact subject+style summary>', prompt, slash?, context }
 // Response: { decision, message?, route?: { capability, outcome }, missing?: [...], paid, token? }
 import { SLASH, primitive, toolOf, typedOf, unavailableCommand } from './agent/slash.js';
-import { INLINE_TOOLS } from './inline-tool-capabilities.js';
-import { EXPLICIT_ROUTES, INLINE_COMMAND_ROUTE, NOT_INLINE, PROMPT_MAX, ROUTES, commandInput, explicitCommand, isPlainExplain, promptTooLong, selectionSummary, unavailableText } from './inline-ai-route.js';
+import { CHAT_CAPABILITIES, INLINE_ROUTES, INLINE_SLASH, NATIVE_OUTPUTS, PROMPT_MAX, ROUTE_THRESHOLDS, commandInput, explicitCommand, inlineRoutesWith, isPlainExplain, promptTooLong, selectionSummary, unavailableText } from './inline-ai-route.js';
 
+export { INLINE_SLASH };
 export const DECISIONS = Object.freeze(['proceed', 'clarify', 'invalid', 'unsupported', 'blocked']);
 export const MISSING = Object.freeze(['subject', 'target', 'format', 'data']);
 export const OUTCOMES = Object.freeze(['edit', 'text', 'diagram', 'equation', 'card', 'media']);
 export const REGION_MAX = 1500, TARGETS_MAX = 200;
 
-// What Explain can make. /diagram's own handler makes a flow or Mermaid card: a picture drawn inside a card, not canvas
-// objects anyone can edit. Inline, a diagram is the native one ('shapes': canvas shapes, text and connectors, built by
-// inline-diagram.js), so "/diagram ..." and "draw a diagram of ..." both go there.
-const { diagram: _card, ...OTHERS } = ROUTES;
-export const CAPABILITIES = Object.freeze({
-  ...OTHERS,
-  equation: { tool: 'create_learning_artifact', label: 'Equation', criterion: 'A rendered, editable mathematical equation or formula in LaTeX, including a natural-language description of a desired equation. Explaining mathematics in prose remains a text explanation.' },
-  note: { tool: 'create_learning_artifact', label: 'Text explanation', criterion: 'An editable written explanation on the canvas, with no special format: why and how questions, "explain this", definitions, and any request that declines a format (for example "but don\'t make a video").' },
-  shapes: { tool: 'create_learning_artifact', label: 'Diagram', criterion: 'An editable diagram drawn on the canvas from shapes, text and arrows: a tree, flowchart, cycle, hierarchy, timeline, or a map of how parts connect.' },
-});
-export const INLINE_SLASH = Object.freeze({ diagram: 'shapes', ...INLINE_COMMAND_ROUTE });
-// A capability the editor can run: one the validator may choose (CAPABILITIES), or one only its explicit command reaches
-// (EXPLICIT_ROUTES: never offered to the validator's route question, so automatic routing is unchanged).
-export const knownCapability = capability => !!(CAPABILITIES[capability] || EXPLICIT_ROUTES[capability]);
-// Existing signed routes back these tools; they are not native edit-plan steps.
-export const inlineRouteTool = capability => {
-  const name = (CAPABILITIES[capability] || EXPLICIT_ROUTES[capability])?.tool;
-  return Object.hasOwn(INLINE_TOOLS, name) ? name : null;
-};
+// What Explain can make: the router's routes (inline-ai-route.js INLINE_ROUTES, owner 2026-12-03). /diagram's own handler makes a
+// flow or Mermaid card: a picture drawn inside a card, not canvas objects anyone can edit. Inline, a diagram is the native one
+// ('shapes': canvas shapes, text and connectors, built by inline-diagram.js), so "/diagram ..." and "draw a diagram of ..." both go there.
+export const CAPABILITIES = INLINE_ROUTES;
+// Every route some server may offer (a guarded one too): what a refine or a decision may name. Whether it is offered here is settle's.
+const ANY = inlineRoutesWith(Object.keys(CHAT_CAPABILITIES));
+export const knownCapability = capability => typeof capability === 'string' && Object.hasOwn(ANY, capability);
+// The commands Ctrl+K makes itself (owner 2026-12-03): a card from /generate's card handler (control-plane learn-inline.js inlineCard),
+// or /photos (id image) staged with no call. This says which handler runs a routed command, not which are offered (CAPABILITIES).
+// Any other routed command, /motion included, runs exactly as if typed in Ctrl+K (inline-ai-session.js).
+export const MADE_HERE = Object.freeze(['explanation', 'code', 'graph', '3d', 'flashcards', 'image']);
 export const DEFAULT_ENABLED = Object.freeze(['note', 'shapes', 'equation']);
 export const outcomeOf = capability => (capability === 'edit' ? 'edit' : capability === 'equation' ? 'equation' : capability === 'note' ? 'text' : capability === 'shapes' ? 'diagram' : ['image', 'video', '3d', 'motion'].includes(capability) ? 'media' : 'card');
+// Provenance's tool (inline-ai-apply.js): what Ctrl+K adds to the canvas itself comes from the learning-artifact tool; a media card names none.
+export const inlineRouteTool = capability => ((Object.hasOwn(NATIVE_OUTPUTS, capability) || MADE_HERE.includes(capability)) && outcomeOf(capability) !== 'media' ? 'create_learning_artifact' : null);
 // Whether the capability can start paid generation: Motion, or a command whose family holds a paid primitive. The router
 // only says so; the handler's proposal, cost disclosure and Generate step stay where they are.
 export const paidOf = capability => capability === 'motion' || (toolOf(capability)?.family || []).some(id => primitive(id).paid);
@@ -96,7 +90,8 @@ export function checkRequest(request) {
 
 // What the mode or an explicit command already fixes, with no call: { capability } (validation still runs), a final
 // decision (nothing to validate: it can never generate), or null (natural language: the validator also picks the route).
-export function fixedRoute(request, enabled = DEFAULT_ENABLED) {
+// routes: the ones this server offers (CAPABILITIES, plus a guarded one where it is on: learn-inline-route.js decide).
+export function fixedRoute(request, enabled = DEFAULT_ENABLED, routes = CAPABILITIES) {
   const command = commandOf(request);
   const stop = (decision, message, extra = {}) => ({ decision, message, paid: false, ...extra });
   if (request.output === 'equation' && request.mode === 'explain' && !command) return enabled.includes('equation') ? { capability: 'equation' } : stop('unsupported', 'Equation generation is unavailable here.');
@@ -108,13 +103,13 @@ export function fixedRoute(request, enabled = DEFAULT_ENABLED) {
     const removed = unavailableCommand(typedOf(command.name));
     if (removed) return stop('unsupported', removed);
     const capability = INLINE_SLASH[command.name] || command.name;
-    if (NOT_INLINE[command.name] || !knownCapability(capability) || capability === 'note') {
+    if (!Object.hasOwn(routes, capability) || capability === 'note') {
       const known = SLASH.some(entry => entry.name === command.name && entry.places.includes('learn'));
-      return stop('unsupported', known ? `/${typedOf(command.name)} isn't part of inline Explain (${NOT_INLINE[command.name] || 'not an explanation'}). Use it from the chat composer.` : `/${command.name} is not a Learn command.`);
+      return stop('unsupported', known ? `/${typedOf(command.name)} isn't part of inline Explain (not an explanation). Use it from the chat composer.` : `/${command.name} is not a Learn command.`);
     }
     if (!enabled.includes(capability)) return stop('unsupported', unavailableText(capability).text);
     // A bare command needs a subject: the selection's words, or the command's own.
-    const input = commandInput({ route: INLINE_COMMAND_ROUTE[command.name] || command.name, via: 'command', args: command.args }, { prompt: request.prompt, context: request.context });
+    const input = commandInput({ route: command.name, via: 'command', args: command.args }, { prompt: request.prompt, context: request.context });
     if (input.clarify) return stop('clarify', input.clarify.question, { missing: ['subject'] });
     return { capability };
   }
@@ -133,8 +128,8 @@ export function generationPrompt(request) {
 }
 
 // The validator's verdict ({ decision, capability?, missing?, message? }) with the fixed route, to the response (before
-// its token). Only the fixed route, or a listed and enabled capability, can proceed.
-export function settle(fixed, verdict, enabled = DEFAULT_ENABLED) {
+// its token). Only a route this server offers (routes) that is enabled here can proceed.
+export function settle(fixed, verdict, enabled = DEFAULT_ENABLED, routes = CAPABILITIES) {
   const capability = fixed?.capability || verdict.capability;
   const missing = (verdict.missing || []).filter(id => MISSING.includes(id));
   if (verdict.decision === 'blocked') return { decision: 'blocked', message: MESSAGES.blocked, paid: false };
@@ -142,10 +137,12 @@ export function settle(fixed, verdict, enabled = DEFAULT_ENABLED) {
   // A refine's "it" is the result shown: a question about what "it" means, or what it is about, is already answered.
   const refined = fixed?.revising && verdict.decision === 'clarify' && missing.every(id => id === 'target' || id === 'subject');
   if (verdict.decision === 'clarify' && !refined) return { decision: 'clarify', message: verdict.message || clarifyText(missing), missing: missing.length ? missing : ['subject'], paid: false };
-  if (verdict.decision === 'unsupported') return { decision: 'unsupported', message: verdict.message || MESSAGES.unsupported, paid: false };
+  // "unsupported" stands only when the route question found nothing: a confident pick of an offered, enabled output proceeds
+  // with it (reviewer, 2026-12-03). Not where no route question was asked (a fixed route, Edit mode).
+  const picked = !fixed?.capability && Object.hasOwn(routes, verdict.capability) && enabled.includes(verdict.capability) && verdict.p?.route >= ROUTE_THRESHOLDS.probability;
+  if (verdict.decision === 'unsupported' && !picked) return { decision: 'unsupported', message: verdict.message || MESSAGES.unsupported, paid: false };
   if (capability === 'several') return { decision: 'clarify', message: MESSAGES.several, missing: ['format'], paid: false };
-  // An explicit-only capability proceeds only as the fixed route its command chose, never as a validator's pick.
-  if (capability !== 'edit' && !CAPABILITIES[capability] && !(EXPLICIT_ROUTES[capability] && fixed?.capability === capability)) return { decision: 'unsupported', message: verdict.message || MESSAGES.unsupported, paid: false };
+  if (capability !== 'edit' && !Object.hasOwn(routes, capability)) return { decision: 'unsupported', message: verdict.message || MESSAGES.unsupported, paid: false };
   if (capability !== 'edit' && !enabled.includes(capability)) return { decision: 'unsupported', message: unavailableText(capability).text, paid: false };
   return { decision: 'proceed', route: { capability, outcome: outcomeOf(capability) }, paid: paidOf(capability) };
 }

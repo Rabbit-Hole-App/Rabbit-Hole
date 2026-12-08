@@ -11,8 +11,8 @@ import { askJev, JEV_TRANSPORTS } from './learn-grade-jev.js';
 import { anthropic } from './ask.js';
 import { hmacHex, sha256, sign, verify } from './token.js';
 import { MODEL_PRICES } from './learn-models.js';
-import { CAPABILITIES, DECISIONS, DECISION_CRITERIA, DEFAULT_ENABLED, MISSING, MISSING_CRITERIA, checkDecision, checkRequest, fixedRoute, knownCapability, settle, summaryOf } from '../../web/src/inline-ai-decide.js';
-import { EXPLICIT_ROUTES } from '../../web/src/inline-ai-route.js';
+import { CAPABILITIES, DECISIONS, DECISION_CRITERIA, DEFAULT_ENABLED, MISSING, MISSING_CRITERIA, checkDecision, checkRequest, fixedRoute, settle, summaryOf } from '../../web/src/inline-ai-decide.js';
+import { inlineRoutesWith, routeLabel } from '../../web/src/inline-ai-route.js';
 import { INLINE_DECIDE_SYSTEM, INLINE_DECIDE_TOOL, inlineProviderContext } from './agents/learn-inline.js';
 import { validInlineToolSnapshot } from '../../web/src/inline-tool-plan.js';
 
@@ -43,17 +43,18 @@ function view(request, fixed) {
     ...(computeAvailable(request) ? { availableComputation: 'table_summary or table_plot from exact supplied native table cells, explicit columns and units; separate derived preview only, source unchanged' } : {}),
     ...(reviewActions(request).length ? { availableReviewActions: reviewActions(request), reviewOnly: REVIEW_ACTION_SYSTEM } : {}),
     request: (request.slash ? `/${request.slash} ${request.prompt}` : request.prompt).slice(0, 1000),
-    ...(fixed?.capability ? { output: fixed.capability === 'edit' ? 'an edit of the selection' : (CAPABILITIES[fixed.capability] || EXPLICIT_ROUTES[fixed.capability]).label } : {}),
+    ...(fixed?.capability ? { output: fixed.capability === 'edit' ? 'an edit of the selection' : routeLabel(fixed.capability) } : {}),
     material: summaryOf({...request,context:inlineProviderContext(request.context)}),
     ...(equationEdit ? {equationEdit:'Replace the selected equation LaTeX according to the request, preserving its identity, position and styling. No other object changes.'} : {}),
     ...(hasTools(request) ? {availableSelectionTools:toolScope(request)} : {}),
     ...(hasAnnotations(request) ? {availableAnnotations:'Explicitly requested anchored explanatory callouts or bounded highlights, added separately without changing selected objects. Ordinary Explain remains a note.'} : {}),
   };
 }
-const outputs = request => Object.fromEntries(Object.entries(CAPABILITIES).map(([id, entry]) => [id, entry.criterion + (id === 'note' && derivativeAvailable(request) ? ' Also an explicit exact polynomial derivative check between the two selected native equations; unsupported syntax is refused, not approximated.' : '') + (id === 'note' && computeAvailable(request) ? ' Also explicit numerical summary or scatter plot of selected native table cells using supplied units; derived preview without changing the table. No symbolic solving or arbitrary computation.' : '') + (id === 'note' && reviewActions(request).length ? ` Also a review-only handoff for ${reviewActions(request).join(' or ')} when explicitly requested; no execution or retrieval yet.` : '')]));
+const outputs = (request, routes = CAPABILITIES) => Object.fromEntries(Object.entries(routes).map(([id, entry]) => [id, entry.criterion + (id === 'note' && derivativeAvailable(request) ? ' Also an explicit exact polynomial derivative check between the two selected native equations; unsupported syntax is refused, not approximated.' : '') + (id === 'note' && computeAvailable(request) ? ' Also explicit numerical summary or scatter plot of selected native table cells using supplied units; derived preview without changing the table. No symbolic solving or arbitrary computation.' : '') + (id === 'note' && reviewActions(request).length ? ` Also a review-only handoff for ${reviewActions(request).join(' or ')} when explicitly requested; no execution or retrieval yet.` : '')]));
 
 // ---- JEV: three Choice questions in one request (decision, route unless fixed, what is missing) ----
-export function jevDecideRequest(request, fixed, model) {
+// routes: the outputs this server offers (inlineRoutes, below); the default is the build's without any guarded one.
+export function jevDecideRequest(request, fixed, model, routes = CAPABILITIES) {
   const seen = view(request, fixed);
   return {
     model,
@@ -72,7 +73,7 @@ export function jevDecideRequest(request, fixed, model) {
     },
     questions: {
       decision: { type: 'choice', instructions: `May the inline editor act on this request? ${GUARD} When the meaning is uncertain, clarify.`, criteria: sourceComputeAvailable(request) ? { ...DECISION_CRITERIA, proceed: 'A clear request to recognize a bounded table from explicitly selected extracted PDF pages and produce a deterministic plot preview with recognition uncertainties and known units. No source changes or numerical model answers.', unsupported: 'Outside one bounded selected-PDF-page table recognition and numeric plot preview. No whole-document extraction, arbitrary calculation, execution or inferred data.' } : derivativeAvailable(request) ? {...DECISION_CRITERIA, unsupported: 'Outside the available outputs and bounded exact univariate polynomial derivative check of the two selected equations. General CAS, transcendental functions and multivariable calculations are not available.', proceed: DECISION_CRITERIA.proceed + ' Explicit supported polynomial derivative checks produce a separate result, preserving both equations.'} : computeAvailable(request) ? {...DECISION_CRITERIA, unsupported: `Outside the available outputs, anchored annotations, supported review handoffs ${reviewActions(request).join(', ')} and bounded native-table summary/plot from explicit columns and units. Arbitrary expressions, symbolic solving, execution and unit inference are not supported.`, proceed: DECISION_CRITERIA.proceed + ' Explicit table summary/plot creates a separate derived preview without changing source cells.'} : reviewActions(request).length ? {...DECISION_CRITERIA, unsupported: `Outside available outputs or selected-object tools; explicit review-only ${reviewActions(request).join(', ')} handoffs are supported. Automatic execution/retrieval is not.`, proceed: DECISION_CRITERIA.proceed + ' Review-only handoffs do not need JSON execution inputs yet: those are supplied in the separate review flow.'} : hasTools(request) ? {...DECISION_CRITERIA,unsupported:`Meaningful but outside the available outputs or these selected-object tools: ${toolScope(request)}`} : DECISION_CRITERIA },
-      ...(fixed?.capability ? {} : { route: { type: 'choice', instructions: `Which output does the request ask for? ${GUARD} Negations count: "explain it, but don't make a video" does not ask for a video.`, criteria: { ...outputs(request), ...META } } }),
+      ...(fixed?.capability ? {} : { route: { type: 'choice', instructions: `Which output does the request ask for? ${GUARD} Negations count: "explain it, but don't make a video" does not ask for a video.`, criteria: { ...outputs(request, routes), ...META } } }),
       missing: { type: 'choice', instructions: `If one essential piece of information is missing, which? ${GUARD}`, criteria: { ...MISSING_CRITERIA, nothing: 'Nothing essential is missing.' } },
     },
   };
@@ -85,9 +86,9 @@ function choice(answer, options) {
 }
 // ponytail: JEV writes no text, so its clarify and unsupported messages are templates (inline-ai-decide.js); a
 // message-only call for non-proceed outcomes, if the owner wants specific wording.
-export function readJevVerdict(body, fixed) {
+export function readJevVerdict(body, fixed, routes = CAPABILITIES) {
   const decision = choice(body?.answers?.decision, DECISIONS);
-  const route = fixed?.capability ? null : choice(body?.answers?.route, ROUTE_IDS);
+  const route = fixed?.capability ? null : choice(body?.answers?.route, [...Object.keys(routes), 'edit', 'several', 'none']);
   const missing = choice(body?.answers?.missing, [...MISSING, 'nothing']);
   return { decision: decision.choice, capability: route?.choice, missing: missing.choice === 'nothing' ? [] : [missing.choice], message: null, p: { decision: decision.probability, route: route?.probability ?? null } };
 }
@@ -132,6 +133,9 @@ export async function proceedGate(env, body) {
   return { capability: payload.cap, request: body.request };
 }
 
+// Ctrl+K's routes on this server (owner 2026-12-03): the build's (inline-ai-route.js inlineRoutesWith) plus the guarded /interactive
+// (id explain) by Chat's rule (chat-capability-route.js offeredRoutes): only where EXPLAIN_V2_ENABLED, never because a browser lists it.
+export const inlineRoutes = env => inlineRoutesWith(env.EXPLAIN_V2_ENABLED === 'true' ? ['explain'] : []);
 // One request's decision. Returns { status?, body, called }: body is the response (inline-ai-decide.js checkDecision), or
 // { error, code, retryable } when the check itself failed; called says whether a validator was asked.
 export async function decide(env, { app, requestId, request, enabled }, { validator = env.INLINE_VALIDATOR === 'model' ? 'model' : 'jev', transport = null, ask = askJev, callModel = anthropic, timeoutMs = DECIDE_TIMEOUT_MS } = {}) {
@@ -144,8 +148,9 @@ export async function decide(env, { app, requestId, request, enabled }, { valida
   const local = checkRequest(request);
   if (local?.error) return { status: 400, body: { error: local.error }, called: false };
   if (local) return { body: local, called: false };
-  const can = Array.isArray(enabled) ? enabled.filter(id => typeof id === 'string' && knownCapability(id)) : DEFAULT_ENABLED;
-  let fixed = fixedRoute(request, can);
+  const routes = inlineRoutes(env);
+  const can = Array.isArray(enabled) ? enabled.filter(id => typeof id === 'string' && Object.hasOwn(routes, id)) : DEFAULT_ENABLED;
+  let fixed = fixedRoute(request, can, routes);
   if (request.context?.sourceRanges) {
     if (fixed?.capability && fixed.capability !== 'note') return { body: { decision: 'unsupported', message: 'Explicit PDF page reading supports Explain notes and comparisons only. Remove page scope before requesting another output.', paid: false }, called: false };
     if (!fixed) fixed = { capability: 'note' };
@@ -165,15 +170,15 @@ export async function decide(env, { app, requestId, request, enabled }, { valida
       const usage = message.usage || {};
       meta = { input_tokens: usage.input_tokens ?? null, output_tokens: usage.output_tokens ?? null, cost: ((usage.input_tokens || 0) * inUsd + (usage.output_tokens || 0) * outUsd) / 1e6 };
     } else {
-      const out = await ask(env, jevDecideRequest(request, fixed, JEV_TRANSPORTS[transport].model), { transport, timeoutMs });
-      verdict = readJevVerdict(out.body, fixed);
+      const out = await ask(env, jevDecideRequest(request, fixed, JEV_TRANSPORTS[transport].model, routes), { transport, timeoutMs });
+      verdict = readJevVerdict(out.body, fixed, routes);
       meta = { input_tokens: out.inputTokens ?? null, cost: out.cost ?? null, p: verdict.p, missing: verdict.missing };
     }
   } catch (error) {
     const code = error.code === 'timeout' ? 'timeout' : error.code === 'malformed' ? 'malformed' : 'unavailable';
     return { status: 503, body: { error: 'Couldn\'t check this request. Try again.', code, retryable: true, meta: { validator, ms: Date.now() - started } }, called: error.called !== false };
   }
-  const out = settle(fixed, verdict, can);
+  const out = settle(fixed, verdict, can, routes);
   if (out.decision === 'proceed') {
     out.token = await sign({ t: 'inline-proceed', cap: out.route.capability, h: await bindingOf(app, requestId, request), exp: Math.floor(Date.now() / 1000) + TOKEN_TTL_S }, key);
   }

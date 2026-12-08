@@ -1167,7 +1167,7 @@ await run('A7 edit ghost: the new words pale in place, removed struck through, a
 await run('A7 card ghost: the card pale beside the selection, clear of everything, no card moves; Accept lands it on the ghost', async () => {
   const { page, context, saved } = await open('a7-card');
   // An explicit /explain goes to Chat now (owner spec 2026-10-29 4.2); the inline card is the automatic route's, so the words are routed.
-  await page.evaluate(() => { window.__inlineMock.routeAnswers = { ...Object.fromEntries(['Make a card about this', 'Make a card about this, again', 'Make a card about this, once more'].map(p => [p, { choice: 'explain', confidence: 0.95, probabilities: { explain: 0.95, note: 0.05 } }])) }; });
+  await page.evaluate(() => { window.__inlineMock.routeAnswers = { ...Object.fromEntries(['Make a card about this', 'Make a card about this, again', 'Make a card about this, once more'].map(p => [p, { choice: 'explanation', confidence: 0.95, probabilities: { explanation: 0.95, note: 0.05 } }])) }; });
   const other = page.locator('[data-block-id="img1"]').first();
   await clickShape(page, 'n4');
   await ctrlK(page);

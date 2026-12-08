@@ -425,7 +425,9 @@ Binding. `/explain` is split in two; each command selects its format directly.
   restores as the interactive pill, and `/explain` re-typed now is the written command. New messages store the id (`lineCommand`).
 - The Tutor's roadmap writer still uses id `explain` with a trusted `only` set and no words; its family is unchanged. Inline
   (Ctrl+K typed route): `explanation` runs the existing inline `explain` Explanation-card route (`INLINE_COMMAND_ROUTE`); `explain`
-  (/interactive) is not inline (`NOT_INLINE`).
+  (/interactive) is not inline (`NOT_INLINE`). Owner 2026-12-03 replaces this: Ctrl+K's routes are the command ids (the written
+  card is route `explanation`), and plain words reach /interactive where the server enables it, run as if typed
+  (docs/features/inline-ai-editor.md, top).
 - Both are first in the first section, in the `/` picker, Ctrl+K and View > Slash Commands, from the one registry. That section
   reads **Tutor** (`MENU_TITLES.learn`, `agent/slash.js`); the group key `learn`, every `places` value and permission are unchanged.
 - Slash Commands window: `/explain` previews the saved cooling answer in the real Explanation card with a rendered Markdown table

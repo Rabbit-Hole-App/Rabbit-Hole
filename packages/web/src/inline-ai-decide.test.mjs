@@ -4,7 +4,7 @@ import './agent/slash-flags-test-on.mjs'; // every slash command on: this test i
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { CAPABILITIES, MESSAGES, checkDecision, checkRequest, fixedRoute, generationPrompt, paidOf, settle, summaryOf } from './inline-ai-decide.js';
-import { PROMPT_MAX } from './inline-ai-route.js';
+import { PROMPT_MAX, ROUTE_THRESHOLDS, inlineRoutesWith } from './inline-ai-route.js';
 
 const context = { target: { ids: ['n1'], objects: [{ id: 'n1', type: 'shape', kind: 'rect', text: 'Photosynthesis' }] } };
 const pick = (prompt, extra = {}) => ({ kind: 'selection', mode: 'explain', targetIds: ['n1'], prompt, context, ...extra });
@@ -56,11 +56,13 @@ test('fixed routes: Edit, slash commands and plain Explain know their route but 
   assert.deepEqual(fixedRoute(pick('make the title shorter', { mode: 'edit' })), { capability: 'edit' });
   assert.deepEqual(fixedRoute(pick('/diagram how the stages connect')), { capability: 'shapes' });
   assert.deepEqual(fixedRoute(pick('how the stages connect', { slash: 'diagram' })), { capability: 'shapes' });
-  // Owner 2026-11-07: typed /explain (id explanation) is inline's written Explanation card; /interactive (id explain) is not an inline form.
-  assert.deepEqual(fixedRoute(pick('/explain how a heap works'), ['note', 'explain']), { capability: 'explain' });
-  assert.deepEqual(fixedRoute(pick('how a heap works', { slash: 'explanation' }), ['note', 'explain']), { capability: 'explain' });
+  // Owner 2026-11-07: typed /explain (id explanation) is the written Explanation card. Owner 2026-12-03: the routes are the command ids, so
+  // /interactive (id explain) is a route only where the server offers it (learn-inline-route.js inlineRoutes, EXPLAIN_V2_ENABLED).
+  assert.deepEqual(fixedRoute(pick('/explain how a heap works'), ['note', 'explanation']), { capability: 'explanation' });
+  assert.deepEqual(fixedRoute(pick('how a heap works', { slash: 'explanation' }), ['note', 'explanation']), { capability: 'explanation' });
   assert.equal(fixedRoute(pick('/interactive how a heap works'), ['note', 'explain']).decision, 'unsupported');
   assert.match(fixedRoute(pick('how a heap works', { slash: 'explain' }), ['note', 'explain']).message, /^[/]interactive isn't part of inline Explain/);
+  assert.deepEqual(fixedRoute(pick('/interactive how a heap works'), ['note', 'explain'], inlineRoutesWith(['explain'])), { capability: 'explain' });
   // Owner, 2026-10-20: a removed command runs nothing inline, even one whose route plain words still reach.
   assert.deepEqual(fixedRoute(pick('/simplify')), { decision: 'unsupported', message: '/simplify is no longer available. Type / to see the commands, or ask in your own words.', paid: false });
   assert.equal(fixedRoute(pick('/compare with mitosis'), ['note', 'compare']).decision, 'unsupported');
@@ -73,7 +75,10 @@ test('fixed routes: Edit, slash commands and plain Explain know their route but 
 
 test('fixed routes: what can never generate is settled without a call', () => {
   assert.equal(fixedRoute(pick('/diagram it', { mode: 'edit' })).decision, 'unsupported');
-  assert.match(fixedRoute(pick('/quiz')).message, /isn't part of inline Explain/);
+  // Owner 2026-12-03: /quiz is ON and declared for Chat's router, so it is a route; /goal is explicit-only and never one.
+  assert.match(fixedRoute(pick('/goal')).message, /isn't part of inline Explain/);
+  assert.match(fixedRoute(pick('/quiz')).message, /^Quiz isn't available on this canvas/);
+  assert.deepEqual(fixedRoute(pick('/quiz'), ['note', 'quiz']), { capability: 'quiz' });
   assert.match(fixedRoute(pick('/frobnicate now')).message, /not a Learn command/);
   assert.match(fixedRoute(pick('/motion a short video'), ['note', 'shapes']).message, /not available/);
   const bare = fixedRoute(create('', { slash: 'diagram' }));
@@ -90,7 +95,27 @@ test('settle: only proceed can carry a route; blocked and invalid use fixed word
   assert.deepEqual(settle(null, { decision: 'proceed', capability: 'several' }).missing, ['format']);
   assert.equal(settle(null, { decision: 'proceed', capability: 'none' }).decision, 'unsupported');
   assert.equal(settle(null, { decision: 'proceed', capability: 'fax' }).decision, 'unsupported');
-  assert.match(settle(null, { decision: 'proceed', capability: 'video' }, ['note', 'shapes']).message, /isn't available/);
+  assert.match(settle(null, { decision: 'proceed', capability: '3d' }, ['note', 'shapes']).message, /isn't available/);
+  // Owner 2026-12-03: comparison, walkthrough, animation and video left Ctrl+K's router: never a route, even listed as enabled.
+  for (const capability of ['compare', 'walkthrough', 'animate', 'video']) assert.deepEqual(settle(null, { decision: 'proceed', capability }, ['note', capability]), { decision: 'unsupported', message: MESSAGES.unsupported, paid: false }, capability);
+  // A guarded route proceeds only where the server offers it.
+  assert.equal(settle(null, { decision: 'proceed', capability: 'explain' }, ['note', 'explain']).decision, 'unsupported');
+  assert.equal(settle(null, { decision: 'proceed', capability: 'explain' }, ['note', 'explain'], inlineRoutesWith(['explain'])).decision, 'proceed');
+});
+
+test('settle: "unsupported" gives way only to a confident route pick of an offered, enabled output', () => {
+  const at = ROUTE_THRESHOLDS.probability, routes = inlineRoutesWith(['explain']), enabled = ['note', 'shapes', 'equation', 'youtube', 'explain'];
+  const unsupported = (capability, route, more = {}) => settle(more.fixed ?? null, { decision: more.decision ?? 'unsupported', capability, p: { route } }, more.enabled ?? enabled, more.routes ?? routes).decision;
+  assert.equal(settle(null, { decision: 'unsupported', capability: 'youtube', p: { route: at } }, enabled, routes).route.capability, 'youtube');
+  assert.deepEqual(settle(null, { decision: 'unsupported', capability: 'shapes', p: { route: 1 } }, enabled, routes).route, { capability: 'shapes', outcome: 'diagram' });
+  for (const capability of ['none', 'several', 'edit']) assert.equal(unsupported(capability, 1), 'unsupported', capability);
+  assert.equal(unsupported('youtube', at - 0.01), 'unsupported'); // below the threshold
+  assert.equal(settle(null, { decision: 'unsupported', capability: 'youtube' }, enabled, routes).decision, 'unsupported'); // no probability (the model validator)
+  assert.equal(unsupported('3d', 1), 'unsupported'); // offered, not enabled on this page
+  assert.equal(unsupported('explain', 1, { routes: CAPABILITIES }), 'unsupported'); // not offered by this server
+  assert.equal(unsupported('shapes', 1, { fixed: { capability: 'edit' } }), 'unsupported'); // Edit mode: no route question
+  assert.equal(unsupported(undefined, null, { fixed: fixedRoute(pick('/diagram the plot of a novel')) }), 'unsupported'); // a fixed route
+  for (const decision of ['blocked', 'invalid', 'clarify']) assert.equal(unsupported('shapes', 1, { decision }), decision);
 });
 
 test('slash through validation: a fixed route still takes the validator\'s decision, and keeps its own route', () => {

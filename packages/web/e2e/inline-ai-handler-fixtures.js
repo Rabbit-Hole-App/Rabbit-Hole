@@ -8,7 +8,7 @@ const artifact = (primitive, input) => ({ result: 'artifact', primitive, block: 
 const paid = (primitive, input) => ({ result: 'paid_proposal', primitive, block: artifactBlock(primitive, input), message: 'This uses paid generation.', estimatedCost: null, repaired: false });
 
 export const HANDLERS = {
-  explain: () => artifact('explanation', { title: 'Why node 23 is a leaf', body: 'Node 23 hangs from node 4 and has no children of its own, so it ends its branch.' }),
+  explanation: () => artifact('explanation', { title: 'Why node 23 is a leaf', body: 'Node 23 hangs from node 4 and has no children of its own, so it ends its branch.' }),
   code: () => artifact('code_sample', { title: 'Leaves of a tree', brief: 'Collects the nodes with no children.', code: 'def leaves(tree, node):\n    kids = tree.get(node, [])\n    if not kids:\n        return [node]\n    return [leaf for kid in kids for leaf in leaves(tree, kid)]' }),
   diagram: () => artifact('flow_diagram', { title: 'Where node 23 sits', direction: 'DOWN', nodes: [{ id: 'n4', label: 'node 4' }, { id: 'n3', label: 'node 3' }, { id: 'n23', label: 'node 23 (leaf)' }], edges: [{ source: 'n4', target: 'n3' }, { source: 'n4', target: 'n23' }] }),
   graph: () => artifact('interactive_graph', { title: 'Nodes per level', brief: 'A full binary tree doubles each level.', spec: { op: 'interactive_plot', id: 'levels', renderer: 'desmos', concept: 'tree levels', expressions: [{ id: 'curve', expression: 'y=2^x' }] } }),
