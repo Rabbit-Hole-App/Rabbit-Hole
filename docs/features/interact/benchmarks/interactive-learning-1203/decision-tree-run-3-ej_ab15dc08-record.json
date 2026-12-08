@@ -1,0 +1,1847 @@
+{
+ "event": "interact_blueprint",
+ "jobId": "ej_ab15dc081b354b22acdd09aeae567cf2",
+ "record": {
+  "kind": "blueprint",
+  "version": 2,
+  "jobId": "ej_ab15dc081b354b22acdd09aeae567cf2",
+  "prompt": "how does a decision tree works?",
+  "depth": "detailed",
+  "model": "gemini-4-hydrogen",
+  "effort": "high",
+  "designEffort": "medium",
+  "limits": "off",
+  "quantities": {
+   "raw": "{\n  \"relationship\": {\n    \"statement\": \"A decision tree classifies data by recursively splitting features at thresholds that minimize weighted Gini impurity, routing any test point from root to leaf along matching rules.\",\n    \"formula\": \"G_{\\\\text{split}} = \\\\frac{n_L}{N} G_L + \\\\frac{n_R}{N} G_R, \\\\quad G = 1 - p_A^2 - p_B^2\",\n    \"assumptions\": [\n      \"Binary classification uses two continuous features (x1, x2) on a fixed 20-point dataset.\",\n      \"Each node splits along one axis (feature < threshold) evaluated by Gini impurity.\",\n      \"Tree depth is capped at two levels (root split on x1, right-child split on x2).\"\n    ]\n  },\n  \"quantities\": [\n    {\n      \"id\": \"splitX\",\n      \"label\": \"Root split (x1)\",\n      \"unit\": \"\",\n      \"role\": \"control\",\n      \"meaning\": \"Threshold on feature x1 dividing all points into Left and Right child nodes.\"\n    },\n    {\n      \"id\": \"splitY\",\n      \"label\": \"Child split (x2)\",\n      \"unit\": \"\",\n      \"role\": \"control\",\n      \"meaning\": \"Threshold on feature x2 splitting the Right branch into two leaf regions.\"\n    },\n    {\n      \"id\": \"queryX\",\n      \"label\": \"Test point x1\",\n      \"unit\": \"\",\n      \"role\": \"control\",\n      \"meaning\": \"Feature x1 value of a test sample routed from root to leaf for prediction.\"\n    },\n    {\n      \"id\": \"totalPoints\",\n      \"label\": \"Sample count\",\n      \"unit\": \"pts\",\n      \"role\": \"fixed\",\n      \"meaning\": \"Number of labeled training points in the two-class dataset.\"\n    },\n    {\n      \"id\": \"queryY\",\n      \"label\": \"Test point x2\",\n      \"unit\": \"\",\n      \"role\": \"fixed\",\n      \"meaning\": \"Fixed feature x2 value of the test sample evaluated at the child node.\"\n    },\n    {\n      \"id\": \"weightedGiniRoot\",\n      \"label\": \"After-root Gini\",\n      \"unit\": \"\",\n      \"role\": \"result\",\n      \"meaning\": \"Weighted average Gini impurity of the Left and Right nodes after the x1 split.\"\n    },\n    {\n      \"id\": \"giniGainRoot\",\n      \"label\": \"Root Gini gain\",\n      \"unit\": \"\",\n      \"role\": \"result\",\n      \"meaning\": \"Impurity drop from the unsplit root to the weighted x1 split.\"\n    },\n    {\n      \"id\": \"treeGini\",\n      \"label\": \"Final leaf Gini\",\n      \"unit\": \"\",\n      \"role\": \"result\",\n      \"meaning\": \"Weighted Gini impurity across all three leaves after both x1 and x2 splits.\"\n    },\n    {\n      \"id\": \"accuracy\",\n      \"label\": \"Tree accuracy\",\n      \"unit\": \"%\",\n      \"role\": \"result\",\n      \"meaning\": \"Percentage of training points matching the majority class of their leaf.\"\n    },\n    {\n      \"id\": \"leafClassAShare\",\n      \"label\": \"Leaf Class A share\",\n      \"unit\": \"%\",\n      \"role\": \"result\",\n      \"meaning\": \"Percentage of Class A training points in the leaf reached by the test point.\"\n    }\n  ],\n  \"learningGoal\": \"Predict which thresholds minimize Gini impurity and trace how sequential splits classify a point, using the 2D boundary map, tree diagram, and Gini-vs-threshold curve.\",\n  \"playbackReason\": null,\n  \"controlCandidates\": [\n    {\n      \"id\": \"splitX\",\n      \"priority\": \"required\",\n      \"reason\": \"Adjusts the root x1 threshold; compare the 2D vertical cut, node counts, and After-root Gini against the Gini curve minimum.\"\n    },\n    {\n      \"id\": \"splitY\",\n      \"priority\": \"useful\",\n      \"reason\": \"Adjusts the child x2 threshold on the mixed Right branch; compare how Final leaf Gini drops and Tree accuracy rises.\"\n    },\n    {\n      \"id\": \"queryX\",\n      \"priority\": \"useful\",\n      \"reason\": \"Moves the test point across splitX; watch the highlighted root-to-leaf path in the tree and Leaf Class A share switch.\"\n    }\n  ]\n}",
+   "first": {
+    "raw": "{\n  \"relationship\": {\n    \"statement\": \"A decision tree classifies data by recursively splitting features at thresholds that minimize weighted Gini impurity, routing any test point from root to leaf along matching rules.\",\n    \"formula\": \"G_{\\\\text{split}} = \\\\frac{n_L}{N} G_L + \\\\frac{n_R}{N} G_R, \\\\quad G = 1 - p_A^2 - p_B^2\",\n    \"assumptions\": [\n      \"Binary classification uses two continuous features (x1, x2) on a fixed 20-point dataset.\",\n      \"Each node splits along one axis (feature < threshold) evaluated by Gini impurity.\",\n      \"Tree depth is capped at two levels (root split on x1, right-child split on x2).\"\n    ]\n  },\n  \"quantities\": [\n    {\n      \"id\": \"splitX\",\n      \"label\": \"Root split (x1)\",\n      \"unit\": \"\",\n      \"role\": \"control\",\n      \"meaning\": \"Threshold on feature x1 dividing all points into Left and Right child nodes.\"\n    },\n    {\n      \"id\": \"splitY\",\n      \"label\": \"Child split (x2)\",\n      \"unit\": \"\",\n      \"role\": \"control\",\n      \"meaning\": \"Threshold on feature x2 splitting the Right branch into two leaf regions.\"\n    },\n    {\n      \"id\": \"queryX\",\n      \"label\": \"Test point x1\",\n      \"unit\": \"\",\n      \"role\": \"control\",\n      \"meaning\": \"Feature x1 value of a test sample routed from root to leaf for prediction.\"\n    },\n    {\n      \"id\": \"totalPoints\",\n      \"label\": \"Sample count\",\n      \"unit\": \"pts\",\n      \"role\": \"fixed\",\n      \"meaning\": \"Number of labeled training points in the two-class dataset.\"\n    },\n    {\n      \"id\": \"queryY\",\n      \"label\": \"Test point x2\",\n      \"unit\": \"\",\n      \"role\": \"fixed\",\n      \"meaning\": \"Fixed feature x2 value of the test sample evaluated at the child node.\"\n    },\n    {\n      \"id\": \"weightedGiniRoot\",\n      \"label\": \"After-root Gini\",\n      \"unit\": \"\",\n      \"role\": \"result\",\n      \"meaning\": \"Weighted average Gini impurity of the Left and Right nodes after the x1 split.\"\n    },\n    {\n      \"id\": \"giniGainRoot\",\n      \"label\": \"Root Gini gain\",\n      \"unit\": \"\",\n      \"role\": \"result\",\n      \"meaning\": \"Impurity drop from the unsplit root to the weighted x1 split.\"\n    },\n    {\n      \"id\": \"treeGini\",\n      \"label\": \"Final leaf Gini\",\n      \"unit\": \"\",\n      \"role\": \"result\",\n      \"meaning\": \"Weighted Gini impurity across all three leaves after both x1 and x2 splits.\"\n    },\n    {\n      \"id\": \"accuracy\",\n      \"label\": \"Tree accuracy\",\n      \"unit\": \"%\",\n      \"role\": \"result\",\n      \"meaning\": \"Percentage of training points matching the majority class of their leaf.\"\n    },\n    {\n      \"id\": \"leafClassAShare\",\n      \"label\": \"Leaf Class A share\",\n      \"unit\": \"%\",\n      \"role\": \"result\",\n      \"meaning\": \"Percentage of Class A training points in the leaf reached by the test point.\"\n    }\n  ],\n  \"learningGoal\": \"Predict which thresholds minimize Gini impurity and trace how sequential splits classify a point, using the 2D boundary map, tree diagram, and Gini-vs-threshold curve.\",\n  \"playbackReason\": null,\n  \"controlCandidates\": [\n    {\n      \"id\": \"splitX\",\n      \"priority\": \"required\",\n      \"reason\": \"Adjusts the root x1 threshold; compare the 2D vertical cut, node counts, and After-root Gini against the Gini curve minimum.\"\n    },\n    {\n      \"id\": \"splitY\",\n      \"priority\": \"useful\",\n      \"reason\": \"Adjusts the child x2 threshold on the mixed Right branch; compare how Final leaf Gini drops and Tree accuracy rises.\"\n    },\n    {\n      \"id\": \"queryX\",\n      \"priority\": \"useful\",\n      \"reason\": \"Moves the test point across splitX; watch the highlighted root-to-leaf path in the tree and Leaf Class A share switch.\"\n    }\n  ]\n}"
+   },
+   "corrected": null,
+   "final": "first"
+  },
+  "learningGoal": "Predict which thresholds minimize Gini impurity and trace how sequential splits classify a point, using the 2D boundary map, tree diagram, and Gini-vs-threshold curve.",
+  "playbackReason": null,
+  "controlSelection": {
+   "candidates": [
+    {
+     "id": "splitX",
+     "priority": "required",
+     "reason": "Adjusts the root x1 threshold; compare the 2D vertical cut, node counts, and After-root Gini against the Gini curve minimum."
+    },
+    {
+     "id": "splitY",
+     "priority": "useful",
+     "reason": "Adjusts the child x2 threshold on the mixed Right branch; compare how Final leaf Gini drops and Tree accuracy rises."
+    },
+    {
+     "id": "queryX",
+     "priority": "useful",
+     "reason": "Moves the test point across splitX; watch the highlighted root-to-leaf path in the tree and Leaf Class A share switch."
+    }
+   ],
+   "selected": [
+    {
+     "id": "splitX",
+     "priority": "required",
+     "reason": "Adjusts the root x1 threshold; compare the 2D vertical cut, node counts, and After-root Gini against the Gini curve minimum."
+    },
+    {
+     "id": "splitY",
+     "priority": "useful",
+     "reason": "Adjusts the child x2 threshold on the mixed Right branch; compare how Final leaf Gini drops and Tree accuracy rises."
+    },
+    {
+     "id": "queryX",
+     "priority": "useful",
+     "reason": "Moves the test point across splitX; watch the highlighted root-to-leaf path in the tree and Leaf Class A share switch."
+    }
+   ]
+  },
+  "settled": {
+   "relationship": {
+    "statement": "A decision tree classifies data by recursively splitting features at thresholds that minimize weighted Gini impurity, routing any test point from root to leaf along matching rules.",
+    "formula": "G_{\\text{split}} = \\frac{n_L}{N} G_L + \\frac{n_R}{N} G_R, \\quad G = 1 - p_A^2 - p_B^2",
+    "assumptions": [
+     "Binary classification uses two continuous features (x1, x2) on a fixed 20-point dataset.",
+     "Each node splits along one axis (feature < threshold) evaluated by Gini impurity.",
+     "Tree depth is capped at two levels (root split on x1, right-child split on x2)."
+    ]
+   },
+   "quantities": [
+    {
+     "id": "splitX",
+     "label": "Root split (x1)",
+     "unit": "",
+     "role": "control",
+     "meaning": "Threshold on feature x1 dividing all points into Left and Right child nodes."
+    },
+    {
+     "id": "splitY",
+     "label": "Child split (x2)",
+     "unit": "",
+     "role": "control",
+     "meaning": "Threshold on feature x2 splitting the Right branch into two leaf regions."
+    },
+    {
+     "id": "queryX",
+     "label": "Test point x1",
+     "unit": "",
+     "role": "control",
+     "meaning": "Feature x1 value of a test sample routed from root to leaf for prediction."
+    },
+    {
+     "id": "totalPoints",
+     "label": "Sample count",
+     "unit": "pts",
+     "role": "fixed",
+     "meaning": "Number of labeled training points in the two-class dataset."
+    },
+    {
+     "id": "queryY",
+     "label": "Test point x2",
+     "unit": "",
+     "role": "fixed",
+     "meaning": "Fixed feature x2 value of the test sample evaluated at the child node."
+    },
+    {
+     "id": "weightedGiniRoot",
+     "label": "After-root Gini",
+     "unit": "",
+     "role": "result",
+     "meaning": "Weighted average Gini impurity of the Left and Right nodes after the x1 split."
+    },
+    {
+     "id": "giniGainRoot",
+     "label": "Root Gini gain",
+     "unit": "",
+     "role": "result",
+     "meaning": "Impurity drop from the unsplit root to the weighted x1 split."
+    },
+    {
+     "id": "treeGini",
+     "label": "Final leaf Gini",
+     "unit": "",
+     "role": "result",
+     "meaning": "Weighted Gini impurity across all three leaves after both x1 and x2 splits."
+    },
+    {
+     "id": "accuracy",
+     "label": "Tree accuracy",
+     "unit": "%",
+     "role": "result",
+     "meaning": "Percentage of training points matching the majority class of their leaf."
+    },
+    {
+     "id": "leafClassAShare",
+     "label": "Leaf Class A share",
+     "unit": "%",
+     "role": "result",
+     "meaning": "Percentage of Class A training points in the leaf reached by the test point."
+    }
+   ]
+  },
+  "planChecks": {
+   "first": {
+    "ok": true,
+    "problems": []
+   },
+   "corrected": null
+  },
+  "blueprint": {
+   "first": {
+    "raw": "{\n  \"version\": 1,\n  \"relationship\": {\n    \"statement\": \"A decision tree classifies data by recursively splitting features at thresholds that minimize weighted Gini impurity, routing any test point from root to leaf along matching rules.\",\n    \"formula\": \"G_{\\\\text{split}} = \\\\frac{n_L}{N} G_L + \\\\frac{n_R}{N} G_R, \\\\quad G = 1 - p_A^2 - p_B^2\",\n    \"assumptions\": [\n      \"Binary classification uses two continuous features (x1, x2) on a fixed 20-point dataset.\",\n      \"Each node splits along one axis (feature < threshold) evaluated by Gini impurity.\",\n      \"Tree depth is capped at two levels (root split on x1, right-child split on x2).\"\n    ]\n  },\n  \"quantities\": [\n    {\n      \"id\": \"splitX\",\n      \"label\": \"Root split (x1)\",\n      \"unit\": \"\",\n      \"role\": \"control\",\n      \"meaning\": \"Threshold on feature x1 dividing all points into Left and Right child nodes.\"\n    },\n    {\n      \"id\": \"splitY\",\n      \"label\": \"Child split (x2)\",\n      \"unit\": \"\",\n      \"role\": \"control\",\n      \"meaning\": \"Threshold on feature x2 splitting the Right branch into two leaf regions.\"\n    },\n    {\n      \"id\": \"queryX\",\n      \"label\": \"Test point x1\",\n      \"unit\": \"\",\n      \"role\": \"control\",\n      \"meaning\": \"Feature x1 value of a test sample routed from root to leaf for prediction.\"\n    },\n    {\n      \"id\": \"totalPoints\",\n      \"label\": \"Sample count\",\n      \"unit\": \"pts\",\n      \"role\": \"fixed\",\n      \"meaning\": \"Number of labeled training points in the two-class dataset.\"\n    },\n    {\n      \"id\": \"queryY\",\n      \"label\": \"Test point x2\",\n      \"unit\": \"\",\n      \"role\": \"fixed\",\n      \"meaning\": \"Fixed feature x2 value of the test sample evaluated at the child node.\"\n    },\n    {\n      \"id\": \"weightedGiniRoot\",\n      \"label\": \"After-root Gini\",\n      \"unit\": \"\",\n      \"role\": \"result\",\n      \"meaning\": \"Weighted average Gini impurity of the Left and Right nodes after the x1 split.\"\n    },\n    {\n      \"id\": \"giniGainRoot\",\n      \"label\": \"Root Gini gain\",\n      \"unit\": \"\",\n      \"role\": \"result\",\n      \"meaning\": \"Impurity drop from the unsplit root to the weighted x1 split.\"\n    },\n    {\n      \"id\": \"treeGini\",\n      \"label\": \"Final leaf Gini\",\n      \"unit\": \"\",\n      \"role\": \"result\",\n      \"meaning\": \"Weighted Gini impurity across all three leaves after both x1 and x2 splits.\"\n    },\n    {\n      \"id\": \"accuracy\",\n      \"label\": \"Tree accuracy\",\n      \"unit\": \"%\",\n      \"role\": \"result\",\n      \"meaning\": \"Percentage of training points matching the majority class of their leaf.\"\n    },\n    {\n      \"id\": \"leafClassAShare\",\n      \"label\": \"Leaf Class A share\",\n      \"unit\": \"%\",\n      \"role\": \"result\",\n      \"meaning\": \"Percentage of Class A training points in the leaf reached by the test point.\"\n    }\n  ],\n  \"things\": [\n    {\n      \"id\": \"tree\",\n      \"label\": \"Decision tree\"\n    },\n    {\n      \"id\": \"classA\",\n      \"label\": \"Class A\"\n    },\n    {\n      \"id\": \"classB\",\n      \"label\": \"Class B\"\n    },\n    {\n      \"id\": \"testPoint\",\n      \"label\": \"Test point\"\n    }\n  ],\n  \"inputs\": [\n    {\n      \"type\": \"number\",\n      \"id\": \"splitX\",\n      \"label\": \"Root split (x1)\",\n      \"unit\": \"\",\n      \"min\": 1,\n      \"max\": 9,\n      \"default\": 6,\n      \"step\": 0.5\n    },\n    {\n      \"type\": \"number\",\n      \"id\": \"splitY\",\n      \"label\": \"Child split (x2)\",\n      \"unit\": \"\",\n      \"min\": 1,\n      \"max\": 9,\n      \"default\": 2.5,\n      \"step\": 0.5\n    },\n    {\n      \"type\": \"number\",\n      \"id\": \"queryX\",\n      \"label\": \"Test point x1\",\n      \"unit\": \"\",\n      \"min\": 1,\n      \"max\": 9,\n      \"default\": 6.5,\n      \"step\": 0.5\n    }\n  ],\n  \"time\": {\n    \"mode\": \"none\"\n  },\n  \"math\": {\n    \"code\": \"function compute(inputs, t) { var pts = [[1.2,2.0,1],[1.6,7.5,1],[2.0,4.5,1],[2.4,8.2,1],[2.8,1.5,1],[3.1,6.0,1],[3.4,3.0,1],[3.8,8.0,1],[5.2,1.8,1],[5.5,3.2,1],[7.8,2.2,1],[8.1,3.8,1],[4.5,6.2,0],[4.8,8.4,0],[6.2,5.8,0],[6.5,7.2,0],[6.8,9.0,0],[7.1,6.5,0],[8.6,8.0,0],[9.0,6.0,0]]; var N = 20; var queryY = 7.0; var sx = inputs.splitX; var sy = inputs.splitY; var qx = inputs.queryX; var lA = 0, lB = 0, rA = 0, rB = 0, rbA = 0, rbB = 0, rtA = 0, rtB = 0; for (var i = 0; i < N; i++) { var p = pts[i]; if (p[0] < sx) { if (p[2] === 1) lA++; else lB++; } else { if (p[2] === 1) rA++; else rB++; if (p[1] < sy) { if (p[2] === 1) rbA++; else rbB++; } else { if (p[2] === 1) rtA++; else rtB++; } } } function gini(a, b) { var n = a + b; if (n === 0) return 0; var pa = a / n; var pb = b / n; return 1 - pa * pa - pb * pb; } var nL = lA + lB; var nR = rA + rB; var nRB = rbA + rbB; var nRT = rtA + rtB; var rootGini = gini(12, 8); var weightedGiniRoot = (nL / N) * gini(lA, lB) + (nR / N) * gini(rA, rB); var giniGainRoot = rootGini - weightedGiniRoot; var treeGini = (nL / N) * gini(lA, lB) + (nRB / N) * gini(rbA, rbB) + (nRT / N) * gini(rtA, rtB); var correct = Math.max(lA, lB) + Math.max(rbA, rbB) + Math.max(rtA, rtB); var accuracy = (correct / N) * 100; var inLeft = qx < sx; var inRB = !inLeft && queryY < sy; var leafClassAShare = 0; var activeLeafX = 9.5; var activeLeafY = 1.5; if (inLeft) { leafClassAShare = nL > 0 ? (lA / nL) * 100 : 0; activeLeafX = 2.0; activeLeafY = 4.5; } else if (inRB) { leafClassAShare = nRB > 0 ? (rbA / nRB) * 100 : 0; activeLeafX = 6.5; activeLeafY = 1.5; } else { leafClassAShare = nRT > 0 ? (rtA / nRT) * 100 : 0; activeLeafX = 9.5; activeLeafY = 1.5; } return { weightedGiniRoot: weightedGiniRoot, giniGainRoot: giniGainRoot, treeGini: treeGini, accuracy: accuracy, leafClassAShare: leafClassAShare, leftSize: 0.2 + 0.8 * (nL / N), rightSize: 0.2 + 0.8 * (nR / N), rbSize: 0.2 + 0.8 * (nRB / N), rtSize: 0.2 + 0.8 * (nRT / N), activeLeafX: activeLeafX, activeLeafY: activeLeafY, isOptimalTree: treeGini < 0.001, inLeftLeaf: inLeft, inRightBottom: inRB }; }\",\n    \"outputs\": [\n      {\n        \"id\": \"weightedGiniRoot\",\n        \"unit\": \"\",\n        \"meaning\": \"Weighted average Gini impurity of the Left and Right nodes after the x1 split.\",\n        \"kind\": \"number\"\n      },\n      {\n        \"id\": \"giniGainRoot\",\n        \"unit\": \"\",\n        \"meaning\": \"Impurity drop from the unsplit root to the weighted x1 split.\",\n        \"kind\": \"number\"\n      },\n      {\n        \"id\": \"treeGini\",\n        \"unit\": \"\",\n        \"meaning\": \"Weighted Gini impurity across all three leaves after both x1 and x2 splits.\",\n        \"kind\": \"number\"\n      },\n      {\n        \"id\": \"accuracy\",\n        \"unit\": \"%\",\n        \"meaning\": \"Percentage of training points matching the majority class of their leaf.\",\n        \"kind\": \"number\"\n      },\n      {\n        \"id\": \"leafClassAShare\",\n        \"unit\": \"%\",\n        \"meaning\": \"Percentage of Class A training points in the leaf reached by the test point.\",\n        \"kind\": \"number\"\n      },\n      {\n        \"id\": \"leftSize\",\n        \"unit\": \"\",\n        \"meaning\": \"Scaled size of the Left leaf node.\",\n        \"kind\": \"number\"\n      },\n      {\n        \"id\": \"rightSize\",\n        \"unit\": \"\",\n        \"meaning\": \"Scaled size of the Right child node.\",\n        \"kind\": \"number\"\n      },\n      {\n        \"id\": \"rbSize\",\n        \"unit\": \"\",\n        \"meaning\": \"Scaled size of the Right-Bottom leaf node.\",\n        \"kind\": \"number\"\n      },\n      {\n        \"id\": \"rtSize\",\n        \"unit\": \"\",\n        \"meaning\": \"Scaled size of the Right-Top leaf node.\",\n        \"kind\": \"number\"\n      },\n      {\n        \"id\": \"activeLeafX\",\n        \"unit\": \"\",\n        \"meaning\": \"X coordinate of the leaf reached by the test point.\",\n        \"kind\": \"number\"\n      },\n      {\n        \"id\": \"activeLeafY\",\n        \"unit\": \"\",\n        \"meaning\": \"Y coordinate of the leaf reached by the test point.\",\n        \"kind\": \"number\"\n      },\n      {\n        \"id\": \"isOptimalTree\",\n        \"unit\": \"\",\n        \"meaning\": \"True when all three leaves are pure.\",\n        \"kind\": \"flag\"\n      },\n      {\n        \"id\": \"inLeftLeaf\",\n        \"unit\": \"\",\n        \"meaning\": \"True when the test point is routed to the Left leaf.\",\n        \"kind\": \"flag\"\n      },\n      {\n        \"id\": \"inRightBottom\",\n        \"unit\": \"\",\n        \"meaning\": \"True when the test point is routed to the Right-Bottom leaf.\",\n        \"kind\": \"flag\"\n      }\n    ]\n  },\n  \"pictures\": {\n    \"main\": {\n      \"type\": \"parts\",\n      \"unit\": \"\",\n      \"parts\": [\n        {\n          \"type\": \"line\",\n          \"id\": \"edgeLeft\",\n          \"from\": [5, 8],\n          \"to\": [2, 4.5],\n          \"of\": \"tree\"\n        },\n        {\n          \"type\": \"line\",\n          \"id\": \"edgeRight\",\n          \"from\": [5, 8],\n          \"to\": [8, 4.5],\n          \"of\": \"tree\"\n        },\n        {\n          \"type\": \"line\",\n          \"id\": \"edgeRB\",\n          \"from\": [8, 4.5],\n          \"to\": [6.5, 1.5],\n          \"of\": \"tree\"\n        },\n        {\n          \"type\": \"line\",\n          \"id\": \"edgeRT\",\n          \"from\": [8, 4.5],\n          \"to\": [9.5, 1.5],\n          \"of\": \"tree\"\n        },\n        {\n          \"type\": \"dot\",\n          \"id\": \"rootNode\",\n          \"at\": [5, 8],\n          \"size\": \"large\",\n          \"of\": \"tree\"\n        },\n        {\n          \"type\": \"dot\",\n          \"id\": \"leftLeaf\",\n          \"at\": [2, 4.5],\n          \"size\": \"leftSize\",\n          \"of\": \"classA\"\n        },\n        {\n          \"type\": \"dot\",\n          \"id\": \"rightNode\",\n          \"at\": [8, 4.5],\n          \"size\": \"rightSize\",\n          \"of\": \"tree\"\n        },\n        {\n          \"type\": \"dot\",\n          \"id\": \"rbLeaf\",\n          \"at\": [6.5, 1.5],\n          \"size\": \"rbSize\",\n          \"of\": \"classA\"\n        },\n        {\n          \"type\": \"dot\",\n          \"id\": \"rtLeaf\",\n          \"at\": [9.5, 1.5],\n          \"size\": \"rtSize\",\n          \"of\": \"classB\"\n        },\n        {\n          \"type\": \"arrow\",\n          \"id\": \"routeArrow\",\n          \"from\": [5, 8],\n          \"to\": [\"activeLeafX\", \"activeLeafY\"],\n          \"label\": \"path\",\n          \"of\": \"testPoint\"\n        },\n        {\n          \"type\": \"dot\",\n          \"id\": \"testDot\",\n          \"at\": [\"activeLeafX\", \"activeLeafY\"],\n          \"size\": \"medium\",\n          \"of\": \"testPoint\"\n        },\n        {\n          \"type\": \"label\",\n          \"id\": \"rootLabel\",\n          \"near\": \"rootNode\",\n          \"text\": \"Root: x1 < splitX\",\n          \"of\": \"tree\"\n        }\n      ]\n    },\n    \"panel\": {\n      \"type\": \"kind\",\n      \"kind\": \"coordinate-plot\",\n      \"title\": \"Gini Impurity vs Root Split\",\n      \"x\": {\n        \"over\": \"splitX\",\n        \"label\": \"Root split (x1)\",\n        \"unit\": \"\",\n        \"interactive\": true,\n        \"landmarks\": [\n          {\n            \"x\": 4,\n            \"kind\": \"sample\"\n          }\n        ]\n      },\n      \"y\": {\n        \"label\": \"Gini impurity\",\n        \"unit\": \"\"\n      },\n      \"series\": [\n        {\n          \"value\": \"weightedGiniRoot\",\n          \"label\": \"Root Gini\",\n          \"of\": \"tree\",\n          \"style\": \"line\"\n        },\n        {\n          \"value\": \"treeGini\",\n          \"label\": \"Final Gini\",\n          \"of\": \"classB\",\n          \"style\": \"line\"\n        }\n      ]\n    }\n  },\n  \"values\": [\n    {\n      \"value\": \"weightedGiniRoot\",\n      \"label\": \"Root Gini\",\n      \"unit\": \"\",\n      \"decimals\": 3,\n      \"of\": \"tree\"\n    },\n    {\n      \"value\": \"treeGini\",\n      \"label\": \"Final Gini\",\n      \"unit\": \"\",\n      \"decimals\": 3,\n      \"of\": \"classB\"\n    },\n    {\n      \"value\": \"accuracy\",\n      \"label\": \"Accuracy\",\n      \"unit\": \"%\",\n      \"decimals\": 0,\n      \"of\": \"tree\"\n    },\n    {\n      \"value\": \"leafClassAShare\",\n      \"label\": \"Leaf A share\",\n      \"unit\": \"%\",\n      \"decimals\": 0,\n      \"of\": \"testPoint\"\n    }\n  ],\n  \"explanation\": {\n    \"always\": [\n      \"Goal: minimize weighted Gini\"\n    ],\n    \"cases\": [\n      {\n        \"when\": \"isOptimalTree\",\n        \"text\": \"Pure leaves: 0 Gini, 100% accuracy\"\n      },\n      {\n        \"when\": \"inLeftLeaf\",\n        \"text\": \"Test point routed to Left leaf\"\n      },\n      {\n        \"when\": \"inRightBottom\",\n        \"text\": \"Test point routed to Right-Bottom\"\n      }\n    ],\n    \"otherwise\": \"Test point routed to Right-Top\"\n  },\n  \"layout\": {\n    \"pictureCount\": \"two\",\n    \"runs\": \"top-to-bottom\",\n    \"panelRole\": \"records-main\"\n  },\n  \"claims\": [\n    {\n      \"type\": \"unchanged\",\n      \"value\": \"weightedGiniRoot\",\n      \"when\": \"splitY\"\n    },\n    {\n      \"type\": \"unchanged\",\n      \"value\": \"treeGini\",\n      \"when\": \"queryX\"\n    },\n    {\n      \"type\": \"unchanged\",\n      \"value\": \"accuracy\",\n      \"when\": \"queryX\"\n    },\n    {\n      \"type\": \"decreases\",\n      \"value\": \"leafClassAShare\",\n      \"with\": \"queryX\"\n    }\n  ],\n  \"lesson\": {\n    \"title\": \"How does a decision tree classify data?\",\n    \"description\": \"Adjust the root and child split thresholds to minimize Gini impurity across twenty labeled points. Move the test point across the root split to trace its path and leaf class share.\",\n    \"instructions\": \"First drag Root split (x1) to 4.0 to find the minimum of the Root Gini curve. Next raise Child split (x2) to 5.0 and watch Final Gini drop to 0 and Accuracy reach 100%. Finally slide Test point x1 across 4.0 to see the active path and Leaf A share switch.\",\n    \"goal\": \"A decision tree picks axis-aligned thresholds that minimize weighted Gini impurity at each node, then routes any test point from root to leaf.\",\n    \"evidence\": [\n      {\n        \"control\": \"splitX\",\n        \"from\": 6,\n        \"to\": 4,\n        \"output\": \"weightedGiniRoot\",\n        \"expect\": \"decreases\"\n      },\n      {\n        \"control\": \"splitY\",\n        \"from\": 2.5,\n        \"to\": 5,\n        \"output\": \"treeGini\",\n        \"expect\": \"decreases\"\n      },\n      {\n        \"control\": \"queryX\",\n        \"from\": 2,\n        \"to\": 6.5,\n        \"output\": \"leafClassAShare\",\n        \"expect\": \"decreases\"\n      }\n    ]\n  }\n}"
+   },
+   "corrected": null,
+   "final": "first"
+  },
+  "checks": {
+   "first": {
+    "ok": true,
+    "failed": 0,
+    "problems": [],
+    "notes": [
+     {
+      "code": "layout",
+      "path": "explanation",
+      "message": "The layout refuses the scene (explanation_lines): layout tall-with-panel takes one explanation line, not 2.",
+      "check": 9,
+      "limitsOff": true
+     }
+    ],
+    "measured": {
+     "reach": {
+      "minX": 2,
+      "maxX": 9.5,
+      "minY": 1.5,
+      "maxY": 8
+     },
+     "yRange": [
+      -0.05,
+      0.53
+     ],
+     "valueTexts": [
+      "Root Gini: 0.317",
+      "Final Gini: 0.252",
+      "Accuracy: 85%",
+      "Leaf A share: 14%"
+     ],
+     "variants": [
+      [
+       "Goal: minimize weighted Gini",
+       "Test point routed to Right-Top"
+      ],
+      [
+       "Goal: minimize weighted Gini",
+       "Test point routed to Left leaf"
+      ],
+      [
+       "Goal: minimize weighted Gini",
+       "Test point routed to Right-Bottom"
+      ]
+     ],
+     "plot": {
+      "geometry": {
+       "min": {
+        "width": 208,
+        "height": 300
+       },
+       "plotArea": {
+        "left": 64,
+        "right": 280,
+        "top": 79,
+        "bottom": 199
+       },
+       "x": {
+        "min": 1,
+        "max": 9
+       },
+       "y": {
+        "min": -0.05,
+        "max": 0.53
+       }
+      }
+     },
+     "facts": {
+      "turns": {
+       "weightedGiniRoot": 5,
+       "treeGini": 5
+      }
+     },
+     "learningEvidence": [
+      {
+       "control": "splitX",
+       "output": "weightedGiniRoot",
+       "expect": "decreases",
+       "from": 6,
+       "to": 4,
+       "values": [
+        0.31666666666666665,
+        0.26666666666666666
+       ],
+       "cases": [
+        {
+         "inputs": {
+          "splitX": 6,
+          "splitY": 2.5,
+          "queryX": 6.5
+         },
+         "time": 0
+        },
+        {
+         "inputs": {
+          "splitX": 4,
+          "splitY": 2.5,
+          "queryX": 6.5
+         },
+         "time": 0
+        }
+       ]
+      },
+      {
+       "control": "splitY",
+       "output": "treeGini",
+       "expect": "decreases",
+       "from": 2.5,
+       "to": 5,
+       "values": [
+        0.2523809523809523,
+        0.1666666666666666
+       ],
+       "cases": [
+        {
+         "inputs": {
+          "splitX": 6,
+          "splitY": 2.5,
+          "queryX": 6.5
+         },
+         "time": 0
+        },
+        {
+         "inputs": {
+          "splitX": 6,
+          "splitY": 5,
+          "queryX": 6.5
+         },
+         "time": 0
+        }
+       ]
+      },
+      {
+       "control": "queryX",
+       "output": "leafClassAShare",
+       "expect": "decreases",
+       "from": 2,
+       "to": 6.5,
+       "values": [
+        83.33333333333334,
+        14.285714285714285
+       ],
+       "cases": [
+        {
+         "inputs": {
+          "splitX": 6,
+          "splitY": 2.5,
+          "queryX": 2
+         },
+         "time": 0
+        },
+        {
+         "inputs": {
+          "splitX": 6,
+          "splitY": 2.5,
+          "queryX": 6.5
+         },
+         "time": 0
+        }
+       ]
+      }
+     ]
+    },
+    "blueprint": {
+     "version": 1,
+     "relationship": {
+      "statement": "A decision tree classifies data by recursively splitting features at thresholds that minimize weighted Gini impurity, routing any test point from root to leaf along matching rules.",
+      "formula": "G_{\\text{split}} = \\frac{n_L}{N} G_L + \\frac{n_R}{N} G_R, \\quad G = 1 - p_A^2 - p_B^2",
+      "assumptions": [
+       "Binary classification uses two continuous features (x1, x2) on a fixed 20-point dataset.",
+       "Each node splits along one axis (feature < threshold) evaluated by Gini impurity.",
+       "Tree depth is capped at two levels (root split on x1, right-child split on x2)."
+      ]
+     },
+     "quantities": [
+      {
+       "id": "splitX",
+       "label": "Root split (x1)",
+       "unit": "",
+       "role": "control",
+       "meaning": "Threshold on feature x1 dividing all points into Left and Right child nodes."
+      },
+      {
+       "id": "splitY",
+       "label": "Child split (x2)",
+       "unit": "",
+       "role": "control",
+       "meaning": "Threshold on feature x2 splitting the Right branch into two leaf regions."
+      },
+      {
+       "id": "queryX",
+       "label": "Test point x1",
+       "unit": "",
+       "role": "control",
+       "meaning": "Feature x1 value of a test sample routed from root to leaf for prediction."
+      },
+      {
+       "id": "totalPoints",
+       "label": "Sample count",
+       "unit": "pts",
+       "role": "fixed",
+       "meaning": "Number of labeled training points in the two-class dataset."
+      },
+      {
+       "id": "queryY",
+       "label": "Test point x2",
+       "unit": "",
+       "role": "fixed",
+       "meaning": "Fixed feature x2 value of the test sample evaluated at the child node."
+      },
+      {
+       "id": "weightedGiniRoot",
+       "label": "After-root Gini",
+       "unit": "",
+       "role": "result",
+       "meaning": "Weighted average Gini impurity of the Left and Right nodes after the x1 split."
+      },
+      {
+       "id": "giniGainRoot",
+       "label": "Root Gini gain",
+       "unit": "",
+       "role": "result",
+       "meaning": "Impurity drop from the unsplit root to the weighted x1 split."
+      },
+      {
+       "id": "treeGini",
+       "label": "Final leaf Gini",
+       "unit": "",
+       "role": "result",
+       "meaning": "Weighted Gini impurity across all three leaves after both x1 and x2 splits."
+      },
+      {
+       "id": "accuracy",
+       "label": "Tree accuracy",
+       "unit": "%",
+       "role": "result",
+       "meaning": "Percentage of training points matching the majority class of their leaf."
+      },
+      {
+       "id": "leafClassAShare",
+       "label": "Leaf Class A share",
+       "unit": "%",
+       "role": "result",
+       "meaning": "Percentage of Class A training points in the leaf reached by the test point."
+      }
+     ],
+     "things": [
+      {
+       "id": "tree",
+       "label": "Decision tree"
+      },
+      {
+       "id": "classA",
+       "label": "Class A"
+      },
+      {
+       "id": "classB",
+       "label": "Class B"
+      },
+      {
+       "id": "testPoint",
+       "label": "Test point"
+      }
+     ],
+     "inputs": [
+      {
+       "type": "number",
+       "id": "splitX",
+       "label": "Root split (x1)",
+       "unit": "",
+       "min": 1,
+       "max": 9,
+       "default": 6,
+       "step": 0.5
+      },
+      {
+       "type": "number",
+       "id": "splitY",
+       "label": "Child split (x2)",
+       "unit": "",
+       "min": 1,
+       "max": 9,
+       "default": 2.5,
+       "step": 0.5
+      },
+      {
+       "type": "number",
+       "id": "queryX",
+       "label": "Test point x1",
+       "unit": "",
+       "min": 1,
+       "max": 9,
+       "default": 6.5,
+       "step": 0.5
+      }
+     ],
+     "time": {
+      "mode": "none"
+     },
+     "math": {
+      "code": "function compute(inputs, t) { var pts = [[1.2,2.0,1],[1.6,7.5,1],[2.0,4.5,1],[2.4,8.2,1],[2.8,1.5,1],[3.1,6.0,1],[3.4,3.0,1],[3.8,8.0,1],[5.2,1.8,1],[5.5,3.2,1],[7.8,2.2,1],[8.1,3.8,1],[4.5,6.2,0],[4.8,8.4,0],[6.2,5.8,0],[6.5,7.2,0],[6.8,9.0,0],[7.1,6.5,0],[8.6,8.0,0],[9.0,6.0,0]]; var N = 20; var queryY = 7.0; var sx = inputs.splitX; var sy = inputs.splitY; var qx = inputs.queryX; var lA = 0, lB = 0, rA = 0, rB = 0, rbA = 0, rbB = 0, rtA = 0, rtB = 0; for (var i = 0; i < N; i++) { var p = pts[i]; if (p[0] < sx) { if (p[2] === 1) lA++; else lB++; } else { if (p[2] === 1) rA++; else rB++; if (p[1] < sy) { if (p[2] === 1) rbA++; else rbB++; } else { if (p[2] === 1) rtA++; else rtB++; } } } function gini(a, b) { var n = a + b; if (n === 0) return 0; var pa = a / n; var pb = b / n; return 1 - pa * pa - pb * pb; } var nL = lA + lB; var nR = rA + rB; var nRB = rbA + rbB; var nRT = rtA + rtB; var rootGini = gini(12, 8); var weightedGiniRoot = (nL / N) * gini(lA, lB) + (nR / N) * gini(rA, rB); var giniGainRoot = rootGini - weightedGiniRoot; var treeGini = (nL / N) * gini(lA, lB) + (nRB / N) * gini(rbA, rbB) + (nRT / N) * gini(rtA, rtB); var correct = Math.max(lA, lB) + Math.max(rbA, rbB) + Math.max(rtA, rtB); var accuracy = (correct / N) * 100; var inLeft = qx < sx; var inRB = !inLeft && queryY < sy; var leafClassAShare = 0; var activeLeafX = 9.5; var activeLeafY = 1.5; if (inLeft) { leafClassAShare = nL > 0 ? (lA / nL) * 100 : 0; activeLeafX = 2.0; activeLeafY = 4.5; } else if (inRB) { leafClassAShare = nRB > 0 ? (rbA / nRB) * 100 : 0; activeLeafX = 6.5; activeLeafY = 1.5; } else { leafClassAShare = nRT > 0 ? (rtA / nRT) * 100 : 0; activeLeafX = 9.5; activeLeafY = 1.5; } return { weightedGiniRoot: weightedGiniRoot, giniGainRoot: giniGainRoot, treeGini: treeGini, accuracy: accuracy, leafClassAShare: leafClassAShare, leftSize: 0.2 + 0.8 * (nL / N), rightSize: 0.2 + 0.8 * (nR / N), rbSize: 0.2 + 0.8 * (nRB / N), rtSize: 0.2 + 0.8 * (nRT / N), activeLeafX: activeLeafX, activeLeafY: activeLeafY, isOptimalTree: treeGini < 0.001, inLeftLeaf: inLeft, inRightBottom: inRB }; }",
+      "outputs": [
+       {
+        "id": "weightedGiniRoot",
+        "unit": "",
+        "meaning": "Weighted average Gini impurity of the Left and Right nodes after the x1 split.",
+        "kind": "number"
+       },
+       {
+        "id": "giniGainRoot",
+        "unit": "",
+        "meaning": "Impurity drop from the unsplit root to the weighted x1 split.",
+        "kind": "number"
+       },
+       {
+        "id": "treeGini",
+        "unit": "",
+        "meaning": "Weighted Gini impurity across all three leaves after both x1 and x2 splits.",
+        "kind": "number"
+       },
+       {
+        "id": "accuracy",
+        "unit": "%",
+        "meaning": "Percentage of training points matching the majority class of their leaf.",
+        "kind": "number"
+       },
+       {
+        "id": "leafClassAShare",
+        "unit": "%",
+        "meaning": "Percentage of Class A training points in the leaf reached by the test point.",
+        "kind": "number"
+       },
+       {
+        "id": "leftSize",
+        "unit": "",
+        "meaning": "Scaled size of the Left leaf node.",
+        "kind": "number"
+       },
+       {
+        "id": "rightSize",
+        "unit": "",
+        "meaning": "Scaled size of the Right child node.",
+        "kind": "number"
+       },
+       {
+        "id": "rbSize",
+        "unit": "",
+        "meaning": "Scaled size of the Right-Bottom leaf node.",
+        "kind": "number"
+       },
+       {
+        "id": "rtSize",
+        "unit": "",
+        "meaning": "Scaled size of the Right-Top leaf node.",
+        "kind": "number"
+       },
+       {
+        "id": "activeLeafX",
+        "unit": "",
+        "meaning": "X coordinate of the leaf reached by the test point.",
+        "kind": "number"
+       },
+       {
+        "id": "activeLeafY",
+        "unit": "",
+        "meaning": "Y coordinate of the leaf reached by the test point.",
+        "kind": "number"
+       },
+       {
+        "id": "isOptimalTree",
+        "unit": "",
+        "meaning": "True when all three leaves are pure.",
+        "kind": "flag"
+       },
+       {
+        "id": "inLeftLeaf",
+        "unit": "",
+        "meaning": "True when the test point is routed to the Left leaf.",
+        "kind": "flag"
+       },
+       {
+        "id": "inRightBottom",
+        "unit": "",
+        "meaning": "True when the test point is routed to the Right-Bottom leaf.",
+        "kind": "flag"
+       }
+      ]
+     },
+     "pictures": {
+      "main": {
+       "type": "parts",
+       "unit": "",
+       "parts": [
+        {
+         "type": "line",
+         "id": "edgeLeft",
+         "from": [
+          5,
+          8
+         ],
+         "to": [
+          2,
+          4.5
+         ],
+         "of": "tree"
+        },
+        {
+         "type": "line",
+         "id": "edgeRight",
+         "from": [
+          5,
+          8
+         ],
+         "to": [
+          8,
+          4.5
+         ],
+         "of": "tree"
+        },
+        {
+         "type": "line",
+         "id": "edgeRB",
+         "from": [
+          8,
+          4.5
+         ],
+         "to": [
+          6.5,
+          1.5
+         ],
+         "of": "tree"
+        },
+        {
+         "type": "line",
+         "id": "edgeRT",
+         "from": [
+          8,
+          4.5
+         ],
+         "to": [
+          9.5,
+          1.5
+         ],
+         "of": "tree"
+        },
+        {
+         "type": "dot",
+         "id": "rootNode",
+         "at": [
+          5,
+          8
+         ],
+         "size": "large",
+         "of": "tree"
+        },
+        {
+         "type": "dot",
+         "id": "leftLeaf",
+         "at": [
+          2,
+          4.5
+         ],
+         "size": "leftSize",
+         "of": "classA"
+        },
+        {
+         "type": "dot",
+         "id": "rightNode",
+         "at": [
+          8,
+          4.5
+         ],
+         "size": "rightSize",
+         "of": "tree"
+        },
+        {
+         "type": "dot",
+         "id": "rbLeaf",
+         "at": [
+          6.5,
+          1.5
+         ],
+         "size": "rbSize",
+         "of": "classA"
+        },
+        {
+         "type": "dot",
+         "id": "rtLeaf",
+         "at": [
+          9.5,
+          1.5
+         ],
+         "size": "rtSize",
+         "of": "classB"
+        },
+        {
+         "type": "arrow",
+         "id": "routeArrow",
+         "from": [
+          5,
+          8
+         ],
+         "to": [
+          "activeLeafX",
+          "activeLeafY"
+         ],
+         "label": "path",
+         "of": "testPoint"
+        },
+        {
+         "type": "dot",
+         "id": "testDot",
+         "at": [
+          "activeLeafX",
+          "activeLeafY"
+         ],
+         "size": "medium",
+         "of": "testPoint"
+        },
+        {
+         "type": "label",
+         "id": "rootLabel",
+         "near": "rootNode",
+         "text": "Root: x1 < splitX",
+         "of": "tree"
+        }
+       ]
+      },
+      "panel": {
+       "type": "kind",
+       "kind": "coordinate-plot",
+       "title": "Gini Impurity vs Root Split",
+       "x": {
+        "over": "splitX",
+        "label": "Root split (x1)",
+        "unit": "",
+        "interactive": true,
+        "landmarks": [
+         {
+          "x": 4,
+          "kind": "sample"
+         }
+        ]
+       },
+       "y": {
+        "label": "Gini impurity",
+        "unit": ""
+       },
+       "series": [
+        {
+         "value": "weightedGiniRoot",
+         "label": "Root Gini",
+         "of": "tree",
+         "style": "line"
+        },
+        {
+         "value": "treeGini",
+         "label": "Final Gini",
+         "of": "classB",
+         "style": "line"
+        }
+       ]
+      }
+     },
+     "values": [
+      {
+       "value": "weightedGiniRoot",
+       "label": "Root Gini",
+       "unit": "",
+       "decimals": 3,
+       "of": "tree"
+      },
+      {
+       "value": "treeGini",
+       "label": "Final Gini",
+       "unit": "",
+       "decimals": 3,
+       "of": "classB"
+      },
+      {
+       "value": "accuracy",
+       "label": "Accuracy",
+       "unit": "%",
+       "decimals": 0,
+       "of": "tree"
+      },
+      {
+       "value": "leafClassAShare",
+       "label": "Leaf A share",
+       "unit": "%",
+       "decimals": 0,
+       "of": "testPoint"
+      }
+     ],
+     "explanation": {
+      "always": [
+       "Goal: minimize weighted Gini"
+      ],
+      "cases": [
+       {
+        "when": "isOptimalTree",
+        "text": "Pure leaves: 0 Gini, 100% accuracy"
+       },
+       {
+        "when": "inLeftLeaf",
+        "text": "Test point routed to Left leaf"
+       },
+       {
+        "when": "inRightBottom",
+        "text": "Test point routed to Right-Bottom"
+       }
+      ],
+      "otherwise": "Test point routed to Right-Top"
+     },
+     "layout": {
+      "pictureCount": "two",
+      "runs": "top-to-bottom",
+      "panelRole": "records-main"
+     },
+     "claims": [
+      {
+       "type": "unchanged",
+       "value": "weightedGiniRoot",
+       "when": "splitY"
+      },
+      {
+       "type": "unchanged",
+       "value": "treeGini",
+       "when": "queryX"
+      },
+      {
+       "type": "unchanged",
+       "value": "accuracy",
+       "when": "queryX"
+      },
+      {
+       "type": "decreases",
+       "value": "leafClassAShare",
+       "with": "queryX"
+      }
+     ],
+     "lesson": {
+      "title": "How does a decision tree classify data?",
+      "description": "Adjust the root and child split thresholds to minimize Gini impurity across twenty labeled points. Move the test point across the root split to trace its path and leaf class share.",
+      "instructions": "First drag Root split (x1) to 4.0 to find the minimum of the Root Gini curve. Next raise Child split (x2) to 5.0 and watch Final Gini drop to 0 and Accuracy reach 100%. Finally slide Test point x1 across 4.0 to see the active path and Leaf A share switch.",
+      "goal": "A decision tree picks axis-aligned thresholds that minimize weighted Gini impurity at each node, then routes any test point from root to leaf.",
+      "evidence": [
+       {
+        "control": "splitX",
+        "from": 6,
+        "to": 4,
+        "output": "weightedGiniRoot",
+        "expect": "decreases"
+       },
+       {
+        "control": "splitY",
+        "from": 2.5,
+        "to": 5,
+        "output": "treeGini",
+        "expect": "decreases"
+       },
+       {
+        "control": "queryX",
+        "from": 2,
+        "to": 6.5,
+        "output": "leafClassAShare",
+        "expect": "decreases"
+       }
+      ]
+     }
+    }
+   },
+   "corrected": null
+  },
+  "passed": true,
+  "problems": [],
+  "calls": [
+   {
+    "kind": "quantities",
+    "role": "blueprint_quantities",
+    "effort": "high",
+    "ok": true,
+    "seconds": 24.032,
+    "finish": "complete",
+    "served": "gemini-4-hydrogen",
+    "tokens": {
+     "input": 1782,
+     "thinking": 4671,
+     "output": 1047,
+     "billed": 5718
+    },
+    "costUsd": 0.045558
+   },
+   {
+    "kind": "blueprint",
+    "role": "blueprint_design",
+    "effort": "medium",
+    "ok": true,
+    "seconds": 63.823,
+    "finish": "complete",
+    "served": "gemini-4-hydrogen",
+    "tokens": {
+     "input": 12040,
+     "thinking": 13781,
+     "output": 4739,
+     "billed": 18520
+    },
+    "costUsd": 0.15696
+   }
+  ],
+  "seconds": 89.146,
+  "costUsd": 0.20251799999999998,
+  "learningEvidence": [
+   {
+    "control": "splitX",
+    "output": "weightedGiniRoot",
+    "expect": "decreases",
+    "from": 6,
+    "to": 4,
+    "values": [
+     0.31666666666666665,
+     0.26666666666666666
+    ],
+    "cases": [
+     {
+      "inputs": {
+       "splitX": 6,
+       "splitY": 2.5,
+       "queryX": 6.5
+      },
+      "time": 0
+     },
+     {
+      "inputs": {
+       "splitX": 4,
+       "splitY": 2.5,
+       "queryX": 6.5
+      },
+      "time": 0
+     }
+    ]
+   },
+   {
+    "control": "splitY",
+    "output": "treeGini",
+    "expect": "decreases",
+    "from": 2.5,
+    "to": 5,
+    "values": [
+     0.2523809523809523,
+     0.1666666666666666
+    ],
+    "cases": [
+     {
+      "inputs": {
+       "splitX": 6,
+       "splitY": 2.5,
+       "queryX": 6.5
+      },
+      "time": 0
+     },
+     {
+      "inputs": {
+       "splitX": 6,
+       "splitY": 5,
+       "queryX": 6.5
+      },
+      "time": 0
+     }
+    ]
+   },
+   {
+    "control": "queryX",
+    "output": "leafClassAShare",
+    "expect": "decreases",
+    "from": 2,
+    "to": 6.5,
+    "values": [
+     83.33333333333334,
+     14.285714285714285
+    ],
+    "cases": [
+     {
+      "inputs": {
+       "splitX": 6,
+       "splitY": 2.5,
+       "queryX": 2
+      },
+      "time": 0
+     },
+     {
+      "inputs": {
+       "splitX": 6,
+       "splitY": 2.5,
+       "queryX": 6.5
+      },
+      "time": 0
+     }
+    ]
+   }
+  ],
+  "build": {
+   "calls": [
+    {
+     "kind": "build",
+     "role": "blueprint_build",
+     "effort": "high",
+     "ok": true,
+     "seconds": 58.305,
+     "finish": "complete",
+     "served": "gemini-4-hydrogen",
+     "tokens": {
+      "input": 10837,
+      "thinking": 14771,
+      "output": 755,
+      "billed": 15526
+     },
+     "costUsd": 0.132701
+    }
+   ],
+   "repair": "none",
+   "first": {
+    "raw": "{\"version\":1,\"layout\":\"side-by-side\",\"pictures\":{\"main\":{\"type\":\"parts\",\"mapping\":{\"pxPerUnit\":32,\"originPx\":[-20,320]},\"fixedParts\":[{\"id\":\"edgeLeft\",\"from\":[5,8],\"to\":[2,4.5]},{\"id\":\"edgeRight\",\"from\":[5,8],\"to\":[8,4.5]},{\"id\":\"edgeRB\",\"from\":[8,4.5],\"to\":[6.5,1.5]},{\"id\":\"edgeRT\",\"from\":[8,4.5],\"to\":[9.5,1.5]},{\"id\":\"rootNode\",\"at\":[5,8],\"size\":\"large\"},{\"id\":\"leftLeaf\",\"at\":[2,4.5],\"size\":\"leftSize\"},{\"id\":\"rightNode\",\"at\":[8,4.5],\"size\":\"rightSize\"},{\"id\":\"rbLeaf\",\"at\":[6.5,1.5],\"size\":\"rbSize\"},{\"id\":\"rtLeaf\",\"at\":[9.5,1.5],\"size\":\"rtSize\"},{\"id\":\"testDot\",\"at\":[\"activeLeafX\",\"activeLeafY\"],\"size\":\"medium\"}],\"labels\":[{\"id\":\"rootLabel\",\"near\":\"rootNode\",\"side\":\"above\",\"text\":\"Root: x1 < splitX\"}],\"arrows\":[{\"id\":\"routeArrow\",\"lengthFactor\":0.65,\"startAtEdge\":true}],\"dropped\":[]},\"panel\":{\"type\":\"kind\",\"kind\":\"coordinate-plot\",\"parts\":{\"title\":false,\"legend\":\"auto\"},\"texts\":{\"labels\":[\"Root Gini\",\"Final Gini\"]}}},\"texts\":{\"arrangement\":\"columns\",\"values\":[{\"id\":\"weightedGiniRoot\",\"label\":\"Root Gini\",\"decimals\":3},{\"id\":\"treeGini\",\"label\":\"Final Gini\",\"decimals\":3},{\"id\":\"accuracy\",\"label\":\"Accuracy\",\"decimals\":0},{\"id\":\"leafClassAShare\",\"label\":\"Leaf A share\",\"decimals\":0}],\"formula\":\"G_{\\\\text{split}} = \\\\frac{n_L}{N} G_L + \\\\frac{n_R}{N} G_R, \\\\quad G = 1 - p_A^2 - p_B^2\",\"explanation\":{\"always\":[\"Goal: minimize weighted Gini\"],\"cases\":[{\"when\":\"isOptimalTree\",\"text\":\"Pure leaves: 0 Gini, 100% accuracy\"},{\"when\":\"inLeftLeaf\",\"text\":\"Test point routed to Left leaf\"},{\"when\":\"inRightBottom\",\"text\":\"Test point routed to Right-Bottom\"}],\"otherwise\":\"Test point routed to Right-Top\"}},\"time\":{},\"changes\":[\"Chose side-by-side layout with columns text arrangement so the full 339 px formula, 4 values, and explanation bullets all fit cleanly.\",\"Mapped tree units with pxPerUnit 32 and originPx [-20, 320] so all nodes, margins, and the root label above rootNode stay inside the stage box.\",\"Shortened routeArrow with lengthFactor 0.65 and startAtEdge true so its arrowhead never overlaps the root or target leaf dots.\",\"Hid the coordinate-plot title while keeping the legend so the panel fits within the 299.2 px slot height and keeps the Reset button clear.\"],\"teachingReview\":{\"verdict\":\"revise_design\",\"reason\":\"Instructions claim Final Gini reaches 0 and Accuracy 100% (isOptimalTree), but measured ranges are 0.16-0.48 and 60-90%. Also missing a queryY input and 2D boundary map to trace how splitY classifies a point.\"}}",
+    "problems": [],
+    "checks": {
+     "written": true,
+     "bytes": 18563,
+     "validate": {
+      "ok": true,
+      "problems": []
+     },
+     "frames": {
+      "ok": true,
+      "firstSentence": null,
+      "passed": 6,
+      "total": 6
+     },
+     "dropped": {
+      "labels": 0,
+      "arrows": 4
+     },
+     "error": null
+    },
+    "teachingReview": {
+     "verdict": "revise_design",
+     "reason": "Instructions claim Final Gini reaches 0 and Accuracy 100% (isOptimalTree), but measured ranges are 0.16-0.48 and 60-90%. Also missing a queryY input and 2D boundary map to trace how splitY classifies a point."
+    }
+   },
+   "repairAttempt": null,
+   "final": {
+    "version": 1,
+    "layout": "side-by-side",
+    "pictures": {
+     "main": {
+      "type": "parts",
+      "mapping": {
+       "pxPerUnit": 32,
+       "originPx": [
+        -20,
+        320
+       ]
+      },
+      "fixedParts": [
+       {
+        "id": "edgeLeft",
+        "from": [
+         5,
+         8
+        ],
+        "to": [
+         2,
+         4.5
+        ]
+       },
+       {
+        "id": "edgeRight",
+        "from": [
+         5,
+         8
+        ],
+        "to": [
+         8,
+         4.5
+        ]
+       },
+       {
+        "id": "edgeRB",
+        "from": [
+         8,
+         4.5
+        ],
+        "to": [
+         6.5,
+         1.5
+        ]
+       },
+       {
+        "id": "edgeRT",
+        "from": [
+         8,
+         4.5
+        ],
+        "to": [
+         9.5,
+         1.5
+        ]
+       },
+       {
+        "id": "rootNode",
+        "at": [
+         5,
+         8
+        ],
+        "size": "large"
+       },
+       {
+        "id": "leftLeaf",
+        "at": [
+         2,
+         4.5
+        ],
+        "size": "leftSize"
+       },
+       {
+        "id": "rightNode",
+        "at": [
+         8,
+         4.5
+        ],
+        "size": "rightSize"
+       },
+       {
+        "id": "rbLeaf",
+        "at": [
+         6.5,
+         1.5
+        ],
+        "size": "rbSize"
+       },
+       {
+        "id": "rtLeaf",
+        "at": [
+         9.5,
+         1.5
+        ],
+        "size": "rtSize"
+       },
+       {
+        "id": "testDot",
+        "at": [
+         "activeLeafX",
+         "activeLeafY"
+        ],
+        "size": "medium"
+       }
+      ],
+      "labels": [
+       {
+        "id": "rootLabel",
+        "near": "rootNode",
+        "side": "above",
+        "text": "Root: x1 < splitX"
+       }
+      ],
+      "arrows": [
+       {
+        "id": "routeArrow",
+        "lengthFactor": 0.65,
+        "startAtEdge": true
+       }
+      ],
+      "dropped": []
+     },
+     "panel": {
+      "type": "kind",
+      "kind": "coordinate-plot",
+      "parts": {
+       "title": false,
+       "legend": "auto"
+      },
+      "texts": {
+       "labels": [
+        "Root Gini",
+        "Final Gini"
+       ]
+      }
+     }
+    },
+    "texts": {
+     "arrangement": "columns",
+     "values": [
+      {
+       "id": "weightedGiniRoot",
+       "label": "Root Gini",
+       "decimals": 3
+      },
+      {
+       "id": "treeGini",
+       "label": "Final Gini",
+       "decimals": 3
+      },
+      {
+       "id": "accuracy",
+       "label": "Accuracy",
+       "decimals": 0
+      },
+      {
+       "id": "leafClassAShare",
+       "label": "Leaf A share",
+       "decimals": 0
+      }
+     ],
+     "formula": "G_{\\text{split}} = \\frac{n_L}{N} G_L + \\frac{n_R}{N} G_R, \\quad G = 1 - p_A^2 - p_B^2",
+     "explanation": {
+      "always": [
+       "Goal: minimize weighted Gini"
+      ],
+      "cases": [
+       {
+        "when": "isOptimalTree",
+        "text": "Pure leaves: 0 Gini, 100% accuracy"
+       },
+       {
+        "when": "inLeftLeaf",
+        "text": "Test point routed to Left leaf"
+       },
+       {
+        "when": "inRightBottom",
+        "text": "Test point routed to Right-Bottom"
+       }
+      ],
+      "otherwise": "Test point routed to Right-Top"
+     }
+    },
+    "time": {},
+    "changes": [
+     "Chose side-by-side layout with columns text arrangement so the full 339 px formula, 4 values, and explanation bullets all fit cleanly.",
+     "Mapped tree units with pxPerUnit 32 and originPx [-20, 320] so all nodes, margins, and the root label above rootNode stay inside the stage box.",
+     "Shortened routeArrow with lengthFactor 0.65 and startAtEdge true so its arrowhead never overlaps the root or target leaf dots.",
+     "Hid the coordinate-plot title while keeping the legend so the panel fits within the 299.2 px slot height and keeps the Reset button clear."
+    ],
+    "teachingReview": {
+     "verdict": "revise_design",
+     "reason": "Instructions claim Final Gini reaches 0 and Accuracy 100% (isOptimalTree), but measured ranges are 0.16-0.48 and 60-90%. Also missing a queryY input and 2D boundary map to trace how splitY classifies a point."
+    }
+   },
+   "seconds": 60.69,
+   "costUsd": 0.132701,
+   "problems": [],
+   "measurements": {
+    "outputs": {
+     "weightedGiniRoot": [
+      0.267,
+      0.48
+     ],
+     "giniGainRoot": [
+      0,
+      0.213
+     ],
+     "treeGini": [
+      0.16,
+      0.48
+     ],
+     "accuracy": [
+      60,
+      90
+     ],
+     "leafClassAShare": [
+      0,
+      83.3
+     ],
+     "leftSize": [
+      0.2,
+      0.96
+     ],
+     "rightSize": [
+      0.24,
+      1
+     ],
+     "rbSize": [
+      0.2,
+      0.48
+     ],
+     "rtSize": [
+      0.2,
+      1
+     ],
+     "activeLeafX": [
+      2,
+      9.5
+     ],
+     "activeLeafY": [
+      1.5,
+      4.5
+     ]
+    },
+    "flags": {
+     "isOptimalTree": "false",
+     "inLeftLeaf": "both",
+     "inRightBottom": "both"
+    },
+    "reach": {
+     "routeArrow": [
+      2,
+      9.5,
+      1.5,
+      8
+     ],
+     "testDot": [
+      2,
+      9.5,
+      1.5,
+      4.5
+     ]
+    },
+    "widths": {
+     "labels": {
+      "routeArrow": 38.1,
+      "rootLabel": 137
+     },
+     "values": [
+      127,
+      128,
+      119,
+      149
+     ],
+     "explanation": {
+      "always": [
+       231
+      ],
+      "cases": [
+       285,
+       256,
+       293
+      ],
+      "otherwise": 260
+     },
+     "formula": 339,
+     "kind": {
+      "title": [
+       27,
+       219
+      ],
+      "lines": [
+       [
+        9,
+        73.1
+       ],
+       [
+        10,
+        74.2
+       ]
+      ]
+     }
+    },
+    "turns": {
+     "weightedGiniRoot": 5,
+     "treeGini": 5
+    },
+    "kinds": {}
+   },
+   "checks": {
+    "written": true,
+    "bytes": 18563,
+    "validate": {
+     "ok": true,
+     "problems": []
+    },
+    "frames": {
+     "ok": true,
+     "firstSentence": null,
+     "passed": 6,
+     "total": 6
+    },
+    "dropped": {
+     "labels": 0,
+     "arrows": 4
+    },
+    "error": null
+   }
+  }
+ },
+ "final": {
+  "version": 1,
+  "relationship": {
+   "statement": "A decision tree classifies data by recursively splitting features at thresholds that minimize weighted Gini impurity, routing any test point from root to leaf along matching rules.",
+   "formula": "G_{\\text{split}} = \\frac{n_L}{N} G_L + \\frac{n_R}{N} G_R, \\quad G = 1 - p_A^2 - p_B^2",
+   "assumptions": [
+    "Binary classification uses two continuous features (x1, x2) on a fixed 20-point dataset.",
+    "Each node splits along one axis (feature < threshold) evaluated by Gini impurity.",
+    "Tree depth is capped at two levels (root split on x1, right-child split on x2)."
+   ]
+  },
+  "quantities": [
+   {
+    "id": "splitX",
+    "label": "Root split (x1)",
+    "unit": "",
+    "role": "control",
+    "meaning": "Threshold on feature x1 dividing all points into Left and Right child nodes."
+   },
+   {
+    "id": "splitY",
+    "label": "Child split (x2)",
+    "unit": "",
+    "role": "control",
+    "meaning": "Threshold on feature x2 splitting the Right branch into two leaf regions."
+   },
+   {
+    "id": "queryX",
+    "label": "Test point x1",
+    "unit": "",
+    "role": "control",
+    "meaning": "Feature x1 value of a test sample routed from root to leaf for prediction."
+   },
+   {
+    "id": "totalPoints",
+    "label": "Sample count",
+    "unit": "pts",
+    "role": "fixed",
+    "meaning": "Number of labeled training points in the two-class dataset."
+   },
+   {
+    "id": "queryY",
+    "label": "Test point x2",
+    "unit": "",
+    "role": "fixed",
+    "meaning": "Fixed feature x2 value of the test sample evaluated at the child node."
+   },
+   {
+    "id": "weightedGiniRoot",
+    "label": "After-root Gini",
+    "unit": "",
+    "role": "result",
+    "meaning": "Weighted average Gini impurity of the Left and Right nodes after the x1 split."
+   },
+   {
+    "id": "giniGainRoot",
+    "label": "Root Gini gain",
+    "unit": "",
+    "role": "result",
+    "meaning": "Impurity drop from the unsplit root to the weighted x1 split."
+   },
+   {
+    "id": "treeGini",
+    "label": "Final leaf Gini",
+    "unit": "",
+    "role": "result",
+    "meaning": "Weighted Gini impurity across all three leaves after both x1 and x2 splits."
+   },
+   {
+    "id": "accuracy",
+    "label": "Tree accuracy",
+    "unit": "%",
+    "role": "result",
+    "meaning": "Percentage of training points matching the majority class of their leaf."
+   },
+   {
+    "id": "leafClassAShare",
+    "label": "Leaf Class A share",
+    "unit": "%",
+    "role": "result",
+    "meaning": "Percentage of Class A training points in the leaf reached by the test point."
+   }
+  ],
+  "things": [
+   {
+    "id": "tree",
+    "label": "Decision tree"
+   },
+   {
+    "id": "classA",
+    "label": "Class A"
+   },
+   {
+    "id": "classB",
+    "label": "Class B"
+   },
+   {
+    "id": "testPoint",
+    "label": "Test point"
+   }
+  ],
+  "inputs": [
+   {
+    "type": "number",
+    "id": "splitX",
+    "label": "Root split (x1)",
+    "unit": "",
+    "min": 1,
+    "max": 9,
+    "default": 6,
+    "step": 0.5
+   },
+   {
+    "type": "number",
+    "id": "splitY",
+    "label": "Child split (x2)",
+    "unit": "",
+    "min": 1,
+    "max": 9,
+    "default": 2.5,
+    "step": 0.5
+   },
+   {
+    "type": "number",
+    "id": "queryX",
+    "label": "Test point x1",
+    "unit": "",
+    "min": 1,
+    "max": 9,
+    "default": 6.5,
+    "step": 0.5
+   }
+  ],
+  "time": {
+   "mode": "none"
+  },
+  "math": {
+   "code": "function compute(inputs, t) { var pts = [[1.2,2.0,1],[1.6,7.5,1],[2.0,4.5,1],[2.4,8.2,1],[2.8,1.5,1],[3.1,6.0,1],[3.4,3.0,1],[3.8,8.0,1],[5.2,1.8,1],[5.5,3.2,1],[7.8,2.2,1],[8.1,3.8,1],[4.5,6.2,0],[4.8,8.4,0],[6.2,5.8,0],[6.5,7.2,0],[6.8,9.0,0],[7.1,6.5,0],[8.6,8.0,0],[9.0,6.0,0]]; var N = 20; var queryY = 7.0; var sx = inputs.splitX; var sy = inputs.splitY; var qx = inputs.queryX; var lA = 0, lB = 0, rA = 0, rB = 0, rbA = 0, rbB = 0, rtA = 0, rtB = 0; for (var i = 0; i < N; i++) { var p = pts[i]; if (p[0] < sx) { if (p[2] === 1) lA++; else lB++; } else { if (p[2] === 1) rA++; else rB++; if (p[1] < sy) { if (p[2] === 1) rbA++; else rbB++; } else { if (p[2] === 1) rtA++; else rtB++; } } } function gini(a, b) { var n = a + b; if (n === 0) return 0; var pa = a / n; var pb = b / n; return 1 - pa * pa - pb * pb; } var nL = lA + lB; var nR = rA + rB; var nRB = rbA + rbB; var nRT = rtA + rtB; var rootGini = gini(12, 8); var weightedGiniRoot = (nL / N) * gini(lA, lB) + (nR / N) * gini(rA, rB); var giniGainRoot = rootGini - weightedGiniRoot; var treeGini = (nL / N) * gini(lA, lB) + (nRB / N) * gini(rbA, rbB) + (nRT / N) * gini(rtA, rtB); var correct = Math.max(lA, lB) + Math.max(rbA, rbB) + Math.max(rtA, rtB); var accuracy = (correct / N) * 100; var inLeft = qx < sx; var inRB = !inLeft && queryY < sy; var leafClassAShare = 0; var activeLeafX = 9.5; var activeLeafY = 1.5; if (inLeft) { leafClassAShare = nL > 0 ? (lA / nL) * 100 : 0; activeLeafX = 2.0; activeLeafY = 4.5; } else if (inRB) { leafClassAShare = nRB > 0 ? (rbA / nRB) * 100 : 0; activeLeafX = 6.5; activeLeafY = 1.5; } else { leafClassAShare = nRT > 0 ? (rtA / nRT) * 100 : 0; activeLeafX = 9.5; activeLeafY = 1.5; } return { weightedGiniRoot: weightedGiniRoot, giniGainRoot: giniGainRoot, treeGini: treeGini, accuracy: accuracy, leafClassAShare: leafClassAShare, leftSize: 0.2 + 0.8 * (nL / N), rightSize: 0.2 + 0.8 * (nR / N), rbSize: 0.2 + 0.8 * (nRB / N), rtSize: 0.2 + 0.8 * (nRT / N), activeLeafX: activeLeafX, activeLeafY: activeLeafY, isOptimalTree: treeGini < 0.001, inLeftLeaf: inLeft, inRightBottom: inRB }; }",
+   "outputs": [
+    {
+     "id": "weightedGiniRoot",
+     "unit": "",
+     "meaning": "Weighted average Gini impurity of the Left and Right nodes after the x1 split.",
+     "kind": "number"
+    },
+    {
+     "id": "giniGainRoot",
+     "unit": "",
+     "meaning": "Impurity drop from the unsplit root to the weighted x1 split.",
+     "kind": "number"
+    },
+    {
+     "id": "treeGini",
+     "unit": "",
+     "meaning": "Weighted Gini impurity across all three leaves after both x1 and x2 splits.",
+     "kind": "number"
+    },
+    {
+     "id": "accuracy",
+     "unit": "%",
+     "meaning": "Percentage of training points matching the majority class of their leaf.",
+     "kind": "number"
+    },
+    {
+     "id": "leafClassAShare",
+     "unit": "%",
+     "meaning": "Percentage of Class A training points in the leaf reached by the test point.",
+     "kind": "number"
+    },
+    {
+     "id": "leftSize",
+     "unit": "",
+     "meaning": "Scaled size of the Left leaf node.",
+     "kind": "number"
+    },
+    {
+     "id": "rightSize",
+     "unit": "",
+     "meaning": "Scaled size of the Right child node.",
+     "kind": "number"
+    },
+    {
+     "id": "rbSize",
+     "unit": "",
+     "meaning": "Scaled size of the Right-Bottom leaf node.",
+     "kind": "number"
+    },
+    {
+     "id": "rtSize",
+     "unit": "",
+     "meaning": "Scaled size of the Right-Top leaf node.",
+     "kind": "number"
+    },
+    {
+     "id": "activeLeafX",
+     "unit": "",
+     "meaning": "X coordinate of the leaf reached by the test point.",
+     "kind": "number"
+    },
+    {
+     "id": "activeLeafY",
+     "unit": "",
+     "meaning": "Y coordinate of the leaf reached by the test point.",
+     "kind": "number"
+    },
+    {
+     "id": "isOptimalTree",
+     "unit": "",
+     "meaning": "True when all three leaves are pure.",
+     "kind": "flag"
+    },
+    {
+     "id": "inLeftLeaf",
+     "unit": "",
+     "meaning": "True when the test point is routed to the Left leaf.",
+     "kind": "flag"
+    },
+    {
+     "id": "inRightBottom",
+     "unit": "",
+     "meaning": "True when the test point is routed to the Right-Bottom leaf.",
+     "kind": "flag"
+    }
+   ]
+  },
+  "pictures": {
+   "main": {
+    "type": "parts",
+    "unit": "",
+    "parts": [
+     {
+      "type": "line",
+      "id": "edgeLeft",
+      "from": [
+       5,
+       8
+      ],
+      "to": [
+       2,
+       4.5
+      ],
+      "of": "tree"
+     },
+     {
+      "type": "line",
+      "id": "edgeRight",
+      "from": [
+       5,
+       8
+      ],
+      "to": [
+       8,
+       4.5
+      ],
+      "of": "tree"
+     },
+     {
+      "type": "line",
+      "id": "edgeRB",
+      "from": [
+       8,
+       4.5
+      ],
+      "to": [
+       6.5,
+       1.5
+      ],
+      "of": "tree"
+     },
+     {
+      "type": "line",
+      "id": "edgeRT",
+      "from": [
+       8,
+       4.5
+      ],
+      "to": [
+       9.5,
+       1.5
+      ],
+      "of": "tree"
+     },
+     {
+      "type": "dot",
+      "id": "rootNode",
+      "at": [
+       5,
+       8
+      ],
+      "size": "large",
+      "of": "tree"
+     },
+     {
+      "type": "dot",
+      "id": "leftLeaf",
+      "at": [
+       2,
+       4.5
+      ],
+      "size": "leftSize",
+      "of": "classA"
+     },
+     {
+      "type": "dot",
+      "id": "rightNode",
+      "at": [
+       8,
+       4.5
+      ],
+      "size": "rightSize",
+      "of": "tree"
+     },
+     {
+      "type": "dot",
+      "id": "rbLeaf",
+      "at": [
+       6.5,
+       1.5
+      ],
+      "size": "rbSize",
+      "of": "classA"
+     },
+     {
+      "type": "dot",
+      "id": "rtLeaf",
+      "at": [
+       9.5,
+       1.5
+      ],
+      "size": "rtSize",
+      "of": "classB"
+     },
+     {
+      "type": "arrow",
+      "id": "routeArrow",
+      "from": [
+       5,
+       8
+      ],
+      "to": [
+       "activeLeafX",
+       "activeLeafY"
+      ],
+      "label": "path",
+      "of": "testPoint"
+     },
+     {
+      "type": "dot",
+      "id": "testDot",
+      "at": [
+       "activeLeafX",
+       "activeLeafY"
+      ],
+      "size": "medium",
+      "of": "testPoint"
+     },
+     {
+      "type": "label",
+      "id": "rootLabel",
+      "near": "rootNode",
+      "text": "Root: x1 < splitX",
+      "of": "tree"
+     }
+    ]
+   },
+   "panel": {
+    "type": "kind",
+    "kind": "coordinate-plot",
+    "title": "Gini Impurity vs Root Split",
+    "x": {
+     "over": "splitX",
+     "label": "Root split (x1)",
+     "unit": "",
+     "interactive": true,
+     "landmarks": [
+      {
+       "x": 4,
+       "kind": "sample"
+      }
+     ]
+    },
+    "y": {
+     "label": "Gini impurity",
+     "unit": ""
+    },
+    "series": [
+     {
+      "value": "weightedGiniRoot",
+      "label": "Root Gini",
+      "of": "tree",
+      "style": "line"
+     },
+     {
+      "value": "treeGini",
+      "label": "Final Gini",
+      "of": "classB",
+      "style": "line"
+     }
+    ]
+   }
+  },
+  "values": [
+   {
+    "value": "weightedGiniRoot",
+    "label": "Root Gini",
+    "unit": "",
+    "decimals": 3,
+    "of": "tree"
+   },
+   {
+    "value": "treeGini",
+    "label": "Final Gini",
+    "unit": "",
+    "decimals": 3,
+    "of": "classB"
+   },
+   {
+    "value": "accuracy",
+    "label": "Accuracy",
+    "unit": "%",
+    "decimals": 0,
+    "of": "tree"
+   },
+   {
+    "value": "leafClassAShare",
+    "label": "Leaf A share",
+    "unit": "%",
+    "decimals": 0,
+    "of": "testPoint"
+   }
+  ],
+  "explanation": {
+   "always": [
+    "Goal: minimize weighted Gini"
+   ],
+   "cases": [
+    {
+     "when": "isOptimalTree",
+     "text": "Pure leaves: 0 Gini, 100% accuracy"
+    },
+    {
+     "when": "inLeftLeaf",
+     "text": "Test point routed to Left leaf"
+    },
+    {
+     "when": "inRightBottom",
+     "text": "Test point routed to Right-Bottom"
+    }
+   ],
+   "otherwise": "Test point routed to Right-Top"
+  },
+  "layout": {
+   "pictureCount": "two",
+   "runs": "top-to-bottom",
+   "panelRole": "records-main"
+  },
+  "claims": [
+   {
+    "type": "unchanged",
+    "value": "weightedGiniRoot",
+    "when": "splitY"
+   },
+   {
+    "type": "unchanged",
+    "value": "treeGini",
+    "when": "queryX"
+   },
+   {
+    "type": "unchanged",
+    "value": "accuracy",
+    "when": "queryX"
+   },
+   {
+    "type": "decreases",
+    "value": "leafClassAShare",
+    "with": "queryX"
+   }
+  ],
+  "lesson": {
+   "title": "How does a decision tree classify data?",
+   "description": "Adjust the root and child split thresholds to minimize Gini impurity across twenty labeled points. Move the test point across the root split to trace its path and leaf class share.",
+   "instructions": "First drag Root split (x1) to 4.0 to find the minimum of the Root Gini curve. Next raise Child split (x2) to 5.0 and watch Final Gini drop to 0 and Accuracy reach 100%. Finally slide Test point x1 across 4.0 to see the active path and Leaf A share switch.",
+   "goal": "A decision tree picks axis-aligned thresholds that minimize weighted Gini impurity at each node, then routes any test point from root to leaf.",
+   "evidence": [
+    {
+     "control": "splitX",
+     "from": 6,
+     "to": 4,
+     "output": "weightedGiniRoot",
+     "expect": "decreases"
+    },
+    {
+     "control": "splitY",
+     "from": 2.5,
+     "to": 5,
+     "output": "treeGini",
+     "expect": "decreases"
+    },
+    {
+     "control": "queryX",
+     "from": 2,
+     "to": 6.5,
+     "output": "leafClassAShare",
+     "expect": "decreases"
+    }
+   ]
+  }
+ }
+}

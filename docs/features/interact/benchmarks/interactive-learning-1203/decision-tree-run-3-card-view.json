@@ -1,0 +1,190 @@
+{
+  "app": "canvas-c5ee59f2",
+  "at": "2026-12-08T19:12:33.038Z",
+  "states": [
+    {
+      "control": "Root split (x1)",
+      "from": "6",
+      "to": "2",
+      "shot": "c-dt3-Root_split_x1_.png",
+      "after": {
+        "ranges": [
+          {
+            "label": "Root split (x1)",
+            "min": "1",
+            "max": "9",
+            "step": "0.5",
+            "value": "2"
+          },
+          {
+            "label": "Child split (x2)",
+            "min": "1",
+            "max": "9",
+            "step": "0.5",
+            "value": "2.5"
+          },
+          {
+            "label": "Test point x1",
+            "min": "1",
+            "max": "9",
+            "step": "0.5",
+            "value": "6.5"
+          }
+        ],
+        "selects": [],
+        "switches": [],
+        "buttons": [
+          "Reset experiment"
+        ],
+        "playButton": false,
+        "grab": 0,
+        "ew": 4,
+        "ns": 0,
+        "text": "Adjust the root and child split thresholds to minimize Gini impurity across twenty labeled points. Move the test point across the root split to trace its path and leaf class share. First drag Root split (x1) to 4.0 to find the minimum of the Root Gini curve. Next raise Child split (x2) to 5.0 and watch Final Gini drop to 0 and Accuracy reach 100%. Finally slide Test point x1 across 4.0 to see the active path and Leaf A share switch. Root: x1 < splitX Gini impurity -0.05 0.2 0.4 0.53 1 2.5 5 7.5 9 Root split (x1) Root Gini Final Gini Root Gini: 0.444 Final Gini: 0.373 Accuracy: 65% Leaf A share: 47% G split ​ = N n L ​ ​ G L ​ + N n R ​ ​ G R ​ ,G=1−p A 2 ​ −p B 2 ​ • Goal: minimize weighted Gini • Test point routed to Right-Top Adjust the root and child split thresholds to minimize Gini impurity across twenty labeled points. Move the test point across the root split to trace its path and"
+      }
+    },
+    {
+      "control": "Child split (x2)",
+      "from": "2.5",
+      "to": "8",
+      "shot": "c-dt3-Child_split_x2_.png",
+      "after": {
+        "ranges": [
+          {
+            "label": "Root split (x1)",
+            "min": "1",
+            "max": "9",
+            "step": "0.5",
+            "value": "6"
+          },
+          {
+            "label": "Child split (x2)",
+            "min": "1",
+            "max": "9",
+            "step": "0.5",
+            "value": "8"
+          },
+          {
+            "label": "Test point x1",
+            "min": "1",
+            "max": "9",
+            "step": "0.5",
+            "value": "6.5"
+          }
+        ],
+        "selects": [],
+        "switches": [],
+        "buttons": [
+          "Reset experiment"
+        ],
+        "playButton": false,
+        "grab": 0,
+        "ew": 4,
+        "ns": 0,
+        "text": "Adjust the root and child split thresholds to minimize Gini impurity across twenty labeled points. Move the test point across the root split to trace its path and leaf class share. First drag Root split (x1) to 4.0 to find the minimum of the Root Gini curve. Next raise Child split (x2) to 5.0 and watch Final Gini drop to 0 and Accuracy reach 100%. Finally slide Test point x1 across 4.0 to see the active path and Leaf A share switch. Root: x1 < splitX Gini impurity -0.05 0.2 0.4 0.53 1 2.5 5 7.5 9 Root split (x1) Root Gini Final Gini Root Gini: 0.317 Final Gini: 0.300 Accuracy: 80% Leaf A share: 33% G split ​ = N n L ​ ​ G L ​ + N n R ​ ​ G R ​ ,G=1−p A 2 ​ −p B 2 ​ • Goal: minimize weighted Gini • Test point routed to Right-Bottom Adjust the root and child split thresholds to minimize Gini impurity across twenty labeled points. Move the test point across the root split to trace its path "
+      }
+    },
+    {
+      "control": "Test point x1",
+      "from": "6.5",
+      "to": "2",
+      "shot": "c-dt3-Test_point_x1.png",
+      "after": {
+        "ranges": [
+          {
+            "label": "Root split (x1)",
+            "min": "1",
+            "max": "9",
+            "step": "0.5",
+            "value": "6"
+          },
+          {
+            "label": "Child split (x2)",
+            "min": "1",
+            "max": "9",
+            "step": "0.5",
+            "value": "2.5"
+          },
+          {
+            "label": "Test point x1",
+            "min": "1",
+            "max": "9",
+            "step": "0.5",
+            "value": "2"
+          }
+        ],
+        "selects": [],
+        "switches": [],
+        "buttons": [
+          "Reset experiment"
+        ],
+        "playButton": false,
+        "grab": 0,
+        "ew": 4,
+        "ns": 0,
+        "text": "Adjust the root and child split thresholds to minimize Gini impurity across twenty labeled points. Move the test point across the root split to trace its path and leaf class share. First drag Root split (x1) to 4.0 to find the minimum of the Root Gini curve. Next raise Child split (x2) to 5.0 and watch Final Gini drop to 0 and Accuracy reach 100%. Finally slide Test point x1 across 4.0 to see the active path and Leaf A share switch. Root: x1 < splitX Gini impurity -0.05 0.2 0.4 0.53 1 2.5 5 7.5 9 Root split (x1) Root Gini Final Gini Root Gini: 0.317 Final Gini: 0.252 Accuracy: 85% Leaf A share: 83% G split ​ = N n L ​ ​ G L ​ + N n R ​ ​ G R ​ ,G=1−p A 2 ​ −p B 2 ​ • Goal: minimize weighted Gini • Test point routed to Left leaf Adjust the root and child split thresholds to minimize Gini impurity across twenty labeled points. Move the test point across the root split to trace its path and"
+      }
+    }
+  ],
+  "box": {
+    "x": 231,
+    "y": 187,
+    "width": 642,
+    "height": 729
+  },
+  "fit": {
+    "scrollHeight": 729,
+    "clientHeight": 729,
+    "scrollWidth": 642,
+    "clientWidth": 642
+  },
+  "opening": {
+    "ranges": [
+      {
+        "label": "Root split (x1)",
+        "min": "1",
+        "max": "9",
+        "step": "0.5",
+        "value": "6"
+      },
+      {
+        "label": "Child split (x2)",
+        "min": "1",
+        "max": "9",
+        "step": "0.5",
+        "value": "2.5"
+      },
+      {
+        "label": "Test point x1",
+        "min": "1",
+        "max": "9",
+        "step": "0.5",
+        "value": "6.5"
+      }
+    ],
+    "selects": [],
+    "switches": [],
+    "buttons": [
+      "Reset experiment"
+    ],
+    "playButton": false,
+    "grab": 0,
+    "ew": 4,
+    "ns": 0,
+    "text": "Adjust the root and child split thresholds to minimize Gini impurity across twenty labeled points. Move the test point across the root split to trace its path and leaf class share. First drag Root split (x1) to 4.0 to find the minimum of the Root Gini curve. Next raise Child split (x2) to 5.0 and watch Final Gini drop to 0 and Accuracy reach 100%. Finally slide Test point x1 across 4.0 to see the active path and Leaf A share switch. Root: x1 < splitX Gini impurity -0.05 0.2 0.4 0.53 1 2.5 5 7.5 9 Root split (x1) Root Gini Final Gini Root Gini: 0.317 Final Gini: 0.252 Accuracy: 85% Leaf A share: 14% G split ​ = N n L ​ ​ G L ​ + N n R ​ ​ G R ​ ,G=1−p A 2 ​ −p B 2 ​ • Goal: minimize weighted Gini • Test point routed to Right-Top Adjust the root and child split thresholds to minimize Gini impurity across twenty labeled points. Move the test point across the root split to trace its path and"
+  },
+  "errors": [
+    "http 503 GET /api/learn/image-jobs",
+    "http 404 GET /api/learn/roadmap",
+    "http 503 GET /api/learn/cad/jobs",
+    "http 404 GET /api/learn/roadmap/invitations",
+    "http 404 GET /api/learn/roadmap",
+    "http 404 GET /api/learn/roadmap",
+    "http 503 GET /api/learn/image-jobs",
+    "http 503 GET /api/learn/cad/jobs",
+    "http 404 GET /api/learn/roadmap",
+    "http 404 GET /api/learn/roadmap/invitations",
+    "http 404 GET /api/learn/roadmap",
+    "http 404 GET /api/learn/roadmap"
+  ]
+}
