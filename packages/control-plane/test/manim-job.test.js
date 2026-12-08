@@ -3,7 +3,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { ManimJobs, manimCaptions, publicManimJob } from '../src/manim-job.js';
+import { ManimJobs, manimCaptions, publicManimJob, wakeRenderer } from '../src/manim-job.js';
 import { manimRoute } from '../src/manim-routes.js';
 import { BOARD, OWNER, d1, durable } from './explain-fixture.js';
 
@@ -85,6 +85,8 @@ test('a typed request makes a ready video: plan, the narration and the scene tog
   assert.deepEqual(s.calls.gemini.map(c => c.body.reasoning_effort), ['high', 'medium']);
   assert.deepEqual(done.calls.filter(c => c.role !== 'narration').map(c => c.reasoning), ['high', 'medium'], 'each call records its reasoning');
   assert.equal(s.calls.voice.length, 4);
+  // 2026-12-08: planning wakes a stopped renderer machine (one GET /health, no auth), so it has started by the time the render is posted.
+  assert.deepEqual(s.calls.render.slice(0, 2).map(r => `${r.method} ${r.path} ${r.auth ?? 'no auth'}`), ['GET /health no auth', 'POST /manim/render Bearer renderer-token']);
   const posts = s.calls.render.filter(r => r.method === 'POST');
   assert.equal(posts.length, 1);
   assert.equal(posts[0].path, '/manim/render');
@@ -231,4 +233,12 @@ test('create refuses a second video on the canvas, and the routes are off unless
   assert.deepEqual(await off.json(), { available: false });
   assert.equal((await manimRoute('/api/learn/manim/jobs/x', new Request('https://x.test/api/learn/manim/jobs/x'), {})).status, 404);
   assert.match(manimCaptions([{ seconds: 2, audio_seconds: 1.5, caption: 'a' }, { seconds: 3, audio_seconds: 2, caption: 'b' }]), /00:00:02\.000 --> 00:00:04\.000\nb/);
+});
+
+test('waking the renderer never fails the job: no renderer configured sends nothing, an unreachable one is ignored', async () => {
+  let sent = 0;
+  await wakeRenderer({}, async () => { sent++; });
+  assert.equal(sent, 0);
+  await wakeRenderer({ MANIM_RENDERER_URL: 'https://renderer.test/' }, async url => { sent++; assert.equal(url, 'https://renderer.test/health'); throw new Error('starting'); });
+  assert.equal(sent, 1);
 });

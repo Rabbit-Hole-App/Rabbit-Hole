@@ -5,7 +5,7 @@
 //
 // Stages: queued -> planning -> narrating -> (revising -> narrating, once) -> rendering -> (repairing -> rendering, once) -> ready;
 // failed is terminal. authoring runs only when the scene was not written during narrating.
-//   planning    one Gemini call (manim/prompts.mjs planPrompt): title, theme, beats (narration + visual)
+//   planning    one Gemini call (manim/prompts.mjs planPrompt): title, theme, beats (narration + visual); wakes the renderer (wakeRenderer)
 //   narrating   first, a plan whose words (at the planning rate) already run past its limit goes to its one revision with nothing
 //               voiced (owner 2026-12-08). Then voice and scene together (owner 2026-12-03): one narrator call per beat (whiteboard-tts.js narrateBeat), a few at once,
 //               each MP3 checkpointed to R2 and measured, while one Gemini call writes the scene through the kit (rh_kit) for beat
@@ -108,6 +108,15 @@ const measuredBeats = job => job.plan.beats.map((b, i) => ({ seconds: Math.max(b
 const estimatedBeats = job => job.plan.beats.map(b => ({ seconds: estimateSeconds(b.narration), caption: b.narration }));
 const SCENE = { maxTokens: AUTHOR_TOKENS, reasoning: AUTHOR_REASONING };
 
+// A stopped renderer machine (Fly auto_stop) takes about 40 s to start, and a render posted while it starts fails into a 30 s retry: on
+// 2026-12-08 a 60 s video waited 73 s before its render began. Any request starts the machine, so planning sends one short GET /health
+// (no auth) and does not wait for the answer; the machine is up by the time the voice and scene are done. Never rejects.
+export function wakeRenderer(env, fetch = globalThis.fetch) {
+  const base = String(env.MANIM_RENDERER_URL || '').replace(/\/+$/, '');
+  if (!base) return Promise.resolve();
+  return fetch(`${base}/health`, { signal: AbortSignal.timeout(3000) }).then(r => { r.body?.cancel().catch(() => {}); }, () => {});
+}
+
 // One render step against the Manim renderer (MANIM_RENDERER_URL, Bearer MANIM_RENDERER_TOKEN). state: { renderId, resubmitted, deadline }.
 // -> { state, waitMs } | { state, failed: { error, detail } } | { state, files, measured }; throws when the renderer cannot be used.
 export async function manimRenderStep(env, state, body, { fetch = globalThis.fetch, now = Date.now() } = {}) {
@@ -157,7 +166,8 @@ export function manimCaptions(beats) {
 // ctx: { env, gemini(role, messages, options) -> text, narrate(index, text) -> { bytes, seconds }, bucket, fetch }.
 const stages = {
   async planning(job, ctx) {
-    const plan = validPlan(parsePlan(await ctx.gemini('plan', planPrompt({ request: job.prompt, context: job.context, seconds: job.target.seconds, stated: job.target.stated }), { json: PLAN_SCHEMA, maxTokens: PLAN_TOKENS })));
+    const [text] = await Promise.all([ctx.gemini('plan', planPrompt({ request: job.prompt, context: job.context, seconds: job.target.seconds, stated: job.target.stated }), { json: PLAN_SCHEMA, maxTokens: PLAN_TOKENS }), wakeRenderer(ctx.env, ctx.fetch)]);
+    const plan = validPlan(parsePlan(text));
     return { set: { plan, title: plan.title }, next: 'narrating' };
   },
   async narrating(job, ctx) {
