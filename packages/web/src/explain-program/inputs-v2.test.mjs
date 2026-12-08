@@ -12,10 +12,13 @@ import { CAPABILITIES, INPUTS_V2_CAPABILITY, KNOWN_CAPABILITIES, unsupportedCapa
 import { VISUAL_PROGRAM_STAMPS } from './stamps.js';
 import { inputChange, describeProgram, programInputWidget } from './program-card.js';
 import { getInteractControlCatalogue, interactCapabilities, INPUT_TYPES_PROMPT_SENTENCE } from '../interact-control-catalogue.js';
-import { compileCardComposition, validateCompositionBindings, controlDeclarations } from '../interact-composition.js';
+import { compileCardComposition, validateCompositionBindings, controlDeclarations, timelineBrief } from '../interact-composition.js';
+import { generateProgram } from '../interact-templates/generate.js';
 import { planProblems, validatePlanBindings } from '../interact-plan.js';
 import { FIXTURE_DRAFTS, sealEnvelope } from '../interact-build-fixtures.js';
 import { interactFixtures } from '../interact-plan-fixtures.js';
+import { BLUEPRINT_CARDS } from '../interact-blueprint-cards.js';
+import { planFromBlueprint } from '../interact-blueprint-plan.js';
 
 const base = { title: 'T', summary: 'S', assumptions: [], description: 'D', readouts: [], inputs: [], capabilities: [INPUTS_V2_CAPABILITY] };
 const boolInput = { type: 'boolean', id: 'guides', label: 'Show guides', default: true };
@@ -124,6 +127,19 @@ test('a plan with a boolean and an index control passes the plan checks when inp
   assert.ok(validatePlanBindings(withHash, disabled).some(p => p.code === 'unsupported_control' || p.code === 'unknown_native_control'), 'off: the controls are not offered');
   const undeclared = structuredClone(withHash); undeclared.scene.runtime.requiredCapabilities = [];
   assert.ok(validatePlanBindings(undeclared, enabled).some(p => p.code === 'capability_missing'), 'the runtime must list inputs_v2');
+});
+
+// Decision-tree run ej_b617fe3f (2026-12-03): Design kept a dropdown, the plan gave it `formula: <its id>`, and the plan check (names: t, number inputs, fixed values) refused it; a template build also refuses a quantity with no formula.
+test('a Blueprint plan with a dropdown and an on/off control: only number inputs get a quantity (with its formula), the plan check passes and the Program is written', () => {
+  const { blueprint, buildSchema } = structuredClone(BLUEPRINT_CARDS['b41-pendulum-2']);
+  blueprint.inputs.splice(1, blueprint.inputs.length - 1, { type: 'select', id: 'splitFeature', label: 'Split on', default: 'x1', options: [{ value: 'x1', label: 'x1' }, { value: 'x2', label: 'x2' }] }, { type: 'boolean', id: 'showGuides', label: 'Show guides', default: true });
+  const plan = planFromBlueprint(blueprint, buildSchema, 'balanced', { limitsOff: true });
+  const formulaOf = Object.fromEntries(plan.scene.quantities.map(q => [q.id, q.formula]));
+  assert.deepEqual(Object.keys(formulaOf), blueprint.inputs.filter(input => input.type === 'number').map(input => input.id), 'the dropdown and the switch have no quantity');
+  for (const [id, formula] of Object.entries(formulaOf)) assert.equal(formula, id, `${id} keeps its formula`);
+  assert.deepEqual(planProblems(plan), []);
+  const built = generateProgram(plan, { controlBindings: controlDeclarations(plan).declarations, timeline: timelineBrief(plan) });
+  assert.deepEqual(built.manifest.inputs.map(input => input.type), ['number', 'select', 'boolean']);
 });
 
 test('a plan with a boolean and an index control compiles and passes validateCompositionBindings; each declaration is the plan', async () => {
