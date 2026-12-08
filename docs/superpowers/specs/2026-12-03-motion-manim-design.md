@@ -23,7 +23,7 @@ Delivery is in two steps, in this order (owner, 2026-12-03):
 | # | Decision |
 |---|---|
 | D1 | Our own router reads the `/motion` text and picks the pipeline. Not Math-To-Manim's Jev (a paid TypeSafe reviewer model). |
-| D2 | Every `/motion` path runs on `gemini-4-hydrogen` at high reasoning, not Claude Opus. |
+| D2 | Every `/motion` path runs on `gemini-4-hydrogen`, not Claude Opus: the plan at high reasoning, the scene and its repair at medium (owner 2026-12-03, to shorten the wait; the code step was about two thirds of it at high). |
 | D3 | 5 to 30 second videos with a voiceover. |
 | D4 | Approach C: the model writes Manim code through a house kit (section 4). |
 | D5 | Voice is ElevenLabs, the existing narrator (`packages/control-plane/src/narration-voice.js`). |
@@ -250,10 +250,25 @@ renderer, its readiness evidence and its route budget stay untouched.
   machinery is unchanged, so saved proposal cards still open and generate.
 - **Job:** `control-plane/src/manim-job.js`, Durable Object `ManimJobs`, one per canvas, on the shape of
   `whiteboard-job.js` (request fence per card, locked mutations, alarm-driven stages, call ledger with leases, refund by
-  action key). Stages: `queued`, `planning`, `narrating` (one narrator call per beat, each MP3 checkpointed to R2 and
-  measured), `revising` (one storyline revision when the narration is too long, then narrating again), `authoring`,
-  `rendering`, `repairing` (one Author repair for a failure the scene caused, then rendering again), `ready` or
-  `failed`. Every stage's wall time is recorded (D8) and returned in the result's `timings`.
+  action key). Stages: `queued`, `planning`, `narrating`, `revising` (one storyline revision when the narration is too
+  long, then narrating again), `authoring`, `rendering`, `repairing` (one Author repair for a failure the scene caused,
+  then rendering again), `ready` or `failed`. Every stage's wall time is recorded (D8) and returned in the result's
+  `timings`.
+- **Voice and scene together** (owner 2026-12-03, to shorten the wait). In `narrating` every beat is voiced at once (at
+  most 4 narrator calls together, each MP3 checkpointed to R2 and measured) while the scene is written for beat lengths
+  estimated from the words (`plan.mjs` `estimateSeconds`, 4 words a second, the fast end of the measured narrator). The
+  render gives each beat the longer of its estimate and its measured narration plus the pad, so the scene always fits and
+  only a beat spoken faster than estimated gains a short pause; each caption still ends with its narration. A revision
+  discards the scene and it is written again (the Author ceiling is 3: scene, scene after a revision, one repair). A
+  plan whose estimate is already too long is voiced first and its scene written after, in `authoring`, for the measured
+  lengths. The card shows Voice while any narration runs and Code once only the scene is left. Calls in flight are a
+  list, one lease per call; a restart with calls in flight fails the job once every lease has expired.
+- **Too long before the voice** (owner 2026-12-08). A 60 s ask was planned at 195 words, ran past the 60 s limit once
+  recorded and was rewritten after its voice and scene were paid for. The planner's and the revision's word budget is now
+  at most 0.88 of the length limit (`plan.mjs` `lengthLimit`) at 3.4 words a second, what a slow narrator (3.2) with the
+  0.3 s pause per beat still speaks within it: 179 words for 60 s, 91 for the 30 s upper bound with no length asked;
+  other lengths keep `seconds x 3.4`. Before any voice, `narrating` estimates the plan at 3.4 words a second; past the
+  limit, it goes to its one revision with nothing voiced or written.
 - **Routes:** `control-plane/src/manim-routes.js`, owner-only, mounted in `web/dev-worker.js` (the production app Worker
   reuses it). `GET /api/learn/manim/jobs` answers `{ available }`; the rest answers 404 unless `MANIM_ENABLED` is
   `true`. `POST /api/learn/manim/jobs` `{ boardId, requestId, cardId, prompt, context?, threadId? }` answers 202 `{ job }`;
