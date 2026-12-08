@@ -21,9 +21,9 @@ export const ACTION_QUEUE_CAP = 16;
 
 // The one validation rule for a state, used by the card (use-program-state.js) and by the review replay: its frame at the inputs and
 // time it was computed for, evaluated through the same host (never superseded) and normalised. Throws the contract error; returns the frame.
-export async function checkStateFrame({ host, manifest, block = {}, composition = null, inputs, time = 0, state, requestId }) {
+export async function checkStateFrame({ host, manifest, block = {}, composition = null, inputs, time = 0, state, requestId, allowPlotBreaks = Boolean(composition && !composition.problems) }) {
   const reply = await host.evaluate(evaluateRequestFor(manifest, { ...block, inputs }, time, requestId, state, composition), { supersede: false });
-  const view = normalizeFrame(reply.frame, manifest);
+  const view = normalizeFrame(reply.frame, manifest, { allowPlotBreaks });
   if (!view.ok) throw view.error;
   return { reply, view };
 }
@@ -34,12 +34,12 @@ export async function checkStateFrame({ host, manifest, block = {}, composition 
 // see them), and { type: 'reset' } (review only, never a program event) is the card's Reset: initialize again with the default inputs.
 // -> { state, inputs, reply, view } of the final state; a failure carries replayStep (0 = the initial state) and replayPhase (initialize,
 // reduce or evaluate).
-export async function replayTransitions({ host, manifest, inputs: defaults, seed, time = 0, events = [] }) {
+export async function replayTransitions({ host, manifest, inputs: defaults, seed, time = 0, events = [], allowPlotBreaks = false }) {
   let step = 0, phase = 'initialize', inputs = defaults;
   try {
     let { state } = await host.initialize({ requestId: 'i', inputs, seed });
     phase = 'evaluate';
-    let checked = await checkStateFrame({ host, manifest, block: { seed }, inputs, time, state, requestId: 'c0' });
+    let checked = await checkStateFrame({ host, manifest, block: { seed }, inputs, time, state, requestId: 'c0', allowPlotBreaks });
     for (const event of events) {
       step += 1;
       if (event?.type === 'reset') {
@@ -52,7 +52,7 @@ export async function replayTransitions({ host, manifest, inputs: defaults, seed
         ({ state } = await host.reduce({ requestId: `r${step}`, state, event, inputs, time, seed }));
       }
       phase = 'evaluate';
-      checked = await checkStateFrame({ host, manifest, block: { seed }, inputs, time, state, requestId: `c${step}` });
+      checked = await checkStateFrame({ host, manifest, block: { seed }, inputs, time, state, requestId: `c${step}`, allowPlotBreaks });
     }
     return { state, inputs, ...checked };
   } catch (error) {

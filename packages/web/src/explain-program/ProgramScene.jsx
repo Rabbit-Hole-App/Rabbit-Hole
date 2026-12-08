@@ -124,11 +124,11 @@ export default function ProgramScene({ block: saved, onChange: save, onChangeQui
   // One host per artifact, disposed with the card (hidden, deleted, navigated away): a Worker is never left behind.
   useEffect(() => {
     if (!artifact) return undefined;
-    const created = createProgramHost({ artifact, bodySize: composition?.main?.layout ? LAYOUT_BODY_SIZE : undefined, limits: runtimeLimits(browserLimitsOff()) });
+    const created = createProgramHost({ artifact, bodySize: composition?.main?.layout ? LAYOUT_BODY_SIZE : undefined, limits: runtimeLimits(browserLimitsOff()), allowPlotBreaks: composed });
     host.current = created;
     setHostReady(count => count + 1);
     return () => { if (host.current === created) host.current = null; created.dispose('card closed'); };
-  }, [artifact]);
+  }, [artifact, composed]);
   // A schema 2 card's committed state (use-program-state.js): settled states saved quietly, a share-link visitor's kept in memory.
   // Its inputs are saved only together with the state they were committed with (never before their transition succeeds); until then the
   // controls show the pending values. A completed Reset is one undo step that saves the defaults and the new initial state together.
@@ -159,14 +159,14 @@ export default function ProgramScene({ block: saved, onChange: save, onChangeQui
     const created = createFrameScheduler({
       evaluate: job => target.evaluate(evaluateRequestFor(manifest, { ...latest.current, inputs: job.inputs }, job.time, ++counter.current, job.state, compositionRef.current)),
       show: (reply, job) => {
-        const out = normalizeFrame(reply.frame, manifest);
+        const out = normalizeFrame(reply.frame, manifest, { allowPlotBreaks: composed });
         if (out.ok) { if (!preview) rememberProgram(latest.current, manifest, { inputs: job.inputs, time: job.time, readouts: out.readouts, revision: job.revision ?? null }); setView({ ...out, time: job.time }); setFailure(null); } else stop(out.error);
       },
       fail: stop,
     });
     scheduler.current = created;
     return () => { created.dispose(); if (scheduler.current === created) scheduler.current = null; };
-  }, [manifest, hostReady]);
+  }, [manifest, hostReady, composed]);
   useEffect(() => {
     if (manifest && programState.ready) scheduler.current?.want({ key: frameKey(frameInputs, epoch, programState.envelope), time: clampTime(manifest, time, composition, inputs), inputs: frameInputs, state: programState.envelope?.state ?? null, revision: programState.envelope?.revision ?? null });
   }, [manifest, hostReady, inputsKey, epoch, time, programState.ready, programState.envelope]);

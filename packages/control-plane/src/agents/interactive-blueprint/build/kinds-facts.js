@@ -3,7 +3,7 @@
 // kindsFacts(blueprint) -> { text, data }. `text` goes into the system prompt at the kinds-facts position; `data` is the same numbers as JSON, for the request's record. No kind picture: { text: '', data: {} }.
 // Runs in Node and in a Worker: no fs, no DOM. The renderer folder is read, never changed.
 import { kindLimits } from '../../../../../web/src/tutor-diagrams/kind-limits.js';
-import { renderTutorDiagram } from '../../../../../web/src/tutor-diagrams/TutorDiagram.js';
+import { renderInteractiveDiagram } from '../../../../../web/src/tutor-diagrams/TutorDiagram.js';
 import { LAYOUTS, DRAWN_TEXT_SIZES } from '../../../../../web/src/interact-layout.js';
 import { sample, sampleGraph, sampledPlotSpec } from '../../../../../web/src/interact-blueprint-check.js';
 
@@ -30,7 +30,7 @@ const optionsOf = (box, parts) => ({ box: { width: box[2], height: box[3] }, siz
 
 // The least size of one picture in one slot box for one set of parts: the largest over the specs, as the checker takes it.
 function leastIn(specs, box, parts) {
-  const rendered = specs.map(spec => renderTutorDiagram(spec, box[2], optionsOf(box, parts))), first = rendered[0].min;
+  const rendered = specs.map(spec => renderInteractiveDiagram(spec, box[2], optionsOf(box, parts))), first = rendered[0].min;
   return { width: Math.max(...rendered.map(entry => entry.min.width)), height: Math.max(...rendered.map(entry => entry.min.height)), parts: first.parts };
 }
 

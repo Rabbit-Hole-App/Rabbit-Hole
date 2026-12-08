@@ -92,8 +92,8 @@ const readoutText = (definition, value) => (definition.kind === 'state' ? String
 
 // Result: { ok: true, scene, state, readouts: [{ id, label, text }] } or { ok: false, error: RuntimeError, issue }.
 // manifest (optional) binds the frame's readouts to their definitions; an undeclared readout id is invalid_output.
-export function normalizeFrame(raw, manifest = null) {
-  const parsed = parseFrame(raw, manifest);
+export function normalizeFrame(raw, manifest = null, { allowPlotBreaks = false } = {}) {
+  const parsed = parseFrame(raw, manifest, { allowPlotBreaks });
   if (!parsed.ok) return parsed;
   const frame = parsed.value;
   const invalid = issue => ({ ok: false, error: new RuntimeError('invalid_output'), issue });
@@ -112,7 +112,14 @@ export function normalizeFrame(raw, manifest = null) {
     frame.objects.forEach((object, index) => {
       if (object.kind === 'heat_grid') scene.objects[index].valueDomain = { min: object.domain[0], max: object.domain[1] };
     });
-    return { ok: true, scene, state: getSceneState(scene, 0), readouts };
+    const state = getSceneState(scene, 0);
+    if (allowPlotBreaks) {
+      for (const object of state.objects) {
+        const diagram = object.diagramSpec?.diagram;
+        if (diagram?.kind === 'coordinate-plot' && diagram.series.some(series => series.samples?.breaks)) object.allowPlotBreaks = true;
+      }
+    }
+    return { ok: true, scene, state, readouts };
   } catch (problem) {
     return invalid(problem.message);
   }

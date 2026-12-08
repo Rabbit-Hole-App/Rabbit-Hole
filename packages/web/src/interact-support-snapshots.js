@@ -11,14 +11,14 @@ import { snapshotKey } from './interact-card-layout.js';
 // One frame of a support program at time zero with the bound inputs. -> { scene, state, readouts }. Throws the contract error on failure.
 // The host is always disposed, on success, failure and cancellation.
 export async function programSnapshot({ artifact, inputs, createHost }) {
-  const host = createHost({ artifact });
+  const host = createHost({ artifact, allowPlotBreaks: true });
   try {
     const manifest = artifact.manifest, resolved = resolveInputs(manifest, inputs);
     let state = null;
     if (artifact.schemaVersion === STATEFUL_SCHEMA_VERSION) state = (await host.initialize({ requestId: 'support-init', inputs: resolved, seed: 0 })).state;
     // supersede: false, so a waiting frame of this snapshot is not dropped by another card asking for the pool.
     const reply = await host.evaluate({ requestId: 'support-frame', inputs: resolved, time: 0, seed: 0, state }, { supersede: false });
-    const out = normalizeFrame(reply.frame, manifest);
+    const out = normalizeFrame(reply.frame, manifest, { allowPlotBreaks: true });
     if (!out.ok) throw out.error;
     return { scene: out.scene, state: out.state, readouts: out.readouts };
   } finally {

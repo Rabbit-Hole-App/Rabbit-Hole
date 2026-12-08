@@ -39,16 +39,17 @@ export async function renderProgram(request, { host, root, frames, faces, nextMo
   document.documentElement.classList.toggle('dark', request.theme === 'dark');
   // A page that cannot load its own engine is a platform failure, not the program's: it is not a programError (the server retries the render).
   try { factory ??= pageWorkerFactory(); await factory; } catch (error) { factory = null; return (window.__renderDone = { ok: false, error: `engine unavailable: ${String(error.diagnostic ?? error.message).slice(0, 300)}` }); }
-  const programHost = createProgramHost({ artifact, createWorker: await factory });
+  const composition = request.composition ?? null;
+  const allowPlotBreaks = Boolean(composition && !composition.problems);
+  const programHost = createProgramHost({ artifact, createWorker: await factory, allowPlotBreaks });
   const stateful = artifact.schemaVersion === STATEFUL_SCHEMA_VERSION;
   const seed = stateful && Number.isInteger(request.seed) ? request.seed : 0, events = stateful && Array.isArray(request.events) ? request.events : [];
   const card = { inputs: request.inputs, seed };
-  const composition = request.composition ?? null; // an /interact card's composition (interact-composition.js); null for every other program, whose requests are unchanged
   let reply, state = null, drawnInputs = null; // drawnInputs: a stateful replay's final inputs (an input event changes them)
   try {
     // A stateful capture replays as the card plays: the initial state and each state after it must pass the card's own frame check
     // (interaction.js replayTransitions), so a sequence the learner could not get through never passes review.
-    if (stateful) ({ state, reply, inputs: drawnInputs } = await replayTransitions({ host: programHost, manifest, inputs: evaluateRequestFor(manifest, card, 0, 'i').inputs, seed, time: request.time ?? 0, events }));
+    if (stateful) ({ state, reply, inputs: drawnInputs } = await replayTransitions({ host: programHost, manifest, inputs: evaluateRequestFor(manifest, card, 0, 'i').inputs, seed, time: request.time ?? 0, events, allowPlotBreaks }));
     else reply = await programHost.evaluate(evaluateRequestFor(manifest, card, request.time ?? 0, 1, null, composition)); // the card's own request builder
   }
   catch (error) {
@@ -57,7 +58,7 @@ export async function renderProgram(request, { host, root, frames, faces, nextMo
   }
   finally { programHost.dispose('review render done'); }
   const asked = evaluateRequestFor(manifest, drawnInputs ? { ...card, inputs: drawnInputs } : card, request.time ?? 0, 1, null, composition);
-  const view = normalizeFrame(reply.frame, manifest);
+  const view = normalizeFrame(reply.frame, manifest, { allowPlotBreaks });
   if (!view.ok) return (window.__renderDone = failure(view.error.code, view.issue));
 
   const width = request.width || view.scene.width, height = request.height || view.scene.height;

@@ -163,8 +163,10 @@ const panelDiagram = z.discriminatedUnion('kind', [...leafShapes, blockStack, to
 for (const schema of composition.createShapes({ ...helpers, leafDiagram, panelDiagram })) shapeMap.set(schema.shape.kind.value, schema);
 for (const schema of [createTensorShape(helpers), tokenLinks, blockStack]) shapeMap.set(schema.shape.kind.value, schema);
 const diagramShape = z.discriminatedUnion('kind', [...shapeMap.values()]);
-const shape = z.strictObject({ version: z.literal(1), diagram: diagramShape });
-return shape;
+return {
+  shape: z.strictObject({ version: z.literal(1), diagram: diagramShape }),
+  buildInteractivePlot: () => z.strictObject({ version: z.literal(1), diagram: plot.createShapes(helpers, { allowPlotBreaks: true })[0] }),
+};
 }
 
 export function childDiagrams(diagram) {
@@ -393,12 +395,14 @@ function validateDiagram(diagram, issue) {
     validateDiagram(child.diagram, at);
   }
 }
-function buildSchemas() {
-const shape = buildShape();
-const tutorDiagramSchema = shape.superRefine(({ diagram }, ctx) => {
+const checkedDiagram = shape => shape.superRefine(({ diagram }, ctx) => {
   if (diagram.title === undefined) ctx.addIssue({ code: 'custom', path: ['diagram', 'title'], message: 'A diagram needs a title' });
   validateDiagram(diagram, (path, message, params) => ctx.addIssue({ code: 'custom', path: ['diagram', ...path], message, ...(params && { params }) }));
 });
+
+function buildSchemas() {
+const { shape, buildInteractivePlot } = buildShape();
+const tutorDiagramSchema = checkedDiagram(shape);
 
 // Provider constraints describe the JSON shape. The local parse additionally
 // checks topology, labels, child slots and row widths that JSON Schema cannot express here.
@@ -428,7 +432,7 @@ authorUnion[authorKey] = authorUnion[authorKey].filter(branch => branch.properti
   if (node.properties?.kind?.const === 'bar-chart') delete node.properties.total;
   Object.values(node).forEach(dropTotal);
 })(authorOnlyFree);
-return { tutorDiagramSchema, jsonSchema, authorJsonSchema: authorOnlyFree, variablesJsonSchema: variablesSchema };
+return { tutorDiagramSchema, jsonSchema, authorJsonSchema: authorOnlyFree, variablesJsonSchema: variablesSchema, buildInteractivePlot };
 }
 
 // A parsed diagram with EVERY derived value on it, silent ones too (derived.js): what a prose token reads and what the reference lint compares against. Not for drawing.
@@ -452,7 +456,8 @@ export function fillAllDerived(diagram) {
   return diagram;
 }
 
-export function parseTutorDiagram(value) {
+let interactivePlotSchema;
+function parseDiagram(value, allowPlotBreaks) {
   if (typeof value === 'string') {
     if (value.length > MAX_JSON_LENGTH) throw new Error('Diagram JSON is too long');
     try { value = JSON.parse(value); }
@@ -461,10 +466,16 @@ export function parseTutorDiagram(value) {
   if (JSON.stringify(value)?.length > MAX_JSON_LENGTH) throw new Error('Diagram JSON is too long');
   // An absent derived field is computed here, before any layout reads the diagram (derived.js); a child diagram inside panels or a visual transformation too.
   const fill = diagram => { fillDerived(diagram); for (const child of childDiagrams(diagram)) fill(child.diagram); return diagram; };
-  const parsed = schemas().tutorDiagramSchema.parse(value);
+  const schema = allowPlotBreaks && value?.diagram?.kind === 'coordinate-plot'
+    ? (interactivePlotSchema ??= checkedDiagram(schemas().buildInteractivePlot()))
+    : schemas().tutorDiagramSchema;
+  const parsed = schema.parse(value);
   fill(parsed.diagram);
   return parsed;
 }
+
+export const parseTutorDiagram = value => parseDiagram(value, false);
+export const parseInteractiveDiagram = value => parseDiagram(value, true);
 
 // BAR-U: a unit that is only a generic word (value, number, amount, score: a score has no scale here) says nothing, so it is dropped before the diagram is drawn or described: the labels read
 // "1" and "0.33", not "1 value". A real unit (%, ms, kg, ...) stays. Returns the same object when no unit is generic.

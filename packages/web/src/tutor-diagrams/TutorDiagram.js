@@ -5,7 +5,7 @@ import { createElement as h, useEffect, useMemo, useRef, useState } from 'react'
 import { layouts } from './layouts.js';
 import { isExtendedPlot } from './ml-plot-spec.js';
 import { fitCaption, label, layoutCaption, lineHeight, SURFACE, widestFormula, wrap } from './primitives.js';
-import { describeTutorDiagram, dropGenericUnits, parseTutorDiagram } from './spec.js';
+import { describeTutorDiagram, dropGenericUnits, parseInteractiveDiagram, parseTutorDiagram } from './spec.js';
 import { usesIllustrations } from './illustration-kinds.js';
 
 const DEFAULT_WIDTH = 408;
@@ -53,7 +53,15 @@ function shiftGeometry(node, dy, dx = 0) {
 }
 
 export function renderTutorDiagram(spec, availableWidth = DEFAULT_WIDTH, options = undefined) {
-  const document = dropGenericUnits(parseTutorDiagram(spec));
+  return renderDiagram(parseTutorDiagram(spec), availableWidth, options);
+}
+
+export function renderInteractiveDiagram(spec, availableWidth = DEFAULT_WIDTH, options = undefined) {
+  return renderDiagram(parseInteractiveDiagram(spec), availableWidth, options);
+}
+
+function renderDiagram(parsed, availableWidth, options) {
+  const document = dropGenericUnits(parsed);
   const { diagram } = document;
   const requested = Number.isFinite(availableWidth) ? Math.round(availableWidth) : DEFAULT_WIDTH;
   const illustration = usesIllustrations(diagram);

@@ -1,7 +1,7 @@
 import { Children, cloneElement } from 'react';
 import { FIGURE_BAND } from './contract.js';
 import { LANE_AXIS_X, LANE_INSET } from './frame-look.js';
-import { renderTutorDiagram } from '../tutor-diagrams/TutorDiagram.js';
+import { renderInteractiveDiagram, renderTutorDiagram } from '../tutor-diagrams/TutorDiagram.js';
 import { plotTicks } from '../tutor-diagrams/plot-ticks.js';
 import { FILLED_INK, PALETTE, connector, label, lineHeight, textWidth } from '../tutor-diagrams/primitives.js';
 import { TEACHING as T, TEACHING_ACCENT, TEACHING_SERIES, TEACHING_TEXT, teachingConnector } from '../tutor-diagrams/teaching-theme.js';
@@ -92,9 +92,10 @@ export function PlotFigure({ spec, box, id }) {
 // A written diagram drawn at the width the frame gave it, never larger than its own natural size, and scaled down (aspect kept) when the box leaves less height than it needs.
 // fit (brief 36, a card with a scene layout: renderTutorDiagram's { box, sizes, parts }, interact-layout.js figureOptions): the renderer is asked for that box and sizes, a kind it fits draws the whole box and is never
 // scaled; a kind it does not fit reports its drawn size and is scaled as above.
-export function DiagramFigure({ spec, box, id, fit = null }) {
+export function DiagramFigure({ spec, box, id, fit = null, allowPlotBreaks = false }) {
+  const render = allowPlotBreaks ? renderInteractiveDiagram : renderTutorDiagram;
   let rendered;
-  try { rendered = renderTutorDiagram(spec, box.w, fit ?? undefined); } catch { return null; } // parsed at the contract; a drawing failure shows nothing rather than a broken frame
+  try { rendered = render(spec, box.w, fit ?? undefined); } catch { return null; } // parsed at the contract; a drawing failure shows nothing rather than a broken frame
   const scale = fit && rendered.width <= box.w + 0.5 && rendered.height <= fit.box.height + 0.5 ? 1 : Math.min(1, box.w / rendered.width, (fit ? fit.box.height : box.h) / rendered.height);
   const element = cloneElement(rendered.element, { x: box.x, y: box.y, width: rendered.width * scale, height: rendered.height * scale });
   return <g data-frame-figure="diagram" data-diagram={id}>{element}</g>;
@@ -105,7 +106,7 @@ export function FigureShape({ object, fit = null }) {
   const box = { x: object.x, y: object.y, w: object.w, h: object.h };
   if (object.type === 'axis') return <AxisFigure spec={object.axisSpec} id={object.semanticId} />;
   if (object.type === 'plot') return <PlotFigure spec={object.plotSpec} box={box} id={object.semanticId} />;
-  if (object.type === 'figure') return <DiagramFigure spec={object.diagramSpec} box={box} id={object.semanticId} fit={fit} />;
+  if (object.type === 'figure') return <DiagramFigure spec={object.diagramSpec} box={box} id={object.semanticId} fit={fit} allowPlotBreaks={object.allowPlotBreaks} />;
   return null;
 }
 
