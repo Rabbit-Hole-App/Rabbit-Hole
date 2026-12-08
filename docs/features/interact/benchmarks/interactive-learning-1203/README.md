@@ -19,3 +19,26 @@ Files: each run's blueprint record (`*-record.json`, from the stack log's `inter
 (`pendulum-run-1-job.json`, sealed manifest with `pointerControls`), whole-card shots taken with a 1440 x 2600 viewport
 (at rest, playing, and scrubbed to 0.55 s), the failed run's page, and the release-173 card `ej_220063c8` opened on the
 candidate and played.
+
+## Run 2, decision tree, candidate 2e17fa6d5 (2026-12-08)
+
+Candidate `feat/interactive-learning` at `2e17fa6d5`: the plan-line fix `ae35a511e` (only number inputs get a quantity), a
+merge of Codex's follow-up `fdb833fd2`, a merge of main `9159f9798`, and the removal of the unused `breaks` list builder.
+Same 8879 settings as run 1 (production's `INTERACT_*`, including `INTERACT_BLUEPRINT_LIMITS=off`), Depth Deep, owner account.
+
+| Run | Job | Result | Seconds | Cost (record) |
+|---|---|---|---|---|
+| how does a decision tree works?, 2 | ej_53eff97ea270410aa889eac4ce2da920 | failed at rendering (`template_error`) | 163.3 (Design 103.0, Build 60.3) | US$0.411 (Design 0.270, Build 0.141) |
+
+The plan check now passes (the run-1 fault is gone). Design's first answer failed check 8 (claims 2 and 3: `leafCount` and
+`treeAccuracy` do not rise as `maxDepth` goes 1.25 to 1.5, 4 to 4 and 95.833 to 95.833); the one correction passed. Build
+passed its own test (6 of 6 frames), no layout repair ran, and its teaching review was `revise_design` (the card went on to
+rendering; it is no longer ended by the review).
+
+Cause: the headless run at rendering refused every case with `quantities: too many quantities`. The Design answer's math
+function has 37 outputs. `INTERACT_BLUEPRINT_LIMITS=off` lets Design use up to 48 (`FORM_LIMITS_OFF`), but the Program's
+result `quantities` is capped at `CONTRACT_LIMITS.quantities` = 32 (`explain-program/contract.js:30`, `Quantities` at `:434`),
+and the switch does not raise it. Build's frame test does not parse the result with `Quantities`, so it passed. Replayed
+offline (no model call): the saved answer yields 37 quantity keys and `Quantities.safeParse` fails; run 1's answer had 27 and
+parses. No code was changed after the failure. Production sets the same switch (`wrangler.rabbit-hole-prod.jsonc:132`), so
+a Design answer with 33 to 48 outputs fails the same way there.
