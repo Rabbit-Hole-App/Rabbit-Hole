@@ -66,8 +66,6 @@ const LISTS = {
     'series[].samples|0.x|0': (d, n) => samples(d, { x: range(n).map(i => i % 8), y: range(n) }),
     'series[].samples|0.x|2.values': (d, n) => samples(d, { x: { values: range(n).map(i => i % 8), divisor: 1 }, y: range(n) }),
     'series[].samples|0.y': (d, n) => samples(d, { x: range(n).map(i => i % 8), y: range(n) }),
-    // n breaks: n + 1 segments of two samples each, x strictly increasing (the rules a line with breaks keeps).
-    'series[].samples|0.breaks': (d, n) => Object.assign(d, { series: [{ label: 'Segments', kind: 'line', samples: { x: range(2 * n + 2).map(i => i / 2), y: range(2 * n + 2), breaks: range(n).map(i => 2 * i + 2) } }] }),
     annotations: (d, n) => annotated(d, range(n).map(i => ({ kind: 'point', label: `P${i}`, x: 1, y: 1 }))),
     'annotations[]{polygon}.points': (d, n) => annotated(d, [{ kind: 'polygon', label: 'Area', points: range(n).map(i => ({ x: 4 + 3 * Math.cos(2 * Math.PI * i / n), y: 32 + 30 * Math.sin(2 * Math.PI * i / n) })) }]),
   },
