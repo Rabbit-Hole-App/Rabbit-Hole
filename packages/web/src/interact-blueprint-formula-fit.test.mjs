@@ -23,13 +23,13 @@ const withFormula = (formula, arrangement) => { const { blueprint, buildSchema }
 const passes = result => `${result.frames.list.filter(entry => entry.ok).length} of ${result.frames.list.length}`;
 
 // ---- 1. check 9 never refuses the formula ----------------------------------------------------------------------------------------------------------------------------------------------------
-test('replay of job ej_dd10ac4: the corrected Design answer passes checks 1 to 9; the first fails check 8 only (claims 4 and 5), and check 9 no more', async () => {
+// Since 2026-12-08 check 8 allows a level stretch (claims 4 and 5 were plateaus: gini_gain 0.02 to 0.02, weighted_gini 0.48 to 0.48), so the first answer passes too.
+test('replay of job ej_dd10ac4: the corrected and the first Design answer pass checks 1 to 9 (the first failed check 8, claims 4 and 5, on level stretches)', async () => {
   assert.match(replay.recordedProblems.corrected[0], /text_too_wide\): the formula needs 379 px; its box allows 340 px/, 'recorded then');
   const corrected = await checkBlueprint(JSON.parse(replay.answers.corrected), { seeded: replay.settled });
   assert.deepEqual([corrected.ok, corrected.failed, corrected.problems], [true, 0, []]);
   const first = await checkBlueprint(JSON.parse(replay.answers.first), { seeded: replay.settled });
-  assert.deepEqual(first.problems.map(problem => [problem.check, problem.path]), [[8, 'claims[3]'], [8, 'claims[4]']]);
-  assert.equal(first.failed, 8);
+  assert.deepEqual([first.ok, first.failed, first.problems], [true, 0, []]);
 });
 
 // ---- 2. the card fits the formula ------------------------------------------------------------------------------------------------------------------------------------------------------------
