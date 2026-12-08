@@ -269,6 +269,11 @@ renderer, its readiness evidence and its route budget stay untouched.
   0.3 s pause per beat still speaks within it: 179 words for 60 s, 91 for the 30 s upper bound with no length asked;
   other lengths keep `seconds x 3.4`. Before any voice, `narrating` estimates the plan at 3.4 words a second; past the
   limit, it goes to its one revision with nothing voiced or written.
+- **Renderer woken at planning** (owner 2026-12-08). The renderer machine stops when idle (Fly `auto_stop`); started by
+  the render's own request it took 37 s (image pulled again) and the request failed into two 30 s retries, 73 s before
+  the render began. `planning` sends one short `GET /health` (`wakeRenderer`, no auth, 3 s timeout, never fails the job)
+  beside the plan call, so the machine starts while the plan, voice and scene are made. It then idles until the render
+  (about a minute, well under a cent at the performance-2x price).
 - **Routes:** `control-plane/src/manim-routes.js`, owner-only, mounted in `web/dev-worker.js` (the production app Worker
   reuses it). `GET /api/learn/manim/jobs` answers `{ available }`; the rest answers 404 unless `MANIM_ENABLED` is
   `true`. `POST /api/learn/manim/jobs` `{ boardId, requestId, cardId, prompt, context?, threadId? }` answers 202 `{ job }`;
