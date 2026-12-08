@@ -69,7 +69,7 @@ layout: three answers about the scene's shape. A program maps them to a layout.
 
 claims: ${range(L.claims)} statements about your math that must be true. The program tests each one by running your function, so a claim is how you state the lesson's point in a form that gets checked.
 - { type: "unchanged", value, when }: the output stays the same while the control "when" goes across its whole range
-- { type: "increases", value, with } and { type: "decreases", value, with }: the output rises, or falls, as the control "with" rises
+- { type: "increases", value, with } and { type: "decreases", value, with }: as the control "with" rises, the output rises, or falls, at least once and never moves the other way; a level stretch in between is fine
 - { type: "equal", value, to }: two outputs are equal
 Any claim may add at: a list of ${range(L.at)} of { input, value }, to hold those controls at those settings while it is tested. Controls not named stay at their defaults. Use claims that test the relationship the learner should understand.
 

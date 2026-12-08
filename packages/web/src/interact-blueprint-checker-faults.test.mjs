@@ -68,14 +68,25 @@ test('check 4: a dot that makes exactly one full loop during the run passes; a c
 });
 
 // The failed job's own two recorded Design answers (packages/web/src/__fixtures__/blueprint-replay-ej_318bdf4.json, cut from docs/features/interact/benchmarks/release-stage1/plan-check-run-ej_318bdf4-record.json), run through the checker with
-// the job's settled Plan answer. Recorded then: "No part moves" (the first) and two flat series (the corrected). With both faults fixed they pass checks 4 to 7 and stop at check 8, claim 4. Check 8 is not changed.
+// the job's settled Plan answer. Recorded then: "No part moves" (the first) and two flat series (the corrected). With both faults fixed they stopped at check 8, claim 4: `accuracy` was level (95 to 95) between two neighbouring settings of
+// `separation`. Since 2026-12-08 a level stretch is allowed (check 8: never the other way, the right way at least once), so both answers pass.
 const replay = JSON.parse(readFileSync(new URL('./__fixtures__/blueprint-replay-ej_318bdf4.json', import.meta.url), 'utf8'));
 for (const which of ['first', 'corrected']) {
-  test(`the failed job's ${which} Design answer: checks 4 to 7 pass, and it stops at check 8, claim 4`, async () => {
+  test(`the failed job's ${which} Design answer: checks 4 to 7 pass, and claim 4, level between two settings, now passes check 8`, async () => {
     const answer = JSON.parse(replay.answers[which]);
     assert.match(replay.recordedProblems[which][0], /No part moves|flat line/, 'recorded as failing check 4 or 7');
     const result = await checkBlueprint(answer, { seeded: replay.settled });
-    assert.deepEqual(result.problems.map(problem => [problem.check, problem.code, problem.path]), [[8, 'claims', 'claims[3]']]);
-    assert.equal(result.problems[0].message, 'Claim 4 fails: `accuracy` does not rise as `separation` rises from 1.875 to 2.25 (95 to 95).');
+    assert.deepEqual(result.problems.map(problem => [problem.check, problem.code, problem.path]), []);
   });
 }
+
+test('check 8, "increases" and "decreases": a level stretch passes; a move the other way, or no move at all, fails and says which', async () => {
+  const claimed = (index, change) => { const answer = JSON.parse(replay.answers.corrected); Object.assign(answer.claims[index], change); return checkBlueprint(answer, { seeded: replay.settled }); };
+  const messages = result => result.problems.filter(problem => problem.check === 8).map(problem => problem.message);
+  assert.deepEqual(messages(await claimed(3, {})), [], '"accuracy" rises across the range with a level stretch: passes');
+  const wrong = messages(await claimed(3, { type: 'decreases' }));
+  assert.deepEqual(wrong, ['Claim 4 fails: `accuracy` rises as `separation` rises from 0 to 0.375 (50 to 65); a claim that it decreases allows level stretches but never a move the other way.']);
+  const none = messages(await claimed(3, { value: 'parent_gini' }));
+  assert.equal(none.length, 1);
+  assert.ok(none[0].startsWith('Claim 4 fails: `parent_gini` does not rise anywhere as `separation` goes from 0 to 3 ('), none[0]);
+});

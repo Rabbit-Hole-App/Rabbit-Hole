@@ -296,8 +296,11 @@ async function checkClaims(blueprint, sampled) {
       const series = columns.map(column => column[t]);
       if (claim.type === 'unchanged') { const lo = Math.min(...series), hi = Math.max(...series); if (!near(lo, hi)) { out.push({ code: 'claims', path: `claims[${k}]`, message: `${label} fails: ${code(claim.value)} is not unchanged when ${code(id)} goes from ${num(values[0])} to ${num(values.at(-1))} (${num(lo)} to ${num(hi)}${times[t] ? ` at t = ${num(times[t])}` : ''}).` }); break; } }
       else {
-        const up = claim.type === 'increases', badAt = series.findIndex((v, i) => i > 0 && (up ? !(v > series[i - 1] && !near(v, series[i - 1])) : !(v < series[i - 1] && !near(v, series[i - 1]))));
-        if (badAt > 0) { out.push({ code: 'claims', path: `claims[${k}]`, message: `${label} fails: ${code(claim.value)} does not ${up ? 'rise' : 'fall'} as ${code(id)} rises from ${num(values[badAt - 1])} to ${num(values[badAt])} (${num(series[badAt - 1])} to ${num(series[badAt])}${times[t] ? ` at t = ${num(times[t])}` : ''}).` }); break; }
+        // level stretches are allowed (owner, 2026-12-08): the value never moves the wrong way and moves the right way at least once across the control's range
+        const up = claim.type === 'increases', moves = series.slice(1).map((v, i) => ({ at: i + 1, v, was: series[i] })).filter(step => !near(step.v, step.was));
+        const wrong = moves.find(step => (up ? step.v < step.was : step.v > step.was)), anywhere = moves.some(step => (up ? step.v > step.was : step.v < step.was));
+        if (wrong) { out.push({ code: 'claims', path: `claims[${k}]`, message: `${label} fails: ${code(claim.value)} ${up ? 'drops' : 'rises'} as ${code(id)} rises from ${num(values[wrong.at - 1])} to ${num(values[wrong.at])} (${num(wrong.was)} to ${num(wrong.v)}${times[t] ? ` at t = ${num(times[t])}` : ''}); a claim that it ${up ? 'increases' : 'decreases'} allows level stretches but never a move the other way.` }); break; }
+        if (!anywhere) { out.push({ code: 'claims', path: `claims[${k}]`, message: `${label} fails: ${code(claim.value)} does not ${up ? 'rise' : 'fall'} anywhere as ${code(id)} goes from ${num(values[0])} to ${num(values.at(-1))} (${num(series[0])} to ${num(series.at(-1))}${times[t] ? ` at t = ${num(times[t])}` : ''}).` }); break; }
       }
     }
   }
