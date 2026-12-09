@@ -369,7 +369,7 @@ export async function captureAndCheck(job, ctx) {
   const checkAt = clockMs();
   const det = checkSceneAgainstPlan({ plan, composition, artifacts, captures, cases, probes, oracle: job.oracle ?? null, allowPartialCard: ctx.completeCardUnavailable === true });
   const ms = { run: round1(checkAt - ranAt), check: round1(clockMs() - checkAt) }; // the ledger's msCheck (and the capture time kept beside it)
-  const summary = captures.map(c => ({ caseId: c.caseId, sha256: c.sha256 ?? null, compositionHash: c.compositionHash, synthetic: c.synthetic === true }));
+  const summary = captures.map(c => ({ caseId: c.caseId, sha256: c.sha256 ?? null, compositionHash: c.compositionHash, synthetic: c.synthetic === true, ...(c.tries ? { tries: c.tries } : {}) })); // tries: only a headless run has it (how many times the Program ran, 1 when it never hit the time limit)
   const pngs = captures.map(c => ({ caseId: c.caseId, sha256: c.sha256 ?? null, bytes: c.png })); // the caller stores pixels by hash; the state keeps hashes only
   if (det.problems.length) return { status: 'failed', failure: { stage: 'check', problems: det.problems.map(p => `[${p.code}] ${p.message}`), findings: [], details: det.problems }, captures: summary, pngs, check: det.coverage, coverage, ms };
   return { status: 'captured', cases, probes, captures, coverage, det, summary, pngs, ms };
@@ -477,14 +477,19 @@ const viewOf = a => (a?.kind === 'program' ? { kind: 'program', manifest: a.prog
 // (./node_modules/@jitl/quickjs-wasmfile-release-sync/dist/emscripten-module.wasm, a compiled WebAssembly.Module under wrangler's default rules; the package-export form '/wasm' does not
 // bundle) and hands it over here once with provideEngineWasm. Node (the tests, the scripts) loads the engine itself and needs nothing.
 let engine = null, engineWasm;
+const RUN_TRIES = 3; // the engine's limit is wall-clock (50 ms a call): a call that hits it is run again, up to three tries in all, as Build's frame test does (web/src/interact-build-frames.js)
 export const provideEngineWasm = wasmModule => { engineWasm = wasmModule; };
 export function headlessCaptureCard(env, { limits } = {}) {
   return async ({ composition, artifacts, cases }) => {
     const [{ loadEngine, runProgram }, { LIMITS }] = await Promise.all([import('../../web/src/explain-program/runtime.js'), import('../../web/src/explain-program/limits.js')]);
     engine ??= await loadEngine(undefined, engineWasm);
+    let caseTries = 0; // the most tries any run of the current case needed (the main Program and its supporting panels): a capture that needed a retry says so
     const run = async (artifact, inputs, time) => {
       const program = artifact.program, request = { requestId: '1', inputs, time, seed: 0, state: null };
-      const out = runProgram(engine, { source: program.source, request, sdkVersion: program.sdkVersion }, limits ?? (blueprintLimitsOff(env) ? runtimeLimits(true) : LIMITS)); // INTERACT_BLUEPRINT_LIMITS=off: a sealed Program up to 65,536 bytes runs
+      let out, tries = 0;
+      do { tries++; out = runProgram(engine, { source: program.source, request, sdkVersion: program.sdkVersion }, limits ?? (blueprintLimitsOff(env) ? runtimeLimits(true) : LIMITS)); } // INTERACT_BLUEPRINT_LIMITS=off: a sealed Program up to 65,536 bytes runs
+      while (!out.ok && out.code === 'runtime_limit' && tries < RUN_TRIES); // any other error returns at once
+      caseTries = Math.max(caseTries, tries);
       if (!out.ok) return { error: { code: out.code, diagnostic: out.detail } };
       const bodySize = composition.main.layout ? LAYOUT_BODY_SIZE : undefined; // a card with a scene layout draws its body text at 14 px, and so does the overlap estimate
       const parsed = fitGuestLabels(parseGuestResult(out.value, program.manifest, program.sdkVersion, { allowPlotBreaks: true }), program.sdkVersion, bodySize);
@@ -496,11 +501,12 @@ export function headlessCaptureCard(env, { limits } = {}) {
     const resolver = createSnapshotResolver({ evaluate: ({ panelId, inputs, time }) => run(supportOf(panelId), resolveInputs(supportOf(panelId).program.manifest, inputs), time) });
     const captures = [];
     for (const c of cases) {
+      caseTries = 0;
       const request = evaluateRequestFor(artifacts.main.program.manifest, { inputs: c.inputs }, c.time, 1, null, composition);
       const trace = await run(artifacts.main, request.inputs, request.time);
       const snapshots = await resolver.resolve(composition, c.inputs);
       const supports = Object.fromEntries(snapshots.snapshots.map(s => [s.id, { bundleHash: supportOf(s.id).program.bundleHash, trace: s.frame, synthetic: true }]));
-      captures.push({ caseId: c.id, sha256: null, compositionHash: composition.envelopeHash, completeCard: false, synthetic: true, bundleHash: artifacts.main.program.bundleHash, trace: trace.error ? { error: trace.error } : trace, supports });
+      captures.push({ caseId: c.id, sha256: null, compositionHash: composition.envelopeHash, completeCard: false, synthetic: true, bundleHash: artifacts.main.program.bundleHash, tries: caseTries, trace: trace.error ? { error: trace.error } : trace, supports });
     }
     return captures;
   };

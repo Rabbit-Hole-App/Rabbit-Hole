@@ -22,7 +22,8 @@ const frameHash = async (name, plan) => {
   assert.ok(built.artifacts, JSON.stringify(built.problems ?? built.details));
   const { cases, probes } = buildPlanCaptureCases(plan, built.composition, built.artifacts);
   const captures = await headlessCaptureCard({})({ ...built, cases: [...cases, ...probes] });
-  return { built, hash: createHash('sha256').update(JSON.stringify(captures)).digest('hex').slice(0, 16) + ' cases=' + (cases.length + probes.length) };
+  const frames = captures.map(({ tries, ...capture }) => capture); // a capture also says how many tries its run took (2026-12-09); the hash is of the frames, as before
+  return { built, hash: createHash('sha256').update(JSON.stringify(frames)).digest('hex').slice(0, 16) + ' cases=' + (cases.length + probes.length) };
 };
 
 test('velocityDraw: 12 px per m/s and an arrow from 3 px, unless the smallest nonzero speed would draw under 3 px', () => {

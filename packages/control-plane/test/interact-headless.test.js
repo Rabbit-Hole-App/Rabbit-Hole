@@ -5,6 +5,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { verifyComposition } from '../../web/src/interact-composition.js';
+import { LIMITS } from '../../web/src/explain-program/limits.js';
 import { buildPlanCaptureCases, checkSceneAgainstPlan, headlessCaptureCard } from '../src/interact-checks.js';
 import { captureRole } from '../src/interact-job.js';
 import { interactOracle } from '../src/interact-oracle.js';
@@ -40,7 +41,29 @@ test('a headless capture is a trace and nothing else: synthetic, no pixels, no k
     assert.equal(c.trace.time, cases[i].time);
     assert.match(c.trace.frameHash, /^[0-9a-f]{64}$/);
     assert.ok(Object.keys(c.trace.quantities).length && c.trace.objects.length);
+    assert.equal(c.tries, 1, 'the Program ran once: it never hit the time limit');
   }
+});
+
+// the same Program with a short loop on load: the engine looks at the clock every few thousand steps, and a Program as small as this one would finish before its first look
+const busy = { ...artifacts, main: { kind: 'program', program: { ...artifact, source: `${artifact.source}\nfor (let i = 0; i < 30000; i++) {}\n` } } };
+// runProgram reads limits.interruptMs once per call, so a limits object can spend the time limit of the first `slow` calls and give the normal 50 ms to the rest
+const slowFirst = slow => { let calls = 0; const limits = { ...LIMITS }; Object.defineProperty(limits, 'interruptMs', { get: () => (calls++ < slow ? 1e-6 : LIMITS.interruptMs) }); return limits; };
+
+test('the headless run repeats a call that hits the time limit, three tries in all (as Build\'s frame test does): a slow first try is captured with tries 2, three slow tries fail with runtime_limit, any other error returns at once', async () => {
+  const { cases } = buildPlanCaptureCases(plan, composition, artifacts);
+  const run = (limits, withArtifacts = busy) => headlessCaptureCard({}, { limits })({ composition, artifacts: withArtifacts, cases: cases.slice(0, 2) });
+  const plain = await run(undefined);
+  assert.deepEqual(plain.map(c => c.tries), [1, 1]);
+  const twice = await run(slowFirst(1));
+  assert.deepEqual(twice.map(c => c.tries), [2, 1], 'the first case needed a second try and says so');
+  assert.deepEqual(twice.map(c => c.trace), plain.map(c => c.trace), 'the retried capture is the capture of a run that was never slow');
+  const never = await run(slowFirst(3));
+  assert.deepEqual(never.map(c => c.tries), [3, 1], 'three tries, no fourth');
+  assert.equal(never[0].trace.error.code, 'runtime_limit');
+  assert.deepEqual(never[1].trace, plain[1].trace, 'the next case runs on as usual');
+  const broken = await run(undefined, { ...artifacts, main: { kind: 'program', program: { ...artifact, source: 'throw new Error("no")' } } });
+  assert.deepEqual([broken[0].tries, broken[0].trace.error.code === 'runtime_limit'], [1, false], 'an error that is not the time limit is not retried');
 });
 
 test('INTERACT_RUN: unset or browser keeps the job\'s own capture seam, headless replaces it, anything else is refused', async () => {

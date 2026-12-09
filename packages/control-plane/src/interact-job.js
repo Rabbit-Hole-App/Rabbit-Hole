@@ -58,7 +58,7 @@ export async function validateStage(job, ctx) {
 }
 
 // The stored capture records hold the pixels' key and hash and the runtime traces, never bytes; the review reads the bytes back from LEARN_MEDIA by key.
-const slim = c => ({ caseId: c.caseId, key: c.key ?? null, sha256: c.sha256 ?? null, compositionHash: c.compositionHash, completeCard: c.completeCard === true, bundleHash: c.bundleHash ?? null, trace: c.trace,
+const slim = c => ({ caseId: c.caseId, key: c.key ?? null, sha256: c.sha256 ?? null, compositionHash: c.compositionHash, completeCard: c.completeCard === true, bundleHash: c.bundleHash ?? null, ...(c.tries ? { tries: c.tries } : {}), trace: c.trace, // tries: a headless capture says how many times its Program ran (2 or 3: the time limit was hit and the run repeated)
   supports: Object.fromEntries(Object.entries(c.supports ?? {}).map(([id, s]) => [id, { key: s.key ?? null, sha256: s.sha256 ?? null, bundleHash: s.bundleHash ?? null, trace: s.trace }])) });
 
 // INTERACT_RUN picks the capture seam of the request path: 'browser' (the default, the render service through captureCardFor) or 'headless' (the sealed programs in-process, no pixels, interact-checks.js
@@ -86,7 +86,7 @@ export async function renderStage(job, ctx) {
   if (a.status === 'cancelled') return {};
   if (a.status === 'incomplete') return { incomplete: a.reason };
   if (a.status === 'render_unavailable') throw Object.assign(fail('The explanation could not be rendered (render_unavailable). Retry rendering.', 503, 'render_unavailable'), { category: 'renderer' });
-  if (a.status === 'failed') return { problems: a.failure.problems, details: a.failure.details, failure: a.failure, category: 'spec', repairable: true, renders: [], check: a.check ?? null, ms: a.ms, captures: a.captures ? a.captures.map(c => ({ caseId: c.caseId, sha256: c.sha256 })) : null };
+  if (a.status === 'failed') return { problems: a.failure.problems, details: a.failure.details, failure: a.failure, category: 'spec', repairable: true, renders: [], check: a.check ?? null, ms: a.ms, captures: a.captures ? a.captures.map(c => ({ caseId: c.caseId, sha256: c.sha256, ...(c.tries ? { tries: c.tries } : {}) })) : null };
   return { captured: a.captures.map(slim), check: a.det.coverage, ms: a.ms, renders: a.captures.map(c => c.synthetic ? null : { ok: true }).filter(Boolean) }; // a headless run used no render service: nothing to record as platform compute
 }
 
