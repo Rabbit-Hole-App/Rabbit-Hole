@@ -1,0 +1,185 @@
+log: C:/s/spec/logs/preview-181-landing-link-preview-2026-12-11T18-42-40-445Z.log
+sha: b4523be09daaef6b8c2cb9f0c44429f8e0f7d873
+worker: rabbit-hole-web-dev-r181-landing
+recovery: recovery/landing-link-preview-181
+
+MVP MODE: broad CI and release gate BYPASSED by owner policy
+✓ recovery: recovery/landing-link-preview-181 (a2459396) contains b4523be0
+Found 4 warnings while optimizing generated CSS:
+
+Issue #1:
+[2m│   display: none;[22m
+[2m│ }[22m
+[2m│[22m ::highlight(inline-target) {
+[2m┆[22m             [33m[2m^--[22m 'highlight' is not recognized as a valid pseudo-element. Did you mean ':highlight' (pseudo-class) or is this a typo?[39m
+[2m┆[22m
+[2m│   background-color: color-mix(in srgb, #ec4899 42%, transparent);[22m
+[2m│   @supports (color: color-mix(in lab, red, red)) {[22m
+
+Issue #2:
+[2m│   }[22m
+[2m│ }[22m
+[2m│[22m ::highlight(wiki-highlight) {
+[2m┆[22m             [33m[2m^--[22m 'highlight' is not recognized as a valid pseudo-element. Did you mean ':highlight' (pseudo-class) or is this a typo?[39m
+[2m┆[22m
+[2m│   background-color: #fde047;[22m
+[2m│   color: #1f1f1f;[22m
+
+Issue #3:
+[2m│   color: transparent;[22m
+[2m│ }[22m
+[2m│[22m .textLayer ::highlight(wiki-highlight) {
+[2m┆[22m                        [33m[2m^--[22m 'highlight' is not recognized as a valid pseudo-element. Did you mean ':highlight' (pseudo-class) or is this a typo?[39m
+[2m┆[22m
+[2m│   background-color: rgb(250 204 21 / 0.45);[22m
+[2m│   color: transparent;[22m
+
+Issue #4:
+[2m│   color: transparent;[22m
+[2m│ }[22m
+[2m│[22m [data-file-doc-text] ::highlight(wiki-highlight) {
+[2m┆[22m                                  [33m[2m^--[22m 'highlight' is not recognized as a valid pseudo-element. Did you mean ':highlight' (pseudo-class) or is this a typo?[39m
+[2m┆[22m
+[2m│   background-color: rgb(253 224 71 / 0.4);[22m
+[2m│   color: inherit;[22m
+
+[33m[33m[PLUGIN_TIMINGS] [0mPlugin hooks ran for 2.3s of this 3.9s build (60%).
+The slowest hooks, timed inside each callback (the wait before a callback starts is excluded, the time it awaits is included):
+  - vite:asset-import-meta-url transform (59%, 2.3s, 1 call)
+Additional hook time came from hooks under 1s.
+See https://rolldown.rs/reference/InputOptions.checks#plugintimings for more details.
+[39m
+[33m[plugin builtin:vite-reporter] 
+(!) Some chunks are larger than 500 kB after minification. Consider:
+- Using dynamic import() to code-split the application
+- Use build.rolldownOptions.output.codeSplitting to improve chunking: https://rolldown.rs/reference/OutputOptions.codeSplitting
+- Adjust chunk size limit for this warning via build.chunkSizeWarningLimit.[39m
+Found 4 warnings while optimizing generated CSS:
+
+Issue #1:
+[2m│   display: none;[22m
+[2m│ }[22m
+[2m│[22m ::highlight(inline-target) {
+[2m┆[22m             [33m[2m^--[22m 'highlight' is not recognized as a valid pseudo-element. Did you mean ':highlight' (pseudo-class) or is this a typo?[39m
+[2m┆[22m
+[2m│   background-color: color-mix(in srgb, #ec4899 42%, transparent);[22m
+[2m│   @supports (color: color-mix(in lab, red, red)) {[22m
+
+Issue #2:
+[2m│   }[22m
+[2m│ }[22m
+[2m│[22m ::highlight(wiki-highlight) {
+[2m┆[22m             [33m[2m^--[22m 'highlight' is not recognized as a valid pseudo-element. Did you mean ':highlight' (pseudo-class) or is this a typo?[39m
+[2m┆[22m
+[2m│   background-color: #fde047;[22m
+[2m│   color: #1f1f1f;[22m
+
+Issue #3:
+[2m│   color: transparent;[22m
+[2m│ }[22m
+[2m│[22m .textLayer ::highlight(wiki-highlight) {
+[2m┆[22m                        [33m[2m^--[22m 'highlight' is not recognized as a valid pseudo-element. Did you mean ':highlight' (pseudo-class) or is this a typo?[39m
+[2m┆[22m
+[2m│   background-color: rgb(250 204 21 / 0.45);[22m
+[2m│   color: transparent;[22m
+
+Issue #4:
+[2m│   color: transparent;[22m
+[2m│ }[22m
+[2m│[22m [data-file-doc-text] ::highlight(wiki-highlight) {
+[2m┆[22m                                  [33m[2m^--[22m 'highlight' is not recognized as a valid pseudo-element. Did you mean ':highlight' (pseudo-class) or is this a typo?[39m
+[2m┆[22m
+[2m│   background-color: rgb(253 224 71 / 0.4);[22m
+[2m│   color: inherit;[22m
+
+[33m[plugin builtin:vite-reporter] 
+(!) Some chunks are larger than 500 kB after minification. Consider:
+- Using dynamic import() to code-split the application
+- Use build.rolldownOptions.output.codeSplitting to improve chunking: https://rolldown.rs/reference/OutputOptions.codeSplitting
+- Adjust chunk size limit for this warning via build.chunkSizeWarningLimit.[39m
+✔ light: the page is a subtle grey and the card edge is a clear neutral against it (1.9619ms)
+✔ light: thumbnail edge and page dots are quieter than the card edge (0.6327ms)
+✔ light: the shadow is a hairline, not an elevation (0.3324ms)
+✔ light: secondary text clears 4.5:1 on the white card and on the page (0.4934ms)
+✔ the unrelated line tokens are not darkened (0.3535ms)
+✔ dark: every browse token equals what the pages drew before (0.2277ms)
+✔ the learning card and the browse pages use the tokens; no other page does (99.6313ms)
+✔ annotation: identified by kind on the link, never by its look (6.565ms)
+✔ annotation: an explanation leaves the diagram meaning as it was, around the target and elsewhere (2.978ms)
+✔ annotation: Dive and the owned Tutor outline do not read links at all (0.1936ms)
+✔ annotation: every reader of board links is known; the Tutor, map and shared Ask readers are not among them (308.7324ms)
+✔ the landing page head carries the link-preview tags with the approved copy, and the tab title is unchanged (1.9015ms)
+✔ og:image is an absolute https PNG that the site serves, and its declared size is the file size (1.5184ms)
+✔ no web source imports a sparkle icon (Sparkles, WandSparkles, Wand2 or an alias) from lucide-react (363.1244ms)
+✔ the sparkle-icon pattern catches each alias and leaves ordinary icons alone (0.1471ms)
+✔ no web source passes the product mark (AppIcon) as a feature icon (257.1862ms)
+✔ no app source names a personal-account notebook host (203.2487ms)
+✔ both notebook origins come from build variables, with rabbit-hole account dev defaults (0.6099ms)
+✔ the shown identity is the /auth/session display, and an internal principal is never shown (1.7342ms)
+✔ no component renders an address as text or a tooltip without personLabel (127.639ms)
+✔ usage analytics never derives identity from the display, the profile or an address (0.9268ms)
+ℹ tests 21
+ℹ suites 0
+ℹ pass 21
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 803.6189
+✔ the landing page head carries the link-preview tags with the approved copy, and the tab title is unchanged (1.8147ms)
+✔ og:image is an absolute https PNG that the site serves, and its declared size is the file size (1.394ms)
+✔ a build without VITE_COACHING_DEV still emits Landing, the auth page and the support pages (225.3483ms)
+✔ the dev build has the same pages; the private BYOC build has none of them (4.4231ms)
+✔ the record says broad CI and the release gate were bypassed, never passed, and names the commit, tree, build and checks (2.0427ms)
+✔ production accepts an MVP record only when every required check passed on this commit, tree and a dev clone (0.797ms)
+✔ a failed or missing required check is rejected, whatever else passed (1.0662ms)
+✔ a record of another commit or tree, with missing fields, or edited after it was written, is rejected (0.6118ms)
+✔ broad CI or the gate recorded as passed, or a production target, is rejected even with a valid digest (0.8664ms)
+✔ the newest MVP record of a commit decides: a later failed attempt outvotes an earlier pass (0.2022ms)
+✔ recovery: the branch must exist on rabbit-hole and its tip must be a strict descendant of the release commit (0.4107ms)
+✔ recovery: a record without a recovery branch is refused, and so is one whose branch is no longer a descendant (0.947ms)
+✔ the account constant matches the release job, so a record never names another account (0.1209ms)
+✔ affected tests: a changed test runs itself, a changed module runs the tests that import it (0.9629ms)
+✔ affected tests: credits-only-ui runs when web or control-plane source changed, even with no control-plane file changed (CRED-1) (0.4246ms)
+✔ affected tests: a reference file or a data file of the diagram library runs the calculation declarations test (it reads them through reference-library.js) (0.3662ms)
+✔ affected tests: a test that scans the source tree runs with the selected tests of its suite (TEST-3) (0.2162ms)
+✔ affected tests: a code change that no test imports runs the whole suite, never zero tests, and says what was uncovered (0.1683ms)
+✔ affected tests: control-plane and script changes find their suites, docs and browser checks select none (0.2813ms)
+✔ preview: build, affected tests and smoke run in order, then the clone deploys, and the record is what production accepts (1.611ms)
+✔ preview: a failed build, test or smoke stops the run, deploys nothing and leaves a record production rejects (0.3984ms)
+✔ preview: a deploy that throws or does not serve the new build is a failed required check; --no-deploy is never acceptable (0.7587ms)
+✔ preview arguments: --mvp is required, the target is your own clone, never the stable preview or production (0.6554ms)
+✔ the launcher without --mvp refuses before touching git, the network or a build (101.575ms)
+✔ verify: the arguments, and exit 0 only for a record production would accept, its recovery branch included (this checkout's own HEAD) (2625.1231ms)
+✔ gate record: build, affected tests and smoke run, then the gate report is read; nothing is deployed, and production accepts the record (0.602ms)
+✔ gate record: a gate report that is not a PASS for this commit fails the check and the record is never accepted (0.5011ms)
+✔ gate record: a record cannot claim a gate and carry another commit's line, a dev target, or no report name (0.6285ms)
+✔ gate record: the clone-deploy record is unchanged: without a gate check every old rule still applies (0.1199ms)
+✔ gate record: --gate needs a report file, turns the deploy off, and no clone name is required (0.1067ms)
+ℹ tests 30
+ℹ suites 0
+ℹ pass 30
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 2917.5538
+✔ the landing page head carries the link-preview tags with the approved copy, and the tab title is unchanged (1.1748ms)
+✔ og:image is an absolute https PNG that the site serves, and its declared size is the file size (0.8919ms)
+ℹ tests 2
+ℹ suites 0
+ℹ pass 2
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 102.7156
+✓ build: vite build --outDir dist, dist-dev
+✓ affected-tests: node --test src/browse-contrast.test.mjs src/inline-ai-annotation.test.mjs src/landing/landing-link-preview.test.mjs src/no-sparkles.test.mjs src/notebook-hosts.test.mjs src/session-display.test.mjs (packages/web) [6 test file(s)]
+✓ smoke: node --test packages/web/src/landing/landing-link-preview.test.mjs packages/web/src/landing/public-pages-build.test.mjs scripts/mvp-fast-path.test.mjs; set LANDING_BUILD=packages/web/dist-dev&& node --test packages/web/src/landing/landing-link-preview.test.mjs
+✓ preview: wrangler deploy --name rabbit-hole-web-dev-r181-landing; GET /library serves /static/app-Br17HXeY.js
+✓ MVP preview of b4523be0 at https://rabbit-hole-web-dev-r181-landing.tryrabbithole.workers.dev (build c5a7680a2862, record f6adddd4f236baba); broad CI and the release gate are recorded as bypassed
+  To let a push to main release this exact commit: git push rabbit-hole refs/notes/dev-deploys (fetch and merge the remote notes first if it is refused)
+
+===== PREVIEW OK (exit 0). Clone: https://rabbit-hole-web-dev-r181-landing.tryrabbithole.workers.dev  (clones refuse sign-in; use the signed-in launcher). Tell Claude: preview done. =====
+PREVIEW RUN EXIT 0

@@ -2,7 +2,13 @@
 
 Written by the lead session at 2026-11-24 11:40 PT (same-JSON section rewritten 14:40 PT) from what the session did and verified; updated 13:17 PT after the reviewer's ruling on release 170, and again 13:29 PT after the owner ran release 170 (receipt and clean-up); updated 2026-12-02 for the owner's order "close the open loops" (Tasks 1 to 3 done; the section of that name). Updated again 2026-12-02 after release 172 (its receipt) and for the reviewer's order of that afternoon (its section below). Updated again on 2026-12-03 to close the same-JSON sprint (the section of that name). The last release event it knows is release 175 live (2026-12-03, 11:31 AM PT); anything after that is not here. Every line gives its branch and SHA so it can be checked on the remote. Nothing below is merged or released unless it says so.
 
-Main on the remote: **9159f9798d518729e96d1a4b9d4055e4e0401d38** (release 178, Ctrl+K's router follows the on/off flags, 2026-12-08 10:18 AM PT; release 177 e9765904a, Motion, another lane, 2026-12-03 02:54 PM PT, before it). The last release event this file knows is release 178.
+Main on the remote: **bf389cad2401c4e080c360ac67b0b822de9887c8** (read 2026-12-11 10:44 AM PT; the interactive lane's job-retry release, 2026-12-09). Release 178 (**9159f9798**, Ctrl+K's router follows the on/off flags, 2026-12-08 10:18 AM PT) is in its history, with 20 commits of other lanes after it. The last release event of this lane is release 178; release 181 (below) is prepared and not run.
+
+## Landing page link preview (release 181, 2026-12-11)
+
+| Item | State (2026-12-11 10:46 AM PT) | Evidence |
+|---|---|---|
+| Landing page link-preview tags (reviewer's order of 2026-12-11) | **PREPARED, NOT RELEASED**: branch feat/landing-link-preview b4523be09 (child of main bf389cad2, pushed), recovery recovery/landing-link-preview-181 a24593960 (pushed), preview record f6adddd4f236baba (build, affected tests, smoke, preview pass; broad CI bypassed), launcher `C:\s\spec\release-queue\release-181-landing-link-preview.cmd` (the owner runs it). The picture is public/static/rabbit-hole-white-on-black-256.png, **not** the order's icon-1024.png (a cloud icon, not the mark). Served on the preview clone (200 image/png). After the release the owner runs the page through LinkedIn's Post Inspector. Branch CI (verify, fast-e2e) was still running when written, not read | checks/landing-link-preview/REPORT.md, built-head.html, head-diff.patch, preview-181-run.out |
 
 ## Ctrl+K fixes (owner decisions of 2026-12-03)
 
