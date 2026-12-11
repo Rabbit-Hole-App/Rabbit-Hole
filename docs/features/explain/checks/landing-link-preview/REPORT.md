@@ -64,7 +64,7 @@ Quoted from `packages/web/dist-dev/design/rabbit-hole-hero.html`, the file the p
 
 ## CI (information, bypassed by MVP policy)
 
-Branch push runs verify 48850179928 and fast-e2e 48850179907 were still running at 10:44 AM PT. Not read.
+Branch push runs, read at 10:50 AM PT: **fast-e2e 48850179907 success, but it selected one check only, `docs-removed` (4 of 4 passed)**. No check looks at the head's meta tags, so this run says nothing about them; the new unit test and the build-output test are the evidence. **verify 48850179928 was still running** and was not read.
 
 ## For the owner
 
